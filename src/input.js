@@ -1,0 +1,162 @@
+const PREVENT = new Set([
+  'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space',
+  'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyX', 'KeyC', 'KeyZ',
+  'KeyJ', 'KeyK', 'KeyL', 'ShiftLeft', 'ShiftRight',
+]);
+
+export class Input {
+  constructor() {
+    this.keys = new Set();
+    this.pressed = new Set();
+    this.released = new Set();
+    this.padPrev = [];
+    this.menu = { up: false, down: false, left: false, right: false, confirm: false, back: false };
+    this.padPause = false;
+    this.padPrevPause = false;
+    this._onDown = (e) => {
+      if (PREVENT.has(e.code)) e.preventDefault();
+      if (!this.keys.has(e.code)) this.pressed.add(e.code);
+      this.keys.add(e.code);
+    };
+    this._onUp = (e) => {
+      this.keys.delete(e.code);
+      this.released.add(e.code);
+    };
+    window.addEventListener('keydown', this._onDown);
+    window.addEventListener('keyup', this._onUp);
+  }
+
+  beginFrame() {
+    this.menu.up = false;
+    this.menu.down = false;
+    this.menu.left = false;
+    this.menu.right = false;
+    this.menu.confirm = false;
+    this.menu.back = false;
+    this.padPause = false;
+  }
+
+  endFrame() {
+    this.pressed.clear();
+    this.released.clear();
+  }
+
+  down(code) {
+    return this.keys.has(code);
+  }
+
+  just(code) {
+    return this.pressed.has(code);
+  }
+
+  justAny(codes) {
+    return codes.some((c) => this.pressed.has(c));
+  }
+
+  axis() {
+    let x = 0;
+    let z = 0;
+    if (this.down('ArrowLeft') || this.down('KeyA')) x -= 1;
+    if (this.down('ArrowRight') || this.down('KeyD')) x += 1;
+    if (this.down('ArrowUp') || this.down('KeyW')) z -= 1;
+    if (this.down('ArrowDown') || this.down('KeyS')) z += 1;
+
+    const pad = this.primaryPad();
+    if (pad) {
+      const ax = pad.axes[0] || 0;
+      const ay = pad.axes[1] || 0;
+      if (Math.abs(ax) > 0.22) x += ax;
+      if (Math.abs(ay) > 0.22) z += ay;
+      if (pad.buttons[14]?.pressed) x -= 1;
+      if (pad.buttons[15]?.pressed) x += 1;
+      if (pad.buttons[12]?.pressed) z -= 1;
+      if (pad.buttons[13]?.pressed) z += 1;
+    }
+
+    const mag = Math.hypot(x, z);
+    if (mag > 1) {
+      x /= mag;
+      z /= mag;
+    }
+    return { x, z, mag: Math.min(1, mag) };
+  }
+
+  sprint() {
+    const pad = this.primaryPad();
+    return this.down('ShiftLeft') || this.down('ShiftRight') || !!(pad && (pad.buttons[5]?.pressed || pad.buttons[7]?.pressed));
+  }
+
+  passHeld() {
+    const pad = this.primaryPad();
+    return this.down('KeyX') || this.down('KeyJ') || !!(pad && pad.buttons[0]?.pressed);
+  }
+
+  shootHeld() {
+    const pad = this.primaryPad();
+    return this.down('KeyC') || this.down('KeyK') || !!(pad && pad.buttons[1]?.pressed);
+  }
+
+  lobHeld() {
+    const pad = this.primaryPad();
+    return this.down('KeyZ') || this.down('KeyL') || !!(pad && pad.buttons[2]?.pressed);
+  }
+
+  pausePressed() {
+    const pad = this.primaryPad();
+    return this.just('KeyP') || this.just('Escape') || this.padPause;
+  }
+
+  mutePressed() {
+    return this.just('KeyM');
+  }
+
+  primaryPad() {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (const pad of pads) {
+      if (pad) return pad;
+    }
+    return null;
+  }
+
+  pollGamepadMenu() {
+    const pad = this.primaryPad();
+    const buttons = pad ? pad.buttons.map((b) => !!b.pressed) : [];
+    const ax = pad ? pad.axes[0] || 0 : 0;
+    const ay = pad ? pad.axes[1] || 0 : 0;
+
+    const up = this.just('ArrowUp') || this.just('KeyW') || (buttons[12] && !this.padPrev[12]) || (ay < -0.6 && !this.padPrev.ayUp);
+    const down = this.just('ArrowDown') || this.just('KeyS') || (buttons[13] && !this.padPrev[13]) || (ay > 0.6 && !this.padPrev.ayDown);
+    const left = this.just('ArrowLeft') || this.just('KeyA') || (buttons[14] && !this.padPrev[14]) || (ax < -0.6 && !this.padPrev.axLeft);
+    const right = this.just('ArrowRight') || this.just('KeyD') || (buttons[15] && !this.padPrev[15]) || (ax > 0.6 && !this.padPrev.axRight);
+    const confirm = this.just('Enter') || this.just('Space') || (buttons[0] && !this.padPrev[0]);
+    const back = this.just('Escape') || this.just('Backspace') || (buttons[1] && !this.padPrev[1]);
+
+    this.menu.up = !!up;
+    this.menu.down = !!down;
+    this.menu.left = !!left;
+    this.menu.right = !!right;
+    this.menu.confirm = !!confirm;
+    this.menu.back = !!back;
+    this.padPause = !!(buttons[9] && !this.padPrevPause);
+    this.padPrevPause = !!buttons[9];
+
+    this.padPrev = buttons;
+    this.padPrev[9] = buttons[9];
+    this.padPrev.ayUp = ay < -0.6;
+    this.padPrev.ayDown = ay > 0.6;
+    this.padPrev.axLeft = ax < -0.6;
+    this.padPrev.axRight = ax > 0.6;
+  }
+
+  consumeMatchButtons() {
+    const pad = this.primaryPad();
+    const buttons = pad ? pad.buttons.map((b) => !!b.pressed) : [];
+    const pass = this.just('KeyX') || this.just('KeyJ') || (buttons[0] && !this.matchPadPrev?.[0]);
+    const shootPressed = this.just('KeyC') || this.just('KeyK') || (buttons[1] && !this.matchPadPrev?.[1]);
+    const shootReleased = this.released.has('KeyC') || this.released.has('KeyK') || (!buttons[1] && this.matchPadPrev?.[1]);
+    const lob = this.just('KeyZ') || this.just('KeyL') || (buttons[2] && !this.matchPadPrev?.[2]);
+    const shootHeld = this.shootHeld();
+    this.matchPadPrev = buttons;
+    return { pass, shootPressed, shootReleased, lob, shootHeld };
+  }
+}

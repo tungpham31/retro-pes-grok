@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Pitch Eleven</title>
+    <link rel="icon" href="./favicon.svg" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="view"></canvas>
+      <div id="crt" class="crt" aria-hidden="true"></div>
+
+      <div id="ui">
+        <section id="screen-title" class="screen active">
+          <div class="title-wrap">
+            <div class="eyebrow">CLASSIC ARCADE FOOTBALL</div>
+            <h1 class="game-title">PITCH<br />ELEVEN</h1>
+            <p class="tagline">WIDE CAMERA · POWER GAUGE · 7-A-SIDE</p>
+            <div class="menu-panel">
+              <button class="menu-btn selected" data-action="start">START MATCH</button>
+              <button class="menu-btn" data-action="howto">HOW TO PLAY</button>
+              <button class="menu-btn" data-action="toggle-crt">CRT SCANLINES: ON</button>
+              <button class="menu-btn" data-action="toggle-mute">SOUND: ON</button>
+            </div>
+            <p class="press-start">PRESS ENTER OR CLICK START</p>
+          </div>
+        </section>
+
+        <section id="screen-howto" class="screen">
+          <div class="panel wide">
+            <h2>HOW TO PLAY</h2>
+            <div class="howto-grid">
+              <div><b>MOVE</b><span>ARROWS / WASD MOVE ON SCREEN</span></div>
+              <div><b>PASS / SWITCH</b><span>X or J · PAD A</span></div>
+              <div><b>SHOOT / TACKLE</b><span>C or K · PAD B · HOLD TO CHARGE</span></div>
+              <div><b>LOB / THROUGH</b><span>Z or L · PAD X</span></div>
+              <div><b>SPRINT</b><span>SHIFT · PAD RB</span></div>
+              <div><b>PAUSE</b><span>P or ESC · PAD START</span></div>
+              <div><b>MUTE</b><span>M</span></div>
+              <div><b>MENUS</b><span>ARROWS + ENTER · ESC BACK</span></div>
+            </div>
+            <p class="hint">On the ball: X passes, Z lofts or threads a through ball, hold C to fill the power gauge. Off the ball: X switches player, C tackles.</p>
+            <button class="menu-btn selected" data-action="back-title">BACK</button>
+          </div>
+        </section>
+
+        <section id="screen-teams" class="screen">
+          <div class="panel wide">
+            <div class="panel-head">
+              <h2>TEAM SELECT</h2>
+              <span>CHOOSE YOUR SIDE AND THE OPPONENT</span>
+            </div>
+            <div class="team-columns">
+              <div>
+                <h3>YOUR TEAM</h3>
+                <div id="home-list" class="team-list"></div>
+              </div>
+              <div class="versus">
+                <div class="vs-badge">VS</div>
+                <div id="matchup-preview" class="matchup-preview"></div>
+              </div>
+              <div>
+                <h3>OPPONENT</h3>
+                <div id="away-list" class="team-list"></div>
+              </div>
+            </div>
+            <div class="panel-actions">
+              <button class="menu-btn" data-action="back-title">BACK</button>
+              <button class="menu-btn selected" data-action="to-setup">MATCH SETUP</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="screen-setup" class="screen">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>MATCH SETUP</h2>
+              <span id="setup-fixture">BRA vs ITA</span>
+            </div>
+            <div class="setup-block">
+              <h3>AI DIFFICULTY</h3>
+              <div id="diff-row" class="choice-row">
+                <button class="choice" data-diff="easy">EASY</button>
+                <button class="choice selected" data-diff="normal">NORMAL</button>
+                <button class="choice" data-diff="hard">HARD</button>
+              </div>
+            </div>
+            <div class="setup-block">
+              <h3>MATCH LENGTH</h3>
+              <div id="len-row" class="choice-row">
+                <button class="choice" data-len="2">2 MIN</button>
+                <button class="choice selected" data-len="3">3 MIN</button>
+                <button class="choice" data-len="5">5 MIN</button>
+              </div>
+            </div>
+            <div class="legend">
+              <b>CONTROLS</b>
+              <span>ARROWS MOVE ON SCREEN · X PASS/SWITCH · C SHOOT/TACKLE · Z LOB · SHIFT SPRINT · P PAUSE</span>
+            </div>
+            <div class="panel-actions">
+              <button class="menu-btn" data-action="back-teams">BACK</button>
+              <button class="menu-btn selected" data-action="kickoff">KICK OFF</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="screen-pause" class="screen overlay">
+          <div class="panel">
+            <h2>PAUSED</h2>
+            <div class="legend">
+              <b>CONTROLS</b>
+              <span>ARROWS/WASD MOVE · X/J PASS OR SWITCH · C/K SHOOT OR TACKLE · Z/L LOB · SHIFT SPRINT · M MUTE</span>
+            </div>
+            <div class="menu-stack">
+              <button class="menu-btn selected" data-action="resume">RESUME</button>
+              <button class="menu-btn" data-action="toggle-mute">SOUND</button>
+              <button class="menu-btn" data-action="toggle-crt">CRT SCANLINES</button>
+              <button class="menu-btn" data-action="quit-teams">TEAM SELECT</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="screen-half" class="screen overlay">
+          <div class="panel wide">
+            <h2>HALF TIME</h2>
+            <div id="half-score" class="big-score">0 - 0</div>
+            <div id="half-stats" class="stats-table"></div>
+            <button class="menu-btn selected" data-action="second-half">SECOND HALF</button>
+          </div>
+        </section>
+
+        <section id="screen-full" class="screen overlay">
+          <div class="panel wide">
+            <div class="eyebrow">FULL TIME</div>
+            <h2 id="full-result">DRAW</h2>
+            <div id="full-score" class="big-score">0 - 0</div>
+            <div id="full-stats" class="stats-table"></div>
+            <div class="panel-actions">
+              <button class="menu-btn" data-action="quit-teams">TEAM SELECT</button>
+              <button class="menu-btn selected" data-action="rematch">REMATCH</button>
+            </div>
+          </div>
+        </section>
+
+        <div id="hud" class="hud hidden">
+          <div class="scoreboard">
+            <div class="sb-team">
+              <span id="hud-home-swatch" class="swatch"></span>
+              <span id="hud-home-code">BRA</span>
+            </div>
+            <div class="sb-score"><span id="hud-home-score">0</span><i>-</i><span id="hud-away-score">0</span></div>
+            <div class="sb-team away">
+              <span id="hud-away-code">ITA</span>
+              <span id="hud-away-swatch" class="swatch"></span>
+            </div>
+            <div class="sb-clock"><span id="hud-half">1ST</span> <b id="hud-clock">00'</b></div>
+          </div>
+
+          <button id="mute-btn" class="mute-btn" type="button">SOUND ON</button>
+
+          <div id="banner" class="banner hidden"></div>
+
+          <div class="player-card">
+            <div id="hud-player-name">SILVA</div>
+            <div class="meter-label">STAMINA</div>
+            <div class="meter"><i id="hud-stamina"></i></div>
+            <div class="meter-label">POWER</div>
+            <div class="meter power"><i id="hud-power"></i></div>
+          </div>
+
+          <canvas id="radar" width="220" height="148"></canvas>
+          <div id="hud-hint" class="hud-hint">X PASS · C SHOOT · Z LOB · SHIFT SPRINT</div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

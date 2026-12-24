@@ -1,3 +1,28 @@
-# New repo
+# Pitch Eleven
 
-This repo was created by a Cursor cloud agent.
+A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 7-a-side match in the browser.
+
+## Play
+
+```bash
+npm install
+npm run dev
+```
+
+Then open the local URL shown in the terminal.
+
+## Controls
+
+- Move: Arrow keys or WASD (screen directions)
+- Pass / switch player: X or J
+- Shoot / tackle: C or K (hold to charge the power gauge)
+- Lob / through ball: Z or L
+- Sprint: Shift
+- Pause: P or Esc
+- Mute: M
+
+A gamepad works too: left stick to move, A to pass or switch, B to shoot or tackle, X to lob, RB to sprint, Start to pause.
+
+## Match flow
+
+Title screen, team select, match setup, 3D match, half time, then full-time stats with rematch or team select.
