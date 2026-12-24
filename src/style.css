@@ -74,6 +74,25 @@ html, body {
 
 .crt.off { display: none; }
 
+.build-ver {
+  pointer-events: none;
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  z-index: 6;
+  color: rgba(244, 247, 239, 0.62);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+}
+
+.title-ver {
+  margin: 10px 0 0;
+  color: rgba(255, 224, 138, 0.72);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+}
+
 .title-wrap {
   text-align: center;
   text-shadow: 0 3px 0 #04101f, 0 0 18px rgba(0, 0, 0, 0.45);
@@ -346,8 +365,8 @@ html, body {
 
 #letterbox.on {
   background:
-    linear-gradient(#000, #000) top / 100% 8% no-repeat,
-    linear-gradient(#000, #000) bottom / 100% 18% no-repeat;
+    linear-gradient(#000, #000) top / 100% 4% no-repeat,
+    linear-gradient(#000, #000) bottom / 100% 12% no-repeat;
 }
 
 .hud.celebrate ~ .letterbox,
@@ -367,12 +386,10 @@ html, body {
   width: auto;
   transform: none;
   padding: 8px 18px 10px;
-  background:
-    linear-gradient(#f7f8f4, #d9ddd4);
-  color: #1a2218;
-  border: 0;
-  border-top: 3px solid #1c1c1c;
-  box-shadow: 0 8px 0 #161616;
+  background: rgba(8, 14, 12, 0.72);
+  color: #f4f7ef;
+  border: 1px solid rgba(230, 236, 242, 0.28);
+  box-shadow: none;
   letter-spacing: 0.05em;
   font-size: clamp(15px, 2vw, 22px);
   text-align: left;
@@ -382,10 +399,12 @@ html, body {
 
 .clock-block {
   position: absolute;
-  top: 16px;
-  left: 18px;
+  top: 18px;
+  left: 28px;
   color: #f4f7ef;
-  font-size: 20px;
+  font-size: 22px;
+  font-style: italic;
+  font-weight: 700;
   letter-spacing: 0.04em;
   text-shadow: 0 2px 0 rgba(0,0,0,0.55), 0 0 8px rgba(0,0,0,0.35);
 }
@@ -458,8 +477,8 @@ html, body {
 
 .nameplate {
   position: absolute;
-  bottom: 16px;
-  width: 228px;
+  bottom: 18px;
+  width: 268px;
   padding: 0;
   color: #f4f7ef;
 }
@@ -471,8 +490,8 @@ html, body {
   display: flex;
   align-items: stretch;
   min-height: 26px;
-  background: rgba(12, 16, 14, 0.78);
-  border: 1px solid rgba(220, 228, 236, 0.22);
+  background: rgba(10, 12, 12, 0.62);
+  border: 1px solid rgba(220, 228, 236, 0.18);
   color: #f4f7ef;
 }
 
@@ -529,7 +548,10 @@ html, body {
 }
 
 .power-bar {
-  height: 6px;
+  height: 8px;
+  margin-top: 3px;
+  background: rgba(8, 10, 12, 0.72);
+  border-color: rgba(244, 247, 251, 0.7);
 }
 
 .power-bar > i {
@@ -544,10 +566,10 @@ html, body {
 #radar {
   position: absolute;
   left: 50%;
-  bottom: 10px;
+  bottom: 12px;
   transform: translateX(-50%);
-  width: 248px;
-  height: 158px;
+  width: 292px;
+  height: 168px;
   background: transparent;
   border: 0;
 }

@@ -29,42 +29,60 @@ function hash(n) {
 
 function pitchTexture() {
   return canvasTexture((g, w, h) => {
-    const bands = 18;
-    const bw = w / bands;
-    for (let i = 0; i < bands; i++) {
-      g.fillStyle = i % 2 === 0 ? '#5f8a3c' : '#7eaa52';
-      g.fillRect(i * bw, 0, bw + 1, h);
+    const cols = 18;
+    const rows = 12;
+    const bw = w / cols;
+    const bh = h / rows;
+    for (let ix = 0; ix < cols; ix++) {
+      for (let iz = 0; iz < rows; iz++) {
+        g.fillStyle = (ix + iz) % 2 === 0 ? '#4a7032' : '#628848';
+        g.fillRect(ix * bw, iz * bh, bw + 1, bh + 1);
+      }
     }
-    g.fillStyle = 'rgba(48, 70, 32, 0.08)';
-    for (let iy = 0; iy < 12; iy++) {
-      if (iy % 2 === 0) g.fillRect(0, (iy * h) / 12, w, h / 12);
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    for (let ring = 11; ring >= 1; ring--) {
+      const radius = (ring / 11) * 12.6;
+      g.beginPath();
+      g.ellipse(cx, cy, (radius / 105) * w, (radius / 68) * h, 0, 0, Math.PI * 2);
+      g.fillStyle = ring % 2 === 0 ? 'rgba(42, 74, 28, 0.5)' : 'rgba(118, 154, 74, 0.34)';
+      g.fill();
     }
-    g.fillStyle = 'rgba(132, 118, 70, 0.18)';
-    g.fillRect(0, h * 0.28, w * 0.16, h * 0.44);
-    g.fillRect(w * 0.84, h * 0.28, w * 0.16, h * 0.44);
-    g.fillStyle = 'rgba(118, 104, 58, 0.1)';
-    g.fillRect(w * 0.02, h * 0.34, w * 0.1, h * 0.32);
-    g.fillRect(w * 0.88, h * 0.34, w * 0.1, h * 0.32);
+
+    g.fillStyle = 'rgba(92, 78, 42, 0.22)';
+    g.fillRect(0, h * 0.3, w * 0.17, h * 0.4);
+    g.fillRect(w * 0.83, h * 0.3, w * 0.17, h * 0.4);
+    g.fillStyle = 'rgba(86, 74, 40, 0.14)';
+    g.beginPath();
+    g.ellipse(w * 0.5, h * 0.5, w * 0.09, h * 0.12, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = 'rgba(78, 68, 36, 0.12)';
+    g.fillRect(w * 0.02, h * 0.36, w * 0.11, h * 0.28);
+    g.fillRect(w * 0.87, h * 0.36, w * 0.11, h * 0.28);
 
     const img = g.getImageData(0, 0, w, h);
     const data = img.data;
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const i = (y * w + x) * 4;
-        const n = hash(x * 0.37 + y * 1.13) * 22 - 11;
-        const blade = hash(x * 1.7 + y * 0.21) > 0.74 ? 10 : 0;
-        data[i] = Math.max(0, Math.min(255, data[i] + n * 0.45 + blade * 0.22));
-        data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + n + blade));
-        data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + n * 0.55 + blade * 0.18));
+        const n = hash(x * 0.41 + y * 1.17) * 34 - 17;
+        const blade = hash(x * 2.1 + y * 0.17) > 0.58 ? 18 : 0;
+        const grain = hash(x * 0.09 + y * 3.4) > 0.52 ? 11 : -6;
+        data[i] = Math.max(0, Math.min(255, data[i] + n * 0.42 + blade * 0.18 + grain * 0.3));
+        data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + n + blade + grain));
+        data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + n * 0.48 + blade * 0.16 + grain * 0.22));
       }
     }
     g.putImageData(img, 0, 0);
 
-    for (let i = 0; i < 4200; i++) {
+    for (let i = 0; i < 7800; i++) {
       const x = hash(i * 3.1) * w;
       const y = hash(i * 7.7) * h;
-      g.fillStyle = `rgba(16, 42, 14, ${0.05 + hash(i) * 0.08})`;
-      g.fillRect(x, y, 1 + hash(i * 2) * 2, 2 + hash(i * 5) * 4);
+      const dark = hash(i * 1.9) > 0.45;
+      g.fillStyle = dark
+        ? `rgba(18, 46, 14, ${0.08 + hash(i) * 0.12})`
+        : `rgba(168, 196, 92, ${0.05 + hash(i) * 0.08})`;
+      g.fillRect(x, y, 1 + hash(i * 2) * 1.6, 3 + hash(i * 5) * 6);
     }
 
     const x = (m) => ((m + 52.5) / 105) * w;
@@ -122,20 +140,47 @@ function trackTexture() {
 
 function crowdTexture() {
   return canvasTexture((g, w, h) => {
-    g.fillStyle = '#6f685c';
+    g.fillStyle = '#2c2824';
     g.fillRect(0, 0, w, h);
-    const colors = ['#efe6d4', '#c45448', '#3d6ea8', '#d8c7a4', '#2f5a3c', '#d4a017', '#6b3a3a', '#f4f1ea', '#1f3d6e', '#8b3a3a', '#2a4a78'];
-    for (let y = 1; y < h; y += 6) {
-      g.fillStyle = '#7d7568';
-      g.fillRect(0, y, w, 5);
-      g.fillStyle = '#5c564c';
-      g.fillRect(0, y + 5, w, 1);
-      for (let x = 0; x < w; x += 4) {
-        g.fillStyle = colors[Math.floor(hash(x * 0.7 + y * 1.9) * colors.length)];
-        g.fillRect(x, y + 1, 3, 4);
+    const shirts = ['#f2ead8', '#d24a3c', '#2f5fad', '#e8d2a4', '#2f6a3c', '#e0b020', '#8a3030', '#f7f4ec', '#1c3f78', '#b33a3a', '#3a5ea0', '#6e1c28'];
+    const skins = ['#f0c8a0', '#c68642', '#8d5524', '#e0ac69', '#6b4226'];
+    for (let y = 0; y < h; y += 8) {
+      g.fillStyle = '#2a2622';
+      g.fillRect(0, y, w, 8);
+      for (let x = 0; x < w; x += 6) {
+        const shirt = shirts[Math.floor(hash(x * 0.7 + y * 1.9) * shirts.length)];
+        const skin = skins[Math.floor(hash(x * 1.4 + y * 0.8) * skins.length)];
+        g.fillStyle = shirt;
+        g.fillRect(x + 1, y + 3, 4, 5);
+        g.fillStyle = skin;
+        g.fillRect(x + 2, y + 1, 2, 2);
       }
     }
-  }, 512, 256);
+  }, 768, 384);
+}
+
+function roofShadowTexture() {
+  return canvasTexture((g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(12, 24, 10, 0.52)';
+    g.lineWidth = 26;
+    for (let i = -3; i < 14; i++) {
+      g.beginPath();
+      g.moveTo(i * 108, 0);
+      g.lineTo(i * 108 + 250, h);
+      g.stroke();
+    }
+    g.lineWidth = 14;
+    g.strokeStyle = 'rgba(10, 22, 8, 0.4)';
+    for (let y = 28; y < h; y += 78) {
+      g.beginPath();
+      g.moveTo(0, y);
+      g.lineTo(w, y + 54);
+      g.stroke();
+    }
+    g.fillStyle = 'rgba(10, 20, 8, 0.22)';
+    g.fillRect(w * 0.38, 0, w * 0.34, h);
+  }, 1024, 664);
 }
 
 function ballTexture() {
@@ -321,6 +366,10 @@ function makeStand(x, z, w, d, rotY) {
   lip.position.set(0, 8.15, d * 0.42);
   stand.add(lip);
 
+  const crowdFace = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.98, 6.4), crowd);
+  crowdFace.position.set(0, 4.15, d * 0.5);
+  stand.add(crowdFace);
+
   stand.position.set(x, 0, z);
   stand.rotation.y = rotY;
   return stand;
@@ -403,6 +452,7 @@ export function buildStadium(scene) {
   );
   surround.rotation.x = -Math.PI / 2;
   surround.position.y = -0.06;
+  surround.name = 'surround';
   scene.add(surround);
 
   const track = new THREE.Mesh(
@@ -411,23 +461,40 @@ export function buildStadium(scene) {
   );
   track.rotation.x = -Math.PI / 2;
   track.position.y = -0.02;
+  track.name = 'track';
   scene.add(track);
 
   const apron = new THREE.Mesh(
     new THREE.PlaneGeometry(PITCH.length + 3.2, PITCH.width + 3.2),
-    new THREE.MeshLambertMaterial({ color: 0x3a7a34 }),
+    new THREE.MeshLambertMaterial({ color: 0x2f5c28 }),
   );
   apron.rotation.x = -Math.PI / 2;
   apron.position.y = -0.005;
+  apron.name = 'apron';
   scene.add(apron);
 
   const pitch = new THREE.Mesh(
     new THREE.PlaneGeometry(PITCH.length, PITCH.width),
-    new THREE.MeshLambertMaterial({ map: pitchTexture() }),
+    new THREE.MeshLambertMaterial({ map: pitchTexture(), color: 0xe7edd8 }),
   );
   pitch.rotation.x = -Math.PI / 2;
   pitch.position.y = 0.01;
+  pitch.name = 'pitch';
   scene.add(pitch);
+
+  const roofShadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(PITCH.length, PITCH.width),
+    new THREE.MeshBasicMaterial({
+      map: roofShadowTexture(),
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false,
+    }),
+  );
+  roofShadow.rotation.x = -Math.PI / 2;
+  roofShadow.position.y = 0.018;
+  roofShadow.name = 'roofShadow';
+  scene.add(roofShadow);
 
   const goals = [makeGoal(-1), makeGoal(1)];
   scene.add(goals[0], goals[1]);
@@ -473,14 +540,15 @@ export function buildStadium(scene) {
   ];
   scene.add(...stands);
 
-  scene.add(
+  const extras = [
     makeFloodlight(-PITCH.halfL - 10, -PITCH.halfW - 10),
     makeFloodlight(-PITCH.halfL - 10, PITCH.halfW + 10),
     makeFloodlight(PITCH.halfL + 10, -PITCH.halfW - 10),
     makeFloodlight(PITCH.halfL + 10, PITCH.halfW + 10),
     makeDugout(-12, -PITCH.halfW - 4.1),
     makeDugout(12, -PITCH.halfW - 4.1),
-  );
+  ];
+  scene.add(...extras);
 
   const ball = new THREE.Mesh(
     new THREE.SphereGeometry(0.13, 18, 14),
@@ -494,5 +562,5 @@ export function buildStadium(scene) {
   ballShadow.scale.set(1.15, 0.72, 1);
   scene.add(ball, ballShadow);
 
-  return { ball, ballShadow, flags, goals, stands, sun, sky, ads: adGroup };
+  return { ball, ballShadow, flags, goals, stands, sun, sky, ads: adGroup, surround, track, apron, pitch, roofShadow, extras };
 }

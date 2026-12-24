@@ -333,11 +333,25 @@ function drawRadar(hud) {
   const w = c.width;
   const h = c.height;
   g.clearRect(0, 0, w, h);
-  g.fillStyle = 'rgba(18, 42, 22, 0.28)';
+  g.fillStyle = 'rgba(10, 28, 16, 0.52)';
   g.fillRect(8, 8, w - 16, h - 16);
   g.strokeStyle = 'rgba(255,255,255,0.92)';
   g.lineWidth = 2;
   g.strokeRect(8, 8, w - 16, h - 16);
+  const mapX = (x) => 8 + ((x + 52.5) / 105) * (w - 16);
+  const mapZ = (z) => 8 + ((z + 34) / 68) * (h - 16);
+  const camX = hud.camX ?? hud.ball.x;
+  const camZ = hud.camZ ?? hud.ball.z;
+  const nearZ = Math.min(33, camZ + 16);
+  const farZ = Math.max(-33, camZ - 18);
+  g.strokeStyle = 'rgba(255,255,255,0.55)';
+  g.beginPath();
+  g.moveTo(mapX(camX - 16), mapZ(nearZ));
+  g.lineTo(mapX(camX - 9), mapZ(farZ));
+  g.lineTo(mapX(camX + 9), mapZ(farZ));
+  g.lineTo(mapX(camX + 16), mapZ(nearZ));
+  g.closePath();
+  g.stroke();
   g.beginPath();
   g.moveTo(w / 2, 8);
   g.lineTo(w / 2, h - 8);
@@ -350,8 +364,6 @@ function drawRadar(hud) {
   g.strokeRect(8, h * 0.38, 12, h * 0.24);
   g.strokeRect(w - 20, h * 0.38, 12, h * 0.24);
 
-  const mapX = (x) => 8 + ((x + 52.5) / 105) * (w - 16);
-  const mapZ = (z) => 8 + ((z + 34) / 68) * (h - 16);
   for (const p of hud.players) {
     g.fillStyle = p.team === 0 ? '#2f6fe0' : '#d23b3b';
     g.beginPath();

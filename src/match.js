@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { PITCH, buildStadium } from './stadium.js';
 import { createPlayerMesh, animatePlayer } from './players.js';
 
-const REF_KIT = { shirt: '#facc15', shorts: '#111827', socks: '#111827', trim: '#111827', pattern: 'solid' };
+const REF_KIT = { shirt: '#1c1c1c', shorts: '#111111', socks: '#111111', trim: '#2a2a2a', pattern: 'solid' };
 
 const DIFF = {
   easy: { speed: 0.84, react: 0.38, shoot: 15, mistake: 0.26, press: 0.55 },
@@ -94,10 +94,10 @@ export class MatchEngine {
     this.audio.startCrowd();
     this.audio.whistle(false);
     this.badges = [];
-    this.camera.fov = 19.8;
+    this.camera.fov = 22.6;
     this.camera.updateProjectionMatrix();
-    this.camPos.set(0, 9.8, 27.4);
-    this.look.set(0, 0.84, 1.9);
+    this.camPos.set(0, 12.1, 24.8);
+    this.look.set(0, 0.94, -0.6);
     this.camera.position.copy(this.camPos);
     this.camera.lookAt(this.look);
   }
@@ -277,7 +277,7 @@ export class MatchEngine {
 
   setupKickoff(team) {
     this.phase = 'kickoff';
-    this.phaseT = 0.7;
+    this.phaseT = 3.6;
     this.kickoffTeam = team;
     this.graceT = 1.15;
     this.ball.owner = null;
@@ -357,6 +357,9 @@ export class MatchEngine {
     this.ball.y = 0.13;
     if (player.team === 0) this.controlled = player.id;
     player.possessT = 0.55;
+    player.dribbleT = 0;
+    this.ball.x = player.x + Math.cos(player.facing) * 0.42;
+    this.ball.z = player.z + Math.sin(player.facing) * 0.42;
   }
 
   releaseBall(player, vx, vy, vz) {
@@ -415,13 +418,9 @@ export class MatchEngine {
         scorer.facing = Math.atan2(shot.z - scorer.z, shot.x - scorer.x);
         scorer.mesh.rotation.y = -scorer.facing;
         if (mate) {
-          mate.x = scorer.x
-            + Math.cos(scorer.facing - Math.PI / 2) * 0.4
-            - Math.cos(scorer.facing) * 0.16;
-          mate.z = scorer.z
-            + Math.sin(scorer.facing - Math.PI / 2) * 0.4
-            - Math.sin(scorer.facing) * 0.16;
-          mate.facing = scorer.facing + Math.PI * 0.96;
+          mate.x = scorer.x + Math.cos(scorer.facing + 1.2) * 2.4;
+          mate.z = scorer.z + Math.sin(scorer.facing + 1.2) * 2.4;
+          mate.facing = scorer.facing;
           mate.mesh.rotation.y = -mate.facing;
         }
       }
@@ -536,8 +535,9 @@ export class MatchEngine {
     }
 
     const p = this.userPlayer();
-    const sprint = input.sprint() && p.stamina > 0.08 && axis.mag > 0.2;
-    this.drivePlayer(p, axis.x, axis.z, sprint, dt, true);
+    const close = input.closeControl();
+    const sprint = !close && input.sprint() && p.stamina > 0.08 && axis.mag > 0.2;
+    this.drivePlayer(p, axis.x, axis.z, sprint, dt, true, close);
 
     if (homeHasBall && p === this.ball.owner) {
       if (buttons.shootPressed) {
@@ -593,9 +593,11 @@ export class MatchEngine {
     return best;
   }
 
-  drivePlayer(p, ax, az, sprint, dt, user) {
+  drivePlayer(p, ax, az, sprint, dt, user, close = false) {
     const mag = Math.hypot(ax, az);
-    const max = (sprint ? 8.8 : 6.3) * p.speedMul * (0.72 + 0.28 * p.stamina) * (user ? 1 : this.aiSpeed(p));
+    const tier = close ? 3.4 : sprint ? 8.8 : 6.3;
+    const max = tier * p.speedMul * (0.72 + 0.28 * p.stamina) * (user ? 1 : this.aiSpeed(p));
+    p.closeControl = !!close;
     if (p.recoverT > 0) {
       p.vx *= 0.86;
       p.vz *= 0.86;
@@ -849,15 +851,36 @@ export class MatchEngine {
     if (ball.owner) {
       const p = ball.owner;
       const pace = len(p.vx, p.vz);
-      const lead = pace > 7.2 ? 0.58 : 0.38;
-      const tx = p.x + Math.cos(p.facing) * lead;
-      const tz = p.z + Math.sin(p.facing) * lead;
-      ball.x += (tx - ball.x) * Math.min(1, 16 * dt);
-      ball.z += (tz - ball.z) * Math.min(1, 16 * dt);
-      ball.y = 0.13 + (pace > 1 ? Math.abs(Math.sin(this.time * 14)) * 0.03 : 0);
-      ball.vx = p.vx;
-      ball.vz = p.vz;
+      const fx = Math.cos(p.facing);
+      const fz = Math.sin(p.facing);
+      ball.x += ball.vx * dt;
+      ball.z += ball.vz * dt;
+      ball.vx *= Math.pow(0.46, dt);
+      ball.vz *= Math.pow(0.46, dt);
+      ball.y = 0.13;
       ball.vy = 0;
+
+      const dx = ball.x - p.x;
+      const dz = ball.z - p.z;
+      const dist = len(dx, dz);
+      const ahead = dx * fx + dz * fz;
+      const close = !!p.closeControl;
+      const lose = close ? 1.35 : pace > 7.1 ? 3.15 : pace > 4.2 ? 2.35 : 1.55;
+      if (dist > lose || ahead < -0.55) {
+        ball.owner = null;
+        ball.cooldown = 0.06;
+        return;
+      }
+
+      p.dribbleT = (p.dribbleT || 0) - dt;
+      const reach = close ? 0.7 : pace > 7.1 ? 1.15 : 0.92;
+      if (p.dribbleT <= 0 && dist < reach) {
+        const push = close ? 0.28 : pace > 7.1 ? 1.35 : pace > 4.2 ? 0.62 : 0.34;
+        const touch = Math.max(pace + (close ? 0.35 : 0.85), 2.2) + push;
+        ball.vx = fx * touch + p.vx * 0.22;
+        ball.vz = fz * touch + p.vz * 0.22;
+        p.dribbleT = close ? 0.28 : pace > 7.1 ? 0.36 : pace > 4.2 ? 0.32 : 0.4;
+      }
       this.tryTackleSteal();
       return;
     }
@@ -1218,8 +1241,7 @@ export class MatchEngine {
         hasBall: this.ball.owner === p,
         charge: this.charging && this.ball.owner === p ? this.charge : 0,
         celebrate: celebrating && p.team === this.scoreFlashTeam && p.role !== 'gk',
-        huddle: celebrating && this.phaseT <= 1.7 && (p === this.celebrationScorer() || p === this.celebrationMate(this.celebrationScorer())),
-        huddleArm: p === this.celebrationScorer() ? 'right' : 'wrap',
+        huddle: false,
         concede: celebrating && p.team !== this.scoreFlashTeam && p.role === 'gk',
         turn: yawDelta,
       }, dt);
@@ -1300,28 +1322,43 @@ export class MatchEngine {
     const shot = closeCeleb ? this.celebrationShot(scorer) : null;
     const celebX = shot ? shot.x : 0;
     const celebZ = shot ? shot.z : 0;
+    const kick = this.phase === 'kickoff';
     const tx = closeCeleb ? celebX : focusX * 0.98 + leadX;
-    const ty = closeCeleb ? 1.54 : sliding ? 8.2 : nearBox ? 9.4 : 9.8;
-    const tz = closeCeleb ? celebZ : focusZ + (nearBox ? 25.4 : sliding ? 24.6 : 27.4);
+    const ty = closeCeleb ? 1.46 : kick ? 12.1 : sliding ? 15.1 : nearBox ? 15.4 : 15.6;
+    const rail = kick ? 24.8 : nearBox ? 37.4 : sliding ? 36.2 : 40.0;
+    const rawZ = closeCeleb ? celebZ : focusZ * 0.05 + rail;
+    const tz = closeCeleb ? rawZ : clamp(rawZ, kick ? 23.2 : 34.6, 46.5);
     const k = 1 - Math.pow(0.001, dt);
-    this.camera.fov = closeCeleb ? 26 : sliding ? 19.2 : looseWide ? 20.4 : nearBox ? 19.6 : 19.8;
+    this.camera.fov = closeCeleb ? 28.2 : kick ? 22.6 : sliding ? 27.0 : looseWide ? 28.6 : nearBox ? 27.2 : 27.4;
     if (this.scene.fog) {
       this.scene.fog.color.set(0xc5d4e4);
-      this.scene.fog.near = closeCeleb ? 18 : 120;
-      this.scene.fog.far = closeCeleb ? 70 : 260;
+      this.scene.fog.near = closeCeleb ? 40 : 120;
+      this.scene.fog.far = closeCeleb ? 90 : 260;
     }
     this.scene.background.set(0x8eb7d8);
-    if (this.world.sky) this.world.sky.visible = true;
+    if (this.world.sky) this.world.sky.visible = !closeCeleb && !kick;
     if (this.world.stands) {
-      for (const stand of this.world.stands) stand.visible = true;
+      for (const stand of this.world.stands) stand.visible = !closeCeleb;
     }
-    if (this.world.ads) this.world.ads.visible = true;
+    if (this.world.ads) this.world.ads.visible = !closeCeleb;
+    if (closeCeleb) this.scene.background.set(0x4f7a34);
     this.setCelebrationWorld(closeCeleb, scorer, closeCeleb ? this.celebrationMate(scorer) : null);
+    if (kick) {
+      if (this.world.stands) {
+        for (const stand of this.world.stands) stand.visible = false;
+      }
+      if (this.world.ads) this.world.ads.visible = false;
+      if (this.world.extras) {
+        for (const extra of this.world.extras) extra.visible = false;
+      }
+      this.scene.background.set(0x4f7a34);
+    } else if (this.world.extras && !closeCeleb) {
+      for (const extra of this.world.extras) extra.visible = true;
+    }
     this.camera.updateProjectionMatrix();
-    const mate = closeCeleb ? this.celebrationMate(scorer) : null;
-    const lookX = closeCeleb ? (mate ? (scorer.x + mate.x) * 0.5 : scorer.x) : focusX + leadX * 0.18;
-    const lookY = closeCeleb ? 1.42 : nearBox ? 0.86 : 0.84;
-    const lookZ = closeCeleb ? (mate ? (scorer.z + mate.z) * 0.5 : scorer.z) : focusZ + (nearBox ? 1.6 : 1.9);
+    const lookX = closeCeleb ? scorer.x : focusX + leadX * 0.18;
+    const lookY = closeCeleb ? 1.42 : nearBox ? 1.12 : 1.08;
+    const lookZ = closeCeleb ? scorer.z : kick ? focusZ - 0.6 : Math.min(focusZ * 0.22 - 12.5, focusZ - 8.5);
     if (closeCeleb) {
       this.camPos.set(tx, ty, tz);
       this.look.set(lookX, lookY, lookZ);
@@ -1367,6 +1404,11 @@ export class MatchEngine {
   }
 
   setCelebrationWorld(close, scorer, mate) {
+    if (this.world.stands) {
+      for (const stand of this.world.stands) stand.visible = !close;
+    }
+    if (this.world.ads) this.world.ads.visible = !close;
+    if (this.world.sky) this.world.sky.visible = !close;
     if (this.world.goals) {
       for (const goal of this.world.goals) goal.visible = !close;
     }
@@ -1375,22 +1417,28 @@ export class MatchEngine {
     }
     if (this.world.ball) this.world.ball.visible = !close;
     if (this.world.ballShadow) this.world.ballShadow.visible = !close;
+    if (this.world.surround) this.world.surround.visible = !close;
+    if (this.world.track) this.world.track.visible = !close;
+    if (this.world.apron) this.world.apron.visible = !close;
+    if (this.world.roofShadow) this.world.roofShadow.visible = !close;
+    if (this.world.extras) {
+      for (const extra of this.world.extras) extra.visible = !close;
+    }
     if (this.badges) {
       for (const badge of this.badges) badge.visible = !close;
     }
     for (const p of this.players) {
-      p.mesh.visible = !close || p === scorer || p === mate;
+      p.mesh.visible = !close || p === scorer;
     }
     if (this.ref) this.ref.mesh.visible = !close;
   }
 
   celebrationShot(scorer) {
     const side = scorer.z > PITCH.halfW - 7 ? -1 : 1;
-    const inward = scorer.x >= 0 ? -1 : 1;
-    let x = clamp(scorer.x + inward * 0.22, -PITCH.halfL + 1.6, PITCH.halfL - 1.6);
-    let z = clamp(scorer.z + side * 2.28, -PITCH.halfW + 0.8, PITCH.halfW - 0.8);
-    if (Math.abs(z - scorer.z) < 1.85) {
-      z = clamp(scorer.z - side * 2.28, -PITCH.halfW + 0.8, PITCH.halfW - 0.8);
+    let x = clamp(scorer.x + 1.85, -PITCH.halfL + 1.6, PITCH.halfL - 1.6);
+    let z = clamp(scorer.z + side * 1.15, -PITCH.halfW + 0.8, PITCH.halfW - 0.8);
+    if (Math.abs(z - scorer.z) < 1.35) {
+      z = clamp(scorer.z - side * 1.72, -PITCH.halfW + 0.8, PITCH.halfW - 0.8);
     }
     return { x, z };
   }
@@ -1443,6 +1491,8 @@ export class MatchEngine {
       opponentPos: this.positionTag(opp),
       opponentStamina: opp ? opp.stamina : 1,
       ball: this.ball,
+      camX: this.look.x,
+      camZ: this.look.z,
       players: this.players,
       stats: this.stats,
       poss: [Math.round((this.stats[0].poss / possTotal) * 100), Math.round((this.stats[1].poss / possTotal) * 100)],

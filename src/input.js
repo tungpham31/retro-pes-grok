@@ -83,7 +83,12 @@ export class Input {
 
   sprint() {
     const pad = this.primaryPad();
-    return this.down('ShiftLeft') || this.down('ShiftRight') || !!(pad && (pad.buttons[5]?.pressed || pad.buttons[7]?.pressed));
+    return this.down('ShiftLeft') || this.down('ShiftRight') || !!(pad && pad.buttons[5]?.pressed);
+  }
+
+  closeControl() {
+    const pad = this.primaryPad();
+    return this.down('KeyV') || this.down('ControlLeft') || !!(pad && (pad.buttons[7]?.pressed || (pad.buttons[7]?.value || 0) > 0.4));
   }
 
   passHeld() {
