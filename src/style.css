@@ -372,6 +372,8 @@ html, body {
   letter-spacing: 0.06em;
   font-size: clamp(16px, 2.2vw, 24px);
   text-align: left;
+  white-space: pre-line;
+  line-height: 1.28;
 }
 
 .clock-block {

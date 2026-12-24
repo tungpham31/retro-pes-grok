@@ -405,7 +405,7 @@ export class MatchEngine {
       if (scorer) {
         const tag = this.positionTag(scorer);
         this.banner = close
-          ? `${tag}   ${scorer.name}      Goals today  ${this.score[this.scoreFlashTeam]}`
+          ? `${tag}  ${scorer.name}\nGoals today  ${this.score[this.scoreFlashTeam]}`
           : 'GOAL';
         this.bannerT = Math.max(this.bannerT, 0.2);
       }
@@ -417,7 +417,7 @@ export class MatchEngine {
         if (mate) {
           mate.x = scorer.x + 0.46;
           mate.z = scorer.z - 0.26;
-          mate.facing = Math.atan2(scorer.z - mate.z, scorer.x - mate.x);
+          mate.facing = scorer.facing + Math.PI;
           mate.mesh.rotation.y = -mate.facing;
         }
       }
@@ -1296,10 +1296,10 @@ export class MatchEngine {
     const celebX = shot ? shot.x : 0;
     const celebZ = shot ? shot.z : 0;
     const tx = closeCeleb ? celebX : focusX * 0.98 + leadX;
-    const ty = closeCeleb ? 1.92 : sliding ? 9.5 : nearBox ? 9.8 : 10.4;
-    const tz = closeCeleb ? celebZ : focusZ + (nearBox ? 28.2 : sliding ? 28.8 : 30.6);
+    const ty = closeCeleb ? 1.92 : sliding ? 8.8 : nearBox ? 9.8 : 10.4;
+    const tz = closeCeleb ? celebZ : focusZ + (nearBox ? 28.2 : sliding ? 26.4 : 30.6);
     const k = 1 - Math.pow(0.001, dt);
-    this.camera.fov = closeCeleb ? 30 : sliding ? 19.4 : looseWide ? 21.8 : nearBox ? 20.0 : 21.4;
+    this.camera.fov = closeCeleb ? 30 : sliding ? 17.6 : looseWide ? 21.8 : nearBox ? 20.0 : 21.4;
     if (this.scene.fog) {
       if (closeCeleb) {
         this.scene.fog.color.set(0x6d9a4c);
