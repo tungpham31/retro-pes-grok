@@ -53,9 +53,37 @@ function ensureCylindricalUVs(geometry) {
   geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
 }
 
+function shrinkEyeSpheres(geometry) {
+  const pos = geometry.attributes.position;
+  if (!pos) return;
+  const centers = [
+    { x: -0.1077, y: 4.4673, z: 0.1821 },
+    { x: 0.1077, y: 4.4673, z: 0.1821 },
+  ];
+  const scale = 0.8;
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i);
+    if (y < 4) continue;
+    const x = pos.getX(i);
+    const center = x < 0 ? centers[0] : centers[1];
+    pos.setXYZ(
+      i,
+      center.x + (x - center.x) * scale,
+      center.y + (y - center.y) * scale,
+      center.z + (pos.getZ(i) - center.z) * 0.78,
+    );
+  }
+  pos.needsUpdate = true;
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+}
+
 function prepareAthlete(gltf) {
   gltf.scene.traverse((obj) => {
-    if (obj.isMesh && obj.geometry) ensureCylindricalUVs(obj.geometry);
+    if (!obj.isMesh || !obj.geometry) return;
+    const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+    if (mat?.name === 'Eyes') shrinkEyeSpheres(obj.geometry);
+    ensureCylindricalUVs(obj.geometry);
   });
   const box = new THREE.Box3().setFromObject(gltf.scene);
   athleteHeight = Math.max(0.1, box.max.y - box.min.y);
@@ -170,7 +198,7 @@ function applyKit(model, kit, index, number) {
         return new THREE.MeshStandardMaterial({ color: hair, roughness: 0.78, metalness: 0.0 });
       }
       if (name === 'Eyes') {
-        return new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: 0.35, metalness: 0.05 });
+        return new THREE.MeshLambertMaterial({ color: 0x241c16 });
       }
       return mat.clone();
     });
@@ -307,11 +335,14 @@ export function createPlayerMesh(kit, index, opts = {}) {
     current: 'Man_Idle',
     head: findBone(model, 'Head') || model,
     bones: {
-      upperArmL: findBone(model, 'UpperArm.L'),
-      lowerArmL: findBone(model, 'LowerArm.L'),
-      upperLegR: findBone(model, 'UpperLeg.R'),
-      lowerLegR: findBone(model, 'LowerLeg.R'),
+      upperArmL: findBone(model, 'UpperArmL'),
+      lowerArmL: findBone(model, 'LowerArmL'),
+      upperArmR: findBone(model, 'UpperArmR'),
+      lowerArmR: findBone(model, 'LowerArmR'),
+      upperLegR: findBone(model, 'UpperLegR'),
+      lowerLegR: findBone(model, 'LowerLegR'),
       torso: findBone(model, 'Torso'),
+      head: findBone(model, 'Head'),
     },
     arrow: indicator,
     ring: cursor,
@@ -329,6 +360,28 @@ export function createPlayerMesh(kit, index, opts = {}) {
     celebrateT: 0,
   };
   return root;
+}
+
+function applyHuddlePose(u, arm) {
+  if (arm === 'wrap') {
+    if (u.bones.upperArmL) {
+      u.bones.upperArmL.rotation.z -= 2.15;
+      u.bones.upperArmL.rotation.x -= 1.12;
+      u.bones.upperArmL.rotation.y -= 1.08;
+    }
+    if (u.bones.lowerArmL) {
+      u.bones.lowerArmL.rotation.z += 2.15;
+      u.bones.lowerArmL.rotation.y -= 0.35;
+    }
+    if (u.bones.torso) u.bones.torso.rotation.y += 0.28;
+    if (u.bones.head) u.bones.head.rotation.y += 0.42;
+  } else {
+    if (u.bones.upperArmR) {
+      u.bones.upperArmR.rotation.z += 0.28;
+      u.bones.upperArmR.rotation.x -= 0.12;
+    }
+    if (u.bones.head) u.bones.head.rotation.x -= 0.06;
+  }
 }
 
 function fadeTo(u, name, duration = 0.16) {
@@ -363,10 +416,8 @@ export function animatePlayer(mesh, pose, dt) {
     if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.45 * kick);
   }
 
-  if (pose.celebrate && pose.huddle && pose.huddleArm === 'wrap' && u.bones.upperArmL) {
-    u.bones.upperArmL.rotateZ(-1.15);
-    u.bones.upperArmL.rotateY(-0.55);
-    if (u.bones.lowerArmL) u.bones.lowerArmL.rotateZ(0.85);
+  if (pose.celebrate && pose.huddle) {
+    applyHuddlePose(u, pose.huddleArm);
   }
 
   if (pose.slide && pose.tackleT > 0) {

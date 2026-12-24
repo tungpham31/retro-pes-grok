@@ -94,10 +94,10 @@ export class MatchEngine {
     this.audio.startCrowd();
     this.audio.whistle(false);
     this.badges = [];
-    this.camera.fov = 31;
+    this.camera.fov = 19.8;
     this.camera.updateProjectionMatrix();
-    this.camPos.set(0, 12.4, 36.8);
-    this.look.set(0, 0.64, 3.6);
+    this.camPos.set(0, 9.8, 27.4);
+    this.look.set(0, 0.84, 1.9);
     this.camera.position.copy(this.camPos);
     this.camera.lookAt(this.look);
   }
@@ -416,12 +416,12 @@ export class MatchEngine {
         scorer.mesh.rotation.y = -scorer.facing;
         if (mate) {
           mate.x = scorer.x
-            + Math.cos(scorer.facing - Math.PI / 2) * 0.22
-            - Math.cos(scorer.facing) * 0.18;
+            + Math.cos(scorer.facing - Math.PI / 2) * 0.4
+            - Math.cos(scorer.facing) * 0.16;
           mate.z = scorer.z
-            + Math.sin(scorer.facing - Math.PI / 2) * 0.22
-            - Math.sin(scorer.facing) * 0.18;
-          mate.facing = scorer.facing + Math.PI * 1.08;
+            + Math.sin(scorer.facing - Math.PI / 2) * 0.4
+            - Math.sin(scorer.facing) * 0.16;
+          mate.facing = scorer.facing + Math.PI * 0.96;
           mate.mesh.rotation.y = -mate.facing;
         }
       }
@@ -1301,10 +1301,10 @@ export class MatchEngine {
     const celebX = shot ? shot.x : 0;
     const celebZ = shot ? shot.z : 0;
     const tx = closeCeleb ? celebX : focusX * 0.98 + leadX;
-    const ty = closeCeleb ? 1.72 : sliding ? 9.4 : nearBox ? 11.2 : 12.4;
-    const tz = closeCeleb ? celebZ : focusZ + (nearBox ? 32.4 : sliding ? 30.2 : 36.8);
+    const ty = closeCeleb ? 1.54 : sliding ? 8.2 : nearBox ? 9.4 : 9.8;
+    const tz = closeCeleb ? celebZ : focusZ + (nearBox ? 25.4 : sliding ? 24.6 : 27.4);
     const k = 1 - Math.pow(0.001, dt);
-    this.camera.fov = closeCeleb ? 28 : sliding ? 24 : looseWide ? 30 : nearBox ? 28.5 : 31;
+    this.camera.fov = closeCeleb ? 26 : sliding ? 19.2 : looseWide ? 20.4 : nearBox ? 19.6 : 19.8;
     if (this.scene.fog) {
       this.scene.fog.color.set(0xc5d4e4);
       this.scene.fog.near = closeCeleb ? 18 : 120;
@@ -1320,8 +1320,8 @@ export class MatchEngine {
     this.camera.updateProjectionMatrix();
     const mate = closeCeleb ? this.celebrationMate(scorer) : null;
     const lookX = closeCeleb ? (mate ? (scorer.x + mate.x) * 0.5 : scorer.x) : focusX + leadX * 0.18;
-    const lookY = closeCeleb ? 1.48 : nearBox ? 0.78 : 0.72;
-    const lookZ = closeCeleb ? (mate ? (scorer.z + mate.z) * 0.5 : scorer.z) : focusZ + (nearBox ? 2.2 : 3.6);
+    const lookY = closeCeleb ? 1.42 : nearBox ? 0.86 : 0.84;
+    const lookZ = closeCeleb ? (mate ? (scorer.z + mate.z) * 0.5 : scorer.z) : focusZ + (nearBox ? 1.6 : 1.9);
     if (closeCeleb) {
       this.camPos.set(tx, ty, tz);
       this.look.set(lookX, lookY, lookZ);
@@ -1387,10 +1387,10 @@ export class MatchEngine {
   celebrationShot(scorer) {
     const side = scorer.z > PITCH.halfW - 7 ? -1 : 1;
     const inward = scorer.x >= 0 ? -1 : 1;
-    let x = clamp(scorer.x + inward * 0.4, -PITCH.halfL + 1.6, PITCH.halfL - 1.6);
-    let z = clamp(scorer.z + side * 1.95, -PITCH.halfW + 0.8, PITCH.halfW - 0.8);
-    if (Math.abs(z - scorer.z) < 1.5) {
-      z = clamp(scorer.z - side * 1.95, -PITCH.halfW + 0.8, PITCH.halfW - 0.8);
+    let x = clamp(scorer.x + inward * 0.22, -PITCH.halfL + 1.6, PITCH.halfL - 1.6);
+    let z = clamp(scorer.z + side * 2.28, -PITCH.halfW + 0.8, PITCH.halfW - 0.8);
+    if (Math.abs(z - scorer.z) < 1.85) {
+      z = clamp(scorer.z - side * 2.28, -PITCH.halfW + 0.8, PITCH.halfW - 0.8);
     }
     return { x, z };
   }
