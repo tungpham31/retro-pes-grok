@@ -348,7 +348,9 @@ html, body {
 #letterbox.on { opacity: 1; }
 
 .hud.celebrate #radar,
-.hud.celebrate .nameplate { opacity: 0; }
+.hud.celebrate .nameplate,
+.hud.celebrate .clock-block,
+.hud.celebrate .scoreboard { opacity: 0; }
 
 .hud.celebrate .banner {
   top: auto;

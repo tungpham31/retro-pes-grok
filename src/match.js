@@ -415,9 +415,9 @@ export class MatchEngine {
         scorer.facing = Math.atan2(shot.z - scorer.z, shot.x - scorer.x);
         scorer.mesh.rotation.y = -scorer.facing;
         if (mate) {
-          mate.x = scorer.x + 0.78;
-          mate.z = scorer.z - 0.18;
-          mate.facing = Math.atan2(shot.z - mate.z, shot.x - mate.x);
+          mate.x = scorer.x + 0.46;
+          mate.z = scorer.z - 0.26;
+          mate.facing = Math.atan2(scorer.z - mate.z, scorer.x - mate.x);
           mate.mesh.rotation.y = -mate.facing;
         }
       }
@@ -1214,6 +1214,8 @@ export class MatchEngine {
         hasBall: this.ball.owner === p,
         charge: this.charging && this.ball.owner === p ? this.charge : 0,
         celebrate: celebrating && p.team === this.scoreFlashTeam && p.role !== 'gk',
+        huddle: celebrating && this.phaseT <= 1.7 && (p === this.celebrationScorer() || p === this.celebrationMate(this.celebrationScorer())),
+        huddleArm: p === this.celebrationScorer() ? 'right' : 'left',
         concede: celebrating && p.team !== this.scoreFlashTeam && p.role === 'gk',
         turn: yawDelta,
       }, dt);
@@ -1287,17 +1289,17 @@ export class MatchEngine {
     const celebX = shot ? shot.x : 0;
     const celebZ = shot ? shot.z : 0;
     const tx = closeCeleb ? celebX : focusX * 0.98 + leadX;
-    const ty = closeCeleb ? 1.52 : nearBox ? 9.8 : looseWide ? 11.4 : 10.4;
-    const tz = closeCeleb ? celebZ : focusZ + (nearBox ? 28.2 : looseWide ? 32.6 : 30.6);
+    const ty = closeCeleb ? 1.86 : nearBox ? 9.8 : 10.4;
+    const tz = closeCeleb ? celebZ : focusZ + (nearBox ? 28.2 : 30.6);
     const k = 1 - Math.pow(0.001, dt);
-    this.camera.fov = closeCeleb ? 31 : looseWide ? 23.2 : nearBox ? 20.0 : 21.4;
+    this.camera.fov = closeCeleb ? 30 : looseWide ? 21.8 : nearBox ? 20.0 : 21.4;
     this.camera.updateProjectionMatrix();
     this.camPos.x += (tx - this.camPos.x) * Math.min(1, (closeCeleb ? 7.2 : 5.2) * dt + k * 0.12);
     this.camPos.y += (ty - this.camPos.y) * Math.min(1, (closeCeleb ? 7.4 : 3.2) * dt);
     this.camPos.z += (tz - this.camPos.z) * Math.min(1, (closeCeleb ? 7.2 : 5.4) * dt);
     const mate = closeCeleb ? this.celebrationMate(scorer) : null;
     const lookX = closeCeleb ? (mate ? (scorer.x + mate.x) * 0.5 : scorer.x) : focusX + leadX * 0.18;
-    const lookY = closeCeleb ? 1.58 : nearBox ? 0.68 : 0.64;
+    const lookY = closeCeleb ? 1.74 : nearBox ? 0.68 : 0.64;
     const lookZ = closeCeleb ? (mate ? (scorer.z + mate.z) * 0.5 : scorer.z) : focusZ + (nearBox ? 2.2 : 3.6);
     this.look.x += (lookX - this.look.x) * Math.min(1, 6.4 * dt);
     this.look.y += (lookY - this.look.y) * Math.min(1, 3.4 * dt);
@@ -1338,9 +1340,9 @@ export class MatchEngine {
   celebrationShot(scorer) {
     const side = scorer.z > PITCH.halfW - 7 ? -1 : 1;
     let x = clamp(scorer.x, -PITCH.halfL + 1.6, PITCH.halfL - 1.6);
-    let z = clamp(scorer.z + side * 4.9, -PITCH.halfW + 0.8, PITCH.halfW - 0.8);
-    if (Math.abs(z - scorer.z) < 3.1) {
-      z = clamp(scorer.z - side * 4.9, -PITCH.halfW + 0.8, PITCH.halfW - 0.8);
+    let z = clamp(scorer.z + side * 3.32, -PITCH.halfW + 0.8, PITCH.halfW - 0.8);
+    if (Math.abs(z - scorer.z) < 2.4) {
+      z = clamp(scorer.z - side * 3.32, -PITCH.halfW + 0.8, PITCH.halfW - 0.8);
     }
     return { x, z };
   }

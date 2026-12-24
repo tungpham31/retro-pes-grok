@@ -427,14 +427,14 @@ export function animatePlayer(mesh, pose, dt) {
 
   if (pose.tackleT > 0) {
     const slide = pose.slide ? 1 : 0.62;
-    mesh.rotation.z = pose.slide ? -1.42 : -0.92 * slide;
-    mesh.rotation.x = pose.slide ? 0.08 : 0.1 * slide;
-    mesh.position.y = pose.slide ? 0.01 : 0.03;
-    u.hips.position.y = pose.slide ? 0.18 : 0.58;
-    u.rightLeg.rotation.z = pose.slide ? -1.72 : -1.35;
-    u.rightLeg.rotation.x = pose.slide ? -0.08 : 0;
-    u.leftLeg.rotation.z = pose.slide ? 0.78 : 0.38;
-    u.leftShin.rotation.z = pose.slide ? 0.92 : 0.34;
+    mesh.rotation.z = pose.slide ? -1.52 : -0.92 * slide;
+    mesh.rotation.x = pose.slide ? 0.12 : 0.1 * slide;
+    mesh.position.y = pose.slide ? 0.0 : 0.03;
+    u.hips.position.y = pose.slide ? 0.12 : 0.58;
+    u.rightLeg.rotation.z = pose.slide ? -1.88 : -1.35;
+    u.rightLeg.rotation.x = pose.slide ? -0.12 : 0;
+    u.leftLeg.rotation.z = pose.slide ? 0.92 : 0.38;
+    u.leftShin.rotation.z = pose.slide ? 1.05 : 0.34;
     u.rightShin.rotation.z = 0.04;
     u.leftArm.rotation.z = pose.slide ? -0.72 : -1.28;
     u.rightArm.rotation.z = pose.slide ? 0.38 : 0.72;
@@ -483,20 +483,37 @@ export function animatePlayer(mesh, pose, dt) {
 
   if (pose.celebrate) {
     u.celebrateT += dt;
-    const hop = Math.abs(Math.sin(u.celebrateT * 7.2)) * 0.16;
-    mesh.position.y = hop;
-    u.leftArm.rotation.x = -2.95;
-    u.rightArm.rotation.x = 2.95;
-    u.leftArm.rotation.z = -0.18;
-    u.rightArm.rotation.z = 0.18;
-    u.leftFore.rotation.z = -0.12;
-    u.rightFore.rotation.z = 0.12;
-    u.torso.rotation.x = -0.12;
-    u.head.rotation.z = -0.1;
-    u.leftLeg.rotation.z = Math.sin(u.celebrateT * 10) * 0.55;
-    u.rightLeg.rotation.z = -Math.sin(u.celebrateT * 10) * 0.55;
-    u.leftShin.rotation.z = Math.max(0, Math.sin(u.celebrateT * 10)) * 0.46;
-    u.rightShin.rotation.z = Math.max(0, -Math.sin(u.celebrateT * 10)) * 0.46;
+    if (pose.huddle) {
+      mesh.position.y = 0;
+      const hugRight = pose.huddleArm !== 'left';
+      u.leftArm.rotation.x = hugRight ? -0.2 : -1.72;
+      u.rightArm.rotation.x = hugRight ? -1.72 : -0.2;
+      u.leftArm.rotation.z = hugRight ? -0.18 : -1.28;
+      u.rightArm.rotation.z = hugRight ? 1.28 : 0.18;
+      u.leftFore.rotation.z = hugRight ? -0.1 : -0.85;
+      u.rightFore.rotation.z = hugRight ? 0.85 : 0.1;
+      u.torso.rotation.x = 0.02;
+      u.head.rotation.z = hugRight ? 0.08 : -0.08;
+      u.leftLeg.rotation.z = 0.03;
+      u.rightLeg.rotation.z = -0.03;
+      u.leftShin.rotation.z = 0.02;
+      u.rightShin.rotation.z = 0.02;
+    } else {
+      const hop = Math.abs(Math.sin(u.celebrateT * 7.2)) * 0.16;
+      mesh.position.y = hop;
+      u.leftArm.rotation.x = -2.95;
+      u.rightArm.rotation.x = 2.95;
+      u.leftArm.rotation.z = -0.18;
+      u.rightArm.rotation.z = 0.18;
+      u.leftFore.rotation.z = -0.12;
+      u.rightFore.rotation.z = 0.12;
+      u.torso.rotation.x = -0.12;
+      u.head.rotation.z = -0.1;
+      u.leftLeg.rotation.z = Math.sin(u.celebrateT * 10) * 0.55;
+      u.rightLeg.rotation.z = -Math.sin(u.celebrateT * 10) * 0.55;
+      u.leftShin.rotation.z = Math.max(0, Math.sin(u.celebrateT * 10)) * 0.46;
+      u.rightShin.rotation.z = Math.max(0, -Math.sin(u.celebrateT * 10)) * 0.46;
+    }
   } else {
     u.celebrateT = 0;
   }
