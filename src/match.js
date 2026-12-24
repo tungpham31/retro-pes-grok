@@ -1284,15 +1284,27 @@ export class MatchEngine {
     const focusZ = trailer ? trailer.z * (1 - ballBias) + this.ball.z * ballBias : this.ball.z;
     const leadX = clamp(this.ball.vx * 0.05, -1.1, 1.1);
     const looseWide = !owner && sep > 4;
+    const sliding = this.players.some((p) => p.slide && p.tackleT > 0);
     const closeCeleb = celebrating && scorer && this.phaseT <= 1.7;
     const shot = closeCeleb ? this.celebrationShot(scorer) : null;
     const celebX = shot ? shot.x : 0;
     const celebZ = shot ? shot.z : 0;
     const tx = closeCeleb ? celebX : focusX * 0.98 + leadX;
-    const ty = closeCeleb ? 1.86 : nearBox ? 9.8 : 10.4;
-    const tz = closeCeleb ? celebZ : focusZ + (nearBox ? 28.2 : 30.6);
+    const ty = closeCeleb ? 1.86 : sliding ? 9.5 : nearBox ? 9.8 : 10.4;
+    const tz = closeCeleb ? celebZ : focusZ + (nearBox ? 28.2 : sliding ? 28.8 : 30.6);
     const k = 1 - Math.pow(0.001, dt);
-    this.camera.fov = closeCeleb ? 30 : looseWide ? 21.8 : nearBox ? 20.0 : 21.4;
+    this.camera.fov = closeCeleb ? 30 : sliding ? 19.4 : looseWide ? 21.8 : nearBox ? 20.0 : 21.4;
+    if (this.scene.fog) {
+      if (closeCeleb) {
+        this.scene.fog.color.set(0x6d9a4c);
+        this.scene.fog.near = 4.8;
+        this.scene.fog.far = 13.5;
+      } else {
+        this.scene.fog.color.set(0xc9d8c4);
+        this.scene.fog.near = 150;
+        this.scene.fog.far = 280;
+      }
+    }
     this.camera.updateProjectionMatrix();
     this.camPos.x += (tx - this.camPos.x) * Math.min(1, (closeCeleb ? 7.2 : 5.2) * dt + k * 0.12);
     this.camPos.y += (ty - this.camPos.y) * Math.min(1, (closeCeleb ? 7.4 : 3.2) * dt);
