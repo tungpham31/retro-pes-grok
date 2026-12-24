@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { PITCH, buildStadium } from './stadium.js';
 import { createPlayerMesh, animatePlayer } from './players.js';
 
+const REF_KIT = { shirt: '#facc15', shorts: '#111827', socks: '#111827', trim: '#111827', pattern: 'solid' };
+
 const DIFF = {
   easy: { speed: 0.84, react: 0.38, shoot: 15, mistake: 0.26, press: 0.55 },
   normal: { speed: 0.96, react: 0.2, shoot: 18, mistake: 0.12, press: 0.78 },
@@ -31,15 +33,19 @@ export class MatchEngine {
     this.canvas = canvas;
     this.audio = audio;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 260);
+    this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 280);
     this.world = buildStadium(this.scene);
     this.players = [];
     this.meshes = [];
     this.menuAngle = 0.6;
-    this.camPos = new THREE.Vector3(0, 22, -46);
+    this.camPos = new THREE.Vector3(0, 18.2, -43);
+    this.ref = null;
+    this.time = 0;
     this.look = new THREE.Vector3();
     this.mode = 'menu';
     this.paused = false;
@@ -92,17 +98,24 @@ export class MatchEngine {
 
   clearPlayers() {
     for (const mesh of this.meshes) this.scene.remove(mesh);
+    if (this.ref?.mesh) this.scene.remove(this.ref.mesh);
     this.meshes = [];
     this.players = [];
+    this.ref = null;
   }
 
   spawnTeams(config) {
     const kits = [config.homeKit, config.awayKit];
+    const gks = [config.homeGk, config.awayGk];
     const teams = [config.home, config.away];
     for (let team = 0; team < 2; team++) {
       for (let slot = 0; slot < 7; slot++) {
         const role = FORMATION[slot];
-        const mesh = createPlayerMesh(kits[team], team * 7 + slot);
+        const kit = role.role === 'gk' ? (gks[team] || kits[team]) : kits[team];
+        const mesh = createPlayerMesh(kit, team * 7 + slot, {
+          number: slot + 1,
+          keeper: role.role === 'gk',
+        });
         this.scene.add(mesh);
         this.meshes.push(mesh);
         const spd = teams[team].stats.spd;
@@ -124,11 +137,17 @@ export class MatchEngine {
           recoverT: 0,
           thinkT: Math.random() * 0.2,
           diveT: 0,
+          diveSide: 1,
           holdT: 0,
           mesh,
         });
       }
     }
+    const refMesh = createPlayerMesh(REF_KIT, 21, { number: 0, keeper: false });
+    refMesh.userData.arrow.visible = false;
+    refMesh.userData.ring.visible = false;
+    this.scene.add(refMesh);
+    this.ref = { x: -4, z: 8, vx: 0, vz: 0, facing: 0, mesh: refMesh };
   }
 
   attackDir(team) {
@@ -255,6 +274,8 @@ export class MatchEngine {
   update(dt, input) {
     if (this.mode !== 'match') return;
     if (this.paused) return;
+    this.time += dt;
+    this.updateReferee(dt);
 
     if (this.bannerT > 0) {
       this.bannerT -= dt;
@@ -580,6 +601,7 @@ export class MatchEngine {
           gk.diveZ = clamp(this.ball.z + this.ball.vz * t + (Math.random() - 0.5) * skill * 2, -3.5, 3.5);
         }
         gk.diveT = 0.42;
+        gk.diveSide = (gk.diveZ ?? this.ball.z) >= gk.z ? 1 : -1;
         tz = gk.diveZ ?? tz;
         tx = goalX + dir * 0.8;
       }
@@ -675,12 +697,13 @@ export class MatchEngine {
 
     if (ball.owner) {
       const p = ball.owner;
-      const lead = 0.62;
+      const pace = len(p.vx, p.vz);
+      const lead = pace > 7.2 ? 0.92 : 0.58;
       const tx = p.x + Math.cos(p.facing) * lead;
       const tz = p.z + Math.sin(p.facing) * lead;
       ball.x += (tx - ball.x) * Math.min(1, 16 * dt);
       ball.z += (tz - ball.z) * Math.min(1, 16 * dt);
-      ball.y = 0.32;
+      ball.y = 0.32 + (pace > 1 ? Math.abs(Math.sin(this.time * 14)) * 0.045 : 0);
       ball.vx = p.vx;
       ball.vz = p.vz;
       ball.vy = 0;
@@ -996,16 +1019,62 @@ export class MatchEngine {
     else if (this.ball.lastTeam === 0 || this.ball.lastTeam === 1) this.stats[this.ball.lastTeam].poss += 0.35;
   }
 
+  updateReferee(dt) {
+    if (!this.ref) return;
+    const tx = this.ball.x - Math.sign(this.ball.x || 1) * 6;
+    const tz = this.ball.z + (this.ball.z >= 0 ? -7 : 7);
+    const dx = tx - this.ref.x;
+    const dz = tz - this.ref.z;
+    const dist = len(dx, dz) || 1;
+    const speed = dist > 8 ? 7.2 : 4.6;
+    if (dist > 0.6) {
+      this.ref.x += (dx / dist) * speed * dt;
+      this.ref.z += (dz / dist) * speed * dt;
+      this.ref.facing = Math.atan2(dz, dx);
+      this.ref.vx = (dx / dist) * speed;
+      this.ref.vz = (dz / dist) * speed;
+    } else {
+      this.ref.vx = 0;
+      this.ref.vz = 0;
+    }
+    this.ref.x = clamp(this.ref.x, -PITCH.halfL + 2, PITCH.halfL - 2);
+    this.ref.z = clamp(this.ref.z, -PITCH.halfW + 2, PITCH.halfW - 2);
+  }
+
   syncMeshes(dt) {
+    const celebrating = this.phase === 'goal';
     for (const p of this.players) {
       const mesh = p.mesh;
       mesh.position.set(p.x, 0, p.z);
       mesh.rotation.y = -p.facing;
       const speed = len(p.vx, p.vz);
-      animatePlayer(mesh, speed, dt, p.kickT, p.tackleT);
+      animatePlayer(mesh, {
+        speed,
+        kickT: p.kickT,
+        tackleT: p.tackleT,
+        slide: p.tackleT > 0.28,
+        diveT: p.role === 'gk' ? p.diveT : 0,
+        diveSide: p.diveSide || 1,
+        hold: p.role === 'gk' && p.holdT > 0,
+        hasBall: this.ball.owner === p,
+        celebrate: celebrating && p.team === this.scoreFlashTeam && p.role !== 'gk',
+      }, dt);
       mesh.userData.arrow.visible = this.mode === 'match' && p.id === this.controlled;
       mesh.userData.ring.visible = this.mode === 'match' && p.id === this.controlled;
-      mesh.userData.ring.visible = this.mode === 'match' && p.id === this.controlled;
+    }
+    if (this.ref) {
+      this.ref.mesh.position.set(this.ref.x, 0, this.ref.z);
+      this.ref.mesh.rotation.y = -this.ref.facing;
+      animatePlayer(this.ref.mesh, { speed: len(this.ref.vx, this.ref.vz) }, dt);
+    }
+    if (this.world.flags) {
+      for (const flag of this.world.flags) {
+        flag.userData.flag.rotation.y = Math.sin(this.time * 3.2 + flag.position.x) * 0.25;
+      }
+    }
+    if (this.phase === 'goal' && this.world.goals) {
+      const net = this.world.goals[this.ball.x > 0 ? 1 : 0]?.userData.net;
+      if (net) net.position.x = (this.ball.x > 0 ? 1 : -1) * (1.85 + Math.sin(this.time * 18) * 0.08);
     }
     const b = this.ball;
     this.world.ball.position.set(b.x, b.y, b.z);
@@ -1023,17 +1092,18 @@ export class MatchEngine {
       this.camera.lookAt(0, 1.2, 0);
       return;
     }
-    const nearBox = Math.abs(this.ball.x) > 33;
-    const tx = this.ball.x * 0.86;
-    const ty = nearBox ? 17.4 : 21.2;
-    const tz = nearBox ? -38 : -47;
+    const nearBox = Math.abs(this.ball.x) > 32;
+    const leadX = clamp(this.ball.vx * 0.18, -4, 4);
+    const tx = this.ball.x * 0.9 + leadX;
+    const ty = nearBox ? 15.2 : 18.2;
+    const tz = nearBox ? -35.5 : -43;
     const k = 1 - Math.pow(0.001, dt);
-    this.camPos.x += (tx - this.camPos.x) * Math.min(1, 3.4 * dt + k * 0.15);
-    this.camPos.y += (ty - this.camPos.y) * Math.min(1, 2.2 * dt);
-    this.camPos.z += (tz - this.camPos.z) * Math.min(1, 2.2 * dt);
-    this.look.x += (this.ball.x - this.look.x) * Math.min(1, 4.2 * dt);
-    this.look.y += (0.8 - this.look.y) * Math.min(1, 3 * dt);
-    this.look.z += (this.ball.z * 0.32 - this.look.z) * Math.min(1, 3.2 * dt);
+    this.camPos.x += (tx - this.camPos.x) * Math.min(1, 3.6 * dt + k * 0.15);
+    this.camPos.y += (ty - this.camPos.y) * Math.min(1, 2.4 * dt);
+    this.camPos.z += (tz - this.camPos.z) * Math.min(1, 2.4 * dt);
+    this.look.x += (this.ball.x + leadX * 0.4 - this.look.x) * Math.min(1, 4.4 * dt);
+    this.look.y += (0.7 - this.look.y) * Math.min(1, 3 * dt);
+    this.look.z += (this.ball.z * 0.22 - 1.4 - this.look.z) * Math.min(1, 3.2 * dt);
     this.camera.position.copy(this.camPos);
     this.camera.lookAt(this.look);
   }

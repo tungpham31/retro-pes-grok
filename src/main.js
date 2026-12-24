@@ -136,6 +136,8 @@ function startMatch() {
     away,
     homeKit: kits.homeKit,
     awayKit: kits.awayKit,
+    homeGk: kits.homeGk,
+    awayGk: kits.awayGk,
     difficulty: state.difficulty,
     minutes: state.minutes,
   });
