@@ -32,7 +32,7 @@ function pitchTexture() {
     const bands = 18;
     const bw = w / bands;
     for (let i = 0; i < bands; i++) {
-      g.fillStyle = i % 2 === 0 ? '#86a45e' : '#9bb872';
+      g.fillStyle = i % 2 === 0 ? '#7d9a52' : '#97b468';
       g.fillRect(i * bw, 0, bw + 1, h);
     }
     g.fillStyle = 'rgba(48, 70, 32, 0.08)';

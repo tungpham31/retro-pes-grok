@@ -359,21 +359,25 @@ html, body {
 .hud.celebrate .scoreboard { opacity: 0; }
 
 .hud.celebrate .banner {
+  z-index: 4;
   top: auto;
-  bottom: 19%;
-  left: 8%;
-  right: 8%;
+  bottom: 3.2%;
+  left: 7%;
+  right: 7%;
   width: auto;
   transform: none;
-  padding: 10px 22px;
-  background: rgba(232, 234, 228, 0.94);
+  padding: 8px 18px 10px;
+  background:
+    linear-gradient(#f7f8f4, #d9ddd4);
   color: #1a2218;
   border: 0;
-  letter-spacing: 0.06em;
-  font-size: clamp(16px, 2.2vw, 24px);
+  border-top: 3px solid #1c1c1c;
+  box-shadow: 0 8px 0 #161616;
+  letter-spacing: 0.05em;
+  font-size: clamp(15px, 2vw, 22px);
   text-align: left;
   white-space: pre-line;
-  line-height: 1.28;
+  line-height: 1.32;
 }
 
 .clock-block {
