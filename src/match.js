@@ -416,12 +416,12 @@ export class MatchEngine {
         scorer.mesh.rotation.y = -scorer.facing;
         if (mate) {
           mate.x = scorer.x
-            + Math.cos(scorer.facing - Math.PI / 2) * 0.2
-            + Math.cos(scorer.facing) * 0.16;
+            + Math.cos(scorer.facing - Math.PI / 2) * 0.18
+            - Math.cos(scorer.facing) * 0.14;
           mate.z = scorer.z
-            + Math.sin(scorer.facing - Math.PI / 2) * 0.2
-            + Math.sin(scorer.facing) * 0.16;
-          mate.facing = scorer.facing + Math.PI + 0.48;
+            + Math.sin(scorer.facing - Math.PI / 2) * 0.18
+            - Math.sin(scorer.facing) * 0.14;
+          mate.facing = scorer.facing + Math.PI * 1.12;
           mate.mesh.rotation.y = -mate.facing;
         }
       }
