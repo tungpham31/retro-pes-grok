@@ -22,30 +22,55 @@ function canvasTexture(draw, w, h) {
   return tex;
 }
 
+function hash(n) {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+
 function pitchTexture() {
   return canvasTexture((g, w, h) => {
-    const stripes = 16;
-    for (let i = 0; i < stripes; i++) {
-      g.fillStyle = i % 2 === 0 ? '#3f8f3a' : '#347a32';
-      g.fillRect(0, (i * h) / stripes, w, h / stripes + 1);
+    const cols = 22;
+    const rows = 14;
+    const cw = w / cols;
+    const ch = h / rows;
+    for (let iy = 0; iy < rows; iy++) {
+      for (let ix = 0; ix < cols; ix++) {
+        const dark = (ix + iy) % 2 === 0;
+        g.fillStyle = dark ? '#2a6428' : '#4a9a3c';
+        g.fillRect(ix * cw, iy * ch, cw + 1, ch + 1);
+        g.fillStyle = dark ? 'rgba(18, 52, 16, 0.16)' : 'rgba(210, 230, 140, 0.08)';
+        for (let s = 0; s < ch; s += 3) {
+          g.fillRect(ix * cw, iy * ch + s, cw, 1);
+        }
+      }
     }
-    for (let i = 0; i < 2400; i++) {
-      const shade = Math.random() > 0.5 ? 255 : 20;
-      g.fillStyle = `rgba(${shade},${shade},${shade},${Math.random() * 0.045})`;
-      g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+
+    const img = g.getImageData(0, 0, w, h);
+    const data = img.data;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        const n = hash(x * 0.37 + y * 1.13) * 28 - 14;
+        const blade = hash(x * 1.7 + y * 0.21) > 0.78 ? 12 : 0;
+        data[i] = Math.max(0, Math.min(255, data[i] + n * 0.4 + blade * 0.25));
+        data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + n + blade));
+        data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + n * 0.28));
+      }
     }
-    g.fillStyle = 'rgba(70, 90, 30, 0.12)';
-    g.beginPath();
-    g.ellipse(w * 0.5, h * 0.5, 90, 70, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = 'rgba(90, 70, 30, 0.1)';
-    g.fillRect(0, h * 0.28, w * 0.16, h * 0.44);
-    g.fillRect(w * 0.84, h * 0.28, w * 0.16, h * 0.44);
+    g.putImageData(img, 0, 0);
+
+    for (let i = 0; i < 4200; i++) {
+      const x = hash(i * 3.1) * w;
+      const y = hash(i * 7.7) * h;
+      g.fillStyle = `rgba(16, 42, 14, ${0.05 + hash(i) * 0.08})`;
+      g.fillRect(x, y, 1 + hash(i * 2) * 2, 2 + hash(i * 5) * 4);
+    }
 
     const x = (m) => ((m + 52.5) / 105) * w;
     const z = (m) => ((m + 34) / 68) * h;
-    g.strokeStyle = 'rgba(244,247,251,0.94)';
-    g.lineWidth = 4;
+    g.strokeStyle = 'rgba(248, 250, 252, 0.96)';
+    g.lineWidth = 5;
+    g.lineJoin = 'miter';
     g.strokeRect(x(-52.5), z(-34), x(52.5) - x(-52.5), z(34) - z(-34));
     g.beginPath();
     g.moveTo(x(0), z(-34));
@@ -54,9 +79,9 @@ function pitchTexture() {
     g.beginPath();
     g.arc(x(0), z(0), (9.15 / 105) * w, 0, Math.PI * 2);
     g.stroke();
-    g.fillStyle = 'rgba(244,247,251,0.94)';
+    g.fillStyle = 'rgba(248, 250, 252, 0.96)';
     g.beginPath();
-    g.arc(x(0), z(0), 4, 0, Math.PI * 2);
+    g.arc(x(0), z(0), 5, 0, Math.PI * 2);
     g.fill();
 
     for (const s of [-1, 1]) {
@@ -65,27 +90,49 @@ function pitchTexture() {
       const sixX = s < 0 ? x(-52.5) : x(52.5 - 5.5);
       g.strokeRect(sixX, z(-9.16), (5.5 / 105) * w, z(9.16) - z(-9.16));
       g.beginPath();
-      g.arc(x(s * 41.5), z(0), 4, 0, Math.PI * 2);
+      g.arc(x(s * 41.5), z(0), 5, 0, Math.PI * 2);
       g.fill();
       g.beginPath();
       g.arc(x(s * 41.5), z(0), (9.15 / 105) * w, s < 0 ? -0.9 : Math.PI - 0.9, s < 0 ? 0.9 : Math.PI + 0.9);
       g.stroke();
     }
-
-    g.save();
-    g.translate(x(0), z(0));
-    g.strokeStyle = 'rgba(255,255,255,0.18)';
-    g.lineWidth = 6;
-    g.beginPath();
-    g.arc(0, 0, 46, 0, Math.PI * 2);
-    g.stroke();
-    g.fillStyle = 'rgba(255,255,255,0.16)';
-    g.font = 'bold 28px Arial Black, sans-serif';
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText('PE', 0, 2);
-    g.restore();
   }, 2048, 1328);
+}
+
+function trackTexture() {
+  return canvasTexture((g, w, h) => {
+    g.fillStyle = '#b5523a';
+    g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2200; i++) {
+      const shade = hash(i * 4.2) > 0.5 ? 255 : 40;
+      g.fillStyle = `rgba(${shade},${shade * 0.45},${shade * 0.28},${0.04 + hash(i) * 0.05})`;
+      g.fillRect(hash(i * 1.3) * w, hash(i * 2.8) * h, 2, 2);
+    }
+    g.strokeStyle = 'rgba(232, 214, 196, 0.28)';
+    g.lineWidth = 3;
+    for (let y = 18; y < h; y += 22) {
+      g.beginPath();
+      g.moveTo(0, y);
+      g.lineTo(w, y);
+      g.stroke();
+    }
+  }, 1024, 768);
+}
+
+function crowdTexture() {
+  return canvasTexture((g, w, h) => {
+    g.fillStyle = '#b7ad9c';
+    g.fillRect(0, 0, w, h);
+    const colors = ['#efe6d4', '#c45448', '#3d6ea8', '#d8c7a4', '#2f5a3c', '#d4a017', '#6b3a3a', '#f4f1ea', '#1f3d6e'];
+    for (let y = 3; y < h; y += 8) {
+      g.fillStyle = y % 16 === 3 ? '#cfc6b6' : '#a89f90';
+      g.fillRect(0, y, w, 7);
+      for (let x = 3; x < w; x += 7) {
+        g.fillStyle = colors[Math.floor(hash(x * 0.7 + y * 1.9) * colors.length)];
+        g.fillRect(x, y + 1, 4, 5);
+      }
+    }
+  }, 512, 256);
 }
 
 function ballTexture() {
@@ -141,8 +188,11 @@ function adTexture(label, bg, fg) {
   return canvasTexture((g, w, h) => {
     g.fillStyle = bg;
     g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(255,255,255,0.18)';
+    g.fillRect(0, 0, w, 10);
+    g.fillRect(0, h - 10, w, 10);
     g.fillStyle = fg;
-    g.font = 'bold 52px Arial Black, sans-serif';
+    g.font = 'bold 54px Arial Black, sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillText(label, w / 2, h / 2 + 2);
@@ -152,9 +202,9 @@ function adTexture(label, bg, fg) {
 function skyTexture() {
   return canvasTexture((g, w, h) => {
     const grad = g.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#6eafd8');
-    grad.addColorStop(0.45, '#9ec9e8');
-    grad.addColorStop(1, '#d7e7c8');
+    grad.addColorStop(0, '#7eb6dc');
+    grad.addColorStop(0.5, '#b7d4ea');
+    grad.addColorStop(1, '#dce8c8');
     g.fillStyle = grad;
     g.fillRect(0, 0, w, h);
   }, 16, 256);
@@ -196,16 +246,6 @@ function makeGoal(xSign) {
   roof.position.set(xSign * 0.92, PITCH.goalH, 0);
 
   goal.add(left, right, bar, back, sideL, sideR, roof);
-  goal.traverse((obj) => {
-    if (obj.isMesh) {
-      obj.castShadow = true;
-      obj.receiveShadow = true;
-    }
-  });
-  back.castShadow = false;
-  sideL.castShadow = false;
-  sideR.castShadow = false;
-  roof.castShadow = false;
   goal.position.x = xSign * PITCH.halfL;
   goal.userData.net = back;
   return goal;
@@ -223,64 +263,36 @@ function makeFlag(x, z) {
     new THREE.MeshLambertMaterial({ color: 0xf0c14b, side: THREE.DoubleSide }),
   );
   flag.position.set(0.38, 1.42, 0);
-  pole.castShadow = true;
-  flag.castShadow = true;
   g.add(pole, flag);
   g.position.set(x, 0, z);
   g.userData.flag = flag;
   return g;
 }
 
-function makeStand(x, z, w, d, h, rotY, seatColor) {
+function makeStand(x, z, w, d, rotY) {
   const stand = new THREE.Group();
-  const base = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, d),
-    new THREE.MeshLambertMaterial({ color: 0x16325f }),
-  );
-  base.position.y = h / 2;
-  base.castShadow = true;
-  base.receiveShadow = true;
-  stand.add(base);
+  const concrete = new THREE.MeshLambertMaterial({ color: 0xc4b8a4 });
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(w, 2.4, 1.1), concrete);
+  wall.position.set(0, 1.2, d * 0.42);
+  stand.add(wall);
 
-  const tier = new THREE.Mesh(
-    new THREE.BoxGeometry(w - 1.2, 1.4, d * 0.42),
-    new THREE.MeshLambertMaterial({ color: seatColor }),
+  const seats = new THREE.Mesh(
+    new THREE.BoxGeometry(w, 5.6, d),
+    new THREE.MeshLambertMaterial({ map: crowdTexture(), color: 0xf2eadc }),
   );
-  tier.position.set(0, h + 0.5, d * 0.18);
-  tier.castShadow = true;
-  stand.add(tier);
+  seats.position.set(0, 4.4, 0);
+  seats.rotation.x = -0.18;
+  stand.add(seats);
 
   const roof = new THREE.Mesh(
-    new THREE.BoxGeometry(w + 1.5, 0.35, d + 1.2),
-    new THREE.MeshLambertMaterial({ color: 0x0f274d }),
+    new THREE.BoxGeometry(w + 1.2, 0.28, d + 0.8),
+    new THREE.MeshLambertMaterial({ color: 0xd9d3c7 }),
   );
-  roof.position.set(0, h + 4.4, 0.2);
-  roof.castShadow = true;
+  roof.position.set(0, 8.1, -0.2);
   stand.add(roof);
 
-  const colors = [0xf0c14b, 0xf8fafc, 0xef4444, 0x38bdf8, 0x22c55e, 0xfb7185, 0x1d4ed8, 0xf97316];
-  const bodyGeo = new THREE.CapsuleGeometry(0.12, 0.22, 2, 5);
-  const count = Math.floor((w * d) / 2.2);
-  const crowd = new THREE.InstancedMesh(bodyGeo, new THREE.MeshLambertMaterial({ color: 0xffffff }), count);
-  crowd.castShadow = false;
-  const dummy = new THREE.Object3D();
-  let i = 0;
-  for (let ix = -w / 2 + 0.5; ix < w / 2 - 0.3 && i < count; ix += 0.85) {
-    for (let iz = -d / 2 + 0.4; iz < d / 2 - 0.25 && i < count; iz += 0.8) {
-      const rise = ((iz + d / 2) / d) * 2.1;
-      dummy.position.set(ix, h + 0.28 + rise, iz);
-      dummy.rotation.y = (i % 5) * 0.2;
-      dummy.updateMatrix();
-      crowd.setMatrixAt(i, dummy.matrix);
-      crowd.setColorAt(i, new THREE.Color(colors[(i * 7) % colors.length]));
-      i++;
-    }
-  }
-  crowd.count = i;
-  stand.add(crowd);
   stand.position.set(x, 0, z);
   stand.rotation.y = rotY;
-  stand.userData.crowd = crowd;
   return stand;
 }
 
@@ -288,13 +300,12 @@ function makeFloodlight(x, z) {
   const g = new THREE.Group();
   const pole = new THREE.Mesh(
     new THREE.CylinderGeometry(0.16, 0.26, 18, 8),
-    new THREE.MeshLambertMaterial({ color: 0x94a3b8 }),
+    new THREE.MeshLambertMaterial({ color: 0xc5cdd6 }),
   );
   pole.position.y = 9;
-  pole.castShadow = true;
   const head = new THREE.Mesh(
     new THREE.BoxGeometry(2.8, 1.2, 0.45),
-    new THREE.MeshLambertMaterial({ color: 0xe2e8f0, emissive: 0xfef3c7, emissiveIntensity: 0.35 }),
+    new THREE.MeshLambertMaterial({ color: 0xe8eef4, emissive: 0xfef3c7, emissiveIntensity: 0.18 }),
   );
   head.position.y = 18.3;
   g.add(pole, head);
@@ -305,39 +316,48 @@ function makeFloodlight(x, z) {
 function makeDugout(x, z) {
   const g = new THREE.Group();
   const bench = new THREE.Mesh(
-    new THREE.BoxGeometry(8.5, 1.3, 1.6),
-    new THREE.MeshLambertMaterial({ color: 0x1e3a5f }),
+    new THREE.BoxGeometry(8.5, 1.15, 1.6),
+    new THREE.MeshLambertMaterial({ color: 0xb7c0c8 }),
   );
-  bench.position.y = 0.65;
-  bench.castShadow = true;
+  bench.position.y = 0.58;
   const roof = new THREE.Mesh(
-    new THREE.BoxGeometry(9, 0.12, 2),
-    new THREE.MeshLambertMaterial({ color: 0x0f274d }),
+    new THREE.BoxGeometry(9, 0.1, 2),
+    new THREE.MeshLambertMaterial({ color: 0xd5dde4 }),
   );
-  roof.position.y = 1.7;
+  roof.position.y = 1.55;
   g.add(bench, roof);
   g.position.set(x, 0, z);
   return g;
 }
 
-export function buildStadium(scene) {
-  scene.background = new THREE.Color(0x8ebfe0);
-  scene.fog = new THREE.Fog(0xb7d4ea, 110, 210);
+function addAdRow(group, ads, count, place) {
+  for (let i = 0; i < count; i++) {
+    const [label, bg, fg] = ads[i % ads.length];
+    const board = new THREE.Mesh(
+      new THREE.BoxGeometry(10.2, 1.05, 0.22),
+      [
+        new THREE.MeshLambertMaterial({ color: bg }),
+        new THREE.MeshLambertMaterial({ color: bg }),
+        new THREE.MeshLambertMaterial({ color: 0xf4f1ea }),
+        new THREE.MeshLambertMaterial({ color: 0x8a8174 }),
+        new THREE.MeshLambertMaterial({ map: adTexture(label, bg, fg) }),
+        new THREE.MeshLambertMaterial({ map: adTexture(label, bg, fg) }),
+      ],
+    );
+    place(board, i);
+    group.add(board);
+  }
+}
 
-  const hemi = new THREE.HemisphereLight(0xe8f3ff, 0x4d7a38, 0.72);
-  const sun = new THREE.DirectionalLight(0xfff1cc, 1.35);
-  sun.position.set(-36, 52, 18);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.near = 8;
-  sun.shadow.camera.far = 140;
-  sun.shadow.camera.left = -70;
-  sun.shadow.camera.right = 70;
-  sun.shadow.camera.top = 55;
-  sun.shadow.camera.bottom = -55;
-  sun.shadow.bias = -0.0008;
-  const fill = new THREE.DirectionalLight(0xdbeafe, 0.28);
-  fill.position.set(30, 20, -24);
+export function buildStadium(scene) {
+  scene.background = new THREE.Color(0x9ec4de);
+  scene.fog = new THREE.Fog(0xc9d8c4, 150, 280);
+
+  const hemi = new THREE.HemisphereLight(0xf4f7ea, 0x6d8a48, 1.12);
+  const sun = new THREE.DirectionalLight(0xfff6dc, 0.78);
+  sun.position.set(-18, 64, 22);
+  const fill = new THREE.DirectionalLight(0xe8f0ff, 0.42);
+  fill.position.set(28, 24, -18);
   scene.add(hemi, sun, fill);
 
   const sky = new THREE.Mesh(
@@ -347,13 +367,28 @@ export function buildStadium(scene) {
   scene.add(sky);
 
   const surround = new THREE.Mesh(
-    new THREE.PlaneGeometry(190, 150),
-    new THREE.MeshLambertMaterial({ color: 0x2a6b32 }),
+    new THREE.PlaneGeometry(210, 170),
+    new THREE.MeshLambertMaterial({ color: 0x8d8476 }),
   );
   surround.rotation.x = -Math.PI / 2;
-  surround.position.y = -0.03;
-  surround.receiveShadow = true;
+  surround.position.y = -0.06;
   scene.add(surround);
+
+  const track = new THREE.Mesh(
+    new THREE.PlaneGeometry(PITCH.length + 18, PITCH.width + 18),
+    new THREE.MeshLambertMaterial({ map: trackTexture() }),
+  );
+  track.rotation.x = -Math.PI / 2;
+  track.position.y = -0.02;
+  scene.add(track);
+
+  const apron = new THREE.Mesh(
+    new THREE.PlaneGeometry(PITCH.length + 3.2, PITCH.width + 3.2),
+    new THREE.MeshLambertMaterial({ color: 0x3a7a34 }),
+  );
+  apron.rotation.x = -Math.PI / 2;
+  apron.position.y = -0.005;
+  scene.add(apron);
 
   const pitch = new THREE.Mesh(
     new THREE.PlaneGeometry(PITCH.length, PITCH.width),
@@ -361,7 +396,6 @@ export function buildStadium(scene) {
   );
   pitch.rotation.x = -Math.PI / 2;
   pitch.position.y = 0.01;
-  pitch.receiveShadow = true;
   scene.add(pitch);
 
   const goals = [makeGoal(-1), makeGoal(1)];
@@ -376,55 +410,57 @@ export function buildStadium(scene) {
   scene.add(...flags);
 
   const ads = [
-    ['PITCH ELEVEN', '#0b2a6b', '#f0c14b'],
+    ['PITCH ELEVEN', '#0d3b8c', '#f4f1ea'],
     ['ARCADE CUP', '#9f1239', '#fff7d6'],
     ['MATCH DAY', '#14532d', '#f0c14b'],
     ['GOAL RUSH', '#1e3a8a', '#f8fafc'],
+    ['KONAMI CUP', '#111827', '#f8fafc'],
   ];
   const adGroup = new THREE.Group();
-  for (let i = 0; i < 10; i++) {
-    const [label, bg, fg] = ads[i % ads.length];
-    const board = new THREE.Mesh(
-      new THREE.BoxGeometry(10.2, 1.05, 0.22),
-      new THREE.MeshLambertMaterial({ map: adTexture(label, bg, fg) }),
-    );
-    board.position.set(-46 + i * 10.2, 0.62, -PITCH.halfW - 1.45);
-    board.castShadow = true;
-    adGroup.add(board);
-    const board2 = board.clone();
-    board2.position.z = PITCH.halfW + 1.45;
-    board2.rotation.y = Math.PI;
-    adGroup.add(board2);
-  }
+  addAdRow(adGroup, ads, 10, (board, i) => {
+    board.position.set(-46 + i * 10.2, 0.62, -PITCH.halfW - 2.15);
+  });
+  addAdRow(adGroup, ads, 10, (board, i) => {
+    board.position.set(-46 + i * 10.2, 0.62, PITCH.halfW + 2.15);
+    board.rotation.y = Math.PI;
+  });
+  addAdRow(adGroup, ads, 6, (board, i) => {
+    board.rotation.y = Math.PI / 2;
+    board.position.set(-PITCH.halfL - 2.15, 0.62, -26 + i * 10.2);
+  });
+  addAdRow(adGroup, ads, 6, (board, i) => {
+    board.rotation.y = -Math.PI / 2;
+    board.position.set(PITCH.halfL + 2.15, 0.62, -26 + i * 10.2);
+  });
   scene.add(adGroup);
 
   const stands = [
-    makeStand(0, -PITCH.halfW - 13, 122, 16, 8.2, 0, 0x1d4f91),
-    makeStand(0, PITCH.halfW + 13, 122, 16, 7.4, Math.PI, 0x1a457f),
-    makeStand(-PITCH.halfL - 13, 0, 82, 14, 7.2, Math.PI / 2, 0x18407a),
-    makeStand(PITCH.halfL + 13, 0, 82, 14, 7.2, -Math.PI / 2, 0x18407a),
+    makeStand(0, -PITCH.halfW - 14.5, 128, 14, 0),
+    makeStand(0, PITCH.halfW + 14.5, 128, 14, Math.PI),
+    makeStand(-PITCH.halfL - 14.5, 0, 86, 13, Math.PI / 2),
+    makeStand(PITCH.halfL + 14.5, 0, 86, 13, -Math.PI / 2),
   ];
   scene.add(...stands);
 
   scene.add(
-    makeFloodlight(-PITCH.halfL - 9, -PITCH.halfW - 9),
-    makeFloodlight(-PITCH.halfL - 9, PITCH.halfW + 9),
-    makeFloodlight(PITCH.halfL + 9, -PITCH.halfW - 9),
-    makeFloodlight(PITCH.halfL + 9, PITCH.halfW + 9),
-    makeDugout(-12, -PITCH.halfW - 3.2),
-    makeDugout(12, -PITCH.halfW - 3.2),
+    makeFloodlight(-PITCH.halfL - 10, -PITCH.halfW - 10),
+    makeFloodlight(-PITCH.halfL - 10, PITCH.halfW + 10),
+    makeFloodlight(PITCH.halfL + 10, -PITCH.halfW - 10),
+    makeFloodlight(PITCH.halfL + 10, PITCH.halfW + 10),
+    makeDugout(-12, -PITCH.halfW - 4.1),
+    makeDugout(12, -PITCH.halfW - 4.1),
   );
 
   const ball = new THREE.Mesh(
     new THREE.SphereGeometry(0.32, 18, 14),
     new THREE.MeshLambertMaterial({ map: ballTexture() }),
   );
-  ball.castShadow = true;
   const ballShadow = new THREE.Mesh(
-    new THREE.CircleGeometry(0.32, 16),
-    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.24, depthWrite: false }),
+    new THREE.CircleGeometry(0.34, 18),
+    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false }),
   );
   ballShadow.rotation.x = -Math.PI / 2;
+  ballShadow.scale.set(1.15, 0.72, 1);
   scene.add(ball, ballShadow);
 
   return { ball, ballShadow, flags, goals, stands, sun };

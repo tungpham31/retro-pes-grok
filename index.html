@@ -21,7 +21,7 @@
             <div class="menu-panel">
               <button class="menu-btn selected" data-action="start">START MATCH</button>
               <button class="menu-btn" data-action="howto">HOW TO PLAY</button>
-              <button class="menu-btn" data-action="toggle-crt">CRT SCANLINES: ON</button>
+              <button class="menu-btn" data-action="toggle-crt">CRT SCANLINES: OFF</button>
               <button class="menu-btn" data-action="toggle-mute">SOUND: ON</button>
             </div>
             <p class="press-start">PRESS ENTER OR CLICK START</p>
@@ -146,32 +146,45 @@
 
         <div id="hud" class="hud hidden">
           <div class="scoreboard">
-            <div class="sb-team">
-              <span id="hud-home-swatch" class="swatch"></span>
-              <span id="hud-home-code">BRA</span>
+            <div class="sb-main">
+              <span id="hud-home-badge" class="sb-badge">
+                <i id="hud-home-swatch" class="swatch"></i>
+                <b id="hud-home-code">BRA</b>
+              </span>
+              <span class="sb-score"><span id="hud-home-score">0</span><em>-</em><span id="hud-away-score">0</span></span>
+              <span id="hud-away-badge" class="sb-badge">
+                <b id="hud-away-code">ITA</b>
+                <i id="hud-away-swatch" class="swatch"></i>
+              </span>
             </div>
-            <div class="sb-score"><span id="hud-home-score">0</span><i>-</i><span id="hud-away-score">0</span></div>
-            <div class="sb-team away">
-              <span id="hud-away-code">ITA</span>
-              <span id="hud-away-swatch" class="swatch"></span>
+            <div class="sb-meta">
+              <span id="hud-half">1st</span>
+              <b id="hud-clock">00:00</b>
             </div>
-            <div class="sb-clock"><span id="hud-half">1ST</span> <b id="hud-clock">00'</b></div>
           </div>
 
           <button id="mute-btn" class="mute-btn" type="button">SOUND ON</button>
 
           <div id="banner" class="banner hidden"></div>
 
-          <div class="player-card">
-            <div id="hud-player-name">SILVA</div>
-            <div class="meter-label">STAMINA</div>
-            <div class="meter"><i id="hud-stamina"></i></div>
-            <div class="meter-label">POWER</div>
-            <div class="meter power"><i id="hud-power"></i></div>
+          <div class="nameplate home">
+            <div class="nameplate-row">
+              <span id="hud-player-pos" class="pos-tag">CF</span>
+              <span id="hud-player-name" class="player-name">SILVA</span>
+            </div>
+            <div class="stamina-bar"><i id="hud-stamina"></i></div>
+            <div class="power-bar"><i id="hud-power"></i></div>
           </div>
 
-          <canvas id="radar" width="220" height="148"></canvas>
-          <div id="hud-hint" class="hud-hint">X PASS · C SHOOT · Z LOB · SHIFT SPRINT</div>
+          <div class="nameplate away">
+            <div class="nameplate-row">
+              <span id="hud-opp-name" class="player-name">ROSSI</span>
+              <span id="hud-opp-pos" class="pos-tag">CB</span>
+            </div>
+            <div class="stamina-bar"><i id="hud-opp-stamina"></i></div>
+          </div>
+
+          <canvas id="radar" width="248" height="162"></canvas>
         </div>
       </div>
     </div>

@@ -35,15 +35,14 @@ export class MatchEngine {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.enabled = false;
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 280);
+    this.camera = new THREE.PerspectiveCamera(34, 1, 0.1, 280);
     this.world = buildStadium(this.scene);
     this.players = [];
     this.meshes = [];
     this.menuAngle = 0.6;
-    this.camPos = new THREE.Vector3(0, 18.2, -43);
+    this.camPos = new THREE.Vector3(0, 7.8, -16.4);
     this.ref = null;
     this.time = 0;
     this.look = new THREE.Vector3();
@@ -1093,17 +1092,17 @@ export class MatchEngine {
       return;
     }
     const nearBox = Math.abs(this.ball.x) > 32;
-    const leadX = clamp(this.ball.vx * 0.18, -4, 4);
-    const tx = this.ball.x * 0.9 + leadX;
-    const ty = nearBox ? 15.2 : 18.2;
-    const tz = nearBox ? -35.5 : -43;
+    const leadX = clamp(this.ball.vx * 0.14, -2.8, 2.8);
+    const tx = this.ball.x * 0.94 + leadX;
+    const ty = nearBox ? 7.2 : 7.9;
+    const tz = nearBox ? -14.8 : -16.6;
     const k = 1 - Math.pow(0.001, dt);
     this.camPos.x += (tx - this.camPos.x) * Math.min(1, 3.6 * dt + k * 0.15);
     this.camPos.y += (ty - this.camPos.y) * Math.min(1, 2.4 * dt);
     this.camPos.z += (tz - this.camPos.z) * Math.min(1, 2.4 * dt);
-    this.look.x += (this.ball.x + leadX * 0.4 - this.look.x) * Math.min(1, 4.4 * dt);
-    this.look.y += (0.7 - this.look.y) * Math.min(1, 3 * dt);
-    this.look.z += (this.ball.z * 0.22 - 1.4 - this.look.z) * Math.min(1, 3.2 * dt);
+    this.look.x += (this.ball.x + leadX * 0.3 - this.look.x) * Math.min(1, 4.4 * dt);
+    this.look.y += (0.55 - this.look.y) * Math.min(1, 3 * dt);
+    this.look.z += (this.ball.z * 0.1 + 0.2 - this.look.z) * Math.min(1, 3.2 * dt);
     this.camera.position.copy(this.camPos);
     this.camera.lookAt(this.look);
   }
@@ -1117,19 +1116,52 @@ export class MatchEngine {
     this.renderer.render(this.scene, this.camera);
   }
 
+  positionTag(p) {
+    if (!p) return '';
+    if (p.role === 'gk') return 'GK';
+    if (p.role === 'fwd') return 'CF';
+    if (p.role === 'def') return 'CB';
+    if (p.slot === 3) return 'LMF';
+    if (p.slot === 5) return 'RMF';
+    return 'DMF';
+  }
+
+  opponentFocus() {
+    if (this.ball.owner && this.ball.owner.team === 1) return this.ball.owner;
+    let best = null;
+    let bestD = Infinity;
+    for (const p of this.players) {
+      if (p.team !== 1) continue;
+      const d = len(p.x - this.ball.x, p.z - this.ball.z);
+      if (d < bestD) {
+        bestD = d;
+        best = p;
+      }
+    }
+    return best;
+  }
+
   hud() {
     const p = this.userPlayer();
-    const minute = Math.min(90, Math.floor((this.elapsed / this.duration) * 90));
+    const opp = this.opponentFocus();
+    const matchSeconds = Math.min(90 * 60 - 1, Math.floor((this.elapsed / Math.max(1, this.duration)) * 90 * 60));
+    const minute = Math.floor(matchSeconds / 60);
+    const second = matchSeconds % 60;
     const possTotal = this.stats[0].poss + this.stats[1].poss || 1;
     return {
       phase: this.phase,
       half: this.half,
       minute,
+      clock: `${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`,
       score: this.score,
       banner: this.banner,
       player: p ? p.name : '',
+      playerPos: this.positionTag(p),
       stamina: p ? p.stamina : 1,
       power: this.charging ? this.charge : 0,
+      opponent: opp ? opp.name : '',
+      opponentPos: this.positionTag(opp),
+      opponentStamina: opp ? opp.stamina : 1,
       ball: this.ball,
       players: this.players,
       stats: this.stats,

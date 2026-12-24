@@ -18,7 +18,7 @@ const state = {
   minutes: 3,
   setupIndex: 0,
   pauseIndex: 0,
-  crt: true,
+  crt: false,
   last: performance.now(),
 };
 
@@ -272,9 +272,9 @@ function drawRadar(hud) {
   const w = c.width;
   const h = c.height;
   g.clearRect(0, 0, w, h);
-  g.fillStyle = 'rgba(18, 92, 42, 0.85)';
-  g.fillRect(0, 0, w, h);
-  g.strokeStyle = 'rgba(255,255,255,0.8)';
+  g.fillStyle = 'rgba(18, 28, 22, 0.28)';
+  g.fillRect(6, 6, w - 12, h - 12);
+  g.strokeStyle = 'rgba(255,255,255,0.92)';
   g.lineWidth = 2;
   g.strokeRect(8, 8, w - 16, h - 16);
   g.beginPath();
@@ -284,6 +284,8 @@ function drawRadar(hud) {
   g.beginPath();
   g.arc(w / 2, h / 2, 16, 0, Math.PI * 2);
   g.stroke();
+  g.strokeRect(8, h * 0.28, 28, h * 0.44);
+  g.strokeRect(w - 36, h * 0.28, 28, h * 0.44);
 
   const mapX = (x) => 8 + ((x + 52.5) / 105) * (w - 16);
   const mapZ = (z) => 8 + ((z + 34) / 68) * (h - 16);
@@ -306,11 +308,15 @@ function updateHud() {
   const hud = match.hud();
   document.getElementById('hud-home-score').textContent = String(hud.score[0]);
   document.getElementById('hud-away-score').textContent = String(hud.score[1]);
-  document.getElementById('hud-half').textContent = hud.half === 1 ? '1ST' : '2ND';
-  document.getElementById('hud-clock').textContent = `${String(hud.minute).padStart(2, '0')}'`;
+  document.getElementById('hud-half').textContent = hud.half === 1 ? '1st' : '2nd';
+  document.getElementById('hud-clock').textContent = hud.clock;
   document.getElementById('hud-player-name').textContent = hud.player;
+  document.getElementById('hud-player-pos').textContent = hud.playerPos;
   document.getElementById('hud-stamina').style.width = `${Math.round(hud.stamina * 100)}%`;
   document.getElementById('hud-power').style.width = `${Math.round(hud.power * 100)}%`;
+  document.getElementById('hud-opp-name').textContent = hud.opponent;
+  document.getElementById('hud-opp-pos').textContent = hud.opponentPos;
+  document.getElementById('hud-opp-stamina').style.width = `${Math.round(hud.opponentStamina * 100)}%`;
   const banner = document.getElementById('banner');
   if (hud.banner && state.screen === 'match') {
     banner.textContent = hud.banner;
@@ -374,7 +380,7 @@ window.__pitchEleven = {
   show,
 };
 
-setCrt(true);
+setCrt(false);
 setMuteLabel();
 renderTeams();
 requestAnimationFrame(frame);
