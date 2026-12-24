@@ -373,6 +373,7 @@ export function buildStadium(scene) {
     new THREE.MeshBasicMaterial({ map: skyTexture(), side: THREE.BackSide, fog: false }),
   );
   scene.add(sky);
+  sky.name = 'sky';
 
   const surround = new THREE.Mesh(
     new THREE.PlaneGeometry(210, 170),
@@ -471,5 +472,5 @@ export function buildStadium(scene) {
   ballShadow.scale.set(1.15, 0.72, 1);
   scene.add(ball, ballShadow);
 
-  return { ball, ballShadow, flags, goals, stands, sun };
+  return { ball, ballShadow, flags, goals, stands, sun, sky, ads: adGroup };
 }

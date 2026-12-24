@@ -344,6 +344,12 @@ html, body {
   z-index: 3;
 }
 
+#letterbox.on {
+  background:
+    linear-gradient(#000, #000) top / 100% 8% no-repeat,
+    linear-gradient(#000, #000) bottom / 100% 18% no-repeat;
+}
+
 .hud.celebrate ~ .letterbox,
 #letterbox.on { opacity: 1; }
 
@@ -354,7 +360,7 @@ html, body {
 
 .hud.celebrate .banner {
   top: auto;
-  bottom: 11%;
+  bottom: 19%;
   left: 8%;
   right: 8%;
   width: auto;
