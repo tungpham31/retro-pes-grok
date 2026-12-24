@@ -32,24 +32,19 @@ function pitchTexture() {
     const bands = 18;
     const bw = w / bands;
     for (let i = 0; i < bands; i++) {
-      g.fillStyle = i % 2 === 0 ? '#7d9a52' : '#97b468';
+      g.fillStyle = i % 2 === 0 ? '#5f8a3c' : '#7eaa52';
       g.fillRect(i * bw, 0, bw + 1, h);
     }
     g.fillStyle = 'rgba(48, 70, 32, 0.08)';
     for (let iy = 0; iy < 12; iy++) {
       if (iy % 2 === 0) g.fillRect(0, (iy * h) / 12, w, h / 12);
     }
-    g.fillStyle = 'rgba(132, 118, 70, 0.16)';
+    g.fillStyle = 'rgba(132, 118, 70, 0.18)';
     g.fillRect(0, h * 0.28, w * 0.16, h * 0.44);
     g.fillRect(w * 0.84, h * 0.28, w * 0.16, h * 0.44);
-    g.fillStyle = 'rgba(124, 108, 62, 0.22)';
-    g.beginPath();
-    g.ellipse(w * 0.5, h * 0.5, w * 0.07, h * 0.1, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = 'rgba(118, 104, 58, 0.12)';
-    g.beginPath();
-    g.ellipse(w * 0.5, h * 0.5, w * 0.11, h * 0.15, 0, 0, Math.PI * 2);
-    g.fill();
+    g.fillStyle = 'rgba(118, 104, 58, 0.1)';
+    g.fillRect(w * 0.02, h * 0.34, w * 0.1, h * 0.32);
+    g.fillRect(w * 0.88, h * 0.34, w * 0.1, h * 0.32);
 
     const img = g.getImageData(0, 0, w, h);
     const data = img.data;
@@ -210,12 +205,21 @@ function adTexture(label, bg, fg) {
 function skyTexture() {
   return canvasTexture((g, w, h) => {
     const grad = g.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#7eb6dc');
-    grad.addColorStop(0.5, '#b7d4ea');
-    grad.addColorStop(1, '#dce8c8');
+    grad.addColorStop(0, '#4f93c8');
+    grad.addColorStop(0.42, '#8ebfe0');
+    grad.addColorStop(0.72, '#d5e6f2');
+    grad.addColorStop(1, '#e7f0d8');
     g.fillStyle = grad;
     g.fillRect(0, 0, w, h);
-  }, 16, 256);
+    for (let i = 0; i < 18; i++) {
+      const x = hash(i * 3.7) * w;
+      const y = h * (0.18 + hash(i * 5.1) * 0.28);
+      g.fillStyle = `rgba(255,255,255,${0.18 + hash(i) * 0.2})`;
+      g.beginPath();
+      g.ellipse(x, y, 28 + hash(i * 2) * 36, 10 + hash(i * 4) * 8, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+  }, 512, 256);
 }
 
 function makeGoal(xSign) {
@@ -229,6 +233,14 @@ function makeGoal(xSign) {
   const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, PITCH.goalW + 0.1, 10), postMat);
   bar.rotation.x = Math.PI / 2;
   bar.position.set(0, PITCH.goalH, 0);
+
+  const stayMat = new THREE.MeshLambertMaterial({ color: 0xe8eef4 });
+  const stayL = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.7, 6), stayMat);
+  const stayR = stayL.clone();
+  stayL.position.set(xSign * 1.7, 1.2, -PITCH.goalW / 2);
+  stayR.position.set(xSign * 1.7, 1.2, PITCH.goalW / 2);
+  stayL.rotation.z = xSign * 0.55;
+  stayR.rotation.z = xSign * 0.55;
 
   const netMap = netTexture();
   netMap.wrapS = THREE.RepeatWrapping;
@@ -253,7 +265,7 @@ function makeGoal(xSign) {
   roof.rotation.x = Math.PI / 2;
   roof.position.set(xSign * 0.92, PITCH.goalH, 0);
 
-  goal.add(left, right, bar, back, sideL, sideR, roof);
+  goal.add(left, right, bar, stayL, stayR, back, sideL, sideR, roof);
   goal.position.x = xSign * PITCH.halfL;
   goal.userData.net = back;
   return goal;
@@ -279,25 +291,35 @@ function makeFlag(x, z) {
 
 function makeStand(x, z, w, d, rotY) {
   const stand = new THREE.Group();
-  const concrete = new THREE.MeshLambertMaterial({ color: 0xc4b8a4 });
-  const wall = new THREE.Mesh(new THREE.BoxGeometry(w, 2.4, 1.1), concrete);
-  wall.position.set(0, 1.2, d * 0.42);
+  const concrete = new THREE.MeshLambertMaterial({ color: 0xb7ad9c });
+  const crowd = new THREE.MeshLambertMaterial({ map: crowdTexture(), color: 0xf4efe4 });
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(w, 1.6, 0.7), concrete);
+  wall.position.set(0, 0.8, d * 0.46);
   stand.add(wall);
 
-  const seats = new THREE.Mesh(
-    new THREE.BoxGeometry(w, 5.6, d),
-    new THREE.MeshLambertMaterial({ map: crowdTexture(), color: 0xf2eadc }),
-  );
-  seats.position.set(0, 4.4, 0);
-  seats.rotation.x = -0.18;
-  stand.add(seats);
+  for (let tier = 0; tier < 4; tier++) {
+    const depth = d * 0.22;
+    const seats = new THREE.Mesh(new THREE.BoxGeometry(w, 1.35, depth), crowd);
+    seats.position.set(0, 1.7 + tier * 1.45, d * 0.28 - tier * depth * 0.92);
+    stand.add(seats);
+    const riser = new THREE.Mesh(new THREE.BoxGeometry(w, 1.2, 0.28), concrete);
+    riser.position.set(0, 1.15 + tier * 1.45, d * 0.38 - tier * depth * 0.92);
+    stand.add(riser);
+  }
 
   const roof = new THREE.Mesh(
-    new THREE.BoxGeometry(w + 1.2, 0.28, d + 0.8),
-    new THREE.MeshLambertMaterial({ color: 0xd9d3c7 }),
+    new THREE.BoxGeometry(w + 2.4, 0.32, d + 1.6),
+    new THREE.MeshLambertMaterial({ color: 0xd5d0c6 }),
   );
-  roof.position.set(0, 8.1, -0.2);
+  roof.position.set(0, 8.6, -0.4);
+  roof.rotation.x = 0.08;
   stand.add(roof);
+  const lip = new THREE.Mesh(
+    new THREE.BoxGeometry(w + 2.4, 0.7, 0.18),
+    new THREE.MeshLambertMaterial({ color: 0xc4beb2 }),
+  );
+  lip.position.set(0, 8.15, d * 0.42);
+  stand.add(lip);
 
   stand.position.set(x, 0, z);
   stand.rotation.y = rotY;
@@ -358,18 +380,18 @@ function addAdRow(group, ads, count, place) {
 }
 
 export function buildStadium(scene) {
-  scene.background = new THREE.Color(0x9ec4de);
-  scene.fog = new THREE.Fog(0xc9d8c4, 150, 280);
+  scene.background = new THREE.Color(0x8eb7d8);
+  scene.fog = new THREE.Fog(0xc5d4e4, 120, 260);
 
-  const hemi = new THREE.HemisphereLight(0xf0f4dc, 0x6d8248, 1.28);
-  const sun = new THREE.DirectionalLight(0xfff4d2, 1.22);
-  sun.position.set(28, 42, -18);
-  const fill = new THREE.DirectionalLight(0xdce6cc, 0.38);
-  fill.position.set(-16, 22, 18);
+  const hemi = new THREE.HemisphereLight(0xf4f7ea, 0x5d7340, 1.15);
+  const sun = new THREE.DirectionalLight(0xfff4d2, 1.35);
+  sun.position.set(32, 48, -16);
+  const fill = new THREE.DirectionalLight(0xdce6cc, 0.42);
+  fill.position.set(-18, 24, 20);
   scene.add(hemi, sun, fill);
 
   const sky = new THREE.Mesh(
-    new THREE.SphereGeometry(180, 20, 12),
+    new THREE.SphereGeometry(190, 28, 16),
     new THREE.MeshBasicMaterial({ map: skyTexture(), side: THREE.BackSide, fog: false }),
   );
   scene.add(sky);
@@ -465,8 +487,8 @@ export function buildStadium(scene) {
     new THREE.MeshLambertMaterial({ map: ballTexture() }),
   );
   const ballShadow = new THREE.Mesh(
-    new THREE.CircleGeometry(0.2, 18),
-    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4, depthWrite: false }),
+    new THREE.CircleGeometry(0.22, 18),
+    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.46, depthWrite: false }),
   );
   ballShadow.rotation.x = -Math.PI / 2;
   ballShadow.scale.set(1.15, 0.72, 1);

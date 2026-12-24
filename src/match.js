@@ -93,10 +93,10 @@ export class MatchEngine {
     this.setupKickoff(0);
     this.audio.startCrowd();
     this.audio.whistle(false);
-    this.placePitchBadges(config);
-    this.camera.fov = 21.4;
+    this.badges = [];
+    this.camera.fov = 31;
     this.camera.updateProjectionMatrix();
-    this.camPos.set(0, 10.4, 30.6);
+    this.camPos.set(0, 12.4, 36.8);
     this.look.set(0, 0.64, 3.6);
     this.camera.position.copy(this.camPos);
     this.camera.lookAt(this.look);
@@ -1301,32 +1301,26 @@ export class MatchEngine {
     const celebX = shot ? shot.x : 0;
     const celebZ = shot ? shot.z : 0;
     const tx = closeCeleb ? celebX : focusX * 0.98 + leadX;
-    const ty = closeCeleb ? 2.28 : sliding ? 8.8 : nearBox ? 9.8 : 10.4;
-    const tz = closeCeleb ? celebZ : focusZ + (nearBox ? 28.2 : sliding ? 26.4 : 30.6);
+    const ty = closeCeleb ? 1.72 : sliding ? 9.4 : nearBox ? 11.2 : 12.4;
+    const tz = closeCeleb ? celebZ : focusZ + (nearBox ? 32.4 : sliding ? 30.2 : 36.8);
     const k = 1 - Math.pow(0.001, dt);
-    this.camera.fov = closeCeleb ? 23.5 : sliding ? 17.6 : looseWide ? 21.8 : nearBox ? 20.0 : 21.4;
+    this.camera.fov = closeCeleb ? 28 : sliding ? 24 : looseWide ? 30 : nearBox ? 28.5 : 31;
     if (this.scene.fog) {
-      if (closeCeleb) {
-        this.scene.fog.color.set(0x7a9a52);
-        this.scene.fog.near = 7.5;
-        this.scene.fog.far = 18;
-      } else {
-        this.scene.fog.color.set(0xc9d8c4);
-        this.scene.fog.near = 150;
-        this.scene.fog.far = 280;
-      }
+      this.scene.fog.color.set(0xc5d4e4);
+      this.scene.fog.near = closeCeleb ? 18 : 120;
+      this.scene.fog.far = closeCeleb ? 70 : 260;
     }
-    this.scene.background.set(closeCeleb ? 0x7a9a52 : 0x9ec4de);
-    if (this.world.sky) this.world.sky.visible = !closeCeleb;
+    this.scene.background.set(0x8eb7d8);
+    if (this.world.sky) this.world.sky.visible = true;
     if (this.world.stands) {
-      for (const stand of this.world.stands) stand.visible = !closeCeleb;
+      for (const stand of this.world.stands) stand.visible = true;
     }
-    if (this.world.ads) this.world.ads.visible = !closeCeleb;
+    if (this.world.ads) this.world.ads.visible = true;
     this.setCelebrationWorld(closeCeleb, scorer, closeCeleb ? this.celebrationMate(scorer) : null);
     this.camera.updateProjectionMatrix();
     const mate = closeCeleb ? this.celebrationMate(scorer) : null;
     const lookX = closeCeleb ? (mate ? (scorer.x + mate.x) * 0.5 : scorer.x) : focusX + leadX * 0.18;
-    const lookY = closeCeleb ? 2.28 : nearBox ? 0.68 : 0.64;
+    const lookY = closeCeleb ? 1.48 : nearBox ? 0.78 : 0.72;
     const lookZ = closeCeleb ? (mate ? (scorer.z + mate.z) * 0.5 : scorer.z) : focusZ + (nearBox ? 2.2 : 3.6);
     if (closeCeleb) {
       this.camPos.set(tx, ty, tz);

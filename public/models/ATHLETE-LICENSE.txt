@@ -1,0 +1,4 @@
+athlete.glb is Smooth Male Casual from the Quaternius Animated Men Pack.
+Author: Quaternius (https://quaternius.com)
+License: CC0 1.0 Universal (public domain)
+Source mirror used for the binary: Quaternius CC0 packs packaged as GLB.

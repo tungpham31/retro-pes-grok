@@ -2,6 +2,9 @@ import { TEAMS, teamById, resolveKits } from './teams.js';
 import { GameAudio } from './audio.js';
 import { Input } from './input.js';
 import { MatchEngine } from './match.js';
+import { preloadAthletes } from './players.js';
+
+await preloadAthletes();
 
 const canvas = document.getElementById('view');
 const audio = new GameAudio();
