@@ -215,15 +215,15 @@ function ballTexture() {
 function netTexture() {
   return canvasTexture((g, w, h) => {
     g.clearRect(0, 0, w, h);
-    g.strokeStyle = 'rgba(236,242,255,0.85)';
-    g.lineWidth = 2;
-    for (let x = 0; x <= w; x += 16) {
+    g.strokeStyle = 'rgba(236,242,255,0.78)';
+    g.lineWidth = 1.15;
+    for (let x = 0; x <= w; x += 8) {
       g.beginPath();
       g.moveTo(x, 0);
       g.lineTo(x, h);
       g.stroke();
     }
-    for (let y = 0; y <= h; y += 16) {
+    for (let y = 0; y <= h; y += 8) {
       g.beginPath();
       g.moveTo(0, y);
       g.lineTo(w, y);
@@ -290,11 +290,11 @@ function makeGoal(xSign) {
   const netMap = netTexture();
   netMap.wrapS = THREE.RepeatWrapping;
   netMap.wrapT = THREE.RepeatWrapping;
-  netMap.repeat.set(3, 2);
+  netMap.repeat.set(7, 5);
   const netMat = new THREE.MeshLambertMaterial({
     map: netMap,
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.84,
     side: THREE.DoubleSide,
     depthWrite: false,
   });

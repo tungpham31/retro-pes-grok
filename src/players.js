@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 
 const SKINS = [0xf1c7a1, 0xc68642, 0x8d5524, 0xe0ac69, 0xffdbac, 0xa86b3c, 0x6b4226, 0xd4a574];
-const HAIRS = [0x1c1917, 0x3f2a1d, 0x111827, 0x6b4423, 0x292524, 0x44403c, 0x7c4a2d, 0xc4a574];
+const HAIRS = [0x1a1410, 0x2c1c14, 0x111111, 0x3b2718, 0x241c18, 0x1f2933, 0x4a2e1c, 0x6a4a28];
 
 let athleteGltf = null;
 let athleteHeight = 4.84;
@@ -126,7 +126,7 @@ function shrinkEyeSpheres(geometry) {
     { x: -0.1077, y: 4.4673, z: 0.1821 },
     { x: 0.1077, y: 4.4673, z: 0.1821 },
   ];
-  const scale = 0.42;
+  const scale = 0.58;
   for (let i = 0; i < pos.count; i++) {
     const y = pos.getY(i);
     if (y < 4) continue;
@@ -148,6 +148,66 @@ function shrinkEyeSpheres(geometry) {
   });
 }
 
+function sculptAthleteMesh(geometry, kind) {
+  const pos = geometry.attributes.position;
+  if (!pos) return;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    let z = pos.getZ(i);
+    if (kind === 'Hair') {
+      const cy = 4.58;
+      x *= 1.16;
+      z = 0.02 + (z - 0.02) * 1.14;
+      y = cy + (y - cy) * 1.08;
+    } else if (kind === 'Skin') {
+      if (y > 4.02 && Math.abs(x) < 0.42) {
+        const cy = 4.40;
+        x *= 0.90;
+        z *= 0.92;
+        y = cy + (y - cy) * 0.90;
+      } else if (y < 2.55 && y > 0.18 && Math.abs(x) < 0.55) {
+        const side = x < 0 ? -1 : 1;
+        const cx = side * 0.30;
+        const thigh = y > 1.45 ? 1.16 : 1.12;
+        x = cx + (x - cx) * thigh;
+        z *= y > 1.45 ? 1.14 : 1.12;
+      } else if (y < 0.42) {
+        x *= 1.12;
+        z *= 1.22;
+        y *= 0.96;
+      } else if (y > 2.7 && y < 3.9 && Math.abs(x) > 0.55) {
+        z *= 1.08;
+        y += 0.01;
+      }
+    } else if (kind === 'Shirt') {
+      if (y > 3.35) {
+        x *= 1.12;
+        z *= 1.08;
+      } else if (y < 2.85) {
+        x *= 0.94;
+        z *= 0.96;
+      } else {
+        x *= 1.04;
+        z *= 1.03;
+      }
+    } else if (kind === 'Pants') {
+      x *= 1.10;
+      z *= 1.08;
+      if (y < 1.95) y -= 0.04;
+    } else if (kind === 'Socks') {
+      x *= 1.16;
+      z *= 1.28;
+      y = 0.08 + (y - 0.08) * 1.18;
+    }
+    pos.setXYZ(i, x, y, z);
+  }
+  pos.needsUpdate = true;
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  geometry.computeVertexNormals();
+}
+
 function prepareAthlete(gltf) {
   gltf.scene.traverse((obj) => {
     if (!obj.isMesh || !obj.geometry) return;
@@ -159,6 +219,8 @@ function prepareAthlete(gltf) {
     else if (name === 'Skin') unwrapSkin(obj.geometry);
     else if (name === 'Hair') unwrapHair(obj.geometry);
     else ensureCylindricalUVs(obj.geometry);
+    if (name === 'Eyes') return;
+    sculptAthleteMesh(obj.geometry, name);
   });
   const box = new THREE.Box3().setFromObject(gltf.scene);
   athleteHeight = Math.max(0.1, box.max.y - box.min.y);
@@ -218,10 +280,12 @@ function shirtTexture(kit, number) {
       g.fillStyle = shade;
       g.fillRect(x, y, pw, ph);
       g.fillStyle = trim;
-      g.fillRect(x, y, pw, ph * 0.08);
-      g.fillRect(x, y + ph * 0.92, pw, ph * 0.08);
-      g.fillStyle = 'rgba(0,0,0,0.18)';
-      g.fillRect(x, y + ph * 0.08, pw, 3);
+      g.fillRect(x, y, pw, ph * 0.07);
+      g.fillRect(x, y + ph * 0.90, pw, ph * 0.10);
+      g.fillStyle = 'rgba(0,0,0,0.22)';
+      g.fillRect(x, y + ph * 0.07, pw, 4);
+      g.fillStyle = 'rgba(255,255,255,0.08)';
+      g.fillRect(x + pw * 0.18, y + ph * 0.16, pw * 0.10, ph * 0.62);
     }
     g.fillStyle = trim;
     g.beginPath();
@@ -238,8 +302,11 @@ function shirtTexture(kit, number) {
     g.closePath();
     g.fill();
     g.fillStyle = trim;
-    g.fillRect(w * 0.04, h * 0.24, w * 0.16, h * 0.05);
-    g.fillRect(w * 0.8, h * 0.24, w * 0.16, h * 0.05);
+    g.fillRect(w * 0.04, h * 0.22, w * 0.16, h * 0.07);
+    g.fillRect(w * 0.8, h * 0.22, w * 0.16, h * 0.07);
+    g.fillStyle = 'rgba(0,0,0,0.16)';
+    g.fillRect(w * 0.04, h * 0.29, w * 0.16, 3);
+    g.fillRect(w * 0.8, h * 0.29, w * 0.16, 3);
     g.fillStyle = trim;
     g.beginPath();
     g.arc(w * 0.18, h * 0.28, 11, 0, Math.PI * 2);
@@ -250,7 +317,7 @@ function shirtTexture(kit, number) {
     g.fill();
     const ink = luminance(shirt) > 0.62 ? '#1f2937' : '#f8fafc';
     g.fillStyle = ink;
-    g.font = 'bold 118px Arial Black, sans-serif';
+    g.font = 'bold 132px Arial Black, sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillText(String(number), w * 0.72, h * 0.5);
@@ -283,11 +350,15 @@ function socksTexture(kit) {
     g.fillRect(0, 0, w, h);
     fabricGrain(g, w, h, 0.08);
     g.fillStyle = trim;
-    g.fillRect(0, h * 0.62, w, h * 0.12);
-    g.fillStyle = '#1a1a1a';
-    g.fillRect(0, 0, w, h * 0.28);
-    g.fillStyle = 'rgba(255,255,255,0.16)';
-    g.fillRect(0, h * 0.18, w, 4);
+    g.fillRect(0, h * 0.58, w, h * 0.10);
+    g.fillStyle = 'rgba(0,0,0,0.18)';
+    g.fillRect(0, h * 0.68, w, h * 0.04);
+    g.fillStyle = '#141414';
+    g.fillRect(0, 0, w, h * 0.34);
+    g.fillStyle = '#2a2a2a';
+    g.fillRect(0, h * 0.22, w, h * 0.08);
+    g.fillStyle = 'rgba(255,255,255,0.18)';
+    g.fillRect(0, h * 0.16, w, 3);
   }, 128, 128);
 }
 
@@ -311,81 +382,135 @@ function skinTexture(skin, kit) {
     g.fillRect(w * 0.1, h * 0.84, w * 0.32, h * 0.14);
     g.fillStyle = trim;
     g.fillRect(w * 0.1, h * 0.845, w * 0.32, h * 0.02);
-    const shade = (amount) => `rgba(${Math.max(0, tone.r - amount)},${Math.max(0, tone.g - amount)},${Math.max(0, tone.b - amount)},0.55)`;
-    g.fillStyle = shade(28);
+    const shade = (amount, alpha = 0.55) => `rgba(${Math.max(0, tone.r - amount)},${Math.max(0, tone.g - amount)},${Math.max(0, tone.b - amount)},${alpha})`;
+    const lift = (amount, alpha = 0.4) => `rgba(${Math.min(255, tone.r + amount)},${Math.min(255, tone.g + amount * 0.82)},${Math.min(255, tone.b + amount * 0.62)},${alpha})`;
+
+    g.fillStyle = shade(34, 0.42);
     g.beginPath();
-    g.ellipse(w * 0.5, h * 0.5, w * 0.2, h * 0.31, 0, 0, Math.PI * 2);
+    g.ellipse(w * 0.5, h * 0.5, w * 0.205, h * 0.318, 0, 0, Math.PI * 2);
     g.fill();
     g.fillStyle = `rgb(${tone.r},${tone.g},${tone.b})`;
     g.beginPath();
-    g.ellipse(w * 0.5, h * 0.47, w * 0.168, h * 0.265, 0, 0, Math.PI * 2);
+    g.ellipse(w * 0.5, h * 0.468, w * 0.172, h * 0.272, 0, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = shade(18);
+
+    g.fillStyle = shade(22, 0.38);
     g.beginPath();
-    g.ellipse(w * 0.5, h * 0.58, w * 0.12, h * 0.08, 0, 0, Math.PI * 2);
+    g.ellipse(w * 0.5, h * 0.62, w * 0.13, h * 0.09, 0, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = shade(40);
+    g.fillStyle = shade(30, 0.34);
     g.beginPath();
-    g.ellipse(w * 0.5, h * 0.5, w * 0.028, h * 0.075, 0, 0, Math.PI * 2);
+    g.ellipse(w * 0.392, h * 0.5, w * 0.055, h * 0.07, 0, 0, Math.PI * 2);
+    g.ellipse(w * 0.608, h * 0.5, w * 0.055, h * 0.07, 0, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = shade(52);
-    g.fillRect(w * 0.49, h * 0.39, w * 0.02, h * 0.13);
-    g.fillStyle = shade(30);
+    g.fillStyle = lift(18, 0.28);
     g.beginPath();
-    g.ellipse(w * 0.478, h * 0.545, 4, 3, 0, 0, Math.PI * 2);
-    g.ellipse(w * 0.522, h * 0.545, 4, 3, 0, 0, Math.PI * 2);
+    g.ellipse(w * 0.5, h * 0.3, w * 0.09, h * 0.045, 0, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = '#efe6d8';
+
+    g.fillStyle = shade(46, 0.5);
     g.beginPath();
-    g.ellipse(w * 0.392, h * 0.338, 11, 5.2, 0, 0, Math.PI * 2);
-    g.ellipse(w * 0.608, h * 0.338, 11, 5.2, 0, 0, Math.PI * 2);
+    g.ellipse(w * 0.392, h * 0.338, 16, 8, 0, 0, Math.PI * 2);
+    g.ellipse(w * 0.608, h * 0.338, 16, 8, 0, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = '#4a3424';
+    g.fillStyle = '#f4efe6';
     g.beginPath();
-    g.arc(w * 0.392, h * 0.34, 3.6, 0, Math.PI * 2);
-    g.arc(w * 0.608, h * 0.34, 3.6, 0, Math.PI * 2);
+    g.ellipse(w * 0.392, h * 0.342, 12, 5.4, 0, 0, Math.PI * 2);
+    g.ellipse(w * 0.608, h * 0.342, 12, 5.4, 0, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = '#16110c';
+    g.fillStyle = '#3d2a1c';
     g.beginPath();
-    g.arc(w * 0.392, h * 0.34, 1.7, 0, Math.PI * 2);
-    g.arc(w * 0.608, h * 0.34, 1.7, 0, Math.PI * 2);
+    g.arc(w * 0.392, h * 0.344, 4.1, 0, Math.PI * 2);
+    g.arc(w * 0.608, h * 0.344, 4.1, 0, Math.PI * 2);
     g.fill();
-    g.strokeStyle = '#1c140e';
-    g.lineWidth = 3.2;
+    g.fillStyle = '#120e0a';
     g.beginPath();
-    g.moveTo(w * 0.332, h * 0.292);
-    g.quadraticCurveTo(w * 0.392, h * 0.274, w * 0.452, h * 0.294);
-    g.moveTo(w * 0.548, h * 0.294);
-    g.quadraticCurveTo(w * 0.608, h * 0.274, w * 0.668, h * 0.292);
+    g.arc(w * 0.392, h * 0.344, 2.0, 0, Math.PI * 2);
+    g.arc(w * 0.608, h * 0.344, 2.0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.55)';
+    g.beginPath();
+    g.arc(w * 0.386, h * 0.338, 1.1, 0, Math.PI * 2);
+    g.arc(w * 0.602, h * 0.338, 1.1, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#1a120c';
+    g.lineWidth = 2.4;
+    g.beginPath();
+    g.moveTo(w * 0.348, h * 0.328);
+    g.quadraticCurveTo(w * 0.392, h * 0.318, w * 0.436, h * 0.33);
+    g.moveTo(w * 0.564, h * 0.33);
+    g.quadraticCurveTo(w * 0.608, h * 0.318, w * 0.652, h * 0.328);
     g.stroke();
-    g.fillStyle = shade(36);
+    g.strokeStyle = '#24180f';
+    g.lineWidth = 3.4;
     g.beginPath();
-    g.moveTo(w * 0.5, h * 0.36);
-    g.lineTo(w * 0.472, h * 0.5);
-    g.lineTo(w * 0.528, h * 0.5);
+    g.moveTo(w * 0.328, h * 0.292);
+    g.quadraticCurveTo(w * 0.392, h * 0.268, w * 0.456, h * 0.294);
+    g.moveTo(w * 0.544, h * 0.294);
+    g.quadraticCurveTo(w * 0.608, h * 0.268, w * 0.672, h * 0.292);
+    g.stroke();
+
+    g.fillStyle = lift(22, 0.34);
+    g.beginPath();
+    g.moveTo(w * 0.5, h * 0.355);
+    g.lineTo(w * 0.486, h * 0.5);
+    g.lineTo(w * 0.514, h * 0.5);
     g.closePath();
     g.fill();
-    g.fillStyle = shade(48);
+    g.fillStyle = shade(42, 0.55);
     g.beginPath();
-    g.ellipse(w * 0.5, h * 0.575, 14, 4.4, 0, 0, Math.PI * 2);
+    g.moveTo(w * 0.5, h * 0.36);
+    g.lineTo(w * 0.468, h * 0.508);
+    g.lineTo(w * 0.486, h * 0.512);
+    g.closePath();
     g.fill();
-    g.fillStyle = `rgb(${Math.min(255, tone.r + 8)},${Math.max(0, tone.g - 18)},${Math.max(0, tone.b - 20)})`;
     g.beginPath();
-    g.ellipse(w * 0.5, h * 0.578, 11, 2.6, 0, 0, Math.PI * 2);
+    g.moveTo(w * 0.5, h * 0.36);
+    g.lineTo(w * 0.532, h * 0.508);
+    g.lineTo(w * 0.514, h * 0.512);
+    g.closePath();
     g.fill();
-    g.fillStyle = shade(22);
+    g.fillStyle = shade(58, 0.7);
     g.beginPath();
-    g.ellipse(w * 0.5, h * 0.7, w * 0.11, h * 0.05, 0, 0, Math.PI * 2);
+    g.ellipse(w * 0.476, h * 0.548, 4.4, 2.8, 0, 0, Math.PI * 2);
+    g.ellipse(w * 0.524, h * 0.548, 4.4, 2.8, 0, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = shade(24);
+    g.fillStyle = shade(28, 0.4);
     g.beginPath();
-    g.ellipse(w * 0.325, h * 0.47, 9, 16, 0, 0, Math.PI * 2);
-    g.ellipse(w * 0.675, h * 0.47, 9, 16, 0, 0, Math.PI * 2);
+    g.ellipse(w * 0.5, h * 0.538, 11, 5.2, 0, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = shade(36);
+
+    g.fillStyle = shade(50, 0.55);
     g.beginPath();
-    g.ellipse(w * 0.318, h * 0.47, 4, 8, 0, 0, Math.PI * 2);
-    g.ellipse(w * 0.682, h * 0.47, 4, 8, 0, 0, Math.PI * 2);
+    g.ellipse(w * 0.5, h * 0.578, 15, 4.6, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = `rgb(${Math.min(255, tone.r + 10)},${Math.max(0, tone.g - 16)},${Math.max(0, tone.b - 18)})`;
+    g.beginPath();
+    g.ellipse(w * 0.5, h * 0.576, 12, 2.4, 0, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = shade(62, 0.7);
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(w * 0.456, h * 0.578);
+    g.quadraticCurveTo(w * 0.5, h * 0.586, w * 0.544, h * 0.578);
+    g.stroke();
+
+    g.fillStyle = shade(26, 0.4);
+    g.beginPath();
+    g.ellipse(w * 0.5, h * 0.705, w * 0.12, h * 0.048, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = shade(18, 0.28);
+    g.fillRect(w * 0.38, h * 0.74, w * 0.24, h * 0.05);
+
+    g.fillStyle = shade(28, 0.5);
+    g.beginPath();
+    g.ellipse(w * 0.318, h * 0.47, 10, 17, 0, 0, Math.PI * 2);
+    g.ellipse(w * 0.682, h * 0.47, 10, 17, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = shade(42, 0.55);
+    g.beginPath();
+    g.ellipse(w * 0.314, h * 0.47, 4.4, 8.4, 0, 0, Math.PI * 2);
+    g.ellipse(w * 0.686, h * 0.47, 4.4, 8.4, 0, 0, Math.PI * 2);
     g.fill();
   }, 512, 512);
 }
@@ -393,23 +518,32 @@ function skinTexture(skin, kit) {
 function hairTexture(color) {
   const tone = hexToRgb(color);
   return canvasTexture((g, w, h) => {
-    g.fillStyle = `rgb(${Math.max(0, tone.r - 8)},${Math.max(0, tone.g - 8)},${Math.max(0, tone.b - 6)})`;
+    g.fillStyle = `rgb(${Math.max(0, tone.r - 6)},${Math.max(0, tone.g - 6)},${Math.max(0, tone.b - 4)})`;
     g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 520; i++) {
+    g.fillStyle = 'rgba(0,0,0,0.28)';
+    g.fillRect(0, h * 0.72, w, h * 0.28);
+    for (let i = 0; i < 640; i++) {
       const x = hash(i * 3.7) * w;
-      const y0 = hash(i * 1.9) * h * 0.35;
-      const lift = 10 + (i % 6) * 5;
-      g.strokeStyle = `rgba(${Math.min(255, tone.r + lift)},${Math.min(255, tone.g + lift * 0.7)},${Math.min(255, tone.b + lift * 0.4)},0.42)`;
-      g.lineWidth = 0.8 + (i % 3) * 0.25;
+      const y0 = hash(i * 1.9) * h * 0.42;
+      const lift = 8 + (i % 7) * 4;
+      g.strokeStyle = `rgba(${Math.min(255, tone.r + lift)},${Math.min(255, tone.g + lift * 0.7)},${Math.min(255, tone.b + lift * 0.4)},0.38)`;
+      g.lineWidth = 0.7 + (i % 3) * 0.22;
       g.beginPath();
       g.moveTo(x, y0);
-      g.quadraticCurveTo(x + 4 - (i % 5), y0 + h * 0.28, x - 3 + (i % 4), Math.min(h, y0 + h * 0.62));
+      g.quadraticCurveTo(x + 5 - (i % 6), y0 + h * 0.26, x - 2 + (i % 5), Math.min(h * 0.78, y0 + h * 0.58));
       g.stroke();
     }
+    const fade = g.createLinearGradient(0, h * 0.62, 0, h);
+    fade.addColorStop(0, 'rgba(0,0,0,0)');
+    fade.addColorStop(0.55, 'rgba(0,0,0,0.28)');
+    fade.addColorStop(1, 'rgba(0,0,0,0.55)');
+    g.fillStyle = fade;
+    g.fillRect(0, h * 0.62, w, h * 0.38);
     g.fillStyle = 'rgba(0,0,0,0.22)';
-    g.fillRect(0, h * 0.78, w, h * 0.22);
-    g.fillStyle = 'rgba(255,255,255,0.06)';
-    g.fillRect(w * 0.22, 0, w * 0.16, h * 0.4);
+    g.fillRect(0, 0, w * 0.08, h);
+    g.fillRect(w * 0.92, 0, w * 0.08, h);
+    g.fillStyle = 'rgba(255,255,255,0.07)';
+    g.fillRect(w * 0.28, 0, w * 0.14, h * 0.36);
   }, 256, 256);
 }
 
@@ -462,7 +596,12 @@ function applyKit(model, kit, index, number) {
       }
       if (name === 'Eyes') {
         obj.visible = false;
-        return new THREE.MeshLambertMaterial({ color: 0xffffff, map: eyesMap });
+        return new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          map: eyesMap,
+          roughness: 0.78,
+          metalness: 0.0,
+        });
       }
       return mat.clone();
     });
@@ -527,8 +666,11 @@ export function createPlayerMesh(kit, index, opts = {}) {
   const number = opts.number ?? ((index % 7) + 1);
   applyKit(model, kit, index, number);
 
-  const scale = 1.88 / athleteHeight;
-  model.scale.setScalar(scale);
+  const build = index % 3;
+  const height = build === 0 ? 1.82 : build === 2 ? 1.94 : 1.88;
+  const girth = build === 0 ? 0.94 : build === 2 ? 1.08 : 1.0;
+  const scale = height / athleteHeight;
+  model.scale.set(scale * girth, scale, scale * girth);
   model.rotation.y = Math.PI / 2;
   model.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(model);
@@ -632,7 +774,45 @@ export function createPlayerMesh(kit, index, opts = {}) {
   return root;
 }
 
-function applyCelebratePose(u) {
+function applyCelebratePose(u, pose) {
+  if (pose.embrace === 'mate') {
+    if (u.bones.upperArmR) {
+      u.bones.upperArmR.rotation.z += 1.05;
+      u.bones.upperArmR.rotation.x -= 1.15;
+      u.bones.upperArmR.rotation.y += 0.42;
+    }
+    if (u.bones.lowerArmR) u.bones.lowerArmR.rotation.x -= 0.85;
+    if (u.bones.upperArmL) {
+      u.bones.upperArmL.rotation.z -= 0.28;
+      u.bones.upperArmL.rotation.x += 0.12;
+    }
+    if (u.bones.head) {
+      u.bones.head.rotation.y += 0.22;
+      u.bones.head.rotation.x -= 0.04;
+    }
+    return;
+  }
+  if (pose.embrace === 'scorer') {
+    if (u.bones.shoulderR) {
+      u.bones.shoulderR.rotation.z += 0.34;
+      u.bones.shoulderR.rotation.x -= 0.08;
+    }
+    if (u.bones.upperArmR) {
+      u.bones.upperArmR.rotation.z += 2.15;
+      u.bones.upperArmR.rotation.x -= 0.12;
+    }
+    if (u.bones.lowerArmR) u.bones.lowerArmR.rotation.x -= 0.18;
+    if (u.bones.upperArmL) {
+      u.bones.upperArmL.rotation.z -= 0.18;
+      u.bones.upperArmL.rotation.x -= 0.22;
+    }
+    if (u.bones.lowerArmL) u.bones.lowerArmL.rotation.x -= 0.35;
+    if (u.bones.head) {
+      u.bones.head.rotation.y -= 0.55;
+      u.bones.head.rotation.x -= 0.04;
+    }
+    return;
+  }
   if (u.bones.shoulderL) {
     u.bones.shoulderL.rotation.z -= 0.42;
     u.bones.shoulderL.rotation.x -= 0.12;
@@ -668,21 +848,12 @@ function applyCelebratePose(u) {
 
 function applyRunPose(u, pose) {
   const speed = pose.speed || 0;
-  const lean = Math.min(0.28, 0.1 + speed * 0.018);
-  if (u.bones.abdomen) u.bones.abdomen.rotation.x += lean * 0.45;
+  const lean = Math.min(0.12, 0.05 + speed * 0.008);
+  if (u.bones.abdomen) u.bones.abdomen.rotation.x -= 0.28;
   if (u.bones.torso) u.bones.torso.rotation.x += lean;
-  if (u.bones.head) u.bones.head.rotation.x -= lean * 0.35;
-  const swing = Math.min(0.42, 0.16 + speed * 0.028);
-  if (u.bones.upperArmL) {
-    u.bones.upperArmL.rotation.x += swing * 0.55;
-    u.bones.upperArmL.rotation.z -= 0.12;
-  }
-  if (u.bones.upperArmR) {
-    u.bones.upperArmR.rotation.x -= swing * 0.55;
-    u.bones.upperArmR.rotation.z += 0.12;
-  }
-  if (u.bones.lowerArmL) u.bones.lowerArmL.rotation.x -= 0.28;
-  if (u.bones.lowerArmR) u.bones.lowerArmR.rotation.x -= 0.28;
+  if (u.bones.head) u.bones.head.rotation.x -= 0.16 + lean * 0.5;
+  if (u.bones.lowerArmL) u.bones.lowerArmL.rotation.x -= 0.22;
+  if (u.bones.lowerArmR) u.bones.lowerArmR.rotation.x -= 0.22;
 }
 
 function fadeTo(u, name, duration = 0.16) {
@@ -722,7 +893,7 @@ export function animatePlayer(mesh, pose, dt) {
   }
 
   if (pose.celebrate) {
-    applyCelebratePose(u);
+    applyCelebratePose(u, pose);
   }
 
   if (pose.slide && pose.tackleT > 0) {

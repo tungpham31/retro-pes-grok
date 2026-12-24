@@ -12,7 +12,8 @@
       <canvas id="view"></canvas>
       <div id="crt" class="crt" aria-hidden="true"></div>
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V2</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V3</div>
+      <div id="replay-label" class="replay-label hidden">Replay</div>
 
       <div id="ui">
         <section id="screen-title" class="screen active">
@@ -27,7 +28,7 @@
               <button class="menu-btn" data-action="toggle-mute">SOUND: ON</button>
             </div>
             <p class="press-start">PRESS ENTER OR CLICK START</p>
-            <p class="title-ver">V2</p>
+            <p class="title-ver">V3</p>
           </div>
         </section>
 
@@ -38,13 +39,17 @@
               <div><b>MOVE</b><span>ARROWS / WASD MOVE ON SCREEN</span></div>
               <div><b>PASS / SWITCH</b><span>X or J · PAD A</span></div>
               <div><b>SHOOT / TACKLE</b><span>C or K · PAD B · HOLD TO CHARGE</span></div>
-              <div><b>LOB / THROUGH</b><span>Z or L · PAD X</span></div>
+              <div><b>LOB / CROSS</b><span>Z or L · PAD X</span></div>
+              <div><b>THROUGH BALL</b><span>E or I · PAD Y</span></div>
+              <div><b>CLOSE CONTROL</b><span>HOLD V or CTRL · PAD LT</span></div>
+              <div><b>SHOT FAKE</b><span>HOLD C, THEN X</span></div>
+              <div><b>SUPER CANCEL</b><span>SHIFT + V · PAD RB + LT</span></div>
               <div><b>SPRINT</b><span>SHIFT · PAD RB</span></div>
               <div><b>PAUSE</b><span>P or ESC · PAD START</span></div>
               <div><b>MUTE</b><span>M</span></div>
               <div><b>MENUS</b><span>ARROWS + ENTER · ESC BACK</span></div>
             </div>
-            <p class="hint">On the ball: X passes, Z lofts or threads a through ball, hold C to fill the power gauge. Off the ball: X switches player, C tackles.</p>
+            <p class="hint">On the ball: X passes, E plays a through ball, Z lofts, hold C to fill the power gauge, then X for a shot fake. Off the ball: X switches player, C tackles. Hold Shift and V to Super Cancel.</p>
             <button class="menu-btn selected" data-action="back-title">BACK</button>
           </div>
         </section>
@@ -100,7 +105,7 @@
             </div>
             <div class="legend">
               <b>CONTROLS</b>
-              <span>ARROWS MOVE ON SCREEN · X PASS/SWITCH · C SHOOT/TACKLE · Z LOB · SHIFT SPRINT · P PAUSE</span>
+              <span>ARROWS MOVE · X PASS · E THROUGH · Z LOB · C SHOOT · V CLOSE · SHIFT SPRINT · P PAUSE</span>
             </div>
             <div class="panel-actions">
               <button class="menu-btn" data-action="back-teams">BACK</button>
@@ -114,7 +119,7 @@
             <h2>PAUSED</h2>
             <div class="legend">
               <b>CONTROLS</b>
-              <span>ARROWS/WASD MOVE · X/J PASS OR SWITCH · C/K SHOOT OR TACKLE · Z/L LOB · SHIFT SPRINT · M MUTE</span>
+              <span>ARROWS/WASD MOVE · X PASS · E THROUGH · Z LOB · C SHOOT · V CLOSE · SHIFT SPRINT · M MUTE</span>
             </div>
             <div class="menu-stack">
               <button class="menu-btn selected" data-action="resume">RESUME</button>

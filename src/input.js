@@ -1,7 +1,7 @@
 const PREVENT = new Set([
   'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space',
-  'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyX', 'KeyC', 'KeyZ',
-  'KeyJ', 'KeyK', 'KeyL', 'ShiftLeft', 'ShiftRight',
+  'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyX', 'KeyC', 'KeyZ', 'KeyE', 'KeyI',
+  'KeyJ', 'KeyK', 'KeyL', 'KeyV', 'ShiftLeft', 'ShiftRight',
 ]);
 
 export class Input {
@@ -106,6 +106,15 @@ export class Input {
     return this.down('KeyZ') || this.down('KeyL') || !!(pad && pad.buttons[2]?.pressed);
   }
 
+  throughHeld() {
+    const pad = this.primaryPad();
+    return this.down('KeyE') || this.down('KeyI') || !!(pad && pad.buttons[3]?.pressed);
+  }
+
+  superCancel() {
+    return this.sprint() && this.closeControl();
+  }
+
   pausePressed() {
     const pad = this.primaryPad();
     return this.just('KeyP') || this.just('Escape') || this.padPause;
@@ -160,8 +169,10 @@ export class Input {
     const shootPressed = this.just('KeyC') || this.just('KeyK') || (buttons[1] && !this.matchPadPrev?.[1]);
     const shootReleased = this.released.has('KeyC') || this.released.has('KeyK') || (!buttons[1] && this.matchPadPrev?.[1]);
     const lob = this.just('KeyZ') || this.just('KeyL') || (buttons[2] && !this.matchPadPrev?.[2]);
+    const through = this.just('KeyE') || this.just('KeyI') || (buttons[3] && !this.matchPadPrev?.[3]);
     const shootHeld = this.shootHeld();
+    const superCancel = this.superCancel();
     this.matchPadPrev = buttons;
-    return { pass, shootPressed, shootReleased, lob, shootHeld };
+    return { pass, shootPressed, shootReleased, lob, through, shootHeld, superCancel };
   }
 }

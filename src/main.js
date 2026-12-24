@@ -46,6 +46,8 @@ function show(screen) {
   if (screen !== 'match') {
     document.getElementById('letterbox')?.classList.remove('on');
     document.getElementById('hud')?.classList.remove('celebrate');
+    document.getElementById('hud')?.classList.remove('replay');
+    document.getElementById('replay-label')?.classList.add('hidden');
   }
   if (screen === 'teams') renderTeams();
   if (screen === 'setup') renderSetup();
@@ -398,9 +400,12 @@ function updateHud() {
     banner.classList.add('hidden');
   }
   drawRadar(hud);
-  const celebrating = hud.phase === 'goal' && hud.phaseT <= 1.7;
+  const celebrating = hud.phase === 'goal' && hud.phaseT <= 1.85;
+  const replaying = hud.phase === 'replay' || !!hud.replay;
   document.getElementById('hud').classList.toggle('celebrate', celebrating);
-  document.getElementById('letterbox').classList.toggle('on', celebrating);
+  document.getElementById('hud').classList.toggle('replay', replaying);
+  document.getElementById('letterbox').classList.toggle('on', celebrating || replaying);
+  document.getElementById('replay-label')?.classList.toggle('hidden', !replaying);
 
   if (hud.phase === 'halftime' && state.screen === 'match') show('half');
   if (hud.phase === 'fulltime' && state.screen === 'match') show('full');
