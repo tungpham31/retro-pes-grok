@@ -29,32 +29,38 @@ function hash(n) {
 
 function pitchTexture() {
   return canvasTexture((g, w, h) => {
-    const cols = 22;
-    const rows = 14;
-    const cw = w / cols;
-    const ch = h / rows;
-    for (let iy = 0; iy < rows; iy++) {
-      for (let ix = 0; ix < cols; ix++) {
-        const dark = (ix + iy) % 2 === 0;
-        g.fillStyle = dark ? '#2a6428' : '#4a9a3c';
-        g.fillRect(ix * cw, iy * ch, cw + 1, ch + 1);
-        g.fillStyle = dark ? 'rgba(18, 52, 16, 0.16)' : 'rgba(210, 230, 140, 0.08)';
-        for (let s = 0; s < ch; s += 3) {
-          g.fillRect(ix * cw, iy * ch + s, cw, 1);
-        }
-      }
+    const bands = 18;
+    const bw = w / bands;
+    for (let i = 0; i < bands; i++) {
+      g.fillStyle = i % 2 === 0 ? '#86a45e' : '#9bb872';
+      g.fillRect(i * bw, 0, bw + 1, h);
     }
+    g.fillStyle = 'rgba(48, 70, 32, 0.08)';
+    for (let iy = 0; iy < 12; iy++) {
+      if (iy % 2 === 0) g.fillRect(0, (iy * h) / 12, w, h / 12);
+    }
+    g.fillStyle = 'rgba(132, 118, 70, 0.16)';
+    g.fillRect(0, h * 0.28, w * 0.16, h * 0.44);
+    g.fillRect(w * 0.84, h * 0.28, w * 0.16, h * 0.44);
+    g.fillStyle = 'rgba(124, 108, 62, 0.22)';
+    g.beginPath();
+    g.ellipse(w * 0.5, h * 0.5, w * 0.07, h * 0.1, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = 'rgba(118, 104, 58, 0.12)';
+    g.beginPath();
+    g.ellipse(w * 0.5, h * 0.5, w * 0.11, h * 0.15, 0, 0, Math.PI * 2);
+    g.fill();
 
     const img = g.getImageData(0, 0, w, h);
     const data = img.data;
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const i = (y * w + x) * 4;
-        const n = hash(x * 0.37 + y * 1.13) * 28 - 14;
-        const blade = hash(x * 1.7 + y * 0.21) > 0.78 ? 12 : 0;
-        data[i] = Math.max(0, Math.min(255, data[i] + n * 0.4 + blade * 0.25));
+        const n = hash(x * 0.37 + y * 1.13) * 22 - 11;
+        const blade = hash(x * 1.7 + y * 0.21) > 0.74 ? 10 : 0;
+        data[i] = Math.max(0, Math.min(255, data[i] + n * 0.45 + blade * 0.22));
         data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + n + blade));
-        data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + n * 0.28));
+        data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + n * 0.55 + blade * 0.18));
       }
     }
     g.putImageData(img, 0, 0);
@@ -68,8 +74,8 @@ function pitchTexture() {
 
     const x = (m) => ((m + 52.5) / 105) * w;
     const z = (m) => ((m + 34) / 68) * h;
-    g.strokeStyle = 'rgba(248, 250, 252, 0.96)';
-    g.lineWidth = 5;
+    g.strokeStyle = 'rgba(232, 236, 220, 0.78)';
+    g.lineWidth = 2.6;
     g.lineJoin = 'miter';
     g.strokeRect(x(-52.5), z(-34), x(52.5) - x(-52.5), z(34) - z(-34));
     g.beginPath();
@@ -79,9 +85,9 @@ function pitchTexture() {
     g.beginPath();
     g.arc(x(0), z(0), (9.15 / 105) * w, 0, Math.PI * 2);
     g.stroke();
-    g.fillStyle = 'rgba(248, 250, 252, 0.96)';
+    g.fillStyle = 'rgba(248, 250, 244, 0.96)';
     g.beginPath();
-    g.arc(x(0), z(0), 5, 0, Math.PI * 2);
+    g.arc(x(0), z(0), 4, 0, Math.PI * 2);
     g.fill();
 
     for (const s of [-1, 1]) {
@@ -101,14 +107,14 @@ function pitchTexture() {
 
 function trackTexture() {
   return canvasTexture((g, w, h) => {
-    g.fillStyle = '#b5523a';
+    g.fillStyle = '#6d6a60';
     g.fillRect(0, 0, w, h);
     for (let i = 0; i < 2200; i++) {
-      const shade = hash(i * 4.2) > 0.5 ? 255 : 40;
-      g.fillStyle = `rgba(${shade},${shade * 0.45},${shade * 0.28},${0.04 + hash(i) * 0.05})`;
+      const shade = hash(i * 4.2) > 0.5 ? 210 : 50;
+      g.fillStyle = `rgba(${shade},${shade * 0.92},${shade * 0.78},${0.04 + hash(i) * 0.05})`;
       g.fillRect(hash(i * 1.3) * w, hash(i * 2.8) * h, 2, 2);
     }
-    g.strokeStyle = 'rgba(232, 214, 196, 0.28)';
+    g.strokeStyle = 'rgba(214, 206, 190, 0.22)';
     g.lineWidth = 3;
     for (let y = 18; y < h; y += 22) {
       g.beginPath();
@@ -121,15 +127,17 @@ function trackTexture() {
 
 function crowdTexture() {
   return canvasTexture((g, w, h) => {
-    g.fillStyle = '#b7ad9c';
+    g.fillStyle = '#6f685c';
     g.fillRect(0, 0, w, h);
-    const colors = ['#efe6d4', '#c45448', '#3d6ea8', '#d8c7a4', '#2f5a3c', '#d4a017', '#6b3a3a', '#f4f1ea', '#1f3d6e'];
-    for (let y = 3; y < h; y += 8) {
-      g.fillStyle = y % 16 === 3 ? '#cfc6b6' : '#a89f90';
-      g.fillRect(0, y, w, 7);
-      for (let x = 3; x < w; x += 7) {
+    const colors = ['#efe6d4', '#c45448', '#3d6ea8', '#d8c7a4', '#2f5a3c', '#d4a017', '#6b3a3a', '#f4f1ea', '#1f3d6e', '#8b3a3a', '#2a4a78'];
+    for (let y = 1; y < h; y += 6) {
+      g.fillStyle = '#7d7568';
+      g.fillRect(0, y, w, 5);
+      g.fillStyle = '#5c564c';
+      g.fillRect(0, y + 5, w, 1);
+      for (let x = 0; x < w; x += 4) {
         g.fillStyle = colors[Math.floor(hash(x * 0.7 + y * 1.9) * colors.length)];
-        g.fillRect(x, y + 1, 4, 5);
+        g.fillRect(x, y + 1, 3, 4);
       }
     }
   }, 512, 256);
@@ -353,11 +361,11 @@ export function buildStadium(scene) {
   scene.background = new THREE.Color(0x9ec4de);
   scene.fog = new THREE.Fog(0xc9d8c4, 150, 280);
 
-  const hemi = new THREE.HemisphereLight(0xf4f7ea, 0x6d8a48, 1.12);
-  const sun = new THREE.DirectionalLight(0xfff6dc, 0.78);
-  sun.position.set(-18, 64, 22);
-  const fill = new THREE.DirectionalLight(0xe8f0ff, 0.42);
-  fill.position.set(28, 24, -18);
+  const hemi = new THREE.HemisphereLight(0xf0f4dc, 0x6d8248, 1.28);
+  const sun = new THREE.DirectionalLight(0xfff4d2, 1.22);
+  sun.position.set(28, 42, -18);
+  const fill = new THREE.DirectionalLight(0xdce6cc, 0.38);
+  fill.position.set(-16, 22, 18);
   scene.add(hemi, sun, fill);
 
   const sky = new THREE.Mesh(
@@ -376,7 +384,7 @@ export function buildStadium(scene) {
 
   const track = new THREE.Mesh(
     new THREE.PlaneGeometry(PITCH.length + 18, PITCH.width + 18),
-    new THREE.MeshLambertMaterial({ map: trackTexture() }),
+    new THREE.MeshLambertMaterial({ map: trackTexture(), color: 0x8d8a7c }),
   );
   track.rotation.x = -Math.PI / 2;
   track.position.y = -0.02;
@@ -414,7 +422,7 @@ export function buildStadium(scene) {
     ['ARCADE CUP', '#9f1239', '#fff7d6'],
     ['MATCH DAY', '#14532d', '#f0c14b'],
     ['GOAL RUSH', '#1e3a8a', '#f8fafc'],
-    ['KONAMI CUP', '#111827', '#f8fafc'],
+    ['SIDELINE FC', '#111827', '#f8fafc'],
   ];
   const adGroup = new THREE.Group();
   addAdRow(adGroup, ads, 10, (board, i) => {
@@ -452,12 +460,12 @@ export function buildStadium(scene) {
   );
 
   const ball = new THREE.Mesh(
-    new THREE.SphereGeometry(0.32, 18, 14),
+    new THREE.SphereGeometry(0.13, 18, 14),
     new THREE.MeshLambertMaterial({ map: ballTexture() }),
   );
   const ballShadow = new THREE.Mesh(
-    new THREE.CircleGeometry(0.34, 18),
-    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false }),
+    new THREE.CircleGeometry(0.2, 18),
+    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4, depthWrite: false }),
   );
   ballShadow.rotation.x = -Math.PI / 2;
   ballShadow.scale.set(1.15, 0.72, 1);

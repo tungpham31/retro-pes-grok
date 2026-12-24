@@ -40,6 +40,10 @@ function show(screen) {
   if (screen !== 'match' && screen !== 'pause' && screen !== 'half' && screen !== 'full') {
     document.getElementById(`screen-${screen}`).classList.add('active');
   }
+  if (screen !== 'match') {
+    document.getElementById('letterbox')?.classList.remove('on');
+    document.getElementById('hud')?.classList.remove('celebrate');
+  }
   if (screen === 'teams') renderTeams();
   if (screen === 'setup') renderSetup();
   if (screen === 'half') renderSummary('half');
@@ -127,6 +131,56 @@ function renderSummary(which) {
   }
 }
 
+function paintPortrait(el, kit) {
+  const c = document.createElement('canvas');
+  c.width = 48;
+  c.height = 48;
+  const g = c.getContext('2d');
+  g.fillStyle = '#1b2418';
+  g.fillRect(0, 0, 48, 48);
+  g.fillStyle = '#d7a57a';
+  g.beginPath();
+  g.ellipse(24, 20, 11, 13, 0, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = '#2a2118';
+  g.beginPath();
+  g.ellipse(24, 12, 12, 8, 0, Math.PI, 0);
+  g.fill();
+  g.fillStyle = '#1f2937';
+  g.fillRect(19, 19, 3, 3);
+  g.fillRect(27, 19, 3, 3);
+  g.fillStyle = kit.shirt;
+  g.fillRect(8, 34, 32, 14);
+  g.fillStyle = kit.trim || '#f8fafc';
+  g.fillRect(8, 34, 32, 3);
+  el.style.background = `center / cover no-repeat url(${c.toDataURL()})`;
+}
+
+function paintCrest(el, kit, code) {
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 64;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, 64, 64);
+  g.fillStyle = kit.shirt;
+  g.beginPath();
+  g.arc(32, 32, 28, 0, Math.PI * 2);
+  g.fill();
+  g.strokeStyle = kit.trim || '#f8fafc';
+  g.lineWidth = 4;
+  g.stroke();
+  g.fillStyle = kit.shorts || '#111827';
+  g.beginPath();
+  g.arc(32, 32, 18, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = kit.shirt;
+  g.font = 'bold 13px Arial Black, sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(code, 32, 33);
+  el.style.background = `center / cover no-repeat url(${c.toDataURL()})`;
+}
+
 function startMatch() {
   const home = teamById(state.homeId);
   const away = teamById(state.awayId);
@@ -143,8 +197,12 @@ function startMatch() {
   });
   document.getElementById('hud-home-code').textContent = home.code;
   document.getElementById('hud-away-code').textContent = away.code;
-  document.getElementById('hud-home-swatch').style.background = kits.homeKit.shirt;
-  document.getElementById('hud-away-swatch').style.background = kits.awayKit.shirt;
+  paintCrest(document.getElementById('hud-home-swatch'), kits.homeKit, home.code);
+  paintCrest(document.getElementById('hud-away-swatch'), kits.awayKit, away.code);
+  paintPortrait(document.getElementById('hud-home-chip'), kits.homeKit);
+  paintPortrait(document.getElementById('hud-away-chip'), kits.awayKit);
+  state.homeShirt = kits.homeKit.shirt;
+  state.awayShirt = kits.awayKit.shirt;
   show('match');
 }
 
@@ -272,8 +330,8 @@ function drawRadar(hud) {
   const w = c.width;
   const h = c.height;
   g.clearRect(0, 0, w, h);
-  g.fillStyle = 'rgba(18, 28, 22, 0.28)';
-  g.fillRect(6, 6, w - 12, h - 12);
+  g.fillStyle = 'rgba(18, 42, 22, 0.28)';
+  g.fillRect(8, 8, w - 16, h - 16);
   g.strokeStyle = 'rgba(255,255,255,0.92)';
   g.lineWidth = 2;
   g.strokeRect(8, 8, w - 16, h - 16);
@@ -286,15 +344,15 @@ function drawRadar(hud) {
   g.stroke();
   g.strokeRect(8, h * 0.28, 28, h * 0.44);
   g.strokeRect(w - 36, h * 0.28, 28, h * 0.44);
+  g.strokeRect(8, h * 0.38, 12, h * 0.24);
+  g.strokeRect(w - 20, h * 0.38, 12, h * 0.24);
 
   const mapX = (x) => 8 + ((x + 52.5) / 105) * (w - 16);
   const mapZ = (z) => 8 + ((z + 34) / 68) * (h - 16);
   for (const p of hud.players) {
-    g.fillStyle = p.team === 0
-      ? (document.getElementById('hud-home-swatch').style.background || '#f5d000')
-      : (document.getElementById('hud-away-swatch').style.background || '#60a5fa');
+    g.fillStyle = p.team === 0 ? '#2f6fe0' : '#d23b3b';
     g.beginPath();
-    g.arc(mapX(p.x), mapZ(p.z), p.id === match.controlled ? 4.2 : 3, 0, Math.PI * 2);
+    g.arc(mapX(p.x), mapZ(p.z), p.id === match.controlled ? 5.4 : 4.2, 0, Math.PI * 2);
     g.fill();
   }
   g.fillStyle = '#ffffff';
@@ -310,11 +368,11 @@ function updateHud() {
   document.getElementById('hud-away-score').textContent = String(hud.score[1]);
   document.getElementById('hud-half').textContent = hud.half === 1 ? '1st' : '2nd';
   document.getElementById('hud-clock').textContent = hud.clock;
-  document.getElementById('hud-player-name').textContent = hud.player;
+  document.getElementById('hud-player-name').textContent = hud.player ? hud.player.charAt(0) + hud.player.slice(1).toLowerCase() : '';
   document.getElementById('hud-player-pos').textContent = hud.playerPos;
   document.getElementById('hud-stamina').style.width = `${Math.round(hud.stamina * 100)}%`;
   document.getElementById('hud-power').style.width = `${Math.round(hud.power * 100)}%`;
-  document.getElementById('hud-opp-name').textContent = hud.opponent;
+  document.getElementById('hud-opp-name').textContent = hud.opponent ? hud.opponent.charAt(0) + hud.opponent.slice(1).toLowerCase() : '';
   document.getElementById('hud-opp-pos').textContent = hud.opponentPos;
   document.getElementById('hud-opp-stamina').style.width = `${Math.round(hud.opponentStamina * 100)}%`;
   const banner = document.getElementById('banner');
@@ -325,6 +383,9 @@ function updateHud() {
     banner.classList.add('hidden');
   }
   drawRadar(hud);
+  const celebrating = hud.phase === 'goal' && hud.phaseT <= 1.7;
+  document.getElementById('hud').classList.toggle('celebrate', celebrating);
+  document.getElementById('letterbox').classList.toggle('on', celebrating);
 
   if (hud.phase === 'halftime' && state.screen === 'match') show('half');
   if (hud.phase === 'fulltime' && state.screen === 'match') show('full');

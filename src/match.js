@@ -37,12 +37,13 @@ export class MatchEngine {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = false;
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(34, 1, 0.1, 280);
+    this.camera = new THREE.PerspectiveCamera(21.4, 1, 0.1, 280);
     this.world = buildStadium(this.scene);
     this.players = [];
     this.meshes = [];
+    this.badges = [];
     this.menuAngle = 0.6;
-    this.camPos = new THREE.Vector3(0, 7.8, -16.4);
+    this.camPos = new THREE.Vector3(0, 10.4, 30.6);
     this.ref = null;
     this.time = 0;
     this.look = new THREE.Vector3();
@@ -56,7 +57,7 @@ export class MatchEngine {
   }
 
   resetIdleBall() {
-    this.ball = { x: 0, y: 0.32, z: 0, vx: 0, vy: 0, vz: 0, owner: null, lastTeam: 0, lastPlayer: null, cooldown: 0 };
+    this.ball = { x: 0, y: 0.13, z: 0, vx: 0, vy: 0, vz: 0, owner: null, lastTeam: 0, lastPlayer: null, cooldown: 0 };
   }
 
   resize() {
@@ -92,15 +93,113 @@ export class MatchEngine {
     this.setupKickoff(0);
     this.audio.startCrowd();
     this.audio.whistle(false);
-    this.showBanner('KICK OFF', 0.85);
+    this.placePitchBadges(config);
+    this.camera.fov = 21.4;
+    this.camera.updateProjectionMatrix();
+    this.camPos.set(0, 10.4, 30.6);
+    this.look.set(0, 0.64, 3.6);
+    this.camera.position.copy(this.camPos);
+    this.camera.lookAt(this.look);
   }
 
   clearPlayers() {
     for (const mesh of this.meshes) this.scene.remove(mesh);
     if (this.ref?.mesh) this.scene.remove(this.ref.mesh);
+    for (const badge of this.badges) {
+      this.scene.remove(badge);
+      badge.material.map?.dispose();
+      badge.material.dispose();
+      badge.geometry.dispose();
+    }
     this.meshes = [];
     this.players = [];
     this.ref = null;
+    this.badges = [];
+  }
+
+  placePitchBadges(config) {
+    const sides = [
+      { team: config.home, kit: config.homeKit, x: -5.05 },
+      { team: config.away, kit: config.awayKit, x: 5.05 },
+    ];
+    for (const side of sides) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const g = canvas.getContext('2d');
+      g.clearRect(0, 0, 256, 256);
+      g.fillStyle = 'rgba(18, 28, 16, 0.12)';
+      g.beginPath();
+      g.ellipse(128, 132, 118, 112, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = side.kit.shirt;
+      g.beginPath();
+      g.arc(128, 128, 112, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = side.kit.trim || '#f8fafc';
+      g.lineWidth = 12;
+      g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.35)';
+      g.lineWidth = 4;
+      g.beginPath();
+      g.arc(128, 128, 98, 0, Math.PI * 2);
+      g.stroke();
+      g.fillStyle = side.kit.shorts || '#111827';
+      g.beginPath();
+      g.arc(128, 128, 78, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = side.kit.trim || '#f8fafc';
+      g.lineWidth = 6;
+      g.beginPath();
+      g.arc(128, 128, 78, 0, Math.PI * 2);
+      g.stroke();
+      g.fillStyle = side.kit.shirt;
+      g.beginPath();
+      g.moveTo(128, 68);
+      g.lineTo(164, 98);
+      g.lineTo(152, 162);
+      g.lineTo(104, 162);
+      g.lineTo(92, 98);
+      g.closePath();
+      g.fill();
+      g.fillStyle = '#f8fafc';
+      g.font = 'bold 28px Arial Black, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(side.team.code || 'FC', 128, 124);
+      g.fillStyle = side.kit.trim || '#f8fafc';
+      for (const sx of [108, 128, 148]) {
+        g.beginPath();
+        g.arc(sx, 176, 5, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.fillStyle = 'rgba(40, 70, 28, 0.16)';
+      for (let i = 0; i < 90; i++) {
+        g.fillRect((i * 37) % 256, (i * 53) % 256, 3, 2);
+      }
+      const map = new THREE.CanvasTexture(canvas);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.repeat.x = -1;
+      map.offset.x = 1;
+      map.needsUpdate = true;
+      const badge = new THREE.Mesh(
+        new THREE.CircleGeometry(3.15, 48),
+        new THREE.MeshBasicMaterial({
+          map,
+          transparent: true,
+          opacity: 0.58,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -4,
+          polygonOffsetUnits: -4,
+        }),
+      );
+      badge.rotation.x = -Math.PI / 2;
+      badge.position.set(side.x * 1.18, 0.045, 0);
+      badge.renderOrder = 2;
+      this.scene.add(badge);
+      this.badges.push(badge);
+    }
   }
 
   spawnTeams(config) {
@@ -115,6 +214,7 @@ export class MatchEngine {
           number: slot + 1,
           keeper: role.role === 'gk',
         });
+        mesh.rotation.y = team === 0 ? 0 : Math.PI;
         this.scene.add(mesh);
         this.meshes.push(mesh);
         const spd = teams[team].stats.spd;
@@ -133,6 +233,7 @@ export class MatchEngine {
           speedMul: 0.88 + spd * 0.018,
           kickT: 0,
           tackleT: 0,
+          slide: false,
           recoverT: 0,
           thinkT: Math.random() * 0.2,
           diveT: 0,
@@ -145,8 +246,11 @@ export class MatchEngine {
     const refMesh = createPlayerMesh(REF_KIT, 21, { number: 0, keeper: false });
     refMesh.userData.arrow.visible = false;
     refMesh.userData.ring.visible = false;
+    if (refMesh.userData.cursor) refMesh.userData.cursor.visible = false;
+    if (refMesh.userData.cursorNum) refMesh.userData.cursorNum.visible = false;
+    refMesh.rotation.y = 0;
     this.scene.add(refMesh);
-    this.ref = { x: -4, z: 8, vx: 0, vz: 0, facing: 0, mesh: refMesh };
+    this.ref = { x: 0.3, z: 8.1, vx: 0, vz: 0, facing: Math.PI, mesh: refMesh };
   }
 
   attackDir(team) {
@@ -179,7 +283,7 @@ export class MatchEngine {
     this.ball.owner = null;
     this.ball.cooldown = 0;
     this.ball.x = 0;
-    this.ball.y = 0.32;
+    this.ball.y = 0.13;
     this.ball.z = 0;
     this.ball.vx = this.ball.vy = this.ball.vz = 0;
     for (const p of this.players) {
@@ -191,6 +295,7 @@ export class MatchEngine {
       p.facing = this.attackDir(p.team) > 0 ? 0 : Math.PI;
       p.recoverT = 0;
       p.tackleT = 0;
+      p.slide = false;
       p.holdT = 0;
     }
     const taker = this.players.find((p) => p.team === team && p.slot === 6);
@@ -201,6 +306,13 @@ export class MatchEngine {
     support.z = 6.5;
     this.giveBall(taker);
     if (team === 0) this.controlled = taker.id;
+    if (this.ref) {
+      this.ref.x = 0.35;
+      this.ref.z = 8.1;
+      this.ref.facing = Math.PI;
+      this.ref.vx = 0;
+      this.ref.vz = 0;
+    }
   }
 
   formationSpot(p, kickoff = false) {
@@ -242,7 +354,7 @@ export class MatchEngine {
     this.ball.lastPlayer = player;
     this.ball.cooldown = 0;
     this.ball.vx = this.ball.vy = this.ball.vz = 0;
-    this.ball.y = 0.32;
+    this.ball.y = 0.13;
     if (player.team === 0) this.controlled = player.id;
     player.possessT = 0.55;
   }
@@ -253,7 +365,7 @@ export class MatchEngine {
     this.ball.lastPlayer = player;
     this.ball.x = player.x + Math.cos(player.facing) * 0.7;
     this.ball.z = player.z + Math.sin(player.facing) * 0.7;
-    this.ball.y = 0.38;
+    this.ball.y = 0.24;
     this.ball.vx = vx;
     this.ball.vy = vy;
     this.ball.vz = vz;
@@ -288,6 +400,41 @@ export class MatchEngine {
 
     if (this.phase === 'goal') {
       this.phaseT -= dt;
+      const scorer = this.celebrationScorer();
+      const close = this.phaseT <= 1.7 && scorer;
+      if (scorer) {
+        const tag = this.positionTag(scorer);
+        this.banner = close
+          ? `${tag}   ${scorer.name}      Goals today  ${this.score[this.scoreFlashTeam]}`
+          : 'GOAL';
+        this.bannerT = Math.max(this.bannerT, 0.2);
+      }
+      const mate = close ? this.celebrationMate(scorer) : null;
+      if (close) {
+        const shot = this.celebrationShot(scorer);
+        scorer.facing = Math.atan2(shot.z - scorer.z, shot.x - scorer.x);
+        scorer.mesh.rotation.y = -scorer.facing;
+        if (mate) {
+          mate.x = scorer.x + 0.78;
+          mate.z = scorer.z - 0.18;
+          mate.facing = Math.atan2(shot.z - mate.z, shot.x - mate.x);
+          mate.mesh.rotation.y = -mate.facing;
+        }
+      }
+      for (const p of this.players) {
+        if (close && (p === scorer || p === mate)) {
+          p.vx = 0;
+          p.vz = 0;
+        } else if (p.team === this.scoreFlashTeam && p.role !== 'gk') {
+          p.x += Math.cos(p.facing) * 2.6 * dt;
+          p.z += Math.sin(p.facing) * 2.6 * dt;
+          p.vx = Math.cos(p.facing) * 2.6;
+          p.vz = Math.sin(p.facing) * 2.6;
+        } else {
+          p.vx = 0;
+          p.vz = 0;
+        }
+      }
       this.syncMeshes(dt);
       if (this.phaseT <= 0) {
         const conceding = this.scoreFlashTeam === 0 ? 1 : 0;
@@ -334,7 +481,7 @@ export class MatchEngine {
     const p = this.ball.owner;
     this.ball.x = p.x + Math.cos(p.facing) * 0.55;
     this.ball.z = p.z + Math.sin(p.facing) * 0.55;
-    this.ball.y = 0.32;
+    this.ball.y = 0.13;
   }
 
   checkClock() {
@@ -363,8 +510,8 @@ export class MatchEngine {
     const buttons = input.consumeMatchButtons();
     const user = this.userPlayer();
     const rawAxis = input.axis();
-    // Camera sits on the near touchline looking across the pitch, so screen-right is world -X.
-    const axis = { x: -rawAxis.x, z: -rawAxis.z, mag: rawAxis.mag };
+    // Camera sits on the +Z touchline looking across the pitch, so screen-right is world +X.
+    const axis = { x: rawAxis.x, z: rawAxis.z, mag: rawAxis.mag };
     const homeHasBall = this.ball.owner && this.ball.owner.team === 0;
 
     if (homeHasBall) {
@@ -474,6 +621,7 @@ export class MatchEngine {
       p.thinkT -= dt;
       p.kickT = Math.max(0, p.kickT - dt);
       p.tackleT = Math.max(0, p.tackleT - dt);
+      if (p.tackleT <= 0) p.slide = false;
       p.recoverT = Math.max(0, p.recoverT - dt);
       p.diveT = Math.max(0, p.diveT - dt);
       p.holdT = Math.max(0, p.holdT - dt);
@@ -697,12 +845,12 @@ export class MatchEngine {
     if (ball.owner) {
       const p = ball.owner;
       const pace = len(p.vx, p.vz);
-      const lead = pace > 7.2 ? 0.92 : 0.58;
+      const lead = pace > 7.2 ? 0.58 : 0.38;
       const tx = p.x + Math.cos(p.facing) * lead;
       const tz = p.z + Math.sin(p.facing) * lead;
       ball.x += (tx - ball.x) * Math.min(1, 16 * dt);
       ball.z += (tz - ball.z) * Math.min(1, 16 * dt);
-      ball.y = 0.32 + (pace > 1 ? Math.abs(Math.sin(this.time * 14)) * 0.045 : 0);
+      ball.y = 0.13 + (pace > 1 ? Math.abs(Math.sin(this.time * 14)) * 0.03 : 0);
       ball.vx = p.vx;
       ball.vz = p.vz;
       ball.vy = 0;
@@ -717,8 +865,8 @@ export class MatchEngine {
     ball.vx *= Math.pow(0.62, dt);
     ball.vz *= Math.pow(0.62, dt);
 
-    if (ball.y < 0.32) {
-      ball.y = 0.32;
+    if (ball.y < 0.13) {
+      ball.y = 0.13;
       if (ball.vy < -1.2) {
         ball.vy = -ball.vy * 0.42;
         this.audio.bounce();
@@ -742,9 +890,9 @@ export class MatchEngine {
         const dx = ball.x - gx;
         const dz = ball.z - pz;
         const d = len(dx, dz);
-        if (ball.y < PITCH.goalH + 0.15 && d < 0.34 && d > 0.001) {
-          ball.x = gx + (dx / d) * 0.34;
-          ball.z = pz + (dz / d) * 0.34;
+        if (ball.y < PITCH.goalH + 0.15 && d < 0.22 && d > 0.001) {
+          ball.x = gx + (dx / d) * 0.22;
+          ball.z = pz + (dz / d) * 0.22;
           ball.vx *= -0.55;
           ball.vz *= -0.55;
           this.audio.kick(0.4);
@@ -914,6 +1062,7 @@ export class MatchEngine {
     const vy = 1.1 + power * 3.8;
     passer.facing = Math.atan2(dz, dx);
     this.releaseBall(passer, dx * speed, vy, dz * speed);
+    passer.kickT = 0.42;
     this.stats[passer.team].shots += 1;
     if (Math.abs(aimZ) < 4) this.stats[passer.team].onTarget += 1;
     this.audio.kick(0.4 + power * 0.5);
@@ -923,8 +1072,9 @@ export class MatchEngine {
 
   tackle(p, slide) {
     if (p.recoverT > 0 || p.tackleT > 0) return;
-    p.tackleT = slide ? 0.38 : 0.24;
-    p.recoverT = slide ? 0.62 : 0.38;
+    p.tackleT = slide ? 0.46 : 0.28;
+    p.slide = !!slide;
+    p.recoverT = slide ? 0.7 : 0.4;
     p.vx = Math.cos(p.facing) * (slide ? 8.5 : 6);
     p.vz = Math.sin(p.facing) * (slide ? 8.5 : 6);
     this.audio.kick(0.2);
@@ -959,8 +1109,8 @@ export class MatchEngine {
     this.ball.vx *= 0.2;
     this.ball.vz *= 0.2;
     const scorer = this.ball.lastPlayer ? this.ball.lastPlayer.name : 'GOAL';
-    const code = team === 0 ? this.config.home.code : this.config.away.code;
-    this.showBanner(`GOAL  ${code}  ${scorer}`, 2.4);
+    const tag = this.positionTag(this.ball.lastPlayer);
+    this.showBanner(`${tag}   ${scorer}      Goals today  ${this.score[team]}`, 2.4);
     this.audio.goal();
   }
 
@@ -1045,25 +1195,51 @@ export class MatchEngine {
     for (const p of this.players) {
       const mesh = p.mesh;
       mesh.position.set(p.x, 0, p.z);
-      mesh.rotation.y = -p.facing;
+      const targetYaw = -p.facing;
+      let yawDelta = targetYaw - mesh.rotation.y;
+      while (yawDelta > Math.PI) yawDelta -= Math.PI * 2;
+      while (yawDelta < -Math.PI) yawDelta += Math.PI * 2;
+      if (celebrating) mesh.rotation.y = targetYaw;
+      else mesh.rotation.y += yawDelta * Math.min(1, 9 * dt);
       const speed = len(p.vx, p.vz);
       animatePlayer(mesh, {
         speed,
         kickT: p.kickT,
+        shot: (p.kickT || 0) > 0.16,
         tackleT: p.tackleT,
-        slide: p.tackleT > 0.28,
+        slide: !!p.slide && p.tackleT > 0,
         diveT: p.role === 'gk' ? p.diveT : 0,
         diveSide: p.diveSide || 1,
         hold: p.role === 'gk' && p.holdT > 0,
         hasBall: this.ball.owner === p,
+        charge: this.charging && this.ball.owner === p ? this.charge : 0,
         celebrate: celebrating && p.team === this.scoreFlashTeam && p.role !== 'gk',
+        concede: celebrating && p.team !== this.scoreFlashTeam && p.role === 'gk',
+        turn: yawDelta,
       }, dt);
-      mesh.userData.arrow.visible = this.mode === 'match' && p.id === this.controlled;
-      mesh.userData.ring.visible = this.mode === 'match' && p.id === this.controlled;
+      const showName = this.mode === 'match' && p.id === this.controlled && this.phase !== 'goal';
+      mesh.userData.arrow.visible = showName;
+      mesh.userData.ring.visible = showName;
+      if (mesh.userData.cursor) mesh.userData.cursor.visible = showName;
+      if (mesh.userData.cursorNum) mesh.userData.cursorNum.visible = showName;
+      if (mesh.userData.shadow) {
+        mesh.userData.shadow.rotation.y = -mesh.rotation.y;
+        mesh.userData.shadow.rotation.z = 0.22;
+      }
+      if (mesh.userData.nameSprite) {
+        mesh.userData.nameSprite.visible = showName;
+        if (showName && mesh.userData.nameLabel !== p.name) {
+          mesh.userData.setName(p.name.charAt(0) + p.name.slice(1).toLowerCase());
+        }
+      }
     }
     if (this.ref) {
       this.ref.mesh.position.set(this.ref.x, 0, this.ref.z);
       this.ref.mesh.rotation.y = -this.ref.facing;
+      if (this.ref.mesh.userData.shadow) {
+        this.ref.mesh.userData.shadow.rotation.y = -this.ref.mesh.rotation.y;
+        this.ref.mesh.userData.shadow.rotation.z = 0.22;
+      }
       animatePlayer(this.ref.mesh, { speed: len(this.ref.vx, this.ref.vz) }, dt);
     }
     if (this.world.flags) {
@@ -1091,18 +1267,41 @@ export class MatchEngine {
       this.camera.lookAt(0, 1.2, 0);
       return;
     }
+    const celebrating = this.phase === 'goal';
+    const scorer = celebrating
+      ? (this.ball.lastPlayer && this.ball.lastPlayer.team === this.scoreFlashTeam
+        ? this.ball.lastPlayer
+        : this.players.find((p) => p.team === this.scoreFlashTeam && p.role !== 'gk'))
+      : null;
     const nearBox = Math.abs(this.ball.x) > 32;
-    const leadX = clamp(this.ball.vx * 0.14, -2.8, 2.8);
-    const tx = this.ball.x * 0.94 + leadX;
-    const ty = nearBox ? 7.2 : 7.9;
-    const tz = nearBox ? -14.8 : -16.6;
+    const owner = this.ball.owner;
+    const trailer = owner || this.ball.lastPlayer;
+    const sep = trailer ? len(this.ball.x - trailer.x, this.ball.z - trailer.z) : 0;
+    const ballBias = owner ? 0.55 : sep > 5 ? 0.74 : 0.62;
+    const focusX = trailer ? trailer.x * (1 - ballBias) + this.ball.x * ballBias : this.ball.x;
+    const focusZ = trailer ? trailer.z * (1 - ballBias) + this.ball.z * ballBias : this.ball.z;
+    const leadX = clamp(this.ball.vx * 0.05, -1.1, 1.1);
+    const looseWide = !owner && sep > 4;
+    const closeCeleb = celebrating && scorer && this.phaseT <= 1.7;
+    const shot = closeCeleb ? this.celebrationShot(scorer) : null;
+    const celebX = shot ? shot.x : 0;
+    const celebZ = shot ? shot.z : 0;
+    const tx = closeCeleb ? celebX : focusX * 0.98 + leadX;
+    const ty = closeCeleb ? 1.52 : nearBox ? 9.8 : looseWide ? 11.4 : 10.4;
+    const tz = closeCeleb ? celebZ : focusZ + (nearBox ? 28.2 : looseWide ? 32.6 : 30.6);
     const k = 1 - Math.pow(0.001, dt);
-    this.camPos.x += (tx - this.camPos.x) * Math.min(1, 3.6 * dt + k * 0.15);
-    this.camPos.y += (ty - this.camPos.y) * Math.min(1, 2.4 * dt);
-    this.camPos.z += (tz - this.camPos.z) * Math.min(1, 2.4 * dt);
-    this.look.x += (this.ball.x + leadX * 0.3 - this.look.x) * Math.min(1, 4.4 * dt);
-    this.look.y += (0.55 - this.look.y) * Math.min(1, 3 * dt);
-    this.look.z += (this.ball.z * 0.1 + 0.2 - this.look.z) * Math.min(1, 3.2 * dt);
+    this.camera.fov = closeCeleb ? 31 : looseWide ? 23.2 : nearBox ? 20.0 : 21.4;
+    this.camera.updateProjectionMatrix();
+    this.camPos.x += (tx - this.camPos.x) * Math.min(1, (closeCeleb ? 7.2 : 5.2) * dt + k * 0.12);
+    this.camPos.y += (ty - this.camPos.y) * Math.min(1, (closeCeleb ? 7.4 : 3.2) * dt);
+    this.camPos.z += (tz - this.camPos.z) * Math.min(1, (closeCeleb ? 7.2 : 5.4) * dt);
+    const mate = closeCeleb ? this.celebrationMate(scorer) : null;
+    const lookX = closeCeleb ? (mate ? (scorer.x + mate.x) * 0.5 : scorer.x) : focusX + leadX * 0.18;
+    const lookY = closeCeleb ? 1.58 : nearBox ? 0.68 : 0.64;
+    const lookZ = closeCeleb ? (mate ? (scorer.z + mate.z) * 0.5 : scorer.z) : focusZ + (nearBox ? 2.2 : 3.6);
+    this.look.x += (lookX - this.look.x) * Math.min(1, 6.4 * dt);
+    this.look.y += (lookY - this.look.y) * Math.min(1, 3.4 * dt);
+    this.look.z += (lookZ - this.look.z) * Math.min(1, 4.4 * dt);
     this.camera.position.copy(this.camPos);
     this.camera.lookAt(this.look);
   }
@@ -1110,10 +1309,40 @@ export class MatchEngine {
   render(dt) {
     this.updateCamera(dt);
     if (this.mode !== 'match') {
-      this.world.ball.position.set(0, 0.32, 0);
+      this.world.ball.position.set(0, 0.13, 0);
       this.world.ballShadow.position.set(0, 0.025, 0);
     }
     this.renderer.render(this.scene, this.camera);
+  }
+
+  celebrationScorer() {
+    if (this.ball.lastPlayer && this.ball.lastPlayer.team === this.scoreFlashTeam) return this.ball.lastPlayer;
+    return this.players.find((p) => p.team === this.scoreFlashTeam && p.role !== 'gk') || null;
+  }
+
+  celebrationMate(scorer) {
+    if (!scorer) return null;
+    let best = null;
+    let bestD = Infinity;
+    for (const p of this.players) {
+      if (p === scorer || p.team !== scorer.team || p.role === 'gk') continue;
+      const d = len(p.x - scorer.x, p.z - scorer.z);
+      if (d < bestD) {
+        bestD = d;
+        best = p;
+      }
+    }
+    return best;
+  }
+
+  celebrationShot(scorer) {
+    const side = scorer.z > PITCH.halfW - 7 ? -1 : 1;
+    let x = clamp(scorer.x, -PITCH.halfL + 1.6, PITCH.halfL - 1.6);
+    let z = clamp(scorer.z + side * 4.9, -PITCH.halfW + 0.8, PITCH.halfW - 0.8);
+    if (Math.abs(z - scorer.z) < 3.1) {
+      z = clamp(scorer.z - side * 4.9, -PITCH.halfW + 0.8, PITCH.halfW - 0.8);
+    }
+    return { x, z };
   }
 
   positionTag(p) {
@@ -1123,7 +1352,7 @@ export class MatchEngine {
     if (p.role === 'def') return 'CB';
     if (p.slot === 3) return 'LMF';
     if (p.slot === 5) return 'RMF';
-    return 'DMF';
+    return 'CMF';
   }
 
   opponentFocus() {
@@ -1150,6 +1379,7 @@ export class MatchEngine {
     const possTotal = this.stats[0].poss + this.stats[1].poss || 1;
     return {
       phase: this.phase,
+      phaseT: this.phaseT,
       half: this.half,
       minute,
       clock: `${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`,

@@ -11,6 +11,7 @@
     <div id="app">
       <canvas id="view"></canvas>
       <div id="crt" class="crt" aria-hidden="true"></div>
+      <div id="letterbox" class="letterbox" aria-hidden="true"></div>
 
       <div id="ui">
         <section id="screen-title" class="screen active">
@@ -145,21 +146,18 @@
         </section>
 
         <div id="hud" class="hud hidden">
+          <div class="clock-block"><span id="hud-half">1st</span> <b id="hud-clock">00:00</b></div>
           <div class="scoreboard">
             <div class="sb-main">
               <span id="hud-home-badge" class="sb-badge">
                 <i id="hud-home-swatch" class="swatch"></i>
-                <b id="hud-home-code">BRA</b>
+                <b id="hud-home-code" class="sb-code">BRA</b>
               </span>
               <span class="sb-score"><span id="hud-home-score">0</span><em>-</em><span id="hud-away-score">0</span></span>
               <span id="hud-away-badge" class="sb-badge">
-                <b id="hud-away-code">ITA</b>
+                <b id="hud-away-code" class="sb-code">ITA</b>
                 <i id="hud-away-swatch" class="swatch"></i>
               </span>
-            </div>
-            <div class="sb-meta">
-              <span id="hud-half">1st</span>
-              <b id="hud-clock">00:00</b>
             </div>
           </div>
 
@@ -169,6 +167,7 @@
 
           <div class="nameplate home">
             <div class="nameplate-row">
+              <i id="hud-home-chip" class="kit-chip"></i>
               <span id="hud-player-pos" class="pos-tag">CF</span>
               <span id="hud-player-name" class="player-name">SILVA</span>
             </div>
@@ -180,6 +179,7 @@
             <div class="nameplate-row">
               <span id="hud-opp-name" class="player-name">ROSSI</span>
               <span id="hud-opp-pos" class="pos-tag">CB</span>
+              <i id="hud-away-chip" class="kit-chip"></i>
             </div>
             <div class="stamina-bar"><i id="hud-opp-stamina"></i></div>
           </div>
