@@ -96,9 +96,9 @@ function unwrapShorts(geometry) {
 
 function unwrapSkin(geometry) {
   setPlanarUVs(geometry, (x, y, z) => {
-    if (y > 4.08 && Math.abs(x) < 0.29) {
-      const u = 0.5 + THREE.MathUtils.clamp(x / 0.27, -1, 1) * 0.4;
-      const v = THREE.MathUtils.clamp((y - 4.08) / 0.56, 0, 1);
+    if (y > 4.02 && Math.abs(x) < 0.38) {
+      const u = 0.5 + THREE.MathUtils.clamp(x / 0.34, -1, 1) * 0.42;
+      const v = THREE.MathUtils.clamp((y - 4.02) / 0.68, 0, 1);
       if (z > -0.04) return [u, 0.12 + v * 0.8];
       return [0.08, 0.08];
     }
@@ -156,16 +156,30 @@ function sculptAthleteMesh(geometry, kind) {
     let y = pos.getY(i);
     let z = pos.getZ(i);
     if (kind === 'Hair') {
-      const cy = 4.58;
-      x *= 1.16;
-      z = 0.02 + (z - 0.02) * 1.14;
-      y = cy + (y - cy) * 1.08;
+      // Hair is seated on the scalp after the head is rounded.
     } else if (kind === 'Skin') {
-      if (y > 4.02 && Math.abs(x) < 0.42) {
-        const cy = 4.40;
-        x *= 0.90;
-        z *= 0.92;
-        y = cy + (y - cy) * 0.90;
+      if (y > 3.78 && y < 4.18 && Math.hypot(x, z - 0.02) < 0.3) {
+        const r = Math.hypot(x, z - 0.02);
+        if (r > 0.025) {
+          const target = 0.176;
+          const s = Math.max(1, target / r);
+          x *= s;
+          z = 0.02 + (z - 0.02) * s;
+        }
+        if (y < 4.02) y -= 0.07;
+      } else if (y > 3.5 && y < 4.05 && Math.abs(x) > 0.4 && Math.abs(x) < 1.15) {
+        const side = x < 0 ? -1 : 1;
+        const cy = 3.8;
+        const cz = -0.04;
+        const dy = y - cy;
+        const dz = z - cz;
+        const r = Math.hypot(dy, dz);
+        if (r > 0.012 && r < 0.18) {
+          const s = Math.max(1, 0.162 / r);
+          y = cy + dy * s;
+          z = cz + dz * s;
+        }
+        if (Math.abs(x) < 1.08) x -= side * 0.14;
       } else if (y < 2.55 && y > 0.18 && Math.abs(x) < 0.55) {
         const side = x < 0 ? -1 : 1;
         const cx = side * 0.30;
@@ -181,9 +195,20 @@ function sculptAthleteMesh(geometry, kind) {
         y += 0.01;
       }
     } else if (kind === 'Shirt') {
-      if (y > 3.35) {
-        x *= 1.12;
-        z *= 1.08;
+      if (y > 3.66 && Math.hypot(x, z) < 0.48) {
+        x *= 0.74;
+        z *= 0.76;
+        y += 0.035;
+      } else if (Math.abs(x) > 0.4 && y > 3.28) {
+        const side = x < 0 ? -1 : 1;
+        const cy = 3.81;
+        const cz = -0.04;
+        y = cy + (y - cy) * 1.08;
+        z = cz + (z - cz) * 1.1;
+        x = side * (Math.abs(x) + (Math.abs(x) > 0.8 ? 0.09 : 0.02));
+      } else if (y > 3.35) {
+        x *= 1.08;
+        z *= 1.05;
       } else if (y < 2.85) {
         x *= 0.94;
         z *= 0.96;
@@ -208,7 +233,77 @@ function sculptAthleteMesh(geometry, kind) {
   geometry.computeVertexNormals();
 }
 
+function roundCranium(geometry) {
+  const pos = geometry.attributes.position;
+  if (!pos) return;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    if (y < 4.22 || Math.abs(x) > 0.46) continue;
+    const r = Math.hypot(x, z - 0.02);
+    const dome = Math.max(0, 1 - r / 0.36);
+    pos.setY(i, y + dome * dome * 0.12);
+  }
+  pos.needsUpdate = true;
+}
+
+function seatHairOnScalp(hairGeo, skinGeo) {
+  const hair = hairGeo.attributes.position;
+  const skin = skinGeo.attributes.position;
+  if (!hair || !skin) return;
+  const head = [];
+  let cx = 0;
+  let cy = 0;
+  let cz = 0;
+  for (let i = 0; i < skin.count; i++) {
+    const x = skin.getX(i);
+    const y = skin.getY(i);
+    const z = skin.getZ(i);
+    if (y < 4.08 || Math.abs(x) > 0.5) continue;
+    head.push(x, y, z);
+    cx += x;
+    cy += y;
+    cz += z;
+  }
+  const n = head.length / 3;
+  if (!n) return;
+  cx /= n;
+  cy /= n;
+  cz /= n;
+  const offset = 0.028;
+  for (let i = 0; i < hair.count; i++) {
+    const x = hair.getX(i);
+    const y = hair.getY(i);
+    const z = hair.getZ(i);
+    let best = 0;
+    let bestD = Infinity;
+    for (let h = 0; h < head.length; h += 3) {
+      const d = (x - head[h]) ** 2 + (y - head[h + 1]) ** 2 + (z - head[h + 2]) ** 2;
+      if (d < bestD) {
+        bestD = d;
+        best = h;
+      }
+    }
+    let ox = head[best] - cx;
+    let oy = head[best + 1] - cy;
+    let oz = head[best + 2] - cz;
+    const len = Math.hypot(ox, oy, oz) || 1;
+    ox /= len;
+    oy /= len;
+    oz /= len;
+    hair.setXYZ(i, head[best] + ox * offset, head[best + 1] + oy * offset, head[best + 2] + oz * offset);
+  }
+  hair.needsUpdate = true;
+  hairGeo.computeBoundingBox();
+  hairGeo.computeBoundingSphere();
+  hairGeo.computeVertexNormals();
+  skinGeo.computeVertexNormals();
+}
+
 function prepareAthlete(gltf) {
+  let skinGeo = null;
+  let hairGeo = null;
   gltf.scene.traverse((obj) => {
     if (!obj.isMesh || !obj.geometry) return;
     const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
@@ -221,7 +316,13 @@ function prepareAthlete(gltf) {
     else ensureCylindricalUVs(obj.geometry);
     if (name === 'Eyes') return;
     sculptAthleteMesh(obj.geometry, name);
+    if (name === 'Skin') {
+      roundCranium(obj.geometry);
+      skinGeo = obj.geometry;
+    }
+    if (name === 'Hair') hairGeo = obj.geometry;
   });
+  if (skinGeo && hairGeo) seatHairOnScalp(hairGeo, skinGeo);
   const box = new THREE.Box3().setFromObject(gltf.scene);
   athleteHeight = Math.max(0.1, box.max.y - box.min.y);
 }
@@ -415,39 +516,39 @@ function skinTexture(skin, kit) {
     g.fill();
     g.fillStyle = '#f4efe6';
     g.beginPath();
-    g.ellipse(w * 0.392, h * 0.342, 12, 5.4, 0, 0, Math.PI * 2);
-    g.ellipse(w * 0.608, h * 0.342, 12, 5.4, 0, 0, Math.PI * 2);
+    g.ellipse(w * 0.392, h * 0.342, 18, 8.2, 0, 0, Math.PI * 2);
+    g.ellipse(w * 0.608, h * 0.342, 18, 8.2, 0, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = '#3d2a1c';
+    g.fillStyle = '#4a3424';
     g.beginPath();
-    g.arc(w * 0.392, h * 0.344, 4.1, 0, Math.PI * 2);
-    g.arc(w * 0.608, h * 0.344, 4.1, 0, Math.PI * 2);
+    g.arc(w * 0.392, h * 0.344, 6.4, 0, Math.PI * 2);
+    g.arc(w * 0.608, h * 0.344, 6.4, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = '#120e0a';
+    g.fillStyle = '#16110c';
     g.beginPath();
-    g.arc(w * 0.392, h * 0.344, 2.0, 0, Math.PI * 2);
-    g.arc(w * 0.608, h * 0.344, 2.0, 0, Math.PI * 2);
+    g.arc(w * 0.392, h * 0.344, 3.1, 0, Math.PI * 2);
+    g.arc(w * 0.608, h * 0.344, 3.1, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = 'rgba(255,255,255,0.55)';
+    g.fillStyle = 'rgba(255,255,255,0.7)';
     g.beginPath();
-    g.arc(w * 0.386, h * 0.338, 1.1, 0, Math.PI * 2);
-    g.arc(w * 0.602, h * 0.338, 1.1, 0, Math.PI * 2);
+    g.arc(w * 0.384, h * 0.336, 1.6, 0, Math.PI * 2);
+    g.arc(w * 0.600, h * 0.336, 1.6, 0, Math.PI * 2);
     g.fill();
     g.strokeStyle = '#1a120c';
-    g.lineWidth = 2.4;
+    g.lineWidth = 2.8;
     g.beginPath();
-    g.moveTo(w * 0.348, h * 0.328);
-    g.quadraticCurveTo(w * 0.392, h * 0.318, w * 0.436, h * 0.33);
-    g.moveTo(w * 0.564, h * 0.33);
-    g.quadraticCurveTo(w * 0.608, h * 0.318, w * 0.652, h * 0.328);
+    g.moveTo(w * 0.338, h * 0.326);
+    g.quadraticCurveTo(w * 0.392, h * 0.312, w * 0.446, h * 0.328);
+    g.moveTo(w * 0.554, h * 0.328);
+    g.quadraticCurveTo(w * 0.608, h * 0.312, w * 0.662, h * 0.326);
     g.stroke();
     g.strokeStyle = '#24180f';
-    g.lineWidth = 3.4;
+    g.lineWidth = 4.2;
     g.beginPath();
-    g.moveTo(w * 0.328, h * 0.292);
-    g.quadraticCurveTo(w * 0.392, h * 0.268, w * 0.456, h * 0.294);
-    g.moveTo(w * 0.544, h * 0.294);
-    g.quadraticCurveTo(w * 0.608, h * 0.268, w * 0.672, h * 0.292);
+    g.moveTo(w * 0.318, h * 0.288);
+    g.quadraticCurveTo(w * 0.392, h * 0.258, w * 0.466, h * 0.290);
+    g.moveTo(w * 0.534, h * 0.290);
+    g.quadraticCurveTo(w * 0.608, h * 0.258, w * 0.682, h * 0.288);
     g.stroke();
 
     g.fillStyle = lift(22, 0.34);
@@ -568,6 +669,7 @@ function clothMaterial(map, color) {
     map: map || null,
     roughness: 0.72,
     metalness: 0.02,
+    side: THREE.DoubleSide,
   });
 }
 
@@ -589,10 +691,10 @@ function applyKit(model, kit, index, number) {
       if (name === 'Pants') return clothMaterial(shortMap, kit.shorts);
       if (name === 'Socks') return clothMaterial(sockMap, kit.socks);
       if (name === 'Skin') {
-        return new THREE.MeshStandardMaterial({ color: 0xffffff, map: skinMap, roughness: 0.64, metalness: 0.0 });
+        return new THREE.MeshStandardMaterial({ color: 0xffffff, map: skinMap, roughness: 0.64, metalness: 0.0, side: THREE.DoubleSide });
       }
       if (name === 'Hair') {
-        return new THREE.MeshStandardMaterial({ color: 0xffffff, map: hairMap, roughness: 0.82, metalness: 0.0 });
+        return new THREE.MeshStandardMaterial({ color: 0xffffff, map: hairMap, roughness: 0.86, metalness: 0.0, side: THREE.DoubleSide });
       }
       if (name === 'Eyes') {
         obj.visible = false;
@@ -654,7 +756,6 @@ function clipName(pose) {
   if (pose.concede) return 'Man_Standing';
   if ((pose.kickT || 0) > 0) return pose.shot ? 'Man_Punch' : 'Man_Punch';
   const speed = pose.speed || 0;
-  if (speed > 4.4) return 'Man_Run';
   if (speed > 0.35) return 'Man_Walk';
   return 'Man_Idle';
 }
@@ -848,12 +949,42 @@ function applyCelebratePose(u, pose) {
 
 function applyRunPose(u, pose) {
   const speed = pose.speed || 0;
-  const lean = Math.min(0.12, 0.05 + speed * 0.008);
-  if (u.bones.abdomen) u.bones.abdomen.rotation.x -= 0.28;
-  if (u.bones.torso) u.bones.torso.rotation.x += lean;
-  if (u.bones.head) u.bones.head.rotation.x -= 0.16 + lean * 0.5;
-  if (u.bones.lowerArmL) u.bones.lowerArmL.rotation.x -= 0.22;
-  if (u.bones.lowerArmR) u.bones.lowerArmR.rotation.x -= 0.22;
+  const run = speed > 3.2;
+  // Model local +Z is the travel direction after the Y=PI/2 rig turn.
+  // Positive rotateX on abdomen/torso pitches the chest toward +Z.
+  // The walk clip holds the chest about 4 cm behind the hips, so the
+  // sprint lean has to clear that and finish around 8–12° forward.
+  const lean = run ? Math.min(0.24, 0.18 + speed * 0.006) : 0.08;
+  if (u.bones.abdomen) u.bones.abdomen.rotateX(lean);
+  if (u.bones.torso) u.bones.torso.rotateX(lean * 0.32);
+  if (u.bones.head) u.bones.head.rotateX(-lean * 0.38);
+  const bend = run ? 0.95 : 0.55;
+  if (u.bones.lowerArmL) u.bones.lowerArmL.rotateX(-bend);
+  if (u.bones.lowerArmR) u.bones.lowerArmR.rotateX(-bend);
+  if (u.bones.fingersL) u.bones.fingersL.rotateX(-0.35);
+  if (u.bones.fingersR) u.bones.fingersR.rotateX(-0.35);
+}
+
+// Three.js skips a bone write when the clip value matches the previous
+// sample. Procedural offsets would then stack every frame and fold the
+// runner over. Restore the mixer pose before the next update.
+function restoreAnimatedPose(u) {
+  if (!u.animPose) return;
+  for (const key of Object.keys(u.bones)) {
+    const bone = u.bones[key];
+    const quat = u.animPose[key];
+    if (bone && quat) bone.quaternion.copy(quat);
+  }
+}
+
+function captureAnimatedPose(u) {
+  if (!u.animPose) u.animPose = {};
+  for (const key of Object.keys(u.bones)) {
+    const bone = u.bones[key];
+    if (!bone) continue;
+    if (!u.animPose[key]) u.animPose[key] = bone.quaternion.clone();
+    else u.animPose[key].copy(bone.quaternion);
+  }
 }
 
 function fadeTo(u, name, duration = 0.16) {
@@ -871,14 +1002,15 @@ export function animatePlayer(mesh, pose, dt) {
   const u = mesh.userData;
   if (!u?.mixer) return;
   const name = clipName(pose);
-  fadeTo(u, name, name === 'Man_Run' || name === 'Man_Walk' ? 0.12 : 0.08);
+  fadeTo(u, name, name === 'Man_Walk' ? 0.12 : 0.08);
   const action = u.actions[u.current];
   if (action) {
-    if (u.current === 'Man_Run') action.setEffectiveTimeScale(1.18 + Math.min(0.55, (pose.speed || 0) * 0.05));
-    else if (u.current === 'Man_Walk') action.setEffectiveTimeScale(1.02 + Math.min(0.4, (pose.speed || 0) * 0.08));
+    if (u.current === 'Man_Walk') action.setEffectiveTimeScale(0.92 + Math.min(0.85, (pose.speed || 0) * 0.09));
     else action.setEffectiveTimeScale(1);
   }
+  restoreAnimatedPose(u);
   u.mixer.update(dt);
+  captureAnimatedPose(u);
 
   if (pose.kickT > 0 && u.bones.upperLegR) {
     const window = pose.shot ? 0.42 : 0.28;
@@ -888,7 +1020,7 @@ export function animatePlayer(mesh, pose, dt) {
     if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.45 * kick);
   }
 
-  if (u.current === 'Man_Run' && !pose.celebrate) {
+  if (u.current === 'Man_Walk' && !pose.celebrate) {
     applyRunPose(u, pose);
   }
 
