@@ -23,7 +23,7 @@ export const ACTIONS = [
   { id: 'through', label: 'THROUGH BALL / GK RUSH' },
   { id: 'sprint', label: 'SPRINT' },
   { id: 'skill', label: 'SWITCH / FEINT / ONE-TWO' },
-  { id: 'close', label: 'CLOSE CONTROL / FINESSE' },
+  { id: 'close', label: 'CLOSE CONTROL / FINESSE / SHIELD' },
   { id: 'cancel', label: 'SUPER CANCEL' },
   { id: 'gkRush', label: 'GK RUSH' },
   { id: 'moveUp', label: 'MOVE UP' },

@@ -1,4 +1,5 @@
 import { isValidUsername, normalizeUsername } from '../lib/username.js';
+import { paintMatchRecord } from './record.js';
 
 const STORAGE_KEY = 'retro-pes-username';
 const HEARTBEAT_MS = 30000;
@@ -192,6 +193,7 @@ export function createSocial({ onLockChange } = {}) {
   }
 
   async function refreshLeaderboard() {
+    paintMatchRecord(document.getElementById('leaderboard-record'));
     statusEl.textContent = 'LOADING LIVE RANKS…';
     try {
       if (username) await sendHeartbeat();

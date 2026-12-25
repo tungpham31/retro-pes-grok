@@ -1512,6 +1512,8 @@ function clipName(pose) {
   if (pose.celebrate && pose.celebStyle === 'kneeslide') return 'Man_Standing';
   if (pose.celebrate && (pose.speed || 0) > 1.15) return 'Man_Run';
   if (pose.celebrate) return 'Man_Standing';
+  if (pose.shield) return 'Man_Idle';
+  if (pose.trophyLift) return 'Man_Standing';
   if (pose.concede) return 'Man_Standing';
   const speed = pose.speed || 0;
   if (speed > 6.15 || pose.sprint) return 'Man_Run';
@@ -1960,6 +1962,13 @@ function applyCelebratePose(u, pose) {
     if (u.bones.abdomen) u.bones.abdomen.rotation.x -= 0.08;
     return;
   }
+  if (style === 'trophy') {
+    setArm(u, 'L', 0.6, 0.08, 0.15, -0.15);
+    setArm(u, 'R', 0.6, -0.08, -0.15, -0.15);
+    if (u.bones.abdomen) u.bones.abdomen.rotation.x -= 0.08;
+    if (u.bones.head) u.bones.head.rotation.x -= 0.18;
+    return;
+  }
   if (style === 'kneeslide') {
     setArm(u, 'L', -0.42, 0.18, 0.72, -0.35);
     setArm(u, 'R', -0.22, -0.28, -0.95, -0.18);
@@ -2189,6 +2198,19 @@ export function animatePlayer(mesh, pose, dt) {
     applyCelebratePose(u, pose);
   }
 
+  if (pose.trophyLift) {
+    applyCelebratePose(u, { ...pose, celebrate: true, celebStyle: 'trophy' });
+  }
+
+  if (pose.shield) {
+    setArm(u, 'L', -0.18, 0.42, 1.18, -0.28);
+    setArm(u, 'R', -0.08, -0.22, -0.55, -0.42);
+    if (u.bones.abdomen) u.bones.abdomen.rotation.y += 0.22;
+    if (u.bones.upperLegL) u.bones.upperLegL.rotateZ(0.18);
+    if (u.bones.upperLegR) u.bones.upperLegR.rotateZ(-0.18);
+    if (u.bones.head) u.bones.head.rotation.y -= 0.28;
+  }
+
   if (pose.cardRaise) {
     setArm(u, 'R', -2.42, -0.08, -0.18, -0.12);
     setArm(u, 'L', -0.18, 0.16, 0.38, -0.42);
@@ -2276,6 +2298,9 @@ export function animatePlayer(mesh, pose, dt) {
     } else if (pose.celebStyle === 'fist') {
       mesh.rotation.x = 0;
       mesh.position.y = Math.abs(Math.sin(u.celebrateT * 7.4)) * 0.28;
+    } else if (pose.celebStyle === 'trophy') {
+      mesh.rotation.x = 0;
+      mesh.position.y = 0.02 + Math.abs(Math.sin(u.celebrateT * 4.6)) * 0.05;
     } else {
       mesh.rotation.x = 0;
       mesh.position.y = Math.abs(Math.sin(u.celebrateT * (5.2 + (pose.celebArm || 0.5) * 2.4))) * (0.03 + (pose.slotBob || 0.02));
@@ -2283,6 +2308,16 @@ export function animatePlayer(mesh, pose, dt) {
   } else {
     u.celebrateT = 0;
     if (!aerialPose) mesh.rotation.x = 0;
+    if (pose.trophyLift) {
+      u.celebrateT = (u.trophyT || 0) + dt;
+      u.trophyT = u.celebrateT;
+      mesh.position.y = 0.02 + Math.abs(Math.sin((u.trophyT || 0) * 4.6)) * 0.05;
+    } else {
+      u.trophyT = 0;
+    }
+    if (pose.clapJump) {
+      mesh.position.y = Math.abs(Math.sin((pose.celebPhase || 0) + (pose.time || 0) * 8.4)) * 0.16;
+    }
   }
 
   syncRigidLegs(mesh);

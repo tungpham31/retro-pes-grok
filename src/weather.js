@@ -154,6 +154,12 @@ export function applyWetPitch(world, raining) {
     if ('metalness' in world.pitch.material) world.pitch.material.metalness = 0.02;
     if ('envMapIntensity' in world.pitch.material) world.pitch.material.envMapIntensity = 1;
     if (world.apron) world.apron.material.color.set(0x2f5c28);
+  } else if (world.timeOfDay === 'evening') {
+    world.pitch.material.color.set(0xf3e2b8);
+    if ('roughness' in world.pitch.material) world.pitch.material.roughness = 0.9;
+    if ('metalness' in world.pitch.material) world.pitch.material.metalness = 0.03;
+    if ('envMapIntensity' in world.pitch.material) world.pitch.material.envMapIntensity = 1;
+    if (world.apron) world.apron.material.color.set(0x3a5a28);
   } else {
     world.pitch.material.color.set(0xf0f4e4);
     if ('roughness' in world.pitch.material) world.pitch.material.roughness = 0.92;

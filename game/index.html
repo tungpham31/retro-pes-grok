@@ -18,7 +18,9 @@
       <canvas id="view"></canvas>
       <div id="crt" class="crt" aria-hidden="true"></div>
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V29</div>
+      <div id="champions-banner" class="champions-banner hidden">CHAMPIONS!</div>
+      <div id="champions-skip" class="replay-skip hidden">ENTER / SPACE / ESC TO CONTINUE</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V30</div>
       <div id="gamepad-toast" class="gamepad-toast hidden">GAMEPAD CONNECTED</div>
       <div id="lineup-sweep" class="lineup-sweep hidden" aria-hidden="true">
         <div class="lineup-card home">
@@ -44,7 +46,7 @@
           <div class="title-wrap">
             <div class="eyebrow">CLASSIC ARCADE FOOTBALL</div>
             <h1 class="game-title">UBUNBUN</h1>
-            <p class="tagline">HOME & AWAY KITS · SET-PIECE TAKERS · PANENKA</p>
+            <p class="tagline">TROPHY LIFT · BALL SHIELD · EVENING KICKOFF</p>
             <div class="menu-panel">
               <button class="menu-btn selected" data-action="quick-match">QUICK MATCH</button>
               <button class="menu-btn" data-action="versus">2P VERSUS</button>
@@ -61,7 +63,7 @@
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V29</p>
+            <p class="title-ver">V30</p>
           </div>
         </section>
 
@@ -84,6 +86,7 @@
               <div><b>OFFSIDE TRAP</b><span data-howto="trap">3 WHILE DEFENDING · 1.8s BACKLINE STEP-UP</span></div>
               <div><b>TACTICS</b><span data-howto="tactics">1 COUNTER · 2 WING ATK · 3 OFFSIDE TRAP · 4 LOW BLOCK</span></div>
               <div><b>CLOSE CONTROL</b><span data-howto="close">HOLD C or CTRL · PAD RT</span></div>
+              <div><b>BALL SHIELD</b><span data-howto="shield">HOLD C WHILE JOGGING OR STANDING · BODY BETWEEN BALL AND PRESSER</span></div>
               <div><b>STEP-OVER</b><span data-howto="stepover">DOUBLE-TAP C WHILE DRIBBLING</span></div>
               <div><b>FINESSE SHOT</b><span data-howto="finesse">HOLD C + D · PAD RT + X</span></div>
               <div><b>CHIP SHOT</b><span data-howto="chip">C + D IN FINAL THIRD · FINESSE TAP</span></div>
@@ -202,6 +205,7 @@
                 <h3>STADIUM TIME</h3>
                 <div id="time-row" class="choice-row">
                   <button class="choice selected" data-time="day">DAY</button>
+                  <button class="choice" data-time="evening">EVENING</button>
                   <button class="choice" data-time="night">NIGHT</button>
                 </div>
               </div>
@@ -486,6 +490,7 @@
               <h2>UBUNBUN LEADERBOARD</h2>
               <span id="leaderboard-status">TOP 20 · MOST MINUTES PLAYED</span>
             </div>
+            <div id="leaderboard-record" class="leaderboard-record" aria-label="Personal match record"></div>
             <div id="leaderboard-you" class="leaderboard-you hidden"></div>
             <div id="leaderboard-list" class="leaderboard-list"></div>
             <button class="menu-btn selected" data-action="back-leaderboard">BACK</button>
@@ -532,6 +537,7 @@
             <div id="gk-rush-pip" class="tactic-pip hidden">GK RUSH</div>
             <div id="offside-trap-pip" class="tactic-pip trap hidden">OFFSIDE TRAP</div>
             <div id="strategy-pip" class="tactic-pip strategy hidden">COUNTER</div>
+            <div id="shield-pill" class="tactic-pip shield hidden">SHIELD</div>
           </div>
           <div id="yellow-card" class="yellow-card hidden" aria-hidden="true"><i></i><span>YELLOW CARD</span></div>
           <div id="red-card" class="red-card hidden" aria-hidden="true"><i></i><span id="red-card-name">RED CARD</span></div>

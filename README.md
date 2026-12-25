@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Then open the local URL shown in the terminal. New visitors enter a player name, and the shared playtime leaderboard ranks everyone by minutes spent in the app.
+Then open the local URL shown in the terminal. New visitors enter a player name, and the shared playtime leaderboard ranks everyone by minutes spent in the app. The Leaderboard modal also shows a personal local match-record strip (W-D-L, goals for/against, cups and leagues won, and current streak) stored in the browser.
 
 ## Controls
 
@@ -28,6 +28,7 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Offside Trap: 3 while defending
 - Live tactics: 1 Counter Attack, 2 Wing Attack, 4 All-Out Defense (press again to toggle off). 3 remains Offside Trap
 - Close control: hold C or Ctrl
+- Ball shielding: hold C while stationary or jogging with a defender within about 2.2m. The carrier turns their body between the ball and the presser and resists standing tackles from behind
 - Finesse shot: hold C + D
 - Chip shot: C + D in the final third, or hold Finesse and tap Shoot at low/medium power
 - Second-man press: hold C or Q while defending
@@ -64,11 +65,11 @@ A gamepad works too: left stick or D-pad to move, A to pass or press, X to shoot
 
 Title screen, team select, match setup, a skippable pre-match lineup sweep, 3D match, half time, then full-time stats with rematch or team select. At 45:00 and 90:00 a white-on-green +1/+2/+3 stoppage-time pill appears under the clock, and play continues until added time expires and the ball leaves the attacking danger zone. A draw can go to a penalty shootout, and the title screen or Match Setup can launch a shootout directly.
 
-Match Setup includes MODE: 1P vs CPU or 2P VS, STADIUM: SAN SIRO, MARACANA, or OLD TRAFFORD, and EXTRA TIME: ON or OFF. Each Home and Away card has a compact HOME / AWAY kit toggle with a four-stripe swatch of the active shirt, trim, shorts, and socks. If the two primary kits sit too close in color, the Away side automatically switches to its alternate kit. All three stadiums keep the near touchline open. Extra Time plays ET 1st (90'–105') and ET 2nd (105'–120') when a match is level at 90:00, then a Penalty Shootout if it is still tied after 120'. International Cup knockout matches default Extra Time to ON.
+Match Setup includes MODE: 1P vs CPU or 2P VS, STADIUM: SAN SIRO, MARACANA, or OLD TRAFFORD, STADIUM TIME: DAY, EVENING, or NIGHT, and EXTRA TIME: ON or OFF. Evening matches use a warm golden-hour sunset sky, longer angled shadows, and gently lit floodlights. Pitch-side ad-boards rotate to the next retro advert about every 12 seconds. Each Home and Away card has a compact HOME / AWAY kit toggle with a four-stripe swatch of the active shirt, trim, shorts, and socks. If the two primary kits sit too close in color, the Away side automatically switches to its alternate kit. All three stadiums keep the near touchline open. Extra Time plays ET 1st (90'–105') and ET 2nd (105'–120') when a match is level at 90:00, then a Penalty Shootout if it is still tied after 120'. International Cup knockout matches default Extra Time to ON.
 
 INTERNATIONAL CUP is an 8-team knockout drawn from 12 nations: pick a side, play the quarter-final, semi-final, and final, with the other ties simulated between rounds.
 
-LEAGUE is a 4-team round-robin mini-league. Pick a nation, play three matchdays, and watch the PES 6 blue-and-gold table update after each round. CPU vs CPU fixtures simulate automatically. In-progress leagues save in the browser. A drawn cup match goes to Extra Time when Extra Time is on, then penalties if still level. Winning the final lifts the trophy, and cups won are saved in the browser.
+LEAGUE is a 4-team round-robin mini-league. Pick a nation, play three matchdays, and watch the PES 6 blue-and-gold table update after each round. CPU vs CPU fixtures simulate automatically. In-progress leagues save in the browser. A drawn cup match goes to Extra Time when Extra Time is on, then penalties if still level. Winning the International Cup Final, or finishing 1st in League Mode, plays a 3D Trophy Lift Ceremony on the center circle: the captain hoists a gold cup, teammates jump and clap in a semicircle, gold and team-colored confetti falls, and a CHAMPIONS letterbox stays up until Enter, Space, or Esc continues to the summary. Cups won are saved in the browser.
 
 Match Setup includes WEATHER: CLEAR or RAIN. Rain darkens the turf into a damp, saturated grass tint with a soft diffuse sheen, fine PS2 rain streaks, pitch splash rings, and crisp water splash particles on ball bounces and slide tackles. Ground passes skid farther, and low first bounces keep about 8% more forward pace.
 

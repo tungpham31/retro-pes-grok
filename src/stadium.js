@@ -387,6 +387,35 @@ function nightSkyTexture() {
   }, 512, 256);
 }
 
+function eveningSkyTexture() {
+  return canvasTexture((g, w, h) => {
+    const grad = g.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#3a2a62');
+    grad.addColorStop(0.28, '#c45a32');
+    grad.addColorStop(0.52, '#f0a04a');
+    grad.addColorStop(0.74, '#f6c878');
+    grad.addColorStop(1, '#f3ddb0');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, w, h);
+    const sunX = w * 0.72;
+    const sunY = h * 0.62;
+    const glow = g.createRadialGradient(sunX, sunY, 6, sunX, sunY, 78);
+    glow.addColorStop(0, 'rgba(255, 236, 170, 0.95)');
+    glow.addColorStop(0.35, 'rgba(255, 168, 72, 0.55)');
+    glow.addColorStop(1, 'rgba(255, 140, 60, 0)');
+    g.fillStyle = glow;
+    g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 12; i++) {
+      const x = hash(i * 4.8) * w;
+      const y = h * (0.22 + hash(i * 3.3) * 0.28);
+      g.fillStyle = `rgba(255, 214, 160, ${0.16 + hash(i) * 0.18})`;
+      g.beginPath();
+      g.ellipse(x, y, 30 + hash(i * 2) * 34, 9 + hash(i * 5) * 7, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+  }, 512, 256);
+}
+
 function makeGoal(xSign) {
   const goal = new THREE.Group();
   const postMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
@@ -748,6 +777,8 @@ function makeStand(x, z, w, d, rotY, palette = {}) {
 export function updateStadiumAtmosphere(world, time, cheer, night) {
   if (!world) return;
   const pulse = Math.max(0, Math.min(1, cheer || 0));
+  updateAdBoards(world, time);
+  const evening = world.timeOfDay === 'evening';
   if (world.stands) {
     for (const stand of world.stands) {
       const bounce = pulse * (0.05 + 0.04 * Math.sin(time * 11.4 + stand.position.x * 0.04));
@@ -759,21 +790,22 @@ export function updateStadiumAtmosphere(world, time, cheer, night) {
       }
       const bulbs = stand.userData.bulbs;
       if (!bulbs) continue;
-      bulbs.visible = !!night;
+      bulbs.visible = !!night || evening;
       for (const bulb of bulbs.children) {
-        const flash = night && pulse > 0.12
+        const flash = (night || evening) && pulse > 0.12
           ? Math.max(0, Math.sin(time * 17 + bulb.userData.phase) * Math.sin(time * 9.3 + bulb.userData.phase * 0.6))
           : 0;
-        bulb.material.opacity = flash > 0.72 ? 0.55 + pulse * 0.4 : 0;
+        const idle = evening ? 0.16 : 0;
+        bulb.material.opacity = flash > 0.72 ? 0.55 + pulse * 0.4 : idle;
         bulb.lookAt(0, 8, 0);
       }
     }
   }
-  if (world.floods && night) {
+  if (world.floods && (night || evening)) {
     for (const flood of world.floods) {
-      const pulseGlow = 0.72 + 0.08 * Math.sin(time * 5.4 + flood.position.x * 0.05);
+      const pulseGlow = (night ? 0.72 : 0.24) + 0.08 * Math.sin(time * 5.4 + flood.position.x * 0.05);
       if (flood.userData.glow) flood.userData.glow.material.opacity = pulseGlow;
-      if (flood.userData.halo) flood.userData.halo.material.opacity = 0.22 + pulse * 0.1;
+      if (flood.userData.halo) flood.userData.halo.material.opacity = (night ? 0.22 : 0.1) + pulse * 0.1;
     }
   }
   if (world.flags) {
@@ -1067,6 +1099,34 @@ export function updateGoalFlashes(world, time, remain, goalSide = 1) {
   }
 }
 
+const AD_CATALOG = [
+  ['UBUNBUN', '#0d3b8c', '#f4f1ea'],
+  ['ARCADE CUP', '#9f1239', '#fff7d6'],
+  ['MATCH DAY', '#14532d', '#f0c14b'],
+  ['GOAL RUSH', '#1e3a8a', '#f8fafc'],
+  ['SIDELINE FC', '#111827', '#f8fafc'],
+  ['PRO SOCCER', '#7c2d12', '#fde68a'],
+];
+
+function paintAdBoard(board, ads, index) {
+  const catalog = ads?.length ? ads : AD_CATALOG;
+  const [label, bg, fg] = catalog[index % catalog.length];
+  const mats = board.material;
+  if (Array.isArray(mats)) {
+    mats[0].color.set(bg);
+    mats[1].color.set(bg);
+    const front = adTexture(label, bg, fg);
+    const back = adTexture(label, bg, fg);
+    mats[4].map?.dispose?.();
+    mats[5].map?.dispose?.();
+    mats[4].map = front;
+    mats[5].map = back;
+    mats[4].needsUpdate = true;
+    mats[5].needsUpdate = true;
+  }
+  board.userData.adIndex = index % catalog.length;
+}
+
 function addAdRow(group, ads, count, place) {
   for (let i = 0; i < count; i++) {
     const [label, bg, fg] = ads[i % ads.length];
@@ -1082,7 +1142,34 @@ function addAdRow(group, ads, count, place) {
       ],
     );
     place(board, i);
+    board.userData.adIndex = i % ads.length;
+    board.userData.baseRotY = board.rotation.y;
+    board.userData.adSpin = 0;
     group.add(board);
+  }
+}
+
+export function updateAdBoards(world, time) {
+  if (!world) return;
+  const ads = world.adCatalog || AD_CATALOG;
+  const period = 12;
+  const spinDur = 0.85;
+  const cycle = ((time || 0) % period + period) % period;
+  const spinning = cycle > period - spinDur;
+  const spinT = spinning ? (cycle - (period - spinDur)) / spinDur : 0;
+  const ease = spinT * spinT * (3 - 2 * spinT);
+  const boards = [...(world.ads?.children || []), ...(world.nearAds?.children || [])];
+  for (const board of boards) {
+    const base = board.userData.baseRotY ?? board.rotation.y;
+    if (board.userData.baseRotY == null) board.userData.baseRotY = base;
+    board.rotation.y = base + ease * Math.PI;
+    if (spinning && !board.userData.adSpin) {
+      board.userData.adSpin = 1;
+      paintAdBoard(board, ads, (board.userData.adIndex || 0) + 1);
+    } else if (!spinning) {
+      board.userData.adSpin = 0;
+      board.rotation.y = base;
+    }
   }
 }
 
@@ -1295,13 +1382,7 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
   ];
   scene.add(...flags);
 
-  const ads = [
-    ['UBUNBUN', '#0d3b8c', '#f4f1ea'],
-    ['ARCADE CUP', '#9f1239', '#fff7d6'],
-    ['MATCH DAY', '#14532d', '#f0c14b'],
-    ['GOAL RUSH', '#1e3a8a', '#f8fafc'],
-    ['SIDELINE FC', '#111827', '#f8fafc'],
-  ];
+  const ads = AD_CATALOG;
   const adGroup = new THREE.Group();
   const nearAds = new THREE.Group();
   addAdRow(adGroup, ads, 10, (board, i) => {
@@ -1370,6 +1451,7 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
   const daySky = sky.material.map;
   const nightSky = nightSkyTexture();
   const tropicSky = tropicalSkyTexture();
+  const eveningSky = eveningSkyTexture();
 
   const world = {
     ball, ballShadow, flags, goals, stands, sun, fill, hemi, sky, ads: adGroup, nearAds,
@@ -1377,6 +1459,7 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
     surround, track, apron, pitch, roofShadow, extras, floods, scoreboard, aim, daySky, nightSky, tropicSky,
     stadiumRoot, stadium: 'sansiro', cameraFlashes,
     dugouts: extras.filter((item) => item.userData?.dugout),
+    eveningSky, adCatalog: ads,
     timeOfDay: 'day',
   };
   applyStadium(world, scene, stadiumId);
@@ -1514,11 +1597,11 @@ export function applyStadium(world, scene, stadiumId = 'sansiro') {
     world.roofShadow.material.opacity = id === 'maracana' ? 0.18 : id === 'oldtrafford' ? 0.52 : 0.46;
   }
 
-  if (world.sky && world.timeOfDay !== 'night') {
+  if (world.sky && world.timeOfDay !== 'night' && world.timeOfDay !== 'evening') {
     world.sky.material.map = id === 'maracana' ? world.tropicSky : world.daySky;
     world.sky.material.needsUpdate = true;
   }
-  if (scene && world.timeOfDay !== 'night') {
+  if (scene && world.timeOfDay !== 'night' && world.timeOfDay !== 'evening') {
     if (id === 'maracana') {
       scene.background = new THREE.Color(0x9fd0e4);
       if (scene.fog) {
@@ -1555,9 +1638,18 @@ export function applyStadium(world, scene, stadiumId = 'sansiro') {
   return id;
 }
 
-export function applyTimeOfDay(world, scene, renderer, night) {
+function lightingMode(time) {
+  if (time === true || time === 'night') return 'night';
+  if (time === 'evening') return 'evening';
+  return 'day';
+}
+
+export function applyTimeOfDay(world, scene, renderer, time) {
   if (!world) return;
-  world.timeOfDay = night ? 'night' : 'day';
+  const mode = lightingMode(time);
+  world.timeOfDay = mode;
+  const night = mode === 'night';
+  const evening = mode === 'evening';
   if (night) {
     scene.background = new THREE.Color(0x0b1a33);
     if (scene.fog) {
@@ -1586,6 +1678,37 @@ export function applyTimeOfDay(world, scene, renderer, night) {
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMappingExposure = 1.16;
+    }
+  } else if (evening) {
+    scene.background = new THREE.Color(0xe08a3c);
+    if (scene.fog) {
+      scene.fog.color.set(0xe8b06a);
+      scene.fog.near = 108;
+      scene.fog.far = 255;
+    }
+    if (world.sky) world.sky.material.map = world.eveningSky || world.daySky;
+    if (world.hemi) {
+      world.hemi.color.set(0xffd2a0);
+      world.hemi.groundColor.set(0x8a6230);
+      world.hemi.intensity = 1.18;
+    }
+    if (world.sun) {
+      world.sun.color.set(0xffb15a);
+      world.sun.intensity = 1.42;
+      world.sun.position.set(58, 13.5, -30);
+    }
+    if (world.fill) {
+      world.fill.color.set(0xffc48a);
+      world.fill.intensity = 0.46;
+    }
+    if (world.pitch) world.pitch.material.color.set(0xf6d39a);
+    if (world.roofShadow) {
+      world.roofShadow.material.opacity = world.stadium === 'maracana' ? 0.28 : world.stadium === 'oldtrafford' ? 0.62 : 0.56;
+    }
+    if (renderer) {
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMappingExposure = 1.08;
     }
   } else {
     scene.background = new THREE.Color(0x8eb7d8);
@@ -1621,14 +1744,15 @@ export function applyTimeOfDay(world, scene, renderer, night) {
   if (world.sky) world.sky.material.needsUpdate = true;
   for (const flood of world.floods || []) {
     const on = !!night;
-    if (flood.userData.headMat) flood.userData.headMat.emissiveIntensity = on ? 2.85 : 0.18;
-    if (flood.userData.glow) flood.userData.glow.material.opacity = on ? 0.78 : 0;
-    if (flood.userData.halo) flood.userData.halo.material.opacity = on ? 0.28 : 0;
-    if (flood.userData.beam) flood.userData.beam.material.opacity = on ? 0.11 : 0;
+    const dusk = !!evening;
+    if (flood.userData.headMat) flood.userData.headMat.emissiveIntensity = on ? 2.85 : dusk ? 0.92 : 0.18;
+    if (flood.userData.glow) flood.userData.glow.material.opacity = on ? 0.78 : dusk ? 0.28 : 0;
+    if (flood.userData.halo) flood.userData.halo.material.opacity = on ? 0.28 : dusk ? 0.12 : 0;
+    if (flood.userData.beam) flood.userData.beam.material.opacity = on ? 0.11 : dusk ? 0.045 : 0;
     if (flood.userData.spot) {
-      flood.userData.spot.intensity = on ? 32 : 0;
-      flood.userData.spot.color.set(on ? 0xfff4d2 : 0xfff1c8);
-      flood.userData.spot.angle = on ? Math.PI / 4.1 : Math.PI / 5.2;
+      flood.userData.spot.intensity = on ? 32 : dusk ? 9 : 0;
+      flood.userData.spot.color.set(on ? 0xfff4d2 : dusk ? 0xffd8a0 : 0xfff1c8);
+      flood.userData.spot.angle = on ? Math.PI / 4.1 : dusk ? Math.PI / 4.6 : Math.PI / 5.2;
     }
   }
   if (world.scoreboard) {

@@ -49,6 +49,8 @@ export function createControls() {
         el.textContent = `${actionLabel('skill')}+${actionLabel('lob')} EARLY CROSS FROM DEEPER FLANKS`;
       } else if (kind === 'close') {
         el.textContent = `HOLD ${actionLabel('close')} or CTRL · PAD RT`;
+      } else if (kind === 'shield') {
+        el.textContent = `HOLD ${actionLabel('close')} WHILE JOGGING OR STANDING · SHIELD THE BALL`;
       } else if (kind === 'finesse') {
         el.textContent = `HOLD ${actionLabel('close')} + ${actionLabel('shoot')} · PAD RT + X`;
       } else if (kind === 'chip') {
@@ -104,7 +106,8 @@ export function createControls() {
       + `<div class="controls-row combo"><span>ONE-TOUCH</span><b>${actionLabel('pass')} / ${actionLabel('through')} / ${actionLabel('lob')} / ${actionLabel('shoot')} BEFORE RECEIVE</b></div>`
       + `<div class="controls-row combo"><span>SET-PIECE TAKER</span><b>TAB SWITCH TAKER ON FREE KICKS AND CORNERS</b></div>`
       + `<div class="controls-row combo"><span>QUICK FREE KICK</span><b>${actionLabel('pass')} FROM MIDFIELD BEYOND 35M</b></div>`
-      + `<div class="controls-row combo"><span>PANENKA</span><b>${actionLabel('close')} + ${actionLabel('shoot')} ON PENALTIES</b></div>`;
+      + `<div class="controls-row combo"><span>PANENKA</span><b>${actionLabel('close')} + ${actionLabel('shoot')} ON PENALTIES</b></div>`
+      + `<div class="controls-row combo"><span>BALL SHIELD</span><b>HOLD ${actionLabel('close')} · STATIONARY OR JOG VS PRESSER</b></div>`;
   }
 
   function setStatus(text) {

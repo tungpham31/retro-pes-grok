@@ -184,6 +184,27 @@ export class GameAudio {
     setTimeout(() => this.tone(780, 0.1, 'square', 0.05), 70);
   }
 
+  fanfare() {
+    const ctx = this.ensure();
+    if (!ctx || this.muted) return;
+    const now = ctx.currentTime;
+    const notes = [392.0, 523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = i === notes.length - 1 ? 'triangle' : 'square';
+      osc.frequency.setValueAtTime(freq, now + i * 0.11);
+      gain.gain.setValueAtTime(0.0001, now + i * 0.11);
+      gain.gain.exponentialRampToValueAtTime(0.07, now + i * 0.11 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.11 + 0.42);
+      osc.connect(gain);
+      gain.connect(this.dest());
+      osc.start(now + i * 0.11);
+      osc.stop(now + i * 0.11 + 0.46);
+    });
+    this.swellCrowd(0.95);
+  }
+
   whistle(kind = false) {
     if (kind === 'double' || kind === 2) {
       this.whistleOnce(false);

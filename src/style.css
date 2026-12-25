@@ -179,7 +179,7 @@ body.menu-cursor { cursor: auto; }
 #screen-setup .formation-pitch { height: 132px; }
 #screen-setup .kit-toggle { min-height: 16px; padding: 0 6px; margin-top: 1px; }
 #screen-setup .setup-options .setup-block { margin: 2px 0; }
-#screen-setup .setup-options .choice { min-height: 26px; }
+#screen-setup .setup-options .choice { min-height: 26px; padding: 4px 4px; font-size: 12px; }
 
 #screen-pause .panel,
 #screen-pause .pause-panel {
@@ -1672,7 +1672,37 @@ body.menu-cursor { cursor: auto; }
   opacity: 0.94;
 }
 
-.leaderboard-panel { width: min(640px, 94vw); }
+.leaderboard-panel { width: min(640px, 94vw); max-height: 94vh; overflow: hidden; }
+
+.leaderboard-record {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 0 0 10px;
+}
+
+.lb-record-cell {
+  padding: 6px 8px;
+  background: linear-gradient(180deg, #1b4488, #102a58);
+  border: 2px solid #0a1d3d;
+  text-align: center;
+}
+
+.lb-record-cell span {
+  display: block;
+  color: var(--muted);
+  font-family: "Trebuchet MS", sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.lb-record-cell b {
+  display: block;
+  margin-top: 2px;
+  color: var(--gold-2);
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
 
 .leaderboard-you {
   margin: 0 0 10px;
@@ -1691,7 +1721,7 @@ body.menu-cursor { cursor: auto; }
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 52vh;
+  max-height: 42vh;
   overflow: auto;
   margin-bottom: 14px;
 }
@@ -1957,6 +1987,29 @@ body.menu-cursor { cursor: auto; }
 }
 
 .tactic-pip.trap { top: auto; }
+
+.tactic-pip.shield {
+  border-color: #f8fafc;
+  color: #f8fafc;
+  letter-spacing: 0.18em;
+}
+
+.champions-banner {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 6px 18px 7px;
+  background: rgba(8, 12, 16, 0.78);
+  color: #ffe08a;
+  font-size: 22px;
+  letter-spacing: 0.16em;
+  text-shadow: 0 2px 0 #04101f;
+}
+
+.champions-banner.hidden { display: none; }
 
 #screen-half .panel.wide,
 #screen-full .panel.wide {

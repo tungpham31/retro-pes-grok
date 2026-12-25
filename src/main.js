@@ -25,6 +25,7 @@ import { Input } from './input.js';
 import { MatchEngine } from './match.js';
 import { preloadAthletes } from './players.js';
 import { createSocial } from './social.js';
+import { recordLocalMatch } from './record.js';
 import { createControls } from './controls.js';
 import {
   createFormationAnimator,
@@ -62,6 +63,8 @@ const state = {
   leagueTeamId: 'bra',
   league: loadLeague(),
   leagueMatch: false,
+  pendingChampion: null,
+  recordedMatch: false,
   formation: '4-4-2',
   minutes: 3,
   setupIndex: 0,
@@ -135,6 +138,9 @@ function show(screen) {
     document.getElementById('hud-stoppage')?.classList.add('hidden');
     document.getElementById('advantage-badge')?.classList.add('hidden');
     document.getElementById('one-two-badge')?.classList.add('hidden');
+    document.getElementById('shield-pill')?.classList.add('hidden');
+    document.getElementById('champions-banner')?.classList.add('hidden');
+    document.getElementById('champions-skip')?.classList.add('hidden');
   }
   audio.setMenuWanted(MENU_MUSIC_SCREENS.has(screen));
   paintFormationViews();
@@ -689,6 +695,7 @@ function startMatch(opts = {}) {
   state.awayShirt = kits.awayKit.shirt;
   renderPauseFormation();
   audio.setMenuWanted(false);
+  state.recordedMatch = false;
   show('match');
 }
 
@@ -837,6 +844,20 @@ function finishLeagueMatch() {
     oppGoals: playerHome ? match.score[1] : match.score[0],
   }, teamById);
   state.leagueMatch = false;
+  const gf = playerHome ? match.score[0] : match.score[1];
+  const ga = playerHome ? match.score[1] : match.score[0];
+  const trophy = !!(league.complete && league.champion === league.playerTeamId);
+  if (!state.recordedMatch) {
+    recordLocalMatch({ goalsFor: gf, goalsAgainst: ga, trophy });
+    state.recordedMatch = true;
+  }
+  if (trophy) {
+    const team = teamById(league.playerTeamId);
+    match.startTrophyCeremony(playerHome ? 0 : 1, team.name);
+    state.pendingChampion = 'league';
+    show('match');
+    return;
+  }
   match.setMenuMode();
   if (league.complete) show('league-champion');
   else show('league');
@@ -871,9 +892,23 @@ function finishCupMatch() {
   }, teamById);
   void playerGoals;
   void oppGoals;
+  if (!state.recordedMatch) {
+    recordLocalMatch({
+      goalsFor: playerGoals,
+      goalsAgainst: oppGoals,
+      trophy: cup.champion === cup.playerTeamId,
+    });
+    state.recordedMatch = true;
+  }
+  if (cup.champion === cup.playerTeamId) {
+    const team = teamById(cup.playerTeamId);
+    match.startTrophyCeremony(0, team.name);
+    state.pendingChampion = 'cup';
+    show('match');
+    return;
+  }
   match.setMenuMode();
-  if (cup.champion === cup.playerTeamId) show('cup-champion');
-  else if (cup.eliminated) show('cup-out');
+  if (cup.eliminated) show('cup-out');
   else show('cup');
 }
 
@@ -1437,6 +1472,7 @@ function updateHud() {
   }
   document.getElementById('advantage-badge')?.classList.toggle('hidden', !(hud.advantage && state.screen === 'match'));
   document.getElementById('one-two-badge')?.classList.toggle('hidden', !(hud.oneTwo && state.screen === 'match'));
+  document.getElementById('shield-pill')?.classList.toggle('hidden', !(hud.shield && state.screen === 'match'));
   const trainingHint = document.getElementById('training-hint');
   if (trainingHint) trainingHint.classList.toggle('hidden', !(hud.training && state.screen === 'match'));
   const gkHint = document.getElementById('gk-dist-hint');
@@ -1519,9 +1555,17 @@ function updateHud() {
   drawRadar(hud);
   const celebrating = hud.phase === 'goal';
   const replaying = hud.phase === 'replay' || !!hud.replay;
-  document.getElementById('hud').classList.toggle('celebrate', celebrating);
+  const trophy = hud.phase === 'trophy';
+  document.getElementById('hud').classList.toggle('celebrate', celebrating || trophy);
   document.getElementById('hud').classList.toggle('replay', replaying);
-  document.getElementById('letterbox').classList.toggle('on', celebrating || replaying);
+  document.getElementById('letterbox').classList.toggle('on', celebrating || replaying || trophy);
+  const champBanner = document.getElementById('champions-banner');
+  const champSkip = document.getElementById('champions-skip');
+  if (champBanner) {
+    champBanner.textContent = hud.trophyLabel || 'CHAMPIONS!';
+    champBanner.classList.toggle('hidden', !(trophy && state.screen === 'match'));
+  }
+  if (champSkip) champSkip.classList.toggle('hidden', !(trophy && state.screen === 'match'));
   document.getElementById('replay-label')?.classList.toggle('hidden', !replaying);
   document.getElementById('replay-skip')?.classList.toggle('hidden', !replaying);
   const replayTelemetry = document.getElementById('replay-telemetry');
@@ -1550,7 +1594,25 @@ function updateHud() {
     }
     if (state.cup) finishCupMatch();
     else if (state.leagueMatch) finishLeagueMatch();
-    else show('full');
+    else {
+      if (!state.recordedMatch && !match.versus && !match.training && !match.shootout?.active) {
+        recordLocalMatch({ goalsFor: match.score[0], goalsAgainst: match.score[1] });
+        state.recordedMatch = true;
+      } else if (!state.recordedMatch && match.shootout?.done && !match.versus) {
+        const homeWon = match.shootout.winner === 0;
+        recordLocalMatch({ goalsFor: homeWon ? 1 : 0, goalsAgainst: homeWon ? 0 : 1 });
+        state.recordedMatch = true;
+      }
+      show('full');
+    }
+  }
+  if (hud.phase === 'trophy' && hud.trophyDone && state.screen === 'match') {
+    const next = state.pendingChampion;
+    state.pendingChampion = null;
+    match.setMenuMode();
+    if (next === 'cup') show('cup-champion');
+    else if (next === 'league') show('league-champion');
+    else show('title');
   }
 }
 
@@ -1597,7 +1659,7 @@ function frame(now) {
   }
 
   if (state.screen === 'match') {
-    if (match.phase !== 'replay' && input.pausePressed()) {
+    if (match.phase !== 'replay' && match.phase !== 'trophy' && input.pausePressed()) {
       match.paused = true;
       state.pauseIndex = 0;
       show('pause');
@@ -1666,6 +1728,7 @@ window.__pitchEleven = {
     startLeagueMatch();
   },
   finishLeagueMatch,
+  finishCupMatch,
   showLeagueTable() {
     if (!state.league) state.league = loadLeague();
     show('league');
