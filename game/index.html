@@ -18,7 +18,7 @@
       <canvas id="view"></canvas>
       <div id="crt" class="crt" aria-hidden="true"></div>
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V15</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V16</div>
       <div id="replay-label" class="replay-label hidden">REPLAY</div>
       <div id="replay-skip" class="replay-skip hidden">Press any key to skip</div>
 
@@ -27,7 +27,7 @@
           <div class="title-wrap">
             <div class="eyebrow">CLASSIC ARCADE FOOTBALL</div>
             <h1 class="game-title">UBUNBUN</h1>
-            <p class="tagline">PES 6 INTERNATIONAL CUP · OFFSIDE · RAIN</p>
+            <p class="tagline">PES 6 SUBS · FAKE SHOT · CAMERA · MOTM</p>
             <div class="menu-panel">
               <button class="menu-btn selected" data-action="quick-match">QUICK MATCH</button>
               <button class="menu-btn" data-action="cup">INTERNATIONAL CUP</button>
@@ -40,7 +40,7 @@
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V15</p>
+            <p class="title-ver">V16</p>
           </div>
         </section>
 
@@ -56,18 +56,18 @@
               <div><b>CLOSE CONTROL</b><span data-howto="close">HOLD C or CTRL · PAD LT</span></div>
               <div><b>FINESSE SHOT</b><span data-howto="finesse">HOLD C + D · PAD LT + B</span></div>
               <div><b>SWITCH / FEINT / ONE-TWO</b><span data-howto="skill">E · E + S · PAD LB</span></div>
-              <div><b>SHOT FAKE</b><span data-howto="fake">HOLD D, THEN S</span></div>
+              <div><b>FAKE SHOT</b><span data-howto="fake">HOLD D (or A), THEN S</span></div>
               <div><b>VOLLEY</b><span data-howto="volley">D ON A DROPPING BALL</span></div>
               <div><b>KEEPER ROLL / PUNT</b><span data-howto="keeper">S ROLL · A or D PUNT</span></div>
               <div><b>PENALTY KICK</b><span>ARROWS AIM · HOLD D FOR POWER</span></div>
-              <div><b>SUPER CANCEL</b><span data-howto="cancel">W + C · PAD RB + LT</span></div>
+              <div><b>SUPER CANCEL</b><span data-howto="cancel">X · W + C · PAD RB + LT</span></div>
               <div><b>SPRINT</b><span data-howto="sprint">W or SHIFT · PAD RB</span></div>
               <div><b>MENTALITY</b><span>1 / [ DEFEND · 2 / ] ATTACK</span></div>
               <div><b>PAUSE</b><span>P or ESC · PAD START</span></div>
               <div><b>MUTE</b><span>M</span></div>
               <div><b>MENUS</b><span>ARROWS + ENTER · ESC BACK</span></div>
             </div>
-            <p class="hint" id="howto-hint">On the ball: S passes, Q plays a through ball, A lofts, hold D to fill the power gauge, then S for a shot fake. Off the ball: E switches player, S tackles, A slides, Q rushes the keeper. Hold W and C to Super Cancel.</p>
+            <p class="hint" id="howto-hint">On the ball: S passes, Q plays a through ball, A lofts, hold D to fill the power gauge, then S for a fake-shot chop. Off the ball: E switches player, S tackles, A slides, Q rushes the keeper. Press X to Super Cancel.</p>
             <button class="menu-btn selected" data-action="back-title">BACK</button>
           </div>
         </section>
@@ -124,48 +124,58 @@
                 </div>
               </div>
             </div>
-            <div class="setup-block">
-              <h3>FORMATION</h3>
-              <div id="form-row" class="choice-row">
-                <button class="choice selected" data-form="4-4-2">4-4-2</button>
-                <button class="choice" data-form="4-3-3">4-3-3</button>
-                <button class="choice" data-form="3-5-2">3-5-2</button>
-                <button class="choice" data-form="4-2-3-1">4-2-3-1</button>
+            <div class="setup-options">
+              <div class="setup-block">
+                <h3>FORMATION</h3>
+                <div id="form-row" class="choice-row">
+                  <button class="choice selected" data-form="4-4-2">4-4-2</button>
+                  <button class="choice" data-form="4-3-3">4-3-3</button>
+                  <button class="choice" data-form="3-5-2">3-5-2</button>
+                  <button class="choice" data-form="4-2-3-1">4-2-3-1</button>
+                </div>
               </div>
-            </div>
-            <div class="setup-block">
-              <h3>STADIUM TIME</h3>
-              <div id="time-row" class="choice-row">
-                <button class="choice selected" data-time="day">DAY</button>
-                <button class="choice" data-time="night">NIGHT</button>
+              <div class="setup-block">
+                <h3>STADIUM TIME</h3>
+                <div id="time-row" class="choice-row">
+                  <button class="choice selected" data-time="day">DAY</button>
+                  <button class="choice" data-time="night">NIGHT</button>
+                </div>
               </div>
-            </div>
-            <div class="setup-block">
-              <h3>WEATHER</h3>
-              <div id="weather-row" class="choice-row">
-                <button class="choice selected" data-weather="clear">CLEAR</button>
-                <button class="choice" data-weather="rain">RAIN</button>
+              <div class="setup-block">
+                <h3>WEATHER</h3>
+                <div id="weather-row" class="choice-row">
+                  <button class="choice selected" data-weather="clear">CLEAR</button>
+                  <button class="choice" data-weather="rain">RAIN</button>
+                </div>
               </div>
-            </div>
-            <div class="setup-block">
-              <h3>DIFFICULTY</h3>
-              <div id="diff-row" class="choice-row">
-                <button class="choice" data-diff="amateur">AMATEUR</button>
-                <button class="choice selected" data-diff="regular">REGULAR</button>
-                <button class="choice" data-diff="top">TOP PLAYER</button>
+              <div class="setup-block">
+                <h3>CAMERA</h3>
+                <div id="camera-row" class="choice-row">
+                  <button class="choice selected" data-camera="wide">WIDE</button>
+                  <button class="choice" data-camera="long">NORMAL LONG</button>
+                  <button class="choice" data-camera="dynamic">DYNAMIC</button>
+                </div>
               </div>
-            </div>
-            <div class="setup-block">
-              <h3>MATCH LENGTH</h3>
-              <div id="len-row" class="choice-row">
-                <button class="choice" data-len="2">2 MIN</button>
-                <button class="choice selected" data-len="3">3 MIN</button>
-                <button class="choice" data-len="5">5 MIN</button>
+              <div class="setup-block">
+                <h3>DIFFICULTY</h3>
+                <div id="diff-row" class="choice-row">
+                  <button class="choice" data-diff="amateur">AMATEUR</button>
+                  <button class="choice selected" data-diff="regular">REGULAR</button>
+                  <button class="choice" data-diff="top">TOP PLAYER</button>
+                </div>
+              </div>
+              <div class="setup-block">
+                <h3>MATCH LENGTH</h3>
+                <div id="len-row" class="choice-row">
+                  <button class="choice" data-len="2">2 MIN</button>
+                  <button class="choice selected" data-len="3">3 MIN</button>
+                  <button class="choice" data-len="5">5 MIN</button>
+                </div>
               </div>
             </div>
             <div class="legend">
               <b>CONTROLS</b>
-              <span data-controls-legend="setup">ARROWS MOVE · S PASS · D SHOOT · A LOB · Q THROUGH · W SPRINT · E SWITCH/FEINT · C FINESSE</span>
+              <span data-controls-legend="setup">ARROWS MOVE · S PASS · D SHOOT · A LOB · Q THROUGH · W SPRINT · E SWITCH/FEINT · C FINESSE · X SUPER CANCEL</span>
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <div class="panel-actions">
@@ -183,7 +193,7 @@
             <h2>UBUNBUN · PAUSED</h2>
             <div class="legend">
               <b>CONTROLS</b>
-              <span data-controls-legend="pause">ARROWS MOVE · S PASS · D SHOOT · A LOB · Q THROUGH · W SPRINT · E SWITCH/FEINT · C FINESSE · M MUTE</span>
+              <span data-controls-legend="pause">ARROWS MOVE · S PASS · D SHOOT · A LOB · Q THROUGH · W SPRINT · E SWITCH/FEINT · C FINESSE · X SUPER CANCEL · M MUTE</span>
             </div>
             <div class="setup-block pause-tactics">
               <h3>FORMATION</h3>
@@ -194,8 +204,17 @@
                 <button class="choice" data-pause-form="4-2-3-1">4-2-3-1</button>
               </div>
             </div>
+            <div class="setup-block pause-tactics">
+              <h3>CAMERA</h3>
+              <div id="pause-camera-row" class="choice-row">
+                <button class="choice selected" data-pause-camera="wide">WIDE</button>
+                <button class="choice" data-pause-camera="long">NORMAL LONG</button>
+                <button class="choice" data-pause-camera="dynamic">DYNAMIC</button>
+              </div>
+            </div>
             <div class="menu-stack">
               <button class="menu-btn selected" data-action="resume">RESUME</button>
+              <button class="menu-btn" data-action="subs">SUBSTITUTIONS</button>
               <button class="menu-btn" data-action="controls">CONTROLS</button>
               <button class="menu-btn" data-action="leaderboard">LEADERBOARD</button>
               <button class="menu-btn" data-action="toggle-mute">SOUND</button>
@@ -210,7 +229,10 @@
             <h2>HALF TIME</h2>
             <div id="half-score" class="big-score">0 - 0</div>
             <div id="half-stats" class="stats-table"></div>
-            <button class="menu-btn selected" data-action="second-half">CONTINUE 2ND HALF</button>
+            <div class="panel-actions">
+              <button class="menu-btn" data-action="subs">SUBSTITUTIONS</button>
+              <button class="menu-btn selected" data-action="second-half">CONTINUE 2ND HALF</button>
+            </div>
           </div>
         </section>
 
@@ -219,6 +241,7 @@
             <div class="eyebrow">FULL TIME</div>
             <h2 id="full-result">DRAW</h2>
             <div id="full-score" class="big-score">0 - 0</div>
+            <div id="full-motm" class="motm-badge">MAN OF THE MATCH</div>
             <div id="full-stats" class="stats-table"></div>
             <div class="panel-actions">
               <button class="menu-btn" data-action="quit-teams">TEAM SELECT</button>
@@ -292,6 +315,31 @@
           </div>
         </section>
 
+        <section id="screen-subs" class="screen overlay">
+          <div class="panel wide subs-panel">
+            <div class="panel-head">
+              <h2>UBUNBUN · SUBSTITUTIONS</h2>
+              <span id="subs-left">SUBS LEFT  3</span>
+            </div>
+            <p class="hint">PICK A STARTER, THEN A BENCH PLAYER · MAX 3 PER MATCH</p>
+            <div class="subs-grid">
+              <div>
+                <h3>STARTING XI</h3>
+                <div id="subs-xi" class="subs-list"></div>
+              </div>
+              <div>
+                <h3>BENCH</h3>
+                <div id="subs-bench" class="subs-list"></div>
+              </div>
+            </div>
+            <p class="hint" id="subs-status">SELECT A PLAYER TO COME OFF</p>
+            <div class="panel-actions">
+              <button class="menu-btn" data-action="subs-back">BACK</button>
+              <button class="menu-btn selected" data-action="subs-confirm">CONFIRM SUB</button>
+            </div>
+          </div>
+        </section>
+
         <section id="screen-leaderboard" class="screen overlay">
           <div class="panel wide leaderboard-panel">
             <div class="panel-head">
@@ -331,6 +379,11 @@
           <div id="shootout-strip" class="shootout-strip hidden" aria-hidden="true"></div>
           <div id="yellow-card" class="yellow-card hidden" aria-hidden="true"><i></i><span>YELLOW CARD</span></div>
           <div id="finesse-tag" class="finesse-tag hidden">FINESSE</div>
+          <div id="sub-bar" class="sub-bar hidden" aria-hidden="true">
+            <b>SUBSTITUTION</b>
+            <span id="sub-out" class="sub-out">▼ OUT 10 ALVES</span>
+            <span id="sub-in" class="sub-in">▲ IN 18 SANTOS</span>
+          </div>
 
           <div class="nameplate home">
             <div class="nameplate-row">

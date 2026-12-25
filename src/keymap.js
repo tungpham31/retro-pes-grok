@@ -12,6 +12,7 @@ export const DEFAULT_KEYS = {
   sprint: 'KeyW',
   skill: 'KeyE',
   close: 'KeyC',
+  cancel: 'KeyX',
 };
 
 export const ACTIONS = [
@@ -22,6 +23,7 @@ export const ACTIONS = [
   { id: 'sprint', label: 'SPRINT' },
   { id: 'skill', label: 'SWITCH / FEINT / ONE-TWO' },
   { id: 'close', label: 'CLOSE CONTROL / FINESSE' },
+  { id: 'cancel', label: 'SUPER CANCEL' },
   { id: 'moveUp', label: 'MOVE UP' },
   { id: 'moveDown', label: 'MOVE DOWN' },
   { id: 'moveLeft', label: 'MOVE LEFT' },
@@ -149,6 +151,7 @@ export function legendText({ mute = false } = {}) {
     `${actionLabel('sprint')} SPRINT`,
     `${actionLabel('skill')} SWITCH/FEINT`,
     `${actionLabel('close')} FINESSE`,
+    `${actionLabel('cancel')} SUPER CANCEL`,
   ];
   if (mute) parts.push('M MUTE');
   return parts.join(' · ');

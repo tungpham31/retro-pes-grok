@@ -42,16 +42,16 @@ export function createControls() {
       } else if (kind === 'skill') {
         el.textContent = `${actionLabel('skill')} · ${actionLabel('skill')} + ${actionLabel('pass')} · PAD LB`;
       } else if (kind === 'fake') {
-        el.textContent = `HOLD ${actionLabel('shoot')}, THEN ${actionLabel('pass')}`;
+        el.textContent = `HOLD ${actionLabel('shoot')} or ${actionLabel('lob')}, THEN ${actionLabel('pass')}`;
       } else if (kind === 'cancel') {
-        el.textContent = `${actionLabel('sprint')} + ${actionLabel('close')} · PAD RB + LT`;
+        el.textContent = `${actionLabel('cancel')} · ${actionLabel('sprint')} + ${actionLabel('close')} · PAD RB + LT`;
       } else if (kind === 'sprint') {
         el.textContent = `${actionLabel('sprint')} or SHIFT · PAD RB`;
       }
     });
     const hint = document.getElementById('howto-hint');
     if (hint) {
-      hint.textContent = `On the ball: ${actionLabel('pass')} passes, ${actionLabel('through')} plays a through ball, ${actionLabel('lob')} lofts, hold ${actionLabel('shoot')} to fill the power gauge, then ${actionLabel('pass')} for a shot fake. A dropping ball at waist-to-knee height can be volleyed with ${actionLabel('shoot')}. Keeper in hand: ${actionLabel('pass')} rolls, ${actionLabel('lob')} or ${actionLabel('shoot')} punts. Off the ball: ${actionLabel('skill')} switches player, ${actionLabel('pass')} tackles, ${actionLabel('lob')} slides, ${actionLabel('through')} rushes the keeper. Hold ${actionLabel('sprint')} and ${actionLabel('close')} to Super Cancel. Mentality: 1/[ defend, 2/] attack.`;
+      hint.textContent = `On the ball: ${actionLabel('pass')} passes, ${actionLabel('through')} plays a through ball, ${actionLabel('lob')} lofts, hold ${actionLabel('shoot')} or ${actionLabel('lob')} then ${actionLabel('pass')} for a fake-shot chop. A dropping ball at waist-to-knee height can be volleyed with ${actionLabel('shoot')}. Keeper in hand: ${actionLabel('pass')} rolls, ${actionLabel('lob')} or ${actionLabel('shoot')} punts. Off the ball: ${actionLabel('skill')} switches player, ${actionLabel('pass')} tackles, ${actionLabel('lob')} slides, ${actionLabel('through')} rushes the keeper. Press ${actionLabel('cancel')} to Super Cancel. Mentality: 1/[ defend, 2/] attack.`;
     }
   }
 

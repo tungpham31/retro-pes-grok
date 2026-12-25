@@ -144,7 +144,10 @@ export class Input {
   }
 
   superCancel() {
-    return this.sprint() && this.closeControl();
+    const pad = this.primaryPad();
+    return this.downAction('cancel')
+      || (this.sprint() && this.closeControl())
+      || !!(pad && pad.buttons[5]?.pressed && (pad.buttons[7]?.pressed || (pad.buttons[7]?.value || 0) > 0.4));
   }
 
   pausePressed() {

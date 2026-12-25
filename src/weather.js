@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
-const COUNT = 460;
+const COUNT = 640;
+const RINGS = 36;
 
 export function createRain(scene) {
   const positions = new Float32Array(COUNT * 6);
@@ -10,16 +11,16 @@ export function createRain(scene) {
       x: (Math.random() - 0.5) * 120,
       y: Math.random() * 28,
       z: (Math.random() - 0.5) * 90,
-      len: 0.55 + Math.random() * 0.7,
-      spd: 16 + Math.random() * 10,
+      len: 0.18 + Math.random() * 0.22,
+      spd: 14 + Math.random() * 8,
     });
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   const mat = new THREE.LineBasicMaterial({
-    color: 0xd7e8ff,
+    color: 0xc5d6ea,
     transparent: true,
-    opacity: 0.42,
+    opacity: 0.2,
     depthWrite: false,
   });
   const lines = new THREE.LineSegments(geo, mat);
@@ -28,6 +29,32 @@ export function createRain(scene) {
   lines.renderOrder = 6;
   scene.add(lines);
 
+  const ringGeo = new THREE.RingGeometry(0.08, 0.16, 14);
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: 0xd7e8ff,
+    transparent: true,
+    opacity: 0.28,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const rings = new THREE.InstancedMesh(ringGeo, ringMat, RINGS);
+  rings.frustumCulled = false;
+  rings.visible = false;
+  rings.renderOrder = 4;
+  scene.add(rings);
+  const dummy = new THREE.Object3D();
+  dummy.rotation.x = -Math.PI / 2;
+  const splashes = [];
+  for (let i = 0; i < RINGS; i++) {
+    splashes.push({ live: false, x: 0, z: 0, t: 0, max: 0.42, scale: 1 });
+    dummy.position.set(0, -4, 0);
+    dummy.scale.setScalar(0.001);
+    dummy.updateMatrix();
+    rings.setMatrixAt(i, dummy.matrix);
+  }
+  rings.instanceMatrix.needsUpdate = true;
+  let splashWait = 0;
+
   function write() {
     for (let i = 0; i < COUNT; i++) {
       const d = drops[i];
@@ -35,26 +62,57 @@ export function createRain(scene) {
       positions[i6] = d.x;
       positions[i6 + 1] = d.y;
       positions[i6 + 2] = d.z;
-      positions[i6 + 3] = d.x + 0.18;
+      positions[i6 + 3] = d.x + 0.08;
       positions[i6 + 4] = d.y - d.len;
-      positions[i6 + 5] = d.z + 0.08;
+      positions[i6 + 5] = d.z + 0.03;
     }
     geo.attributes.position.needsUpdate = true;
+  }
+
+  function spawnSplash(camX, camZ) {
+    const slot = splashes.find((s) => !s.live);
+    if (!slot) return;
+    slot.live = true;
+    slot.x = camX + (Math.random() - 0.5) * 46;
+    slot.z = camZ - 8 + (Math.random() - 0.5) * 34;
+    slot.t = 0;
+    slot.max = 0.32 + Math.random() * 0.22;
+    slot.scale = 0.7 + Math.random() * 0.7;
+  }
+
+  function writeRings() {
+    for (let i = 0; i < RINGS; i++) {
+      const s = splashes[i];
+      if (s.live) {
+        const u = Math.min(1, s.t / s.max);
+        dummy.position.set(s.x, 0.035, s.z);
+        dummy.scale.setScalar(s.scale * (0.45 + u * 1.55));
+      } else {
+        dummy.position.set(0, -4, 0);
+        dummy.scale.setScalar(0.001);
+      }
+      dummy.updateMatrix();
+      rings.setMatrixAt(i, dummy.matrix);
+    }
+    rings.instanceMatrix.needsUpdate = true;
+    ringMat.opacity = 0.22;
   }
 
   write();
 
   return {
     lines,
+    rings,
     setActive(on) {
       lines.visible = !!on;
+      rings.visible = !!on;
     },
     update(dt, camX = 0, camZ = 0) {
       if (!lines.visible) return;
       for (const d of drops) {
         d.y -= d.spd * dt;
-        d.x += 3.4 * dt;
-        d.z += 0.7 * dt;
+        d.x += 2.6 * dt;
+        d.z += 0.45 * dt;
         if (d.y < 0.05) {
           d.y = 18 + Math.random() * 12;
           d.x = camX + (Math.random() - 0.5) * 70;
@@ -62,6 +120,18 @@ export function createRain(scene) {
         }
       }
       write();
+      splashWait -= dt;
+      if (splashWait <= 0) {
+        spawnSplash(camX, camZ);
+        spawnSplash(camX, camZ);
+        splashWait = 0.045;
+      }
+      for (const s of splashes) {
+        if (!s.live) continue;
+        s.t += dt;
+        if (s.t >= s.max) s.live = false;
+      }
+      writeRings();
     },
   };
 }

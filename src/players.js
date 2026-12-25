@@ -1349,6 +1349,28 @@ function addBodyFillers(model, skin, shirt, hair) {
   return fillers;
 }
 
+export function restylePlayer(mesh, kit, number, name) {
+  if (!mesh?.userData?.model) return;
+  const shirtMap = shirtTexture(kit, number);
+  mesh.userData.model.traverse((obj) => {
+    if (!obj.isMesh) return;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    for (const mat of mats) {
+      if (mat?.name === 'Shirt') {
+        mat.map = shirtMap;
+        mat.needsUpdate = true;
+      }
+    }
+  });
+  if (mesh.userData.cursorNum) {
+    mesh.userData.cursorNum.material.map = cursorNumberTexture(String(number));
+    mesh.userData.cursorNum.material.needsUpdate = true;
+  }
+  if (name && mesh.userData.setName) {
+    mesh.userData.setName(name.charAt(0) + name.slice(1).toLowerCase());
+  }
+}
+
 export function createPlayerMesh(kit, index, opts = {}) {
   if (!athleteGltf) throw new Error('Athlete model is not loaded');
   const root = new THREE.Group();

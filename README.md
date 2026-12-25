@@ -22,6 +22,8 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Finesse shot: hold C + D
 - Switch player / feint / one-two: E, or E + S
 - Sprint: W or Shift
+- Fake shot: hold D or A, then S
+- Super Cancel: X (or hold W + C)
 - Pause: P or Esc
 - Mute: M
 - Mentality: 1 or [ more defensive, 2 or ] more attacking
@@ -39,7 +41,15 @@ Title screen, team select, match setup, 3D match, half time, then full-time stat
 
 INTERNATIONAL CUP is an 8-team knockout: pick a nation, play the quarter-final, semi-final, and final, with the other ties simulated between rounds. A drawn cup match goes straight to penalties. Winning the final lifts the trophy, and cups won are saved in the browser.
 
-Match Setup includes WEATHER: CLEAR or RAIN. Rain darkens the turf, adds PS2 rain streaks, lets ground passes skid farther, and throws splash on slides and hard shots.
+Match Setup includes WEATHER: CLEAR or RAIN. Rain darkens the turf, adds fine PS2 rain streaks and pitch splash rings, lets ground passes skid farther, and throws splash on slides and hard shots.
+
+Match Setup and Pause include CAMERA: WIDE (near-touchline broadcast), NORMAL LONG (closer classic framing), or DYNAMIC (slight pan toward the attacking goal). All three keep the near touchline clear.
+
+Pause and Half Time open SUBSTITUTIONS. Each nation has a 5-man bench (GK, DF, MF, WF, CF). You can make up to 3 substitutions per match; incoming players arrive with fresh stamina. After play resumes, a SUBSTITUTION lower-third shows OUT and IN for about 2.5 seconds.
+
+Hold Shoot or Lob, then press Pass, to cancel into a fake-shot body chop that wrong-foots nearby defenders. Super Cancel (X) breaks a locked pass-chase or auto-run so you can move freely.
+
+Full Time shows MAN OF THE MATCH with a 0.0–10.0 rating from goals, assists, shots on target, saves, and tackles.
 
 A forward pass can catch a runner offside. When that player touches the ball, the referee flags OFFSIDE, a blue-and-gold line freezes across the pitch, and the defending team restarts with an indirect free kick. Throw-ins, corners, and goal kicks stay exempt.
 

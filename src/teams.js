@@ -13,7 +13,14 @@ export const TEAMS = [
     },
     gk: { shirt: '#16a34a', shorts: '#14532d', socks: '#16a34a', trim: '#f8fafc', pattern: 'solid', collar: '#f8fafc', sleeve: '#14532d' },
     stats: { att: 9, mid: 8, def: 7, spd: 9 },
-    names: ['MOREIRA', 'CAETANO', 'BARBOSA', 'TEIXEIRA', 'LIMA', 'ROCHA', 'NUNES', 'CARDOSO', 'SANTOS', 'ALVES', 'PEREIRA'],
+    names: ['MOREIRA', 'CAETANO', 'BARBOSA', 'TEIXEIRA', 'LIMA', 'ROCHA', 'NUNES', 'CARDOSO', 'SOUZA', 'ALVES', 'PEREIRA'],
+    bench: [
+      { name: 'DIAS', number: 12, pos: 'GK', role: 'gk' },
+      { name: 'FERREIRA', number: 13, pos: 'DF', role: 'def' },
+      { name: 'MENDES', number: 14, pos: 'MF', role: 'mid' },
+      { name: 'RIBEIRO', number: 15, pos: 'WF', role: 'fwd' },
+      { name: 'SANTOS', number: 18, pos: 'CF', role: 'fwd' },
+    ],
     look: {
       skins: [0x8d5524, 0x6b4226, 0xc68642, 0xa86b3c, 0x5c3317, 0xd4a574, 0x7a4a28, 0xe0ac69],
       hairs: [0x1a1410, 0x111111, 0x2c1c14, 0x3b2718, 0x0d0d0d, 0x241c18, 0x4a2e1c, 0x1f140e],
@@ -35,6 +42,13 @@ export const TEAMS = [
     gk: { shirt: '#facc15', shorts: '#1e3a8a', socks: '#facc15', trim: '#111827', pattern: 'solid', collar: '#111827', sleeve: '#1e3a8a' },
     stats: { att: 8, mid: 9, def: 8, spd: 8 },
     names: ['MARCHAND', 'GIRARD', 'BLANC', 'MOREAU', 'LAURENT', 'PETIT', 'DUBOIS', 'FAURE', 'MERCIER', 'BERNARD', 'ROUX'],
+    bench: [
+      { name: 'PERRIN', number: 12, pos: 'GK', role: 'gk' },
+      { name: 'LEROY', number: 13, pos: 'DF', role: 'def' },
+      { name: 'GARNIER', number: 16, pos: 'MF', role: 'mid' },
+      { name: 'CHEVALIER', number: 17, pos: 'WF', role: 'fwd' },
+      { name: 'COLIN', number: 19, pos: 'CF', role: 'fwd' },
+    ],
     look: {
       skins: [0xf1c7a1, 0x8d5524, 0xe0ac69, 0x6b4226, 0xc68642, 0xffdbac, 0xa86b3c, 0xd4a574],
       hairs: [0x1a1410, 0x111111, 0x3b2718, 0x2c1c14, 0x4a2e1c, 0x1f2933, 0x241c18, 0x6a4a28],
@@ -56,6 +70,13 @@ export const TEAMS = [
     gk: { shirt: '#6b7280', shorts: '#111827', socks: '#6b7280', trim: '#d4af37', pattern: 'solid', collar: '#d4af37', sleeve: '#111827' },
     stats: { att: 7, mid: 8, def: 9, spd: 7 },
     names: ['BIANCHI', 'MARINO', 'RICCI', 'CONTI', 'GRECO', 'ROMANO', 'GALLO', 'FONTANA', 'BARBIERI', 'ROSSI', 'COSTA'],
+    bench: [
+      { name: 'ESPOSITO', number: 12, pos: 'GK', role: 'gk' },
+      { name: 'RUSSO', number: 13, pos: 'DF', role: 'def' },
+      { name: 'FERRARI', number: 16, pos: 'MF', role: 'mid' },
+      { name: 'RIZZO', number: 17, pos: 'WF', role: 'fwd' },
+      { name: 'MORETTI', number: 19, pos: 'CF', role: 'fwd' },
+    ],
     look: {
       skins: [0xe0ac69, 0xd4a574, 0xc68642, 0xf1c7a1, 0xa86b3c, 0xffdbac, 0x8d5524, 0xe0ac69],
       hairs: [0x1a1410, 0x2c1c14, 0x111111, 0x3b2718, 0x241c18, 0x4a2e1c, 0x1f140e, 0x2c1c14],
@@ -77,6 +98,13 @@ export const TEAMS = [
     gk: { shirt: '#111827', shorts: '#111827', socks: '#111827', trim: '#7dd3fc', pattern: 'solid', collar: '#7dd3fc', sleeve: '#1e293b' },
     stats: { att: 9, mid: 8, def: 7, spd: 8 },
     names: ['MOLINA', 'ACOSTA', 'ROMERO', 'NAVARRO', 'CASTRO', 'SUAREZ', 'RUIZ', 'GOMEZ', 'DIAZ', 'FERNANDEZ', 'SILVA'],
+    bench: [
+      { name: 'HERRERA', number: 12, pos: 'GK', role: 'gk' },
+      { name: 'AGUIRRE', number: 13, pos: 'DF', role: 'def' },
+      { name: 'PERALTA', number: 16, pos: 'MF', role: 'mid' },
+      { name: 'IBARRA', number: 17, pos: 'WF', role: 'fwd' },
+      { name: 'CORREA', number: 19, pos: 'CF', role: 'fwd' },
+    ],
     look: {
       skins: [0xe0ac69, 0xc68642, 0xd4a574, 0xf1c7a1, 0xa86b3c, 0x8d5524, 0xffdbac, 0xd4a574],
       hairs: [0x1a1410, 0x2c1c14, 0x111111, 0x3b2718, 0x4a2e1c, 0x241c18, 0x1f140e, 0x2c1c14],
@@ -98,6 +126,13 @@ export const TEAMS = [
     gk: { shirt: '#f59e0b', shorts: '#111827', socks: '#f59e0b', trim: '#111827', pattern: 'solid', collar: '#111827', sleeve: '#b45309' },
     stats: { att: 8, mid: 7, def: 8, spd: 7 },
     names: ['HUGHES', 'WALKER', 'BAKER', 'GREEN', 'CLARK', 'WRIGHT', 'HALL', 'WILSON', 'TAYLOR', 'SMITH', 'BROWN'],
+    bench: [
+      { name: 'COOPER', number: 12, pos: 'GK', role: 'gk' },
+      { name: 'WARD', number: 13, pos: 'DF', role: 'def' },
+      { name: 'PALMER', number: 16, pos: 'MF', role: 'mid' },
+      { name: 'BENNETT', number: 17, pos: 'WF', role: 'fwd' },
+      { name: 'FOSTER', number: 19, pos: 'CF', role: 'fwd' },
+    ],
     look: {
       skins: [0xffdbac, 0xf1c7a1, 0xe0ac69, 0x8d5524, 0xd4a574, 0xc68642, 0xffdbac, 0x6b4226],
       hairs: [0x6a4a28, 0x3b2718, 0x1a1410, 0x111111, 0x4a2e1c, 0x2c1c14, 0x8a6232, 0x1f2933],
@@ -119,6 +154,13 @@ export const TEAMS = [
     gk: { shirt: '#84cc16', shorts: '#365314', socks: '#84cc16', trim: '#111827', pattern: 'solid', collar: '#111827', sleeve: '#365314' },
     stats: { att: 8, mid: 8, def: 9, spd: 7 },
     names: ['KLEIN', 'WOLF', 'RICHTER', 'KOCH', 'SCHULZ', 'HOFFMAN', 'BECKER', 'WAGNER', 'WEBER', 'SCHMIDT', 'MUELLER'],
+    bench: [
+      { name: 'VOGEL', number: 12, pos: 'GK', role: 'gk' },
+      { name: 'KELLER', number: 13, pos: 'DF', role: 'def' },
+      { name: 'HARTMANN', number: 16, pos: 'MF', role: 'mid' },
+      { name: 'KRAUSE', number: 17, pos: 'WF', role: 'fwd' },
+      { name: 'LEHMANN', number: 19, pos: 'CF', role: 'fwd' },
+    ],
     look: {
       skins: [0xffdbac, 0xf1c7a1, 0xe0ac69, 0xd4a574, 0xffdbac, 0xc68642, 0xf1c7a1, 0xe0ac69],
       hairs: [0x6a4a28, 0x3b2718, 0x1a1410, 0x8a6232, 0x2c1c14, 0x4a2e1c, 0x1f2933, 0x111111],
@@ -140,6 +182,13 @@ export const TEAMS = [
     gk: { shirt: '#111827', shorts: '#f97316', socks: '#111827', trim: '#f8fafc', pattern: 'solid', collar: '#f97316', sleeve: '#1e3a8a' },
     stats: { att: 9, mid: 8, def: 7, spd: 8 },
     names: ['VISSER', 'KOK', 'JACOBS', 'BOS', 'MULDER', 'SMIT', 'MEIJER', 'DE JONG', 'VAN DIJK', 'DE VRIES', 'VAN DEN BERG'],
+    bench: [
+      { name: 'DE BOER', number: 12, pos: 'GK', role: 'gk' },
+      { name: 'VAN LEEUWEN', number: 13, pos: 'DF', role: 'def' },
+      { name: 'VAN DEN HEUVEL', number: 16, pos: 'MF', role: 'mid' },
+      { name: 'BOSMAN', number: 17, pos: 'WF', role: 'fwd' },
+      { name: 'KUIPER', number: 19, pos: 'CF', role: 'fwd' },
+    ],
     look: {
       skins: [0xffdbac, 0xf1c7a1, 0xe0ac69, 0x8d5524, 0xd4a574, 0xc68642, 0x6b4226, 0xf1c7a1],
       hairs: [0x6a4a28, 0x3b2718, 0x1a1410, 0x111111, 0x8a6232, 0x4a2e1c, 0x2c1c14, 0x1f2933],
@@ -161,6 +210,13 @@ export const TEAMS = [
     gk: { shirt: '#111827', shorts: '#1e3a8a', socks: '#111827', trim: '#f5d000', pattern: 'solid', collar: '#f5d000', sleeve: '#1e3a8a' },
     stats: { att: 8, mid: 9, def: 8, spd: 8 },
     names: ['SERRANO', 'GIL', 'DOMINGUEZ', 'NAVARRO', 'RUIZ', 'SANCHEZ', 'PEREZ', 'LOPEZ', 'MARTINEZ', 'GARCIA', 'TORRES'],
+    bench: [
+      { name: 'IGLESIAS', number: 12, pos: 'GK', role: 'gk' },
+      { name: 'MORALES', number: 13, pos: 'DF', role: 'def' },
+      { name: 'CASTILLO', number: 16, pos: 'MF', role: 'mid' },
+      { name: 'ORTEGA', number: 17, pos: 'WF', role: 'fwd' },
+      { name: 'DELGADO', number: 19, pos: 'CF', role: 'fwd' },
+    ],
     look: {
       skins: [0xe0ac69, 0xd4a574, 0xc68642, 0xf1c7a1, 0xa86b3c, 0xffdbac, 0x8d5524, 0xd4a574],
       hairs: [0x1a1410, 0x2c1c14, 0x111111, 0x3b2718, 0x4a2e1c, 0x241c18, 0x1f140e, 0x2c1c14],
@@ -173,6 +229,19 @@ export const MATCH_TEAMS = TEAMS;
 
 export function teamById(id) {
   return TEAMS.find((t) => t.id === id) || TEAMS[0];
+}
+
+export function teamBench(team) {
+  const list = Array.isArray(team?.bench) ? team.bench : [];
+  if (list.length >= 5) return list.slice(0, 5).map((p) => ({ ...p, stamina: 1, used: false }));
+  const fallback = [
+    { name: 'RESERVE GK', number: 12, pos: 'GK', role: 'gk' },
+    { name: 'RESERVE DF', number: 13, pos: 'DF', role: 'def' },
+    { name: 'RESERVE MF', number: 14, pos: 'MF', role: 'mid' },
+    { name: 'RESERVE WF', number: 15, pos: 'WF', role: 'fwd' },
+    { name: 'RESERVE CF', number: 18, pos: 'CF', role: 'fwd' },
+  ];
+  return fallback.map((p) => ({ ...p, stamina: 1, used: false }));
 }
 
 function hexToRgb(hex) {

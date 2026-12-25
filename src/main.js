@@ -34,6 +34,7 @@ const state = {
   difficulty: 'regular',
   timeOfDay: 'day',
   weather: 'clear',
+  cameraMode: 'wide',
   cupWeather: 'random',
   cupTeamId: 'bra',
   cup: null,
@@ -42,6 +43,9 @@ const state = {
   setupIndex: 0,
   pauseIndex: 0,
   fullIndex: 0,
+  subsFrom: 'pause',
+  subsSlot: 9,
+  subsBench: 4,
   leaderboardFrom: 'title',
   crt: false,
   last: performance.now(),
@@ -62,13 +66,13 @@ function show(screen) {
   const hud = document.getElementById('hud');
   if (screen === 'match') {
     hud.classList.remove('hidden');
-  } else if (screen === 'pause' || screen === 'half' || screen === 'full') {
+  } else if (screen === 'pause' || screen === 'half' || screen === 'full' || screen === 'subs') {
     hud.classList.remove('hidden');
     document.getElementById(`screen-${screen}`).classList.add('active');
   } else {
     hud.classList.add('hidden');
   }
-  if (screen !== 'match' && screen !== 'pause' && screen !== 'half' && screen !== 'full' && screen !== 'leaderboard') {
+  if (screen !== 'match' && screen !== 'pause' && screen !== 'half' && screen !== 'full' && screen !== 'leaderboard' && screen !== 'subs') {
     document.getElementById(`screen-${screen}`).classList.add('active');
   }
   if (screen === 'leaderboard') {
@@ -88,6 +92,7 @@ function show(screen) {
     document.getElementById('callout')?.classList.add('hidden');
     document.getElementById('penalty-hud')?.classList.add('hidden');
     document.getElementById('shootout-strip')?.classList.add('hidden');
+    document.getElementById('sub-bar')?.classList.add('hidden');
   }
   if (screen === 'teams') renderTeams();
   if (screen === 'setup') renderSetup();
@@ -98,6 +103,7 @@ function show(screen) {
   if (screen === 'pause') renderPauseFormation();
   if (screen === 'half') renderSummary('half');
   if (screen === 'full') renderSummary('full');
+  if (screen === 'subs') renderSubs();
 }
 
 function setCrt(on) {
@@ -171,12 +177,93 @@ function renderSetup() {
   document.querySelectorAll('#form-row .choice').forEach((btn) => {
     btn.classList.toggle('selected', btn.dataset.form === state.formation);
   });
+  document.querySelectorAll('#camera-row .choice').forEach((btn) => {
+    btn.classList.toggle('selected', btn.dataset.camera === state.cameraMode);
+  });
 }
 
 function renderPauseFormation() {
   document.querySelectorAll('#pause-form-row .choice').forEach((btn) => {
     btn.classList.toggle('selected', btn.dataset.pauseForm === state.formation);
   });
+  document.querySelectorAll('#pause-camera-row .choice').forEach((btn) => {
+    btn.classList.toggle('selected', btn.dataset.pauseCamera === state.cameraMode);
+  });
+}
+
+function stamClass(value) {
+  const stam = Math.max(0, Math.min(1, Number(value) || 0));
+  if (stam < 0.25) return 'low';
+  if (stam < 0.55) return 'mid';
+  return 'high';
+}
+
+function renderSubs() {
+  const xi = match.squadCards(0);
+  const bench = match.benchCards(0);
+  const left = match.subsLeft?.[0] ?? 3;
+  const leftEl = document.getElementById('subs-left');
+  if (leftEl) leftEl.textContent = `SUBS LEFT  ${left}`;
+  const xiEl = document.getElementById('subs-xi');
+  const benchEl = document.getElementById('subs-bench');
+  if (xiEl) {
+    xiEl.innerHTML = xi.map((p) => `
+      <button class="subs-row${p.slot === state.subsSlot ? ' selected' : ''}" type="button" data-sub-slot="${p.slot}">
+        <span>${p.pos}</span>
+        <b>${p.number}</b>
+        <span>${p.name}</span>
+        <span class="stam ${stamClass(p.stamina)}"><i style="width:${Math.round((p.stamina || 0) * 100)}%"></i></span>
+        <i class="ycard${p.yellow ? ' on' : ''}"></i>
+      </button>
+    `).join('');
+  }
+  if (benchEl) {
+    benchEl.innerHTML = bench.map((p) => `
+      <button class="subs-row${p.idx === state.subsBench ? ' selected' : ''}${p.used ? ' used' : ''}" type="button" data-sub-bench="${p.idx}" ${p.used ? 'disabled' : ''}>
+        <span>${p.pos}</span>
+        <b>${p.number}</b>
+        <span>${p.name}</span>
+        <span class="stam high"><i style="width:${Math.round((p.stamina || 1) * 100)}%"></i></span>
+        <i class="ycard"></i>
+      </button>
+    `).join('');
+  }
+  xiEl?.querySelector('.subs-row.selected')?.scrollIntoView({ block: 'nearest' });
+  const status = document.getElementById('subs-status');
+  const starter = xi.find((p) => p.slot === state.subsSlot);
+  const incoming = bench.find((p) => p.idx === state.subsBench);
+  if (status) {
+    if (left <= 0) status.textContent = 'NO SUBSTITUTIONS LEFT';
+    else if (starter && incoming && !incoming.used) status.textContent = `OUT ${starter.number} ${starter.name}   ·   IN ${incoming.number} ${incoming.name}`;
+    else status.textContent = 'SELECT A PLAYER TO COME OFF';
+  }
+}
+
+function openSubs(from) {
+  state.subsFrom = from || (state.screen === 'half' ? 'half' : 'pause');
+  match.paused = true;
+  show('subs');
+}
+
+function closeSubs() {
+  const back = state.subsFrom === 'half' ? 'half' : 'pause';
+  match.paused = true;
+  show(back);
+}
+
+function confirmSub() {
+  const result = match.applySubstitution(0, state.subsSlot, state.subsBench);
+  if (!result?.ok) {
+    const status = document.getElementById('subs-status');
+    if (status) status.textContent = result?.reason || 'CANNOT SUBSTITUTE';
+    audio.menu();
+    return;
+  }
+  audio.confirm();
+  const bench = match.benchCards(0);
+  const next = bench.find((p) => !p.used);
+  if (next) state.subsBench = next.idx;
+  renderSubs();
 }
 
 function paintMentality(el, level) {
@@ -210,6 +297,13 @@ function renderSummary(which) {
   } else {
     document.getElementById('full-score').textContent = score;
     document.getElementById('full-stats').innerHTML = html;
+    const motm = hud.motm || match.manOfTheMatch();
+    const motmEl = document.getElementById('full-motm');
+    if (motmEl) {
+      motmEl.textContent = motm
+        ? `MAN OF THE MATCH   ·   MOTM · ${motm.number} ${motm.name} · ${motm.rating.toFixed(1)}`
+        : 'MAN OF THE MATCH';
+    }
     const [hs, as] = hud.score;
     const shootout = match.shootout;
     const shootBtn = document.getElementById('full-shootout');
@@ -290,6 +384,7 @@ function startMatch(opts = {}) {
     minutes: state.minutes,
     timeOfDay: state.timeOfDay,
     weather: opts.weather || state.weather,
+    cameraMode: state.cameraMode,
     formation: state.formation,
     shootout: !!opts.shootout,
     cup: !!state.cup,
@@ -490,6 +585,14 @@ function handleAction(action) {
   } else if (action === 'resume') {
     match.paused = false;
     show('match');
+  } else if (action === 'subs') {
+    audio.menu();
+    openSubs(state.screen === 'half' ? 'half' : 'pause');
+  } else if (action === 'subs-back') {
+    audio.menu();
+    closeSubs();
+  } else if (action === 'subs-confirm') {
+    confirmSub();
   } else if (action === 'quit-teams') {
     match.setMenuMode();
     if (state.cup) show('cup');
@@ -507,7 +610,7 @@ function handleAction(action) {
 }
 
 document.getElementById('ui').addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-action], .team-card, .choice, [data-cycle], [data-cup-team], [data-cup-weather], [data-weather]');
+  const btn = e.target.closest('[data-action], .team-card, .choice, [data-cycle], [data-cup-team], [data-cup-weather], [data-weather], [data-camera], [data-pause-camera], [data-sub-slot], [data-sub-bench]');
   if (!btn) return;
   if (btn.dataset.action) handleAction(btn.dataset.action);
   if (btn.dataset.side) {
@@ -562,6 +665,27 @@ document.getElementById('ui').addEventListener('click', (e) => {
     audio.menu();
     renderPauseFormation();
   }
+  if (btn.dataset.camera) {
+    state.cameraMode = btn.dataset.camera;
+    audio.menu();
+    renderSetup();
+  }
+  if (btn.dataset.pauseCamera) {
+    state.cameraMode = btn.dataset.pauseCamera;
+    match.setCameraMode(state.cameraMode);
+    audio.menu();
+    renderPauseFormation();
+  }
+  if (btn.dataset.subSlot != null && btn.dataset.subSlot !== '') {
+    state.subsSlot = Number(btn.dataset.subSlot);
+    audio.menu();
+    renderSubs();
+  }
+  if (btn.dataset.subBench != null && btn.dataset.subBench !== '' && !btn.disabled) {
+    state.subsBench = Number(btn.dataset.subBench);
+    audio.menu();
+    renderSubs();
+  }
 });
 
 document.getElementById('mute-btn').addEventListener('click', () => {
@@ -607,6 +731,15 @@ function updateMenus() {
     if (m.back) handleAction('resume');
   } else if (state.screen === 'half') {
     if (m.confirm) handleAction('second-half');
+    if (m.left || m.right) handleAction('subs');
+  } else if (state.screen === 'subs') {
+    if (m.up) state.subsSlot = (state.subsSlot + 10) % 11;
+    if (m.down) state.subsSlot = (state.subsSlot + 1) % 11;
+    if (m.left) state.subsBench = (state.subsBench + 4) % 5;
+    if (m.right) state.subsBench = (state.subsBench + 1) % 5;
+    if (m.up || m.down || m.left || m.right) renderSubs();
+    if (m.confirm) handleAction('subs-confirm');
+    if (m.back) handleAction('subs-back');
   } else if (state.screen === 'full') {
     const shootBtn = document.getElementById('full-shootout');
     const canShootout = shootBtn && !shootBtn.classList.contains('hidden');
@@ -782,6 +915,17 @@ function updateHud() {
   document.getElementById('letterbox').classList.toggle('on', celebrating || replaying);
   document.getElementById('replay-label')?.classList.toggle('hidden', !replaying);
   document.getElementById('replay-skip')?.classList.toggle('hidden', !replaying);
+  const subBar = document.getElementById('sub-bar');
+  if (subBar) {
+    const graphic = hud.subGraphic;
+    if (graphic && state.screen === 'match') {
+      document.getElementById('sub-out').textContent = `▼ OUT ${graphic.outNumber} ${graphic.outName}`;
+      document.getElementById('sub-in').textContent = `▲ IN ${graphic.inNumber} ${graphic.inName}`;
+      subBar.classList.remove('hidden');
+    } else {
+      subBar.classList.add('hidden');
+    }
+  }
 
   if (hud.phase === 'halftime' && state.screen === 'match') show('half');
   if (hud.phase === 'fulltime' && state.screen === 'match') {
@@ -895,6 +1039,14 @@ window.__pitchEleven = {
   },
   setMentality(level) {
     match.mentality[0] = Math.max(0, Math.min(4, Number(level) || 0));
+  },
+  openSubs,
+  confirmSub,
+  setCameraMode(mode) {
+    state.cameraMode = mode;
+    match.setCameraMode(mode);
+    renderSetup();
+    renderPauseFormation();
   },
   hold(on) {
     holdSim = !!on;
