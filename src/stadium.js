@@ -1262,7 +1262,7 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
 
   const pitch = new THREE.Mesh(
     new THREE.PlaneGeometry(PITCH.length, PITCH.width),
-    new THREE.MeshLambertMaterial({ map: pitchTexture(), color: 0xf0f4e4 }),
+    new THREE.MeshStandardMaterial({ map: pitchTexture(), color: 0xf0f4e4, roughness: 0.92, metalness: 0.02 }),
   );
   pitch.rotation.x = -Math.PI / 2;
   pitch.position.y = 0.01;

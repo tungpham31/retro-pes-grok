@@ -69,11 +69,15 @@ export function createControls() {
         el.textContent = `HOLD ${actionLabel('gkRush')} · PAD Y WHILE DEFENDING`;
       } else if (kind === 'trap') {
         el.textContent = '3 WHILE DEFENDING · 1.8s BACKLINE STEP-UP';
+      } else if (kind === 'tactics') {
+        el.textContent = '1 COUNTER · 2 WING ATK · 3 OFFSIDE TRAP · 4 LOW BLOCK';
+      } else if (kind === 'stepover') {
+        el.textContent = `DOUBLE-TAP ${actionLabel('close')} WHILE DRIBBLING`;
       }
     });
     const hint = document.getElementById('howto-hint');
     if (hint) {
-      hint.textContent = `On the ball: ${actionLabel('pass')} passes, ${actionLabel('through')} plays a through ball, ${actionLabel('lob')} lofts, double-tap ${actionLabel('lob')} or ${actionLabel('close')} + ${actionLabel('lob')} from the flanks for a driven low cross. Hold a direction when receiving to trap into space, or hold ${actionLabel('sprint')} for a knock-on. Hold ${actionLabel('shoot')} or ${actionLabel('lob')} then ${actionLabel('pass')} for a fake-shot chop. Hold ${actionLabel('close')} + tap ${actionLabel('shoot')} in the final third for a chip. Double-tap ${actionLabel('skill')} for a Marseille Roulette. ${actionLabel('shoot')} on a waist-to-chest cross is a diving header; ${actionLabel('shoot')} on a high ball behind the shoulder is a bicycle kick. A dropping ball at waist-to-knee height can be volleyed with ${actionLabel('shoot')}. Keeper in hand: ${actionLabel('pass')} rolls, ${actionLabel('lob')} or ${actionLabel('shoot')} punts. Off the ball: ${actionLabel('skill')} switches player, ${actionLabel('pass')} tackles, ${actionLabel('lob')} slides, hold ${actionLabel('close')} or ${actionLabel('through')} for second-man press, tap ${actionLabel('through')} rushes the keeper, hold ${actionLabel('gkRush')} or PAD Y to rush the keeper, press 3 for an offside trap. Press ${actionLabel('cancel')} to Super Cancel. Mentality: 1/[ defend, 2/] attack.`;
+      hint.textContent = `On the ball: ${actionLabel('pass')} passes, ${actionLabel('through')} plays a through ball, ${actionLabel('lob')} lofts, double-tap ${actionLabel('lob')} or ${actionLabel('close')} + ${actionLabel('lob')} from the flanks for a driven low cross. Hold a direction when receiving to trap into space, or hold ${actionLabel('sprint')} for a knock-on. Hold ${actionLabel('shoot')} or ${actionLabel('lob')} then ${actionLabel('pass')} for a fake-shot chop. Hold ${actionLabel('close')} + tap ${actionLabel('shoot')} in the final third for a chip. Double-tap ${actionLabel('skill')} for a Marseille Roulette. Double-tap ${actionLabel('close')} for a Step-Over. ${actionLabel('shoot')} on a waist-to-chest cross is a diving header; ${actionLabel('shoot')} on a high ball behind the shoulder is a bicycle kick. A dropping ball at waist-to-knee height can be volleyed with ${actionLabel('shoot')}. Keeper in hand: ${actionLabel('pass')} rolls, ${actionLabel('lob')} or ${actionLabel('shoot')} punts. Off the ball: ${actionLabel('skill')} switches player, ${actionLabel('pass')} tackles, ${actionLabel('lob')} slides, hold ${actionLabel('close')} or ${actionLabel('through')} for second-man press, tap ${actionLabel('through')} rushes the keeper, hold ${actionLabel('gkRush')} or PAD Y to rush the keeper, press 3 for an offside trap. Press ${actionLabel('cancel')} to Super Cancel. Tactics: 1/2/3/4. Mentality: [ defend, ] attack.`;
     }
   }
 
@@ -86,7 +90,9 @@ export function createControls() {
       </button>`;
     }).join('')
       + `<div class="controls-row combo"><span>LOB THROUGH</span><b>${actionLabel('skill')}+${actionLabel('through')}</b></div>`
-      + `<div class="controls-row combo"><span>EARLY CROSS</span><b>${actionLabel('skill')}+${actionLabel('lob')}</b></div>`;
+      + `<div class="controls-row combo"><span>EARLY CROSS</span><b>${actionLabel('skill')}+${actionLabel('lob')}</b></div>`
+      + `<div class="controls-row combo"><span>STEP-OVER</span><b>DOUBLE-TAP ${actionLabel('close')}</b></div>`
+      + `<div class="controls-row combo"><span>1/2/3/4 TACTICS</span><b>1 COUNTER · 2 WING · 3 TRAP · 4 LOW BLOCK</b></div>`;
   }
 
   function setStatus(text) {

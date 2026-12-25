@@ -25,6 +25,7 @@ export class Input {
     this.captureBlocked = false;
     this.gamepadConnected = false;
     this.gamepadJustConnected = false;
+    this.p2ClosePrev = false;
     this._onDown = (e) => {
       if (this.captureBlocked || this.typingTarget(e.target)) return;
       if (this.shouldPrevent(e.code)) e.preventDefault();
@@ -55,6 +56,7 @@ export class Input {
       || code === 'Digit1'
       || code === 'Digit2'
       || code === 'Digit3'
+      || code === 'Digit4'
       || code === 'BracketLeft'
       || code === 'BracketRight'
       || code === 'KeyR'
@@ -230,9 +232,26 @@ export class Input {
   }
 
   mentalityDelta() {
-    if (this.just('Digit1') || this.just('BracketLeft')) return -1;
-    if (this.just('Digit2') || this.just('BracketRight')) return 1;
+    if (this.just('BracketLeft')) return -1;
+    if (this.just('BracketRight')) return 1;
     return 0;
+  }
+
+  strategyPressed() {
+    if (this.just('Digit1')) return 'counter';
+    if (this.just('Digit2')) return 'wing';
+    if (this.just('Digit4')) return 'defend';
+    return null;
+  }
+
+  closePressed(slot = 0) {
+    if (slot === 1) {
+      const pressed = this.padButton(PAD_FINESSE, 1);
+      const just = pressed && !this.p2ClosePrev;
+      this.p2ClosePrev = pressed;
+      return just;
+    }
+    return this.justAction('close') || this.just('ControlLeft') || this.just('ControlRight');
   }
 
   gkRushHeld(slot = 0) {
@@ -341,6 +360,8 @@ export class Input {
       offsideTrapPressed: () => false,
       consumeMatchButtons: () => input.consumeMatchButtons(1),
       mentalityDelta: () => 0,
+      strategyPressed: () => null,
+      closePressed: () => input.closePressed(1),
     };
   }
 }

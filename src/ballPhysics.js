@@ -46,6 +46,7 @@ export function createBallState() {
     strideT: 0,
     attachT: 0,
     released: false,
+    bounceCount: 0,
   };
 }
 
@@ -69,6 +70,7 @@ export function attachBall(ball, player) {
   ball.wy = 0;
   ball.wz = 0;
   ball.y = GROUND_Y;
+  ball.bounceCount = 0;
 }
 
 export function detachBall(ball) {
@@ -137,6 +139,12 @@ function applyBounce(ball) {
   if (incoming > 5.5) loss += Math.min(0.18, (incoming - 5.5) * 0.03);
   ball.vx *= 1 - loss;
   ball.vz *= 1 - loss;
+  const firstBounce = !(ball.bounceCount > 0);
+  ball.bounceCount = (ball.bounceCount || 0) + 1;
+  if (wetPitch && firstBounce && incoming < 7.4 && horiz > 3.2) {
+    ball.vx *= 1.08;
+    ball.vz *= 1.08;
+  }
   ball.spin *= 0.72;
   ball.wx *= 0.72;
   ball.wy *= 0.78;

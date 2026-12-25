@@ -29,13 +29,13 @@ function splashTexture() {
   c.height = 16;
   const g = c.getContext('2d');
   g.clearRect(0, 0, 16, 16);
-  g.fillStyle = 'rgba(214, 232, 255, 0.92)';
+  g.fillStyle = 'rgba(236, 246, 255, 0.96)';
   g.beginPath();
-  g.ellipse(8, 8, 4.4, 3.2, 0.2, 0, Math.PI * 2);
+  g.ellipse(8, 8, 5.2, 3.8, 0.2, 0, Math.PI * 2);
   g.fill();
-  g.fillStyle = 'rgba(255, 255, 255, 0.7)';
+  g.fillStyle = 'rgba(255, 255, 255, 0.92)';
   g.beginPath();
-  g.ellipse(7, 7, 1.8, 1.4, 0, 0, Math.PI * 2);
+  g.ellipse(7, 7, 2.2, 1.7, 0, 0, Math.PI * 2);
   g.fill();
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -77,7 +77,7 @@ function makePool(scene, map, max, opacity) {
 
 export function createTurfFx(scene) {
   const turf = makePool(scene, bladeTexture(), MAX, 0.92);
-  const water = makePool(scene, splashTexture(), WATER, 0.78);
+  const water = makePool(scene, splashTexture(), WATER, 0.9);
   let raining = false;
 
   function spawnInto(pool, x, z, count, kind) {
@@ -95,15 +95,15 @@ export function createTurfFx(scene) {
       p.vz = Math.sin(a) * (0.6 + Math.random() * burst);
       p.vy = 1.4 + Math.random() * (kind === 'slide' || kind === 'splash' ? 2.6 : 2.1);
       p.life = 0;
-      p.max = 0.28 + Math.random() * 0.22;
+      p.max = (kind === 'splash' ? 0.42 : 0.28) + Math.random() * 0.22;
       p.spin = (Math.random() - 0.5) * 8;
     }
   }
 
   function spawn(x, z, count = 8, kind = 'shot') {
     spawnInto(turf, x, z, count, kind);
-    if (raining && (kind === 'slide' || kind === 'shot' || kind === 'splash')) {
-      spawnInto(water, x, z, kind === 'slide' ? 16 : 12, 'splash');
+    if (raining && (kind === 'slide' || kind === 'shot' || kind === 'splash' || kind === 'bounce')) {
+      spawnInto(water, x, z, kind === 'slide' ? 18 : kind === 'bounce' ? 14 : 12, 'splash');
     }
   }
 

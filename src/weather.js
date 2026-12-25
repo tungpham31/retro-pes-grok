@@ -20,7 +20,7 @@ export function createRain(scene) {
   const mat = new THREE.LineBasicMaterial({
     color: 0xc5d6ea,
     transparent: true,
-    opacity: 0.2,
+    opacity: 0.48,
     depthWrite: false,
   });
   const lines = new THREE.LineSegments(geo, mat);
@@ -141,13 +141,19 @@ export function applyWetPitch(world, raining) {
   world.raining = !!raining;
   if (raining) {
     world.pitch.material.color.set(0xb7c9a4);
+    if ('roughness' in world.pitch.material) world.pitch.material.roughness = 0.34;
+    if ('metalness' in world.pitch.material) world.pitch.material.metalness = 0.22;
     if (world.apron) world.apron.material.color.set(0x244820);
     if (world.roofShadow) world.roofShadow.material.opacity = Math.min(world.roofShadow.material.opacity, 0.28);
   } else if (world.timeOfDay === 'night') {
     world.pitch.material.color.set(0xffffff);
+    if ('roughness' in world.pitch.material) world.pitch.material.roughness = 0.92;
+    if ('metalness' in world.pitch.material) world.pitch.material.metalness = 0.02;
     if (world.apron) world.apron.material.color.set(0x2f5c28);
   } else {
     world.pitch.material.color.set(0xf0f4e4);
+    if ('roughness' in world.pitch.material) world.pitch.material.roughness = 0.92;
+    if ('metalness' in world.pitch.material) world.pitch.material.metalness = 0.02;
     if (world.apron) world.apron.material.color.set(0x2f5c28);
   }
 }

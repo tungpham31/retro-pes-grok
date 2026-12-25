@@ -26,11 +26,13 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Early cross: hold E and press A from the deeper flanks (`E+A EARLY CROSS`)
 - Manual GK Rush: hold G while defending (Gamepad Y / Triangle)
 - Offside Trap: 3 while defending
+- Live tactics: 1 Counter Attack, 2 Wing Attack, 4 All-Out Defense (press again to toggle off). 3 remains Offside Trap
 - Close control: hold C or Ctrl
 - Finesse shot: hold C + D
 - Chip shot: C + D in the final third, or hold Finesse and tap Shoot at low/medium power
 - Second-man press: hold C or Q while defending
 - Marseille Roulette: double-tap E while dribbling
+- Step-Over / Scissors Feint: double-tap C while dribbling
 - Switch player / feint: E
 - One-two wall pass: hold E and press S (`E+S ONE-TWO`). The passer sprints into space for about 3 seconds under a gold chevron, with a `1-2 RUN` HUD pill, ready for a Q through ball or S return pass
 - Sprint: W or Shift
@@ -40,7 +42,7 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Pause: P or Esc
 - Mute SFX: M
 - Music / SFX: Title and Pause MUSIC / SFX toggles
-- Mentality: 1 or [ more defensive, 2 or ] more attacking
+- Mentality: [ more defensive, ] more attacking
 - Volley: D on a dropping ball at waist-to-knee height
 - Keeper with the ball: S rolls to a defender, A or D punts upfield
 - Penalty kick: Arrows aim, hold D to fill the green-yellow-red power gauge
@@ -65,7 +67,9 @@ INTERNATIONAL CUP is an 8-team knockout drawn from 12 nations: pick a side, play
 
 LEAGUE is a 4-team round-robin mini-league. Pick a nation, play three matchdays, and watch the PES 6 blue-and-gold table update after each round. CPU vs CPU fixtures simulate automatically. In-progress leagues save in the browser. A drawn cup match goes to Extra Time when Extra Time is on, then penalties if still level. Winning the final lifts the trophy, and cups won are saved in the browser.
 
-Match Setup includes WEATHER: CLEAR or RAIN. Rain darkens the turf, adds fine PS2 rain streaks and pitch splash rings, lets ground passes skid farther, and throws splash on slides and hard shots.
+Match Setup includes WEATHER: CLEAR or RAIN. Rain darkens the turf, adds a wet-pitch sheen under the stadium lights, fine PS2 rain streaks, pitch splash rings, and crisp water splash particles on ball bounces and slide tackles. Ground passes skid farther, and low first bounces keep about 8% more forward pace.
+
+Match Setup shows compact PES 6 ATT / DEF / SPD / TEC bars under the selected Home and Away nations so you can compare all 12 sides at a glance.
 
 Match Setup and Pause include CAMERA: WIDE (near-touchline broadcast), NORMAL LONG (closer classic framing), or DYNAMIC (slight pan toward the attacking goal). All three keep the near touchline clear.
 
@@ -87,7 +91,7 @@ When the ball crosses the end-line off a defender, play stops for a CORNER KICK.
 
 Each player starts the match with a PES 6 condition arrow: red ↑ Peak, orange ↗ Good, green → Normal, blue ↘ Poor, or purple ↓ Slump. The arrows appear on the pre-match lineup, substitutions screen, and HUD name plate, and they nudge pace, shot power, and stamina recovery by ±6% / ±3%.
 
-Pause, Half Time, and Full Time show comparison bars for Possession %, Shots (On Target), Pass Completion %, Tackles, Corners, and Offsides. The referee uses a sharp single whistle for kickoff and fouls, a double whistle at half time, and a triple whistle at full time. A direct free kick in shooting range uses the PES 6 behind-the-taker camera, a jumping 3–4 man wall, and Magnus curl/dip. A second yellow card, or a reckless slide from behind on a clear breakaway, is a RED CARD: the player leaves the pitch and the remaining ten rebalance. FREE TRAINING puts your attackers against a live diving keeper.
+Pause, Half Time, and Full Time show comparison bars for Possession %, Shots (On Target), Pass Completion %, Tackles, Corners, and Offsides. A 0 vs 0 row stays a muted empty split instead of filling as a 100% Away bar. The referee uses a sharp single whistle for kickoff and fouls, a double whistle at half time, and a triple whistle at full time. A direct free kick in shooting range uses the PES 6 behind-the-taker camera, a jumping 3–4 man wall, and Magnus curl/dip. A second yellow card, or a reckless slide from behind on a clear breakaway, is a RED CARD: the player leaves the pitch and the remaining ten rebalance. FREE TRAINING puts your attackers against a live diving keeper.
 
 Broadcast banners mark CORNER KICK, THROW-IN, GOAL KICK, CLOSE!, and HAT-TRICK!.
 

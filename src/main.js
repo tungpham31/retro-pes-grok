@@ -1,4 +1,4 @@
-import { TEAMS, teamById, resolveKits } from './teams.js';
+import { TEAMS, teamById, teamRatings, resolveKits } from './teams.js';
 import {
   createCup,
   currentPlayerTie,
@@ -118,6 +118,7 @@ function show(screen) {
     document.getElementById('red-card')?.classList.add('hidden');
     document.getElementById('gk-rush-pip')?.classList.add('hidden');
     document.getElementById('offside-trap-pip')?.classList.add('hidden');
+    document.getElementById('strategy-pip')?.classList.add('hidden');
     document.getElementById('training-hint')?.classList.add('hidden');
     document.getElementById('callout')?.classList.add('hidden');
     document.getElementById('penalty-hud')?.classList.add('hidden');
@@ -313,12 +314,24 @@ function paintSetupTeam(el, team) {
   el.innerHTML = `<i class="kit-swatch" style="background:${team.home.shirt}"></i><b>${team.name.toUpperCase()}</b><span>${team.code}</span>`;
 }
 
+function paintSetupRatings(el, team) {
+  if (!el) return;
+  const ratings = teamRatings(team);
+  el.innerHTML = ['att', 'def', 'spd', 'tec'].map((key) => {
+    const label = { att: 'ATT', def: 'DEF', spd: 'SPD', tec: 'TEC' }[key];
+    const value = ratings[key];
+    return `<div class="setup-stat"><span>${label}</span><div class="bar"><i style="width:${value * 10}%"></i></div><b>${value}</b></div>`;
+  }).join('');
+}
+
 function renderSetup() {
   const home = teamById(state.homeId);
   const away = teamById(state.awayId);
   document.getElementById('setup-fixture').textContent = `${home.code} vs ${away.code}`;
   paintSetupTeam(document.getElementById('setup-home'), home);
   paintSetupTeam(document.getElementById('setup-away'), away);
+  paintSetupRatings(document.getElementById('setup-home-ratings'), home);
+  paintSetupRatings(document.getElementById('setup-away-ratings'), away);
   document.querySelectorAll('#diff-row .choice').forEach((btn) => {
     btn.classList.toggle('selected', btn.dataset.diff === state.difficulty);
   });
@@ -464,14 +477,15 @@ function passPct(stats) {
 function statBarRow(label, homeVal, awayVal, homeText, awayText) {
   const h = Math.max(0, Number(homeVal) || 0);
   const a = Math.max(0, Number(awayVal) || 0);
+  const empty = h === 0 && a === 0;
   const sum = h + a || 1;
-  const homeW = Math.round((h / sum) * 100);
-  const awayW = 100 - homeW;
-  return `<div class="stat-bar-row">
+  const homeW = empty ? 50 : Math.round((h / sum) * 100);
+  const awayW = empty ? 50 : 100 - homeW;
+  return `<div class="stat-bar-row${empty ? ' empty' : ''}">
     <span class="stat-val home">${homeText}</span>
     <div class="stat-bar-mid">
       <b>${label}</b>
-      <div class="stat-bar">
+      <div class="stat-bar${empty ? ' neutral' : ''}">
         <i class="home" style="width:${homeW}%"></i>
         <i class="away" style="width:${awayW}%"></i>
       </div>
@@ -1360,6 +1374,12 @@ function updateHud() {
   document.getElementById('hud-away-red')?.classList.toggle('hidden', !(hud.redCards?.[1] > 0));
   document.getElementById('gk-rush-pip')?.classList.toggle('hidden', !(hud.gkRush && state.screen === 'match'));
   document.getElementById('offside-trap-pip')?.classList.toggle('hidden', !(hud.offsideTrap && state.screen === 'match'));
+  const strategyPip = document.getElementById('strategy-pip');
+  if (strategyPip) {
+    const showStrategy = !!(hud.strategy && state.screen === 'match');
+    strategyPip.classList.toggle('hidden', !showStrategy);
+    if (showStrategy) strategyPip.textContent = hud.strategy;
+  }
   document.getElementById('advantage-badge')?.classList.toggle('hidden', !(hud.advantage && state.screen === 'match'));
   document.getElementById('one-two-badge')?.classList.toggle('hidden', !(hud.oneTwo && state.screen === 'match'));
   const trainingHint = document.getElementById('training-hint');

@@ -18,7 +18,7 @@
       <canvas id="view"></canvas>
       <div id="crt" class="crt" aria-hidden="true"></div>
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V26</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V27</div>
       <div id="gamepad-toast" class="gamepad-toast hidden">GAMEPAD CONNECTED</div>
       <div id="lineup-sweep" class="lineup-sweep hidden" aria-hidden="true">
         <div class="lineup-card home">
@@ -42,7 +42,7 @@
           <div class="title-wrap">
             <div class="eyebrow">CLASSIC ARCADE FOOTBALL</div>
             <h1 class="game-title">UBUNBUN</h1>
-            <p class="tagline">WOODWORK · LOB THROUGH · SHOT MAP</p>
+            <p class="tagline">TEAM RATINGS · LIVE TACTICS · STEP-OVER</p>
             <div class="menu-panel">
               <button class="menu-btn selected" data-action="quick-match">QUICK MATCH</button>
               <button class="menu-btn" data-action="versus">2P VERSUS</button>
@@ -59,7 +59,7 @@
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V26</p>
+            <p class="title-ver">V27</p>
           </div>
         </section>
 
@@ -80,7 +80,9 @@
               <div><b>EARLY CROSS</b><span data-howto="earlycross">E+A EARLY CROSS FROM DEEPER FLANKS</span></div>
               <div><b>MANUAL GK RUSH</b><span data-howto="gkrush">HOLD G · PAD Y WHILE DEFENDING</span></div>
               <div><b>OFFSIDE TRAP</b><span data-howto="trap">3 WHILE DEFENDING · 1.8s BACKLINE STEP-UP</span></div>
+              <div><b>TACTICS</b><span data-howto="tactics">1 COUNTER · 2 WING ATK · 3 OFFSIDE TRAP · 4 LOW BLOCK</span></div>
               <div><b>CLOSE CONTROL</b><span data-howto="close">HOLD C or CTRL · PAD RT</span></div>
+              <div><b>STEP-OVER</b><span data-howto="stepover">DOUBLE-TAP C WHILE DRIBBLING</span></div>
               <div><b>FINESSE SHOT</b><span data-howto="finesse">HOLD C + D · PAD RT + X</span></div>
               <div><b>CHIP SHOT</b><span data-howto="chip">C + D IN FINAL THIRD · FINESSE TAP</span></div>
               <div><b>SECOND MAN PRESS</b><span data-howto="press">HOLD C or Q · PAD RT</span></div>
@@ -99,7 +101,7 @@
               <div><b>EXTRA TIME</b><span>LEVEL AT 90' · ET 1st / ET 2nd · THEN PENALTIES IF STILL TIED</span></div>
               <div><b>SUPER CANCEL</b><span data-howto="cancel">X · W + C · PAD RB + LT</span></div>
               <div><b>SPRINT</b><span data-howto="sprint">W or SHIFT · PAD RB</span></div>
-              <div><b>MENTALITY</b><span>1 / [ DEFEND · 2 / ] ATTACK</span></div>
+              <div><b>MENTALITY</b><span>[ DEFEND · ] ATTACK</span></div>
               <div><b>INSTANT REPLAY</b><span>R · PAUSE MENU</span></div>
               <div><b>PAUSE</b><span>P or ESC · PAD START</span></div>
               <div><b>MUTE</b><span>M</span></div>
@@ -151,6 +153,7 @@
                   <div id="setup-home" class="setup-team-card"></div>
                   <button class="choice cycle-btn" data-cycle="home" data-dir="1">▶</button>
                 </div>
+                <div id="setup-home-ratings" class="setup-ratings" aria-label="Home team ratings"></div>
               </div>
               <div class="vs-badge">VS</div>
               <div class="setup-side">
@@ -160,6 +163,7 @@
                   <div id="setup-away" class="setup-team-card"></div>
                   <button class="choice cycle-btn" data-cycle="away" data-dir="1">▶</button>
                 </div>
+                <div id="setup-away-ratings" class="setup-ratings" aria-label="Away team ratings"></div>
               </div>
             </div>
             <div class="setup-options">
@@ -518,6 +522,7 @@
             <div id="one-two-badge" class="one-two-badge hidden">1-2 RUN</div>
             <div id="gk-rush-pip" class="tactic-pip hidden">GK RUSH</div>
             <div id="offside-trap-pip" class="tactic-pip trap hidden">OFFSIDE TRAP</div>
+            <div id="strategy-pip" class="tactic-pip strategy hidden">COUNTER</div>
           </div>
           <div id="yellow-card" class="yellow-card hidden" aria-hidden="true"><i></i><span>YELLOW CARD</span></div>
           <div id="red-card" class="red-card hidden" aria-hidden="true"><i></i><span id="red-card-name">RED CARD</span></div>

@@ -2149,6 +2149,22 @@ export function animatePlayer(mesh, pose, dt) {
   u.mixer.update(dt);
   captureAnimatedPose(u);
 
+  if ((pose.stepOverT || 0) > 0 && u.bones.upperLegR) {
+    const window = 0.42;
+    const t = 1 - Math.min(1, pose.stepOverT / window);
+    const sweep = Math.sin(t * Math.PI * 4);
+    const lift = Math.abs(Math.sin(t * Math.PI * 2));
+    u.bones.upperLegR.rotateX(-0.82 * lift);
+    u.bones.upperLegR.rotateZ(1.05 * sweep);
+    if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.52 * lift);
+    if (u.bones.upperLegL) {
+      u.bones.upperLegL.rotateX(-0.82 * (1 - lift));
+      u.bones.upperLegL.rotateZ(-1.05 * sweep);
+    }
+    if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.52 * (1 - lift));
+    if (u.bones.abdomen) u.bones.abdomen.rotateY(0.18 * sweep);
+  }
+
   if (pose.kickT > 0 && u.bones.upperLegR) {
     const window = pose.volley ? 0.28 : pose.shot ? 0.42 : 0.28;
     const t = 1 - Math.min(1, pose.kickT / window);
