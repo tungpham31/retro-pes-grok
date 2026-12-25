@@ -1248,6 +1248,7 @@ function findBone(model, name) {
 function clipName(pose) {
   if (pose.slide && pose.tackleT > 0) return 'Man_Roll';
   if (pose.diveT > 0) return 'Man_Jump';
+  if ((pose.bicycleT || 0) > 0 || (pose.diveHeaderT || 0) > 0) return 'Man_Jump';
   if ((pose.headerT || 0) > 0) return 'Man_Jump';
   if (pose.celebrate && pose.celebStyle === 'kneeslide') return 'Man_Standing';
   if (pose.celebrate && (pose.speed || 0) > 1.15) return 'Man_Run';
@@ -1914,6 +1915,35 @@ export function animatePlayer(mesh, pose, dt) {
     mesh.position.y = 0;
     if (u.bones.upperLegR) u.bones.upperLegR.rotateX(-0.55);
     if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.28);
+  } else if ((pose.bicycleT || 0) > 0) {
+    const t = 1 - Math.min(1, pose.bicycleT / 0.72);
+    const flip = Math.sin(Math.min(1, t) * Math.PI);
+    mesh.rotation.x = -1.92 * flip;
+    mesh.rotation.z = 0.12 * flip;
+    mesh.position.y = 0.22 + flip * 0.78;
+    if (u.bones.upperLegR) u.bones.upperLegR.rotateX(-1.35 * flip);
+    if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.85 * flip);
+    if (u.bones.upperLegL) u.bones.upperLegL.rotateX(0.55 * flip);
+    if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.95 * flip);
+    if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.95 * flip);
+    if (u.bones.head) u.bones.head.rotateX(0.35 * flip);
+  } else if ((pose.diveHeaderT || 0) > 0) {
+    const t = 1 - Math.min(1, pose.diveHeaderT / 0.62);
+    const lunge = Math.sin(Math.min(1, t) * Math.PI);
+    const recover = t > 0.62 ? (t - 0.62) / 0.38 : 0;
+    mesh.rotation.x = 1.18 * lunge;
+    mesh.rotation.z = -0.12 * lunge;
+    mesh.position.y = 0.08 + lunge * 0.42 - recover * 0.06;
+    if (u.bones.upperArmL) {
+      u.bones.upperArmL.rotation.x = -1.15 * lunge;
+      u.bones.upperArmL.rotation.z = 0.55 * lunge;
+    }
+    if (u.bones.upperArmR) {
+      u.bones.upperArmR.rotation.x = -1.15 * lunge;
+      u.bones.upperArmR.rotation.z = -0.55 * lunge;
+    }
+    if (u.bones.head) u.bones.head.rotateX(-0.42 * lunge);
+    if (u.bones.abdomen) u.bones.abdomen.rotateX(0.28 * lunge);
   } else if ((pose.headerT || 0) > 0) {
     const t = 1 - Math.min(1, pose.headerT / 0.52);
     const hop = Math.sin(Math.min(1, t) * Math.PI);

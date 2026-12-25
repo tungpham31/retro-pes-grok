@@ -18,7 +18,7 @@
       <canvas id="view"></canvas>
       <div id="crt" class="crt" aria-hidden="true"></div>
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V22</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V23</div>
       <div id="gamepad-toast" class="gamepad-toast hidden">GAMEPAD CONNECTED</div>
       <div id="lineup-sweep" class="lineup-sweep hidden" aria-hidden="true">
         <div class="lineup-card home">
@@ -42,7 +42,7 @@
           <div class="title-wrap">
             <div class="eyebrow">CLASSIC ARCADE FOOTBALL</div>
             <h1 class="game-title">UBUNBUN</h1>
-            <p class="tagline">LEAGUE · 12 NATIONS · GK RUSH</p>
+            <p class="tagline">LOW CROSSES · BICYCLE KICKS · GOAL REPLAYS</p>
             <div class="menu-panel">
               <button class="menu-btn selected" data-action="quick-match">QUICK MATCH</button>
               <button class="menu-btn" data-action="versus">2P VERSUS</button>
@@ -58,7 +58,7 @@
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V22</p>
+            <p class="title-ver">V23</p>
           </div>
         </section>
 
@@ -70,6 +70,10 @@
               <div><b>PASS / TACKLE</b><span data-howto="pass">S · PAD A</span></div>
               <div><b>SHOOT / CLEAR</b><span data-howto="shoot">D · PAD X · HOLD TO CHARGE</span></div>
               <div><b>LOB / SLIDE</b><span data-howto="lob">A · PAD B</span></div>
+              <div><b>DRIVEN LOW CROSS</b><span data-howto="lowcross">DOUBLE-TAP A · C + A FROM THE FLANKS</span></div>
+              <div><b>FIRST-TOUCH TRAP</b><span data-howto="trapreceive">HOLD A DIRECTION ON RECEIVE · W SPRINT KNOCK-ON</span></div>
+              <div><b>DIVING HEADER</b><span data-howto="diveheader">D ON A WAIST-TO-CHEST CROSS IN THE BOX</span></div>
+              <div><b>BICYCLE KICK</b><span data-howto="bicycle">D ON A HIGH CROSS BEHIND THE SHOULDER</span></div>
               <div><b>THROUGH / GK RUSH</b><span data-howto="through">Q · PAD Y</span></div>
               <div><b>MANUAL GK RUSH</b><span data-howto="gkrush">HOLD G · PAD Y WHILE DEFENDING</span></div>
               <div><b>OFFSIDE TRAP</b><span data-howto="trap">3 WHILE DEFENDING · 1.8s BACKLINE STEP-UP</span></div>
@@ -284,6 +288,7 @@
           <div class="panel wide">
             <h2 id="half-title">HALF TIME</h2>
             <div id="half-score" class="big-score">0 - 0</div>
+            <div id="half-scorers" class="scorer-timeline"></div>
             <div id="half-stats" class="stats-table stats-bars"></div>
             <div class="panel-actions">
               <button class="menu-btn" data-action="subs">SUBSTITUTIONS</button>
@@ -297,11 +302,13 @@
             <div class="eyebrow">FULL TIME</div>
             <h2 id="full-result">DRAW</h2>
             <div id="full-score" class="big-score">0 - 0</div>
+            <div id="full-scorers" class="scorer-timeline"></div>
             <div id="full-motm" class="motm-badge">MAN OF THE MATCH</div>
             <div id="full-stats" class="stats-table stats-bars"></div>
             <div class="panel-actions">
               <button class="menu-btn" data-action="quit-teams">TEAM SELECT</button>
               <button class="menu-btn hidden" data-action="shootout" id="full-shootout">PENALTY SHOOTOUT</button>
+              <button class="menu-btn" data-action="goal-replays" id="full-goal-replays">WATCH GOAL REPLAYS</button>
               <button class="menu-btn" data-action="leaderboard">LEADERBOARD</button>
               <button class="menu-btn selected" data-action="rematch">REMATCH</button>
             </div>
@@ -482,8 +489,10 @@
           <div id="penalty-hud" class="penalty-hud hidden">ARROWS AIM · HOLD D POWER</div>
           <div id="setpiece-hud" class="penalty-hud hidden">ARROWS AIM</div>
           <div id="shootout-strip" class="shootout-strip hidden" aria-hidden="true"></div>
-          <div id="gk-rush-pip" class="tactic-pip hidden">GK RUSH</div>
-          <div id="offside-trap-pip" class="tactic-pip trap hidden">OFFSIDE TRAP</div>
+          <div id="tactic-pips" class="tactic-pips">
+            <div id="gk-rush-pip" class="tactic-pip hidden">GK RUSH</div>
+            <div id="offside-trap-pip" class="tactic-pip trap hidden">OFFSIDE TRAP</div>
+          </div>
           <div id="yellow-card" class="yellow-card hidden" aria-hidden="true"><i></i><span>YELLOW CARD</span></div>
           <div id="red-card" class="red-card hidden" aria-hidden="true"><i></i><span id="red-card-name">RED CARD</span></div>
           <div id="training-hint" class="training-hint hidden">D SHOOT · C+D CHIP · C+D CURL · E+E ROULETTE · F FREE KICK · T RESET · ESC MENU</div>

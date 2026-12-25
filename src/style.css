@@ -1643,21 +1643,86 @@ body.menu-cursor { cursor: auto; }
   text-align: left;
 }
 
-.tactic-pip {
+.tactic-pips {
   position: absolute;
-  left: 50%;
-  top: 78px;
-  transform: translateX(-50%);
+  top: 52px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.tactic-pip {
+  position: relative;
   padding: 4px 10px;
   background: rgba(11, 42, 107, 0.82);
   border: 2px solid var(--gold);
   color: var(--gold-2);
   font-size: 12px;
   letter-spacing: 0.16em;
-  z-index: 5;
+  text-align: right;
 }
 
-.tactic-pip.trap { top: 104px; }
+.tactic-pip.trap { top: auto; }
+
+#screen-half .panel.wide,
+#screen-full .panel.wide {
+  max-height: 92vh;
+  overflow: hidden;
+  padding: 14px 18px 12px;
+}
+
+#screen-half .big-score,
+#screen-full .big-score {
+  font-size: 34px;
+  margin: 2px 0 6px;
+}
+
+#screen-half .stats-table,
+#screen-full .stats-table {
+  margin-bottom: 8px;
+}
+
+#screen-half .stat-bar-row,
+#screen-full .stat-bar-row {
+  padding: 2px 0 3px;
+}
+
+#screen-full .motm-badge {
+  margin: 4px 0 8px;
+  padding: 5px 10px;
+}
+
+.scorer-timeline {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 16px;
+  min-height: 18px;
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #f4f7ef;
+}
+
+.scorer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.scorer-col.away { text-align: right; align-items: flex-end; }
+
+.scorer-col span {
+  white-space: nowrap;
+}
+
+.menu-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
 
 .cup-champion { text-align: center; }
 

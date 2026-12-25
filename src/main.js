@@ -351,6 +351,15 @@ function statBarRow(label, homeVal, awayVal, homeText, awayText) {
   </div>`;
 }
 
+function paintScorers(id, scorers) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const home = scorers?.[0] || [];
+  const away = scorers?.[1] || [];
+  const col = (lines, side) => `<div class="scorer-col ${side}">${lines.map((line) => `<span>${line}</span>`).join('')}</div>`;
+  el.innerHTML = col(home, 'home') + col(away, 'away');
+}
+
 function renderSummary(which) {
   const hud = match.hud();
   const home = teamById(state.homeId);
@@ -372,6 +381,7 @@ function renderSummary(which) {
   }
   if (which === 'half') {
     document.getElementById('half-score').textContent = score;
+    paintScorers('half-scorers', hud.scorers);
     document.getElementById('half-stats').innerHTML = html;
     const etBreak = match.half === 3;
     const title = document.getElementById('half-title');
@@ -380,7 +390,10 @@ function renderSummary(which) {
     if (cont) cont.textContent = etBreak ? 'CONTINUE ET 2ND' : 'CONTINUE 2ND HALF';
   } else {
     document.getElementById('full-score').textContent = score;
+    paintScorers('full-scorers', hud.scorers);
     document.getElementById('full-stats').innerHTML = html;
+    const replayBtn = document.getElementById('full-goal-replays');
+    if (replayBtn) replayBtn.disabled = !(hud.goalCount > 0);
     const motm = hud.motm || match.manOfTheMatch();
     const motmEl = document.getElementById('full-motm');
     if (motmEl) {
@@ -797,6 +810,9 @@ function handleAction(action) {
   } else if (action === 'resume') {
     match.paused = false;
     show('match');
+  } else if (action === 'goal-replays') {
+    audio.confirm();
+    if (match.startGoalReel()) show('match');
   } else if (action === 'instant-replay') {
     audio.confirm();
     match.paused = false;
@@ -983,12 +999,15 @@ function updateMenus() {
   } else if (state.screen === 'full') {
     const shootBtn = document.getElementById('full-shootout');
     const canShootout = shootBtn && !shootBtn.classList.contains('hidden');
+    const fullButtons = [...document.querySelectorAll('#screen-full .panel-actions .menu-btn')].filter((b) => !b.classList.contains('hidden') && !b.disabled);
     if (m.left || m.right || m.up || m.down) {
-      state.fullIndex = ((state.fullIndex || 0) + (m.left || m.up ? -1 : 1) + 3) % 3;
+      state.fullIndex = ((state.fullIndex || 0) + (m.left || m.up ? -1 : 1) + fullButtons.length) % Math.max(1, fullButtons.length);
     }
+    fullButtons.forEach((b, i) => b.classList.toggle('selected', i === (state.fullIndex || 0)));
     if (m.confirm) {
-      if (canShootout && (state.fullIndex || 0) === 1) handleAction('shootout');
-      else if ((state.fullIndex || 0) === 2) handleAction('quit-teams');
+      const chosen = fullButtons[state.fullIndex || 0];
+      if (chosen?.dataset.action) handleAction(chosen.dataset.action);
+      else if (canShootout && (state.fullIndex || 0) === 1) handleAction('shootout');
       else handleAction('rematch');
     }
     if (m.back) handleAction('quit-teams');

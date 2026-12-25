@@ -17,6 +17,10 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Short pass / press / standing tackle: S
 - Shoot / clear: D (hold to charge the power gauge)
 - Lob / cross / slide tackle: A (hold to charge)
+- Driven low cross: double-tap A within 320ms, or C + A, from the flanks
+- Directional first-touch trap: hold a movement direction as you receive; hold W Sprint for a knock-on
+- Diving header: D on a waist-to-chest cross inside the box
+- Overhead bicycle kick: D on a high cross near or behind the shoulder inside the box
 - Through ball / GK rush: Q (hold to charge)
 - Manual GK Rush: hold G while defending (Gamepad Y / Triangle)
 - Offside Trap: 3 while defending
@@ -64,6 +68,8 @@ Match Setup and Pause include CAMERA: WIDE (near-touchline broadcast), NORMAL LO
 Pause and Half Time open SUBSTITUTIONS. Each nation has a 5-man bench (GK, DF, MF, WF, CF). You can make up to 3 substitutions per match; incoming players arrive with fresh stamina. After play resumes, a SUBSTITUTION lower-third shows OUT and IN for about 2.5 seconds.
 
 Hold Shoot or Lob, then press Pass, to cancel into a fake-shot body chop that wrong-foots nearby defenders. Super Cancel (X) breaks a locked pass-chase or auto-run so you can move freely.
+
+Half Time and Full Time list each team's goal scorers under the scoreline, with penalty `(P)` and stoppage-time minutes such as `90+2'`. Full Time adds WATCH GOAL REPLAYS when at least one goal was scored; Enter, Space, or Esc skips the reel.
 
 Full Time shows MAN OF THE MATCH with a 0.0–10.0 rating from goals, assists, shots on target, saves, and tackles.
 
