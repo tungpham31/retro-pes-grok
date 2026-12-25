@@ -55,6 +55,8 @@ const RESERVED = new Set([
   'Digit4',
   'BracketLeft',
   'BracketRight',
+  'Minus',
+  'Equal',
 ]);
 
 let current = { ...DEFAULT_KEYS };
@@ -183,6 +185,8 @@ export function reservedReason(code) {
   if (code === 'Digit4') return '4 stays All-Out Defense.';
   if (code === 'BracketLeft') return '[ stays Mentality Down.';
   if (code === 'BracketRight') return '] stays Mentality Up.';
+  if (code === 'Minus') return '- stays Mentality Down.';
+  if (code === 'Equal') return '= stays Mentality Up.';
   if (RESERVED.has(code)) return 'That key is reserved.';
   return '';
 }

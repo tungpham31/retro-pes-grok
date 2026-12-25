@@ -342,6 +342,27 @@ export class GameAudio {
     this.swellCrowd(0.62);
   }
 
+  fingertip() {
+    const ctx = this.ensure();
+    if (!ctx || this.muted) return;
+    const now = ctx.currentTime;
+    const slap = ctx.createOscillator();
+    const gain = ctx.createGain();
+    slap.type = 'square';
+    slap.frequency.setValueAtTime(1860, now);
+    slap.frequency.exponentialRampToValueAtTime(420, now + 0.055);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.09, now + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+    slap.connect(gain);
+    gain.connect(this.dest());
+    slap.start(now);
+    slap.stop(now + 0.08);
+    this.noiseBurst(0.045, 0.07, 'highpass', 2400, 1.8);
+    this.tone(980, 0.035, 'triangle', 0.035);
+    this.swellCrowd(0.78);
+  }
+
   bounce() {
     this.tone(168, 0.045, 'triangle', 0.028);
   }

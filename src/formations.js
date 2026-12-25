@@ -56,11 +56,11 @@ export const FORMATIONS = {
 };
 
 export const MENTALITY = [
-  { id: 0, name: 'ULTRA DEF', short: 'UD', color: '#3b82f6' },
-  { id: 1, name: 'DEFENSIVE', short: 'DF', color: '#60a5fa' },
+  { id: 0, name: 'ULTRA DEFENSIVE', short: 'UD', color: '#1d4ed8' },
+  { id: 1, name: 'DEFENSIVE', short: 'DF', color: '#22d3ee' },
   { id: 2, name: 'BALANCED', short: 'BL', color: '#e5e7eb' },
-  { id: 3, name: 'ATTACKING', short: 'AT', color: '#f97316' },
-  { id: 4, name: 'ALL OUT', short: 'AO', color: '#ef4444' },
+  { id: 3, name: 'ATTACKING', short: 'AT', color: '#f59e0b' },
+  { id: 4, name: 'ALL-OUT ATTACK', short: 'AO', color: '#ef4444' },
 ];
 
 export function formationById(id) {

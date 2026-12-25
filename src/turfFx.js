@@ -46,37 +46,56 @@ function splashTexture() {
 
 function divotTexture() {
   const c = document.createElement('canvas');
-  c.width = 64;
+  c.width = 96;
   c.height = 32;
   const g = c.getContext('2d');
-  g.clearRect(0, 0, 64, 32);
-  const grd = g.createLinearGradient(0, 16, 64, 16);
-  grd.addColorStop(0, 'rgba(42, 26, 12, 0)');
-  grd.addColorStop(0.16, 'rgba(92, 58, 28, 0.92)');
-  grd.addColorStop(0.5, 'rgba(58, 36, 16, 0.98)');
-  grd.addColorStop(0.84, 'rgba(104, 66, 30, 0.9)');
-  grd.addColorStop(1, 'rgba(42, 26, 12, 0)');
+  g.clearRect(0, 0, 96, 32);
+  const grd = g.createRadialGradient(48, 16, 1.4, 48, 16, 40);
+  grd.addColorStop(0, 'rgba(34, 26, 12, 1)');
+  grd.addColorStop(0.34, 'rgba(42, 32, 16, 0.96)');
+  grd.addColorStop(0.62, 'rgba(50, 40, 20, 0.68)');
+  grd.addColorStop(0.84, 'rgba(52, 44, 22, 0.24)');
+  grd.addColorStop(1, 'rgba(48, 40, 20, 0)');
   g.fillStyle = grd;
   g.beginPath();
-  g.ellipse(32, 16, 29, 11, 0, 0, Math.PI * 2);
+  g.ellipse(48, 16, 44, 11.5, 0, 0, Math.PI * 2);
   g.fill();
-  g.fillStyle = 'rgba(28, 18, 8, 0.7)';
+  g.fillStyle = 'rgba(28, 22, 10, 0.62)';
   g.beginPath();
-  g.ellipse(30, 17, 20, 6.4, 0.08, 0, Math.PI * 2);
+  g.ellipse(46, 16.4, 22, 5.2, 0.06, 0, Math.PI * 2);
   g.fill();
+  const img = g.getImageData(0, 0, 96, 32);
+  const data = img.data;
+  for (let y = 0; y < 32; y++) {
+    for (let x = 0; x < 96; x++) {
+      const i = (y * 96 + x) * 4;
+      const nx = (x - 48) / 44;
+      const ny = (y - 16) / 11.5;
+      const edge = Math.max(0, 1 - Math.hypot(nx, ny));
+      const feather = Math.pow(edge, 0.72);
+      data[i + 3] = Math.round(data[i + 3] * feather);
+    }
+  }
+  g.putImageData(img, 0, 0);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.generateMipmaps = false;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
   tex.needsUpdate = true;
   return tex;
 }
 
 function makeDivotPool(scene) {
-  const geo = new THREE.PlaneGeometry(2.15, 0.62);
+  const geo = new THREE.PlaneGeometry(1.72, 0.44);
   const mat = new THREE.MeshBasicMaterial({
     map: divotTexture(),
     transparent: true,
     depthWrite: false,
-    opacity: 0.98,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+    opacity: 0.50,
   });
   const mesh = new THREE.InstancedMesh(geo, mat, DIVOTS);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -138,7 +157,7 @@ export function createTurfFx(scene) {
     for (let i = 0; i < DIVOTS; i++) {
       const d = divots.slots[i];
       if (d.live) {
-        divots.dummy.position.set(d.x, 0.028, d.z);
+        divots.dummy.position.set(d.x, 0.062, d.z);
         divots.dummy.rotation.set(-Math.PI / 2, 0, d.yaw);
         divots.dummy.scale.set(d.len, 1, 1);
       } else {

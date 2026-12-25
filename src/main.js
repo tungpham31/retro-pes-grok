@@ -1530,6 +1530,20 @@ function updateHud() {
   document.getElementById('finesse-pill')?.classList.toggle('hidden', !(hud.finessePill && state.screen === 'match'));
   document.getElementById('team-press-pill')?.classList.toggle('hidden', !(hud.teamPress && state.screen === 'match'));
   document.getElementById('knuckle-pill')?.classList.toggle('hidden', !(hud.knucklePill && state.screen === 'match'));
+  const mentalityPill = document.getElementById('mentality-pill');
+  if (mentalityPill) {
+    const showMent = !!(hud.mentalityPill && state.screen === 'match');
+    mentalityPill.classList.toggle('hidden', !showMent);
+    if (showMent) mentalityPill.textContent = hud.mentalityPill;
+  }
+  document.getElementById('fingertip-pill')?.classList.toggle('hidden', !(hud.fingertipPill && state.screen === 'match'));
+  const cornerZonePill = document.getElementById('corner-zone-pill');
+  if (cornerZonePill) {
+    const showZone = !!(hud.cornerZone && state.screen === 'match');
+    cornerZonePill.classList.toggle('hidden', !showZone);
+    if (showZone) cornerZonePill.textContent = hud.cornerZone;
+  }
+  document.getElementById('wall-jump-pill')?.classList.toggle('hidden', !(hud.wallJumpPill && state.screen === 'match'));
   paintRunnerArrow(hud);
   const trainingHint = document.getElementById('training-hint');
   if (trainingHint) trainingHint.classList.toggle('hidden', !(hud.training && state.screen === 'match'));
@@ -1550,7 +1564,7 @@ function updateHud() {
   const setHud = document.getElementById('setpiece-hud');
   if (setHud) {
     if (hud.setPiece === 'CORNER KICK') {
-      setHud.textContent = 'ARROWS AIM · A/D CROSS · HOLD TO CURL · TAB SWITCH TAKER';
+      setHud.textContent = 'ARROWS AIM · A/D CROSS · E SHORT/NEAR/SPOT/FAR · TAB SWITCH TAKER';
       setHud.classList.remove('hidden');
     } else if (hud.setPiece === 'THROW IN') {
       setHud.textContent = 'ARROWS AIM · S SHORT THROW · A LONG THROW';
@@ -1559,7 +1573,7 @@ function updateHud() {
       setHud.textContent = 'S QUICK FREE KICK · TAB SWITCH TAKER';
       setHud.classList.remove('hidden');
     } else if (hud.directFk || hud.setPiece === 'FREE KICK') {
-      setHud.textContent = 'ARROWS AIM · D SHOOT · CURL · DIP/LOFT · TAB SWITCH TAKER';
+      setHud.textContent = 'ARROWS AIM · D SHOOT · CURL · DIP/LOFT · TAB · DEFEND A/S WALL JUMP';
       setHud.classList.remove('hidden');
     } else {
       setHud.classList.add('hidden');
@@ -1809,6 +1823,8 @@ window.__pitchEleven = {
   },
   setMentality(level) {
     match.mentality[0] = Math.max(0, Math.min(4, Number(level) || 0));
+    match.mentalityPill = match.mentalityPillLabel();
+    match.mentalityPillT = 1.15;
   },
   openSubs,
   confirmSub,

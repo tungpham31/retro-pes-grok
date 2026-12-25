@@ -2312,20 +2312,24 @@ export function animatePlayer(mesh, pose, dt) {
     if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.42 * hop);
     if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.42 * hop);
   } else if (pose.diveT > 0 && pose.keeperDive) {
-    const t = 1 - Math.min(1, pose.diveT / 0.56);
+    const tip = !!pose.tipSave;
+    const t = 1 - Math.min(1, pose.diveT / (tip ? 0.68 : 0.56));
     const stretch = Math.sin(Math.min(1, t) * Math.PI);
     const side = pose.diveSide || 1;
-    mesh.rotation.z = side * -1.28 * stretch;
-    mesh.position.y = stretch * 0.22;
+    mesh.rotation.z = side * (tip ? -1.48 : -1.28) * stretch;
+    mesh.rotation.x = tip ? -0.18 * stretch : 0;
+    mesh.position.y = stretch * (tip ? 0.46 : 0.22);
     if (u.bones.upperArmL) {
-      u.bones.upperArmL.rotation.z = side > 0 ? 1.15 * stretch : 0.35 * stretch;
-      u.bones.upperArmL.rotation.x = -0.85 * stretch;
+      const lead = side > 0;
+      u.bones.upperArmL.rotation.z = lead ? (tip ? 1.62 : 1.15) * stretch : (tip ? 0.12 : 0.35) * stretch;
+      u.bones.upperArmL.rotation.x = (tip && lead ? -1.42 : -0.85) * stretch;
     }
     if (u.bones.upperArmR) {
-      u.bones.upperArmR.rotation.z = side < 0 ? -1.15 * stretch : -0.35 * stretch;
-      u.bones.upperArmR.rotation.x = -0.85 * stretch;
+      const lead = side < 0;
+      u.bones.upperArmR.rotation.z = lead ? (tip ? -1.62 : -1.15) * stretch : (tip ? -0.12 : -0.35) * stretch;
+      u.bones.upperArmR.rotation.x = (tip && lead ? -1.42 : -0.85) * stretch;
     }
-    if (u.bones.head) u.bones.head.rotateX(-0.12 * stretch);
+    if (u.bones.head) u.bones.head.rotateX((tip ? -0.28 : -0.12) * stretch);
   } else if (!pose.celebrate) {
     mesh.rotation.z = 0;
     mesh.rotation.x = 0;
@@ -2372,7 +2376,7 @@ export function animatePlayer(mesh, pose, dt) {
 
   if (pose.wallJumpT > 0) {
     const t = 1 - Math.min(1, pose.wallJumpT / 0.58);
-    mesh.position.y = Math.sin(Math.min(1, t) * Math.PI) * 0.64;
+    mesh.position.y = Math.sin(Math.min(1, t) * Math.PI) * 0.86;
   }
 
   if (pose.diveT > 0 && !pose.keeperDive) {

@@ -1019,10 +1019,10 @@ body.menu-cursor { cursor: auto; }
 
 .ment-pips i.on { background: currentColor; }
 
-.ment-pips.m0 { color: #3b82f6; }
-.ment-pips.m1 { color: #60a5fa; }
+.ment-pips.m0 { color: #1d4ed8; }
+.ment-pips.m1 { color: #22d3ee; }
 .ment-pips.m2 { color: #e5e7eb; }
-.ment-pips.m3 { color: #f97316; }
+.ment-pips.m3 { color: #f59e0b; }
 .ment-pips.m4 { color: #ef4444; }
 
 .pause-tactics {
@@ -2074,6 +2074,30 @@ body.menu-cursor { cursor: auto; }
 .tactic-pip.knuckle {
   border-color: #d7f3ff;
   color: #e8f7ff;
+  letter-spacing: 0.14em;
+}
+
+.tactic-pip.mentality {
+  border-color: #f0c14b;
+  color: #ffe08a;
+  letter-spacing: 0.14em;
+}
+
+.tactic-pip.fingertip {
+  border-color: #f8fafc;
+  color: #fef3c7;
+  letter-spacing: 0.12em;
+}
+
+.tactic-pip.corner-zone {
+  border-color: #86efac;
+  color: #dcfce7;
+  letter-spacing: 0.12em;
+}
+
+.tactic-pip.wall-jump {
+  border-color: #93c5fd;
+  color: #dbeafe;
   letter-spacing: 0.14em;
 }
 

@@ -59,6 +59,8 @@ export class Input {
       || code === 'Digit4'
       || code === 'BracketLeft'
       || code === 'BracketRight'
+      || code === 'Minus'
+      || code === 'Equal'
       || code === 'KeyR'
       || code === 'KeyV'
       || code === 'KeyF'
@@ -238,8 +240,8 @@ export class Input {
   }
 
   mentalityDelta() {
-    if (this.just('BracketLeft')) return -1;
-    if (this.just('BracketRight')) return 1;
+    if (this.just('BracketLeft') || this.just('Minus')) return -1;
+    if (this.just('BracketRight') || this.just('Equal')) return 1;
     return 0;
   }
 

@@ -43,13 +43,14 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Pause: P or Esc
 - Mute SFX: M
 - Music / SFX: Title and Pause MUSIC / SFX toggles
-- Mentality: [ more defensive, ] more attacking
+- Mentality: [ or - more defensive, ] or = more attacking. Five PES 6 levels from ULTRA DEFENSIVE to ALL-OUT ATTACK
 - Volley: D on a dropping ball at waist-to-knee height
 - Keeper with the ball: S rolls to a defender or fullback, Q throws overarm to a sprinting winger or midfielder, A or D drop-kicks a punt scaled by the power bar. The keeper can move inside the box, and a 6-second safety timer auto-releases the ball
 - First-time one-touch: press S, Q, A, or D up to about 0.35s before a pass or cross arrives to queue a first-time pass, volley, or strike
 - Live camera: V cycles WIDE → NORMAL LONG → DYNAMIC during a match
 - Penalty kick: Arrows aim, hold D to fill the green-yellow-red power gauge. Hold C and press D for a Panenka chip down the middle
-- Corner kick: Arrows aim, A or D to whip the cross, hold and steer for in-swing / out-swing curl. Tab cycles the top 3 set-piece takers
+- Corner kick: Arrows aim, A or D to whip the cross, hold and steer for in-swing / out-swing curl. Tab cycles the top 3 set-piece takers. E cycles SHORT CORNER / NEAR POST / PENALTY SPOT / FAR POST, with a translucent landing ring in the box. S plays the short corner when that routine is called
+- Defensive wall jump: when defending a direct free kick, tap or hold A or S as the taker strikes to jump the wall. A jumping wall blocks curled shots over the top and leaves space underneath for a low driven free kick
 - Throw-in: Arrows aim, S short throw, A long throw
 - Direct free kick: Arrows aim, D shoot, Left/Right curl, Up dip / Down loft. Tab cycles the top 3 set-piece takers
 - Quick free kick: on a midfield foul farther than about 35m from goal, S plays an instant ground pass from the broadcast camera
@@ -87,7 +88,7 @@ Full Time shows MAN OF THE MATCH with a 5.0–9.5 rating from goals, assists, sh
 
 On-demand Instant Replay keeps the last four seconds of play. Press R, or choose INSTANT REPLAY from Pause, to watch the last action in letterboxed slow motion. Goal Replays and the Full-Time WATCH GOAL REPLAYS reel show a PES 6-style telemetry badge under REPLAY with the shot speed in km/h and distance from goal, plus HEADER, VOLLEY, BICYCLE, or PENALTY when those finishes apply.
 
-Night matches light the four corner floodlights and a glowing upper-stand scoreboard with team abbreviations, score, and clock. Goals bulge the white net with a damped spring-wave ripple from the impact point that settles in about 0.75s. End-line ad-boards sit farther behind each goal so the billowing net stays cleanly in front.
+A retro 3D Stadium Jumbotron sits above the far-side main stand roof and shows team abbreviations, the live score, and the match clock. When a goal is scored it flashes a gold GOAL! banner during play, corners, and replays. Night matches also light the four corner floodlights and a glowing upper-stand scoreboard. Goals bulge the white net with a damped spring-wave ripple from the impact point that settles in about 0.75s. End-line ad-boards sit farther behind each goal so the billowing net stays cleanly in front. Slide tackles and knee slides leave narrow, translucent olive-brown boot-stud scuffs on the turf.
 
 A forward pass can catch a runner offside. When that player touches the ball, the referee flags OFFSIDE, a blue-and-gold line freezes across the pitch, and the defending team restarts with an indirect free kick. Throw-ins, corners, and goal kicks stay exempt.
 
@@ -95,17 +96,17 @@ When the ball crosses the end-line off a defender, play stops for a CORNER KICK.
 
 Each player starts the match with a PES 6 condition arrow: red ↑ Peak, orange ↗ Good, green → Normal, blue ↘ Poor, or purple ↓ Slump. The arrows appear on the pre-match lineup, substitutions screen, and HUD name plate, and they nudge pace, shot power, and stamina recovery by ±6% / ±3%.
 
-Pause, Half Time, and Full Time show comparison bars for Possession %, Shots (On Target), Pass Completion %, Tackles, Corners, and Offsides. A 0 vs 0 row stays a muted empty split instead of filling as a 100% Away bar. The referee uses a sharp single whistle for kickoff and fouls, a double whistle at half time, and a triple whistle at full time. A direct free kick in shooting range uses the PES 6 behind-the-taker camera, a jumping 3–4 man wall, and Magnus curl/dip. The set-piece HUD shows the current taker's name, number, and PWR / CURL, and Tab cycles the team's top 3 specialists. A second yellow card, or a reckless slide from behind on a clear breakaway, is a RED CARD: the player leaves the pitch and the remaining ten rebalance. FREE TRAINING puts your attackers against a live diving keeper.
+Pause, Half Time, and Full Time show comparison bars for Possession %, Shots (On Target), Pass Completion %, Tackles, Corners, and Offsides. A 0 vs 0 row stays a muted empty split instead of filling as a 100% Away bar. The referee uses a sharp single whistle for kickoff and fouls, a double whistle at half time, and a triple whistle at full time. A direct free kick in shooting range uses the PES 6 behind-the-taker camera, a 3–4 man wall, and Magnus curl/dip. The defending side can jump the wall with A or S as the taker strikes. The set-piece HUD shows the current taker's name, number, and PWR / CURL, and Tab cycles the team's top 3 specialists. A second yellow card, or a reckless slide from behind on a clear breakaway, is a RED CARD: the player leaves the pitch and the remaining ten rebalance. FREE TRAINING puts your attackers against a live diving keeper.
 
 Broadcast banners mark CORNER KICK, THROW-IN, GOAL KICK, CLOSE!, and HAT-TRICK!.
 
-Match Setup and Pause let you pick a formation: 4-4-2, 4-3-3, 3-5-2, or 4-2-3-1. A PES 6-style FORMATION VIEW pitch shows all 11 dots, position labels, and condition arrows, and the dots slide when you switch shape. Substitutions keep a compact preview of the same diagram. Attack/Defense mentality has five levels, shown as pips beside the team badge.
+Match Setup and Pause let you pick a formation: 4-4-2, 4-3-3, 3-5-2, or 4-2-3-1. A PES 6-style FORMATION VIEW pitch shows all 11 dots, position labels, and condition arrows, and the dots slide when you switch shape. Substitutions keep a compact preview of the same diagram. Attack/Defense mentality has five levels, shown as pips beside the team badge: deep blue Ultra-Defensive, cyan Defensive, neutral Balanced, amber Attacking, and red All-Out Attack. Higher mentality pushes the defensive line forward and sends fullbacks on overlapping runs; Level 5 can send a tall center-back into the box on late corners. Lower mentality drops into a compact deep block.
 
 A minor foul against an attacking player who still has the ball, or whose teammate can collect it in the attacking zone, triggers a 2.5-second ADVANTAGE · PLAY ON window. If the fouled team keeps the ball or shoots, play continues. If they lose possession, the referee pulls play back for the free kick and any delayed yellow card.
 
 Title, Match Setup, League Table, and Cup Bracket play a warm PS2-style menu groove after the first click or key. The groove fades out at kickoff. MUSIC and SFX toggle separately and stay saved in the browser.
 
-Crosses and corners trigger aerial headers in the box. Keepers dive for corner shots, parry hard efforts, and catch comfortable ones.
+Crosses and corners trigger aerial headers in the box. Keepers dive for corner shots, parry hard efforts, and catch comfortable ones. High corner drives, finesse curlers, and knuckleballs can draw an outstretched one-handed fingertip save that tips the ball over the bar or around the post, with a FINGERTIP SAVE! pill and commentary.
 
 Sprint, burst dribbles, and slide tackles drain stamina. Jogging and standing recover it. Below 25% stamina, top sprint speed drops and full-sprint passes and shots scatter more.
 

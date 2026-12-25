@@ -931,6 +931,104 @@ function scoreboardTexture(home, away, score, clock) {
   }, 512, 160);
 }
 
+function jumbotronTexture(home, away, score, clock, goalFlash = 0) {
+  return canvasTexture((g, w, h) => {
+    g.fillStyle = '#05080d';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#101820';
+    g.fillRect(10, 10, w - 20, h - 20);
+    g.strokeStyle = '#d4a017';
+    g.lineWidth = 8;
+    g.strokeRect(14, 14, w - 28, h - 28);
+    g.fillStyle = '#1a1206';
+    g.fillRect(22, 22, w - 44, h - 44);
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    if (goalFlash > 0.08) {
+      const pulse = 0.55 + Math.abs(Math.sin(goalFlash * 18)) * 0.45;
+      g.fillStyle = `rgba(240, 193, 75, ${0.22 + pulse * 0.34})`;
+      g.fillRect(22, 22, w - 44, 78);
+      g.fillStyle = '#1a1206';
+      g.font = 'bold 52px Arial Black, sans-serif';
+      g.fillText('GOAL!', w / 2, 60);
+      g.fillStyle = '#f8fafc';
+      g.font = 'bold 46px Arial Black, sans-serif';
+      g.fillText(`${home}  ${score[0]} - ${score[1]}  ${away}`, w / 2, h * 0.62);
+      g.fillStyle = '#7dffb1';
+      g.font = 'bold 28px Arial Black, sans-serif';
+      g.fillText(clock || '00:00', w / 2, h * 0.84);
+    } else {
+      g.fillStyle = '#f8fafc';
+      g.font = 'bold 52px Arial Black, sans-serif';
+      g.fillText(`${home}   ${score[0]}  -  ${score[1]}   ${away}`, w / 2, h * 0.40);
+      g.fillStyle = '#7dffb1';
+      g.font = 'bold 40px Arial Black, sans-serif';
+      g.fillText(clock || '00:00', w / 2, h * 0.72);
+    }
+  }, 640, 220);
+}
+
+function makeJumbotron() {
+  const board = new THREE.Group();
+  const frame = new THREE.Mesh(
+    new THREE.BoxGeometry(18.6, 6.4, 0.72),
+    new THREE.MeshLambertMaterial({ color: 0x1c2430 }),
+  );
+  const tex = jumbotronTexture('BRA', 'ITA', [0, 0], '00:00', 0);
+  const faceMat = new THREE.MeshBasicMaterial({ map: tex });
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(17.4, 5.5), faceMat);
+  face.position.z = 0.38;
+  const glow = new THREE.Mesh(
+    new THREE.PlaneGeometry(19.2, 6.9),
+    new THREE.MeshBasicMaterial({
+      color: 0xf0c14b,
+      transparent: true,
+      opacity: 0.12,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
+  glow.position.z = 0.22;
+  const mastL = new THREE.Mesh(
+    new THREE.BoxGeometry(0.38, 2.4, 0.38),
+    new THREE.MeshLambertMaterial({ color: 0x3a342c }),
+  );
+  mastL.position.set(-6.4, -4.2, -0.1);
+  const mastR = mastL.clone();
+  mastR.position.x = 6.4;
+  board.add(frame, glow, face, mastL, mastR);
+  board.position.set(0, 14.35, -PITCH.halfW - 6.15);
+  board.userData.face = face;
+  board.userData.faceMat = faceMat;
+  board.userData.glow = glow;
+  board.userData.key = '';
+  board.userData.jumbo = true;
+  return board;
+}
+
+export function updateStadiumJumbotron(world, info = {}) {
+  const board = world?.jumbotron;
+  if (!board) return;
+  board.visible = info.visible !== false;
+  const home = info.home || 'BRA';
+  const away = info.away || 'ITA';
+  const score = info.score || [0, 0];
+  const clock = info.clock || '00:00';
+  const goalFlash = Number(info.goalFlash) || 0;
+  const flashBucket = goalFlash > 0 ? Math.floor(goalFlash * 12) : 0;
+  const key = `${home}|${away}|${score[0]}|${score[1]}|${clock}|${flashBucket}`;
+  if (board.userData.glow) {
+    board.userData.glow.material.opacity = goalFlash > 0 ? 0.28 + Math.abs(Math.sin(goalFlash * 16)) * 0.22 : 0.12;
+  }
+  if (board.userData.key === key) return;
+  board.userData.key = key;
+  const next = jumbotronTexture(home, away, score, clock, goalFlash);
+  const prev = board.userData.faceMat.map;
+  board.userData.faceMat.map = next;
+  board.userData.faceMat.needsUpdate = true;
+  prev?.dispose?.();
+}
+
 function makeScoreboard() {
   const board = new THREE.Group();
   const frame = new THREE.Mesh(
@@ -1493,6 +1591,8 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
   const scoreboard = makeScoreboard();
   scoreboard.visible = false;
   scene.add(scoreboard);
+  const jumbotron = makeJumbotron();
+  scene.add(jumbotron);
   const aim = makeAimIndicator();
   scene.add(aim);
   const daySky = sky.material.map;
@@ -1503,7 +1603,7 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
   const world = {
     ball, ballShadow, flags, goals, stands, sun, fill, hemi, sky, ads: adGroup, nearAds,
     nearStand: stands[1],
-    surround, track, apron, pitch, roofShadow, extras, floods, scoreboard, aim, daySky, nightSky, tropicSky,
+    surround, track, apron, pitch, roofShadow, extras, floods, scoreboard, jumbotron, aim, daySky, nightSky, tropicSky,
     stadiumRoot, stadium: 'sansiro', cameraFlashes,
     dugouts: extras.filter((item) => item.userData?.dugout),
     eveningSky, adCatalog: ads,
@@ -1806,4 +1906,5 @@ export function applyTimeOfDay(world, scene, renderer, time) {
     world.scoreboard.visible = !!night;
     if (world.scoreboard.userData.glow) world.scoreboard.userData.glow.material.opacity = night ? 0.22 : 0;
   }
+  if (world.jumbotron) world.jumbotron.visible = true;
 }
