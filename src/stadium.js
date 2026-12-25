@@ -9,7 +9,7 @@ export const PITCH = {
   goalH: 2.44,
 };
 
-function canvasTexture(draw, w, h) {
+function canvasTexture(draw, w, h, wrap = THREE.ClampToEdgeWrapping) {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
@@ -17,8 +17,8 @@ function canvasTexture(draw, w, h) {
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
-  tex.wrapS = THREE.ClampToEdgeWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.wrapS = wrap;
+  tex.wrapT = wrap;
   return tex;
 }
 
@@ -134,66 +134,64 @@ function trackTexture() {
   }, 1024, 768);
 }
 
+let sharedCrowdMap = null;
+
 function crowdTexture() {
-  return canvasTexture((g, w, h) => {
-    g.fillStyle = '#3a342c';
+  if (sharedCrowdMap) return sharedCrowdMap;
+  sharedCrowdMap = canvasTexture((g, w, h) => {
+    g.fillStyle = '#6d665c';
     g.fillRect(0, 0, w, h);
-    const shirts = ['#f2ead8', '#d24a3c', '#2f5fad', '#e8d2a4', '#2f6a3c', '#e0b020', '#8a3030', '#f7f4ec', '#1c3f78', '#b33a3a', '#3a5ea0', '#6e1c28', '#d9c27a', '#245c8a'];
-    const skins = ['#f0c8a0', '#c68642', '#8d5524', '#e0ac69', '#6b4226', '#d4a574'];
-    const banners = [
-      ['#9f1239', '#fff7d6'],
-      ['#0d3b8c', '#f4f1ea'],
-      ['#14532d', '#f0c14b'],
-      ['#1e3a8a', '#f8fafc'],
-    ];
-    const rowH = 22;
+    const shirts = ['#f4f0e6', '#d23b32', '#2d5fad', '#f0d27a', '#2f7a45', '#e8b423', '#9a2f2f', '#f7f4ec', '#1d4f8c', '#c4452d', '#3d6cb3', '#7a1f2b', '#e6c56a', '#24608f', '#d4652c', '#efe6d2', '#ffffff', '#1f3f72'];
+    const skins = ['#f0c8a0', '#c68642', '#8d5524', '#e0ac69', '#6b4226', '#d4a574', '#f3d2b0', '#a86b3c'];
+    const hairs = ['#1a1410', '#2c1c14', '#111111', '#3b2718', '#4a2e1c', '#6a4a28', '#c8b48a', '#5a4030'];
+    const rowH = 28;
+    const seatW = 22;
     for (let row = 0, y = 0; y < h; row++, y += rowH) {
-      const shade = 38 + (row % 2) * 12;
-      g.fillStyle = `rgb(${shade + 10},${shade + 6},${shade})`;
+      g.fillStyle = row % 2 === 0 ? '#746c60' : '#655e54';
       g.fillRect(0, y, w, rowH);
-      g.fillStyle = `rgb(${shade - 6},${shade - 8},${shade - 10})`;
-      g.fillRect(0, y, w, 7);
-      g.fillStyle = 'rgba(12, 10, 8, 0.42)';
+      g.fillStyle = 'rgba(36, 30, 24, 0.22)';
       g.fillRect(0, y + rowH - 3, w, 3);
-      for (let aisle = 0; aisle < w; aisle += 112) {
-        g.fillStyle = '#6a6154';
-        g.fillRect(aisle, y, 9, rowH);
-        g.fillStyle = 'rgba(255,255,255,0.10)';
-        g.fillRect(aisle + 3, y, 1, rowH);
-      }
-      if (row % 4 === 1) {
-        const banner = banners[row % banners.length];
-        const bx = 24 + (row * 53) % Math.max(40, w - 190);
-        g.fillStyle = banner[0];
-        g.fillRect(bx, y + 8, 126, 10);
-        g.fillStyle = banner[1];
-        g.fillRect(bx + 8, y + 11, 110, 4);
-      }
-      for (let x = 12; x < w - 10; x += 11) {
-        if (x % 112 < 10) continue;
-        const cluster = hash(Math.floor(x / 28) * 1.9 + row * 2.1);
-        if (cluster < 0.08) continue;
-        const shirt = shirts[Math.floor(hash(Math.floor(x / 28) * 3.1 + row * 4.1) * shirts.length)];
-        const skin = skins[Math.floor(hash(x * 1.1 + row * 0.9) * skins.length)];
-        const bob = Math.floor(hash(x * 2.2 + row) * 2);
+      for (let x = 2; x < w - 2; x += seatW) {
+        if (hash(x * 0.19 + row * 2.7) < 0.07) continue;
+        const jx = (hash(x * 1.3 + row * 4.1) - 0.5) * 3.2;
+        const jy = (hash(x * 2.1 + row * 1.7) - 0.5) * 2.2;
+        const shirt = shirts[Math.floor(hash(x * 0.37 + row * 1.9) * shirts.length)];
+        const skin = skins[Math.floor(hash(x * 0.83 + row * 0.51) * skins.length)];
+        const hair = hairs[Math.floor(hash(x * 1.11 + row * 2.4) * hairs.length)];
+        const px = x + 10 + jx;
+        const py = y + 11 + jy;
         g.fillStyle = shirt;
-        g.beginPath();
-        g.ellipse(x + 4, y + 14 + bob, 4.4, 5.2, 0, 0, Math.PI * 2);
-        g.fill();
+        g.fillRect(px - 6.2, py + 3.4, 12.4, 11.2);
         g.fillStyle = skin;
         g.beginPath();
-        g.arc(x + 4, y + 8 + bob, 2.7, 0, Math.PI * 2);
+        g.arc(px, py + 0.6, 4.6, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = hair;
+        g.beginPath();
+        g.arc(px, py - 0.4, 4.5, Math.PI * 1.02, Math.PI * 1.98);
         g.fill();
       }
     }
     const fade = g.createLinearGradient(0, 0, 0, h);
-    fade.addColorStop(0, 'rgba(18, 16, 14, 0.28)');
-    fade.addColorStop(0.18, 'rgba(18, 16, 14, 0)');
-    fade.addColorStop(0.82, 'rgba(18, 16, 14, 0)');
-    fade.addColorStop(1, 'rgba(18, 16, 14, 0.22)');
+    fade.addColorStop(0, 'rgba(18, 16, 14, 0.16)');
+    fade.addColorStop(0.14, 'rgba(18, 16, 14, 0)');
+    fade.addColorStop(0.86, 'rgba(18, 16, 14, 0)');
+    fade.addColorStop(1, 'rgba(18, 16, 14, 0.12)');
     g.fillStyle = fade;
     g.fillRect(0, 0, w, h);
-  }, 1024, 512);
+  }, 2048, 1024, THREE.RepeatWrapping);
+  return sharedCrowdMap;
+}
+
+function crowdMaterial(worldW, worldH) {
+  const map = crowdTexture().clone();
+  map.wrapS = THREE.RepeatWrapping;
+  map.wrapT = THREE.RepeatWrapping;
+  // One 2048x1024 tile covers ~52m x 26m, so each painted fan is about
+  // half a metre wide and reads as a person instead of a barcode stripe.
+  map.repeat.set(worldW / 52, worldH / 26);
+  map.needsUpdate = true;
+  return new THREE.MeshLambertMaterial({ map, color: 0xf6f1e8 });
 }
 
 function roofShadowTexture() {
@@ -323,22 +321,64 @@ function makeGoal(xSign) {
     side: THREE.DoubleSide,
     depthWrite: false,
   });
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(PITCH.goalW, PITCH.goalH, 8, 6), netMat);
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(PITCH.goalW, PITCH.goalH, 10, 8), netMat);
   back.position.set(xSign * 1.85, PITCH.goalH / 2, 0);
   back.rotation.y = Math.PI / 2;
-  const sideGeo = new THREE.PlaneGeometry(1.85, PITCH.goalH, 4, 6);
+  const sideGeo = new THREE.PlaneGeometry(1.85, PITCH.goalH, 6, 8);
   const sideL = new THREE.Mesh(sideGeo, netMat);
   const sideR = new THREE.Mesh(sideGeo, netMat);
   sideL.position.set(xSign * 0.92, PITCH.goalH / 2, -PITCH.goalW / 2);
   sideR.position.set(xSign * 0.92, PITCH.goalH / 2, PITCH.goalW / 2);
-  const roof = new THREE.Mesh(new THREE.PlaneGeometry(1.85, PITCH.goalW, 4, 8), netMat);
+  const roof = new THREE.Mesh(new THREE.PlaneGeometry(1.85, PITCH.goalW, 6, 10), netMat);
   roof.rotation.x = Math.PI / 2;
   roof.position.set(xSign * 0.92, PITCH.goalH, 0);
+
+  const nets = [back, sideL, sideR, roof];
+  for (const net of nets) {
+    net.userData.rest = net.geometry.attributes.position.array.slice();
+  }
 
   goal.add(left, right, bar, stayL, stayR, back, sideL, sideR, roof);
   goal.position.x = xSign * PITCH.halfL;
   goal.userData.net = back;
+  goal.userData.nets = nets;
+  goal.userData.rippleT = 0;
+  goal.userData.hitZ = 0;
+  goal.userData.hitY = 1.1;
   return goal;
+}
+
+export function rippleGoalNet(goal, dt) {
+  if (!goal?.userData?.nets) return;
+  goal.userData.rippleT = Math.max(0, (goal.userData.rippleT || 0) - dt);
+  const t = goal.userData.rippleT;
+  const hitZ = goal.userData.hitZ || 0;
+  const hitY = goal.userData.hitY || 1.1;
+  const amp = t > 0 ? Math.sin((1 - t / 1.05) * Math.PI) * Math.min(1, t / 0.16) * 0.48 : 0;
+  for (const net of goal.userData.nets) {
+    const pos = net.geometry.attributes.position;
+    const rest = net.userData.rest;
+    if (!rest) continue;
+    for (let i = 0; i < pos.count; i++) {
+      const rx = rest[i * 3];
+      const ry = rest[i * 3 + 1];
+      const rz = rest[i * 3 + 2];
+      if (amp <= 0.001) {
+        pos.setXYZ(i, rx, ry, rz);
+        continue;
+      }
+      const worldY = net.position.y + (net.rotation.x ? rz : ry);
+      const worldZ = net.rotation.y ? rx : net.rotation.x ? ry : rz;
+      const dist = Math.hypot(worldZ - hitZ, worldY - hitY);
+      const falloff = Math.max(0, 1 - dist / 2.4);
+      const wave = Math.sin(dist * 7.2 - (0.85 - t) * 16) * falloff * amp;
+      if (net === goal.userData.net) pos.setXYZ(i, rx, ry, rz + wave);
+      else if (net.rotation.x) pos.setXYZ(i, rx, ry + wave * 0.35, rz);
+      else pos.setXYZ(i, rx + wave * 0.45, ry, rz);
+    }
+    pos.needsUpdate = true;
+    net.geometry.computeVertexNormals();
+  }
 }
 
 function makeFlag(x, z) {
@@ -359,41 +399,123 @@ function makeFlag(x, z) {
   return g;
 }
 
+function addBanner(stand, x, y, z, color, w = 7.2, h = 1.05) {
+  const banner = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, h),
+    new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide }),
+  );
+  banner.position.set(x, y, z);
+  stand.add(banner);
+  const stripe = new THREE.Mesh(
+    new THREE.PlaneGeometry(w * 0.82, h * 0.22),
+    new THREE.MeshLambertMaterial({ color: 0xf4f1ea, side: THREE.DoubleSide }),
+  );
+  stripe.position.set(x, y, z + 0.02);
+  stand.add(stripe);
+}
+
 function makeStand(x, z, w, d, rotY) {
   const stand = new THREE.Group();
   const concrete = new THREE.MeshLambertMaterial({ color: 0xb7ad9c });
-  const crowd = new THREE.MeshLambertMaterial({ map: crowdTexture(), color: 0xf4efe4 });
-  const wall = new THREE.Mesh(new THREE.BoxGeometry(w, 1.6, 0.7), concrete);
-  wall.position.set(0, 0.8, d * 0.46);
+  const concreteDark = new THREE.MeshLambertMaterial({ color: 0x8d8476 });
+  const aisleMat = new THREE.MeshLambertMaterial({ color: 0x3a3630 });
+  const railMat = new THREE.MeshLambertMaterial({ color: 0xcfc8ba });
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(w, 1.45, 0.62), concrete);
+  wall.position.set(0, 0.72, d * 0.48);
   stand.add(wall);
 
-  for (let tier = 0; tier < 4; tier++) {
-    const depth = d * 0.22;
-    const seats = new THREE.Mesh(new THREE.BoxGeometry(w, 1.35, depth), crowd);
-    seats.position.set(0, 1.7 + tier * 1.45, d * 0.28 - tier * depth * 0.92);
+  const lowerH = 4.55;
+  const lowerFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(w * 0.985, lowerH),
+    crowdMaterial(w * 0.985, lowerH),
+  );
+  lowerFace.position.set(0, 1.42 + lowerH * 0.5, d * 0.495);
+  stand.add(lowerFace);
+
+  for (let tier = 0; tier < 5; tier++) {
+    const depth = d * 0.105;
+    const y = 1.48 + tier * 0.84;
+    const zz = d * 0.34 - tier * depth * 0.96;
+    const seats = new THREE.Mesh(
+      new THREE.BoxGeometry(w, 0.16, depth),
+      crowdMaterial(w, 1.15),
+    );
+    seats.position.set(0, y + 0.22, zz);
     stand.add(seats);
-    const riser = new THREE.Mesh(new THREE.BoxGeometry(w, 1.2, 0.28), concrete);
-    riser.position.set(0, 1.15 + tier * 1.45, d * 0.38 - tier * depth * 0.92);
+    const riser = new THREE.Mesh(new THREE.BoxGeometry(w, 0.7, 0.2), concrete);
+    riser.position.set(0, y - 0.16, zz + depth * 0.46);
     stand.add(riser);
   }
 
+  const fascia = new THREE.Mesh(new THREE.BoxGeometry(w + 0.5, 1.22, 0.48), concrete);
+  fascia.position.set(0, 6.22, d * 0.16);
+  stand.add(fascia);
+  const fasciaBand = new THREE.Mesh(new THREE.BoxGeometry(w + 0.7, 0.16, 0.72), railMat);
+  fasciaBand.position.set(0, 6.84, d * 0.2);
+  stand.add(fasciaBand);
+  const fasciaShadow = new THREE.Mesh(new THREE.BoxGeometry(w + 0.2, 0.18, 0.2), concreteDark);
+  fasciaShadow.position.set(0, 5.58, d * 0.28);
+  stand.add(fasciaShadow);
+
+  const upperH = 4.35;
+  const upperFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(w * 0.985, upperH),
+    crowdMaterial(w * 0.985, upperH),
+  );
+  upperFace.position.set(0, 7.12 + upperH * 0.5, -d * 0.06);
+  stand.add(upperFace);
+
+  for (let tier = 0; tier < 5; tier++) {
+    const depth = d * 0.1;
+    const y = 7.18 + tier * 0.82;
+    const zz = -d * 0.02 - tier * depth * 0.94;
+    const seats = new THREE.Mesh(
+      new THREE.BoxGeometry(w, 0.16, depth),
+      crowdMaterial(w, 1.15),
+    );
+    seats.position.set(0, y + 0.2, zz);
+    stand.add(seats);
+    const riser = new THREE.Mesh(new THREE.BoxGeometry(w, 0.68, 0.2), concrete);
+    riser.position.set(0, y - 0.14, zz + depth * 0.46);
+    stand.add(riser);
+  }
+
+  const aisleCount = Math.max(4, Math.round(w / 22));
+  for (let i = 0; i <= aisleCount; i++) {
+    const ax = -w * 0.47 + (i / aisleCount) * w * 0.94;
+    const lowerAisle = new THREE.Mesh(new THREE.BoxGeometry(0.42, 5.05, 0.18), aisleMat);
+    lowerAisle.position.set(ax, 3.55, d * 0.51);
+    stand.add(lowerAisle);
+    const upperAisle = new THREE.Mesh(new THREE.BoxGeometry(0.42, 4.55, 0.18), aisleMat);
+    upperAisle.position.set(ax, 9.15, -d * 0.04);
+    stand.add(upperAisle);
+  }
+
+  const bannerColors = [0x9f1239, 0x0d3b8c, 0x14532d, 0x1e3a8a, 0xb45309, 0x7f1d1d];
+  const bannerCount = Math.max(4, Math.round(w / 22));
+  for (let i = 0; i < bannerCount; i++) {
+    const bx = -w * 0.38 + (i + 0.5) * ((w * 0.76) / bannerCount);
+    addBanner(stand, bx, 6.18, d * 0.52, bannerColors[i % bannerColors.length], Math.min(8.4, w / bannerCount - 2.2));
+    addBanner(stand, bx + 1.4, 11.18, -d * 0.02, bannerColors[(i + 2) % bannerColors.length], Math.min(7.6, w / bannerCount - 2.6), 0.92);
+  }
+
+  const backWall = new THREE.Mesh(new THREE.BoxGeometry(w + 1.2, 11.6, 0.4), concreteDark);
+  backWall.position.set(0, 5.8, -d * 0.52);
+  stand.add(backWall);
+
   const roof = new THREE.Mesh(
-    new THREE.BoxGeometry(w + 2.4, 0.32, d + 1.6),
+    new THREE.BoxGeometry(w + 2.6, 0.34, d + 2.1),
     new THREE.MeshLambertMaterial({ color: 0xd5d0c6 }),
   );
-  roof.position.set(0, 8.6, -0.4);
-  roof.rotation.x = 0.08;
+  roof.position.set(0, 12.05, -0.55);
+  roof.rotation.x = 0.07;
   stand.add(roof);
   const lip = new THREE.Mesh(
-    new THREE.BoxGeometry(w + 2.4, 0.7, 0.18),
+    new THREE.BoxGeometry(w + 2.6, 0.62, 0.18),
     new THREE.MeshLambertMaterial({ color: 0xc4beb2 }),
   );
-  lip.position.set(0, 8.15, d * 0.42);
+  lip.position.set(0, 11.62, d * 0.46);
   stand.add(lip);
-
-  const crowdFace = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.98, 6.4), crowd);
-  crowdFace.position.set(0, 4.15, d * 0.5);
-  stand.add(crowdFace);
 
   stand.position.set(x, 0, z);
   stand.rotation.y = rotY;

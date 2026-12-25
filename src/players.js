@@ -565,6 +565,35 @@ function seatAuthoredHair(hairGeo) {
   hairGeo.computeVertexNormals();
 }
 
+function slimHands(geometry) {
+  const pos = geometry.attributes.position;
+  if (!pos) return;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    let z = pos.getZ(i);
+    const ax = Math.abs(x);
+    if (ax < 1.88) continue;
+    const side = x < 0 ? -1 : 1;
+    const palmX = side * 2.03;
+    const palmY = 3.806;
+    const palmZ = -0.085;
+    const blend = THREE.MathUtils.clamp((ax - 1.88) / 0.16, 0, 1);
+    const slim = 1 - blend * 0.52;
+    y = palmY + (y - palmY) * slim;
+    z = palmZ + (z - palmZ) * (1 - blend * 0.46);
+    if (ax > 2.10) {
+      const finger = THREE.MathUtils.clamp((ax - 2.10) / 0.48, 0, 1);
+      x = palmX + (x - palmX) * (1 - finger * 0.22);
+    }
+    pos.setXYZ(i, x, y, z);
+  }
+  pos.needsUpdate = true;
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  geometry.computeVertexNormals();
+}
+
 function prepareAthlete(gltf) {
   let hairGeo = null;
   gltf.scene.traverse((obj) => {
@@ -575,6 +604,7 @@ function prepareAthlete(gltf) {
     else ensureCylindricalUVs(obj.geometry);
     if (name === 'Eyes') return;
     sculptAthleteMesh(obj.geometry, name);
+    if (name === 'Skin') slimHands(obj.geometry);
     if (name === 'Hair') hairGeo = obj.geometry;
   });
   if (hairGeo) seatAuthoredHair(hairGeo);
@@ -1263,16 +1293,17 @@ export function createPlayerMesh(kit, index, opts = {}) {
 
 function applyCelebratePose(u, pose) {
   if (pose.embrace === 'mate') {
+    if (u.bones.shoulderR) u.bones.shoulderR.rotation.z += 0.10;
     if (u.bones.upperArmR) {
-      u.bones.upperArmR.rotation.z += 1.05;
-      u.bones.upperArmR.rotation.x -= 1.15;
-      u.bones.upperArmR.rotation.y += 0.42;
+      u.bones.upperArmR.rotation.z += 0.92;
+      u.bones.upperArmR.rotation.x -= 0.72;
     }
-    if (u.bones.lowerArmR) u.bones.lowerArmR.rotation.x -= 0.85;
+    if (u.bones.lowerArmR) u.bones.lowerArmR.rotation.x -= 0.62;
     if (u.bones.upperArmL) {
-      u.bones.upperArmL.rotation.z -= 0.28;
-      u.bones.upperArmL.rotation.x += 0.12;
+      u.bones.upperArmL.rotation.z -= 0.18;
+      u.bones.upperArmL.rotation.x -= 0.08;
     }
+    if (u.bones.lowerArmL) u.bones.lowerArmL.rotation.x -= 0.22;
     if (u.bones.head) {
       u.bones.head.rotation.y += 0.22;
       u.bones.head.rotation.x -= 0.04;
@@ -1280,56 +1311,39 @@ function applyCelebratePose(u, pose) {
     return;
   }
   if (pose.embrace === 'scorer') {
-    if (u.bones.shoulderR) {
-      u.bones.shoulderR.rotation.z += 0.34;
-      u.bones.shoulderR.rotation.x -= 0.08;
-    }
+    if (u.bones.shoulderR) u.bones.shoulderR.rotation.z += 0.12;
     if (u.bones.upperArmR) {
-      u.bones.upperArmR.rotation.z += 2.15;
-      u.bones.upperArmR.rotation.x -= 0.12;
+      u.bones.upperArmR.rotation.z += 1.88;
+      u.bones.upperArmR.rotation.x -= 0.04;
     }
     if (u.bones.lowerArmR) u.bones.lowerArmR.rotation.x -= 0.18;
     if (u.bones.upperArmL) {
-      u.bones.upperArmL.rotation.z -= 0.18;
-      u.bones.upperArmL.rotation.x -= 0.22;
+      u.bones.upperArmL.rotation.z -= 0.16;
+      u.bones.upperArmL.rotation.x -= 0.10;
     }
-    if (u.bones.lowerArmL) u.bones.lowerArmL.rotation.x -= 0.35;
+    if (u.bones.lowerArmL) u.bones.lowerArmL.rotation.x -= 0.24;
     if (u.bones.head) {
       u.bones.head.rotation.y -= 0.55;
       u.bones.head.rotation.x -= 0.04;
     }
     return;
   }
-  if (u.bones.shoulderL) {
-    u.bones.shoulderL.rotation.z -= 0.42;
-    u.bones.shoulderL.rotation.x -= 0.12;
-  }
-  if (u.bones.shoulderR) {
-    u.bones.shoulderR.rotation.z += 0.42;
-    u.bones.shoulderR.rotation.x -= 0.12;
-  }
+  if (u.bones.shoulderL) u.bones.shoulderL.rotation.z -= 0.16;
+  if (u.bones.shoulderR) u.bones.shoulderR.rotation.z += 0.16;
   if (u.bones.upperArmL) {
-    u.bones.upperArmL.rotation.z -= 2.64;
-    u.bones.upperArmL.rotation.x -= 0.22;
-    u.bones.upperArmL.rotation.y -= 0.08;
+    u.bones.upperArmL.rotation.z -= 2.28;
+    u.bones.upperArmL.rotation.x -= 0.06;
   }
   if (u.bones.upperArmR) {
-    u.bones.upperArmR.rotation.z += 2.64;
-    u.bones.upperArmR.rotation.x -= 0.22;
-    u.bones.upperArmR.rotation.y += 0.08;
+    u.bones.upperArmR.rotation.z += 2.28;
+    u.bones.upperArmR.rotation.x -= 0.06;
   }
-  if (u.bones.lowerArmL) {
-    u.bones.lowerArmL.rotation.z += 0.08;
-    u.bones.lowerArmL.rotation.x -= 0.12;
-  }
-  if (u.bones.lowerArmR) {
-    u.bones.lowerArmR.rotation.z -= 0.08;
-    u.bones.lowerArmR.rotation.x -= 0.12;
-  }
-  if (u.bones.palmL) u.bones.palmL.rotation.x -= 0.35;
-  if (u.bones.palmR) u.bones.palmR.rotation.x -= 0.35;
-  if (u.bones.fingersL) u.bones.fingersL.rotation.x -= 0.55;
-  if (u.bones.fingersR) u.bones.fingersR.rotation.x -= 0.55;
+  if (u.bones.lowerArmL) u.bones.lowerArmL.rotation.x -= 0.22;
+  if (u.bones.lowerArmR) u.bones.lowerArmR.rotation.x -= 0.22;
+  if (u.bones.palmL) u.bones.palmL.rotation.x -= 0.12;
+  if (u.bones.palmR) u.bones.palmR.rotation.x -= 0.12;
+  if (u.bones.fingersL) u.bones.fingersL.rotation.x -= 0.18;
+  if (u.bones.fingersR) u.bones.fingersR.rotation.x -= 0.18;
   if (u.bones.head) u.bones.head.rotation.x -= 0.16;
 }
 
@@ -1347,14 +1361,22 @@ function dropShoulders(u, amount) {
 }
 
 function applyIdleArms(u) {
-  // Drop the shoulder girdle and adduct the upper arms so idle elbows sit
-  // against the ribcage (~10–15°) instead of flaring out like chicken wings.
-  dropShoulders(u, 0.14);
-  tuckArms(u, 0.47);
-  if (u.bones.lowerArmL) u.bones.lowerArmL.rotateX(0.12);
-  if (u.bones.lowerArmR) u.bones.lowerArmR.rotateX(0.12);
-  if (u.bones.fingersL) u.bones.fingersL.rotateX(-0.08);
-  if (u.bones.fingersR) u.bones.fingersR.rotateX(-0.08);
+  // Hang the arms beside the hips. A light adduction keeps the elbows off
+  // the chicken-wing flare without folding the forearms behind the back.
+  dropShoulders(u, 0.08);
+  tuckArms(u, 0.16);
+  if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.10);
+  if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.10);
+  if (u.bones.lowerArmL) {
+    u.bones.lowerArmL.rotateX(0.22);
+    u.bones.lowerArmL.rotateZ(0.04);
+  }
+  if (u.bones.lowerArmR) {
+    u.bones.lowerArmR.rotateX(0.22);
+    u.bones.lowerArmR.rotateZ(-0.04);
+  }
+  if (u.bones.fingersL) u.bones.fingersL.rotateX(-0.06);
+  if (u.bones.fingersR) u.bones.fingersR.rotateX(-0.06);
 }
 
 function compactStride(u, amount) {
