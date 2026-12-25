@@ -1,5 +1,7 @@
 node_modules
 dist
+protected
+.next
 .DS_Store
 *.log
 docs/pes6-references/frames/

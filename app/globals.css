@@ -1,0 +1,133 @@
+:root {
+  --navy: #071833;
+  --gold: #f0c14b;
+  --gold-2: #ffe08a;
+  --text: #f4f7ff;
+  --muted: #b7c7ea;
+  --danger: #ef4444;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: #04101f;
+  color: var(--text);
+  font-family: "Arial Black", "Trebuchet MS", Impact, Haettenschweiler, sans-serif;
+}
+
+.lock-screen {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(29, 79, 156, 0.45), transparent 42%),
+    linear-gradient(180deg, #0a2148, #04101f 62%);
+}
+
+.lock-panel {
+  width: min(380px, 92vw);
+  padding: 28px 22px 20px;
+  text-align: center;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0) 28%),
+    linear-gradient(180deg, #1d4f9c, #0d2a5c 55%, #0a2148);
+  border: 3px solid #d7b24a;
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,0.35),
+    inset 0 -3px 0 rgba(0,0,0,0.35),
+    0 10px 0 #061428,
+    0 18px 40px rgba(0,0,0,0.45);
+}
+
+.lock-eyebrow {
+  margin: 0 0 10px;
+  letter-spacing: 0.28em;
+  color: var(--gold-2);
+  font-size: 12px;
+}
+
+.lock-title {
+  margin: 0 0 22px;
+  font-size: clamp(42px, 12vw, 64px);
+  line-height: 0.9;
+  letter-spacing: 0.04em;
+  color: #fff;
+  -webkit-text-stroke: 2px #0b2a6b;
+  text-shadow:
+    0 4px 0 #0b2a6b,
+    0 8px 0 #061833,
+    0 0 24px rgba(240, 193, 75, 0.35);
+}
+
+.lock-label {
+  display: block;
+  margin-bottom: 8px;
+  letter-spacing: 0.16em;
+  color: var(--gold);
+  font-size: 12px;
+}
+
+.lock-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 2px solid #d7b24a;
+  background: #071833;
+  color: var(--text);
+  font-family: "Trebuchet MS", sans-serif;
+  font-size: 18px;
+  letter-spacing: 0.12em;
+}
+
+.lock-input:focus {
+  outline: 2px solid var(--gold-2);
+  outline-offset: 2px;
+}
+
+.lock-enter {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 14px;
+  appearance: none;
+  border: 2px solid #ffe9a3;
+  cursor: pointer;
+  color: #1a1404;
+  font-family: inherit;
+  letter-spacing: 0.12em;
+  background: linear-gradient(180deg, #f3d36a, #c8961d 48%, #8d6a10);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.55), 0 4px 0 #5c4508;
+}
+
+.lock-enter:hover,
+.lock-enter:focus {
+  outline: none;
+  filter: brightness(1.08);
+}
+
+.lock-enter:disabled {
+  cursor: wait;
+  filter: grayscale(0.2);
+}
+
+.lock-error {
+  min-height: 1.4em;
+  margin: 14px 0 0;
+  color: transparent;
+  font-family: "Trebuchet MS", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.lock-error.visible {
+  color: #ffd0d0;
+}
+
+@media (max-width: 480px) {
+  .lock-panel { padding: 22px 16px 16px; }
+  .lock-title { font-size: 40px; }
+}

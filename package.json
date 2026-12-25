@@ -4,12 +4,15 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1 --port 4173",
-    "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1 --port 4173",
-    "start": "node server.js"
+    "dev": "vite build && next dev --hostname 127.0.0.1 --port 4173",
+    "build": "vite build && next build",
+    "start": "next start --hostname 127.0.0.1 --port 4173",
+    "preview": "npm run build && npm start"
   },
   "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "three": "^0.188.0"
   },
   "devDependencies": {

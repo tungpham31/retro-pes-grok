@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Then open the local URL shown in the terminal.
+Then open the local URL shown in the terminal. The published app asks for the share password before the match loads.
 
 ## Controls
 
