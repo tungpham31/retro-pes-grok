@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Pitch Eleven</title>
-    <meta property="og:title" content="Pitch Eleven">
+    <title>Ubunbun</title>
+    <meta property="og:title" content="Ubunbun">
     <meta property="og:image" content="/og.jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
@@ -26,7 +26,7 @@
         <section id="screen-title" class="screen active">
           <div class="title-wrap">
             <div class="eyebrow">CLASSIC ARCADE FOOTBALL</div>
-            <h1 class="game-title">PITCH<br />ELEVEN</h1>
+            <h1 class="game-title">UBUNBUN</h1>
             <p class="tagline">PES 6 MATCH SETUP · 11-A-SIDE · NIGHT FLOODLIGHTS</p>
             <div class="menu-panel">
               <button class="menu-btn selected" data-action="quick-match">QUICK MATCH</button>
@@ -46,22 +46,22 @@
           <div class="panel wide">
             <h2>HOW TO PLAY</h2>
             <div class="howto-grid">
-              <div><b>MOVE</b><span>ARROW KEYS MOVE ON SCREEN</span></div>
-              <div><b>PASS / TACKLE</b><span>S · PAD A</span></div>
-              <div><b>SHOOT / CLEAR</b><span>D · PAD B · HOLD TO CHARGE</span></div>
-              <div><b>LOB / SLIDE</b><span>A · PAD X</span></div>
-              <div><b>THROUGH / GK RUSH</b><span>W · PAD Y</span></div>
-              <div><b>CLOSE CONTROL</b><span>HOLD C or CTRL · PAD LT</span></div>
-              <div><b>FINESSE SHOT</b><span>HOLD C + D · PAD LT + B</span></div>
-              <div><b>SWITCH / FEINT / ONE-TWO</b><span>Q · Q + S · PAD LB</span></div>
-              <div><b>SHOT FAKE</b><span>HOLD D, THEN S</span></div>
-              <div><b>SUPER CANCEL</b><span>E + C · PAD RB + LT</span></div>
-              <div><b>SPRINT</b><span>E or SHIFT · PAD RB</span></div>
+              <div><b>MOVE</b><span data-howto="move">↑ ↓ ← → MOVE ON SCREEN</span></div>
+              <div><b>PASS / TACKLE</b><span data-howto="pass">S · PAD A</span></div>
+              <div><b>SHOOT / CLEAR</b><span data-howto="shoot">D · PAD B · HOLD TO CHARGE</span></div>
+              <div><b>LOB / SLIDE</b><span data-howto="lob">A · PAD X</span></div>
+              <div><b>THROUGH / GK RUSH</b><span data-howto="through">Q · PAD Y</span></div>
+              <div><b>CLOSE CONTROL</b><span data-howto="close">HOLD C or CTRL · PAD LT</span></div>
+              <div><b>FINESSE SHOT</b><span data-howto="finesse">HOLD C + D · PAD LT + B</span></div>
+              <div><b>SWITCH / FEINT / ONE-TWO</b><span data-howto="skill">E · E + S · PAD LB</span></div>
+              <div><b>SHOT FAKE</b><span data-howto="fake">HOLD D, THEN S</span></div>
+              <div><b>SUPER CANCEL</b><span data-howto="cancel">W + C · PAD RB + LT</span></div>
+              <div><b>SPRINT</b><span data-howto="sprint">W or SHIFT · PAD RB</span></div>
               <div><b>PAUSE</b><span>P or ESC · PAD START</span></div>
               <div><b>MUTE</b><span>M</span></div>
               <div><b>MENUS</b><span>ARROWS + ENTER · ESC BACK</span></div>
             </div>
-            <p class="hint">On the ball: S passes, W plays a through ball, A lofts, hold D to fill the power gauge, then S for a shot fake. Off the ball: Q switches player, S tackles, A slides, W rushes the keeper. Hold E and C to Super Cancel.</p>
+            <p class="hint" id="howto-hint">On the ball: S passes, Q plays a through ball, A lofts, hold D to fill the power gauge, then S for a shot fake. Off the ball: E switches player, S tackles, A slides, Q rushes the keeper. Hold W and C to Super Cancel.</p>
             <button class="menu-btn selected" data-action="back-title">BACK</button>
           </div>
         </section>
@@ -96,7 +96,7 @@
         <section id="screen-setup" class="screen">
           <div class="panel wide">
             <div class="panel-head">
-              <h2>MATCH SETUP</h2>
+              <h2>UBUNBUN · MATCH SETUP</h2>
               <span id="setup-fixture">BRA vs ITA</span>
             </div>
             <div class="setup-teams">
@@ -143,11 +143,12 @@
             </div>
             <div class="legend">
               <b>CONTROLS</b>
-              <span>ARROWS MOVE · S PASS · D SHOOT · A LOB · W THROUGH · E SPRINT · Q SWITCH/FEINT · C FINESSE</span>
+              <span data-controls-legend="setup">ARROWS MOVE · S PASS · D SHOOT · A LOB · Q THROUGH · W SPRINT · E SWITCH/FEINT · C FINESSE</span>
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <div class="panel-actions">
               <button class="menu-btn" data-action="back-title">BACK</button>
+              <button class="menu-btn" data-action="controls">CONTROLS</button>
               <button class="menu-btn" data-action="leaderboard">LEADERBOARD</button>
               <button class="menu-btn selected" data-action="kickoff">KICK OFF</button>
             </div>
@@ -156,13 +157,14 @@
 
         <section id="screen-pause" class="screen overlay">
           <div class="panel">
-            <h2>PAUSED</h2>
+            <h2>UBUNBUN · PAUSED</h2>
             <div class="legend">
               <b>CONTROLS</b>
-              <span>ARROWS MOVE · S PASS · D SHOOT · A LOB · W THROUGH · E SPRINT · Q SWITCH/FEINT · C FINESSE · M MUTE</span>
+              <span data-controls-legend="pause">ARROWS MOVE · S PASS · D SHOOT · A LOB · Q THROUGH · W SPRINT · E SWITCH/FEINT · C FINESSE · M MUTE</span>
             </div>
             <div class="menu-stack">
               <button class="menu-btn selected" data-action="resume">RESUME</button>
+              <button class="menu-btn" data-action="controls">CONTROLS</button>
               <button class="menu-btn" data-action="leaderboard">LEADERBOARD</button>
               <button class="menu-btn" data-action="toggle-mute">SOUND</button>
               <button class="menu-btn" data-action="toggle-crt">CRT SCANLINES</button>
@@ -197,7 +199,7 @@
         <section id="screen-leaderboard" class="screen overlay">
           <div class="panel wide leaderboard-panel">
             <div class="panel-head">
-              <h2>LEADERBOARD</h2>
+              <h2>UBUNBUN LEADERBOARD</h2>
               <span id="leaderboard-status">TOP 20 · MOST MINUTES PLAYED</span>
             </div>
             <div id="leaderboard-you" class="leaderboard-you hidden"></div>
@@ -251,9 +253,21 @@
           <canvas id="radar" width="160" height="92"></canvas>
         </div>
       </div>
+      <div id="controls-modal" class="name-modal controls-modal hidden" aria-hidden="true">
+        <div class="name-panel controls-panel">
+          <p class="name-eyebrow">UBUNBUN</p>
+          <h2>CONTROLS</h2>
+          <p id="controls-status" class="controls-status">CLICK AN ACTION, THEN PRESS A KEY</p>
+          <div id="controls-list" class="controls-list"></div>
+          <div class="panel-actions">
+            <button class="menu-btn" type="button" data-controls="reset">RESET DEFAULTS</button>
+            <button class="menu-btn selected" type="button" data-controls="back">BACK</button>
+          </div>
+        </div>
+      </div>
       <div id="name-modal" class="name-modal hidden" aria-hidden="true">
         <form id="name-form" class="name-panel" autocomplete="off">
-          <p class="name-eyebrow">CLASSIC ARCADE FOOTBALL</p>
+          <p class="name-eyebrow">UBUNBUN</p>
           <h2>ENTER PLAYER NAME</h2>
           <label class="name-label" for="player-name">PLAYER NAME</label>
           <input id="player-name" class="name-input" name="player-name" maxlength="20" spellcheck="false" />

@@ -4,8 +4,10 @@ import { Input } from './input.js';
 import { MatchEngine } from './match.js';
 import { preloadAthletes } from './players.js';
 import { createSocial } from './social.js';
+import { createControls } from './controls.js';
 
 const social = createSocial();
+const controls = createControls();
 await preloadAthletes();
 
 const canvas = document.getElementById('view');
@@ -261,6 +263,10 @@ function handleAction(action) {
   } else if (action === 'howto') {
     audio.menu();
     show('howto');
+  } else if (action === 'controls') {
+    audio.menu();
+    input.captureBlocked = true;
+    controls.open(state.screen === 'pause' ? 'pause' : 'setup');
   } else if (action === 'leaderboard') {
     audio.menu();
     state.leaderboardFrom = state.screen === 'leaderboard' ? state.leaderboardFrom : state.screen;
@@ -352,7 +358,7 @@ window.addEventListener('pointerdown', unlockAudio, { once: false });
 window.addEventListener('keydown', unlockAudio, { once: false });
 
 function updateMenus() {
-  if (social.locked) return;
+  if (social.locked || controls.locked) return;
   const m = input.menu;
   if (state.screen === 'title') {
     if (m.up) state.titleIndex = (state.titleIndex + titleButtons.length - 1) % titleButtons.length;
@@ -500,7 +506,16 @@ function frame(now) {
   const rawDt = Math.min(0.1, (now - state.last) / 1000 || 0.016);
   state.last = now;
   input.beginFrame();
+  input.captureBlocked = social.locked || controls.locked;
   input.pollGamepadMenu();
+
+  if (controls.locked) {
+    match.render(rawDt);
+    updateHud();
+    input.endFrame();
+    requestAnimationFrame(frame);
+    return;
+  }
 
   if (input.mutePressed()) {
     unlockAudio();
@@ -560,6 +575,7 @@ window.__pitchEleven = {
   match,
   input,
   social,
+  controls,
   startMatch,
   show,
   hold(on) {

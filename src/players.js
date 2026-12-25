@@ -1368,6 +1368,8 @@ export function createPlayerMesh(kit, index, opts = {}) {
   runCue.visible = false;
 
   root.add(shadow, cursor, cursorNum, model, indicator, runCue);
+  root.frustumCulled = false;
+  shadow.frustumCulled = false;
   root.userData = {
     shadow,
     model,

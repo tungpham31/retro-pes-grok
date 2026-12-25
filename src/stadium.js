@@ -749,17 +749,18 @@ export function buildStadium(scene) {
   scene.add(...flags);
 
   const ads = [
-    ['PITCH ELEVEN', '#0d3b8c', '#f4f1ea'],
+    ['UBUNBUN', '#0d3b8c', '#f4f1ea'],
     ['ARCADE CUP', '#9f1239', '#fff7d6'],
     ['MATCH DAY', '#14532d', '#f0c14b'],
     ['GOAL RUSH', '#1e3a8a', '#f8fafc'],
     ['SIDELINE FC', '#111827', '#f8fafc'],
   ];
   const adGroup = new THREE.Group();
+  const nearAds = new THREE.Group();
   addAdRow(adGroup, ads, 10, (board, i) => {
     board.position.set(-46 + i * 10.2, 0.62, -PITCH.halfW - 2.15);
   });
-  addAdRow(adGroup, ads, 10, (board, i) => {
+  addAdRow(nearAds, ads, 10, (board, i) => {
     board.position.set(-46 + i * 10.2, 0.62, PITCH.halfW + 2.15);
     board.rotation.y = Math.PI;
   });
@@ -771,7 +772,7 @@ export function buildStadium(scene) {
     board.rotation.y = -Math.PI / 2;
     board.position.set(PITCH.halfL + 2.15, 0.62, -26 + i * 10.2);
   });
-  scene.add(adGroup);
+  scene.add(adGroup, nearAds);
 
   const stands = [
     makeStand(0, -PITCH.halfW - 14.5, 128, 14, 0),
@@ -781,11 +782,15 @@ export function buildStadium(scene) {
   ];
   scene.add(...stands);
 
+  const nearFloodL = makeFloodlight(-PITCH.halfL - 10, PITCH.halfW + 10);
+  const nearFloodR = makeFloodlight(PITCH.halfL + 10, PITCH.halfW + 10);
+  nearFloodL.userData.nearSide = true;
+  nearFloodR.userData.nearSide = true;
   const extras = [
     makeFloodlight(-PITCH.halfL - 10, -PITCH.halfW - 10),
-    makeFloodlight(-PITCH.halfL - 10, PITCH.halfW + 10),
+    nearFloodL,
     makeFloodlight(PITCH.halfL + 10, -PITCH.halfW - 10),
-    makeFloodlight(PITCH.halfL + 10, PITCH.halfW + 10),
+    nearFloodR,
     makeDugout(-12, -PITCH.halfW - 4.1),
     makeDugout(12, -PITCH.halfW - 4.1),
   ];
@@ -810,7 +815,8 @@ export function buildStadium(scene) {
   const nightSky = nightSkyTexture();
 
   return {
-    ball, ballShadow, flags, goals, stands, sun, fill, hemi, sky, ads: adGroup,
+    ball, ballShadow, flags, goals, stands, sun, fill, hemi, sky, ads: adGroup, nearAds,
+    nearStand: stands[1],
     surround, track, apron, pitch, roofShadow, extras, floods, aim, daySky, nightSky,
     timeOfDay: 'day',
   };

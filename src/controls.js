@@ -1,0 +1,169 @@
+import {
+  ACTIONS,
+  actionLabel,
+  bindAction,
+  legendText,
+  onKeymapChange,
+  resetKeymap,
+} from './keymap.js';
+
+function actionName(id) {
+  return ACTIONS.find((action) => action.id === id)?.label || id;
+}
+
+export function createControls() {
+  const modal = document.getElementById('controls-modal');
+  const listEl = document.getElementById('controls-list');
+  const statusEl = document.getElementById('controls-status');
+  let open = false;
+  let listening = null;
+  let fromScreen = 'setup';
+
+  function paintLegends() {
+    document.querySelectorAll('[data-controls-legend]').forEach((el) => {
+      el.textContent = legendText({ mute: el.dataset.controlsLegend === 'pause' });
+    });
+    document.querySelectorAll('[data-howto]').forEach((el) => {
+      const kind = el.dataset.howto;
+      if (kind === 'move') {
+        el.textContent = `${actionLabel('moveUp')} ${actionLabel('moveDown')} ${actionLabel('moveLeft')} ${actionLabel('moveRight')} MOVE ON SCREEN`;
+      } else if (kind === 'pass') {
+        el.textContent = `${actionLabel('pass')} · PAD A`;
+      } else if (kind === 'shoot') {
+        el.textContent = `${actionLabel('shoot')} · PAD B · HOLD TO CHARGE`;
+      } else if (kind === 'lob') {
+        el.textContent = `${actionLabel('lob')} · PAD X`;
+      } else if (kind === 'through') {
+        el.textContent = `${actionLabel('through')} · PAD Y`;
+      } else if (kind === 'close') {
+        el.textContent = `HOLD ${actionLabel('close')} or CTRL · PAD LT`;
+      } else if (kind === 'finesse') {
+        el.textContent = `HOLD ${actionLabel('close')} + ${actionLabel('shoot')} · PAD LT + B`;
+      } else if (kind === 'skill') {
+        el.textContent = `${actionLabel('skill')} · ${actionLabel('skill')} + ${actionLabel('pass')} · PAD LB`;
+      } else if (kind === 'fake') {
+        el.textContent = `HOLD ${actionLabel('shoot')}, THEN ${actionLabel('pass')}`;
+      } else if (kind === 'cancel') {
+        el.textContent = `${actionLabel('sprint')} + ${actionLabel('close')} · PAD RB + LT`;
+      } else if (kind === 'sprint') {
+        el.textContent = `${actionLabel('sprint')} or SHIFT · PAD RB`;
+      }
+    });
+    const hint = document.getElementById('howto-hint');
+    if (hint) {
+      hint.textContent = `On the ball: ${actionLabel('pass')} passes, ${actionLabel('through')} plays a through ball, ${actionLabel('lob')} lofts, hold ${actionLabel('shoot')} to fill the power gauge, then ${actionLabel('pass')} for a shot fake. Off the ball: ${actionLabel('skill')} switches player, ${actionLabel('pass')} tackles, ${actionLabel('lob')} slides, ${actionLabel('through')} rushes the keeper. Hold ${actionLabel('sprint')} and ${actionLabel('close')} to Super Cancel.`;
+    }
+  }
+
+  function paintList() {
+    listEl.innerHTML = ACTIONS.map((action) => {
+      const waiting = listening === action.id;
+      return `<button class="controls-row${waiting ? ' listening' : ''}" type="button" data-bind="${action.id}">
+        <span>${action.label}</span>
+        <b>${waiting ? 'PRESS ANY KEY...' : actionLabel(action.id)}</b>
+      </button>`;
+    }).join('');
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text;
+  }
+
+  function showModal(from) {
+    fromScreen = from || 'setup';
+    open = true;
+    listening = null;
+    modal.classList.remove('hidden');
+    modal.setAttribute('aria-hidden', 'false');
+    setStatus('CLICK AN ACTION, THEN PRESS A KEY');
+    paintList();
+  }
+
+  function hideModal() {
+    open = false;
+    listening = null;
+    modal.classList.add('hidden');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  function startListen(action) {
+    listening = action;
+    setStatus(`PRESS ANY KEY FOR ${actionName(action)}`);
+    paintList();
+  }
+
+  listEl.addEventListener('click', (event) => {
+    const row = event.target.closest('[data-bind]');
+    if (!row) return;
+    startListen(row.dataset.bind);
+  });
+
+  modal.addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-controls]');
+    if (!btn) return;
+    if (btn.dataset.controls === 'reset') {
+      resetKeymap();
+      listening = null;
+      setStatus('DEFAULT KEYS RESTORED');
+      paintList();
+      paintLegends();
+    } else if (btn.dataset.controls === 'back') {
+      hideModal();
+    }
+  });
+
+  window.addEventListener('keydown', (event) => {
+    if (!open) return;
+    if (!listening) {
+      if (event.code === 'Escape') {
+        event.preventDefault();
+        hideModal();
+      }
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.repeat) return;
+    if (event.code === 'Escape') {
+      listening = null;
+      setStatus('CLICK AN ACTION, THEN PRESS A KEY');
+      paintList();
+      return;
+    }
+    const result = bindAction(listening, event.code);
+    if (!result.ok) {
+      setStatus(result.warning);
+      return;
+    }
+    if (result.swapped) {
+      setStatus(`${actionName(listening)} AND ${actionName(result.swapped)} SWAPPED`);
+    } else {
+      setStatus(`${actionName(listening)} SET TO ${actionLabel(listening)}`);
+    }
+    listening = null;
+    paintList();
+    paintLegends();
+  }, true);
+
+  onKeymapChange(() => {
+    paintLegends();
+    if (open) paintList();
+  });
+
+  paintLegends();
+
+  return {
+    get locked() {
+      return open;
+    },
+    get listening() {
+      return !!listening;
+    },
+    get fromScreen() {
+      return fromScreen;
+    },
+    open: showModal,
+    close: hideModal,
+    paintLegends,
+  };
+}

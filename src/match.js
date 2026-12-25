@@ -61,7 +61,7 @@ export class MatchEngine {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = false;
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(21.4, 1, 0.1, 280);
+    this.camera = new THREE.PerspectiveCamera(21.4, 1, 0.05, 320);
     this.world = buildStadium(this.scene);
     this.players = [];
     this.meshes = [];
@@ -2299,6 +2299,10 @@ export class MatchEngine {
         for (const stand of this.world.stands) stand.visible = true;
       }
       if (this.world.ads) this.world.ads.visible = true;
+      if (this.world.nearAds) this.world.nearAds.visible = true;
+      if (this.world.extras) {
+        for (const extra of this.world.extras) extra.visible = true;
+      }
       this.setCelebrationWorld(false, null, null);
       return;
     }
@@ -2325,15 +2329,15 @@ export class MatchEngine {
     const celebX = shot ? shot.x : 0;
     const celebZ = shot ? shot.z : 0;
     const kick = this.phase === 'kickoff';
-    const nearAmt = clamp((focusZ - 6) / 26, 0, 1);
+    const nearAmt = clamp((focusZ - 2) / 32, 0, 1);
     const nearEase = nearAmt * nearAmt * (3 - 2 * nearAmt);
     let tx = closeCeleb ? celebX : focusX * 0.98 + leadX;
     let ty = closeCeleb ? 1.58 : kick ? 11.6 : sliding ? 13.8 : nearBox ? 14.0 : 14.2;
-    ty += nearEase * 4.6;
-    const rail = (kick ? 22.8 : nearBox ? 25.6 : sliding ? 25.2 : 26.4) + nearEase * 4.2;
+    ty += nearEase * 6.4;
+    const rail = (kick ? 22.8 : nearBox ? 25.6 : sliding ? 25.2 : 26.4) + nearEase * 3.2;
     let rawZ = closeCeleb ? celebZ : focusZ * 0.04 + rail;
-    if (!closeCeleb) rawZ = Math.max(rawZ, focusZ + 8.2 + nearEase * 3.4);
-    let tz = closeCeleb ? rawZ : clamp(rawZ, kick ? 21.4 : 23.8, 33.6 + nearEase * 12.4);
+    if (!closeCeleb) rawZ = Math.max(rawZ, focusZ + 12.4 + nearEase * 2.8);
+    let tz = closeCeleb ? rawZ : Math.max(rawZ, kick ? 21.4 : 23.8);
     if (replaying) {
       tx = this.replayGoal * (PITCH.halfL + 7.6);
       ty = 2.28;
@@ -2345,7 +2349,7 @@ export class MatchEngine {
       tz = taker.z - Math.sin(taker.facing) * 4.6 + 1.4;
     }
     const k = 1 - Math.pow(0.001, dt);
-    this.camera.fov = (replaying ? 38.5 : setPiece ? 32.5 : closeCeleb ? 32.8 : kick ? 24.2 : sliding ? 27.2 : looseWide ? 28.8 : nearBox ? 26.8 : 27.2) + (replaying || setPiece || closeCeleb || kick ? 0 : nearEase * 4.6);
+    this.camera.fov = (replaying ? 38.5 : setPiece ? 32.5 : closeCeleb ? 32.8 : kick ? 24.2 : sliding ? 27.2 : looseWide ? 28.8 : nearBox ? 26.8 : 27.2) + (replaying || setPiece || closeCeleb || kick ? 0 : nearEase * 5.4);
     const night = this.timeOfDay === 'night';
     if (this.scene.fog) {
       this.scene.fog.color.set(night ? 0x10243f : 0xc5d4e4);
@@ -2357,7 +2361,9 @@ export class MatchEngine {
     if (this.world.stands) {
       for (const stand of this.world.stands) stand.visible = !kick;
     }
+    if (this.world.nearStand) this.world.nearStand.visible = false;
     if (this.world.ads) this.world.ads.visible = !kick && !replaying;
+    if (this.world.nearAds) this.world.nearAds.visible = false;
     this.setCelebrationWorld(false, scorer, closeCeleb ? this.celebrationMate(scorer) : null);
     if (kick) {
       if (this.world.stands) {
@@ -2369,14 +2375,14 @@ export class MatchEngine {
       }
       this.scene.background.set(0x4f7a34);
     } else if (this.world.extras) {
-      for (const extra of this.world.extras) extra.visible = true;
+      for (const extra of this.world.extras) extra.visible = !extra.userData?.nearSide;
     }
     this.camera.updateProjectionMatrix();
     let lookX = closeCeleb ? scorer.x : focusX + leadX * 0.18;
     let lookY = closeCeleb ? 1.42 : nearBox ? 1.12 : 1.08;
     lookY += nearEase * 0.18;
     let lookZ = closeCeleb ? scorer.z : kick ? focusZ - 0.6 : Math.min(focusZ * 0.14 - 6.2, focusZ - 4.8);
-    if (!kick && !closeCeleb) lookZ = lookZ * (1 - nearEase) + (focusZ - 2.4) * nearEase;
+    if (!kick && !closeCeleb) lookZ = lookZ * (1 - nearEase) + (focusZ - 0.6) * nearEase;
     if (replaying) {
       lookX = this.replayGoal * (PITCH.halfL - 11.2);
       lookY = 1.05;

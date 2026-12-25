@@ -875,6 +875,62 @@ body.menu-cursor { cursor: auto; }
 
 .name-error.visible { color: #ffd0d0; }
 
+.controls-modal { z-index: 11; }
+
+.controls-panel {
+  width: min(520px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+}
+
+.controls-status {
+  min-height: 1.4em;
+  margin: 0 0 12px;
+  color: var(--gold-2);
+  font-family: "Trebuchet MS", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.controls-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 2px solid #0a1d3d;
+  background: linear-gradient(180deg, #2457a8, #14356e);
+  color: var(--text);
+  font-family: "Trebuchet MS", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.controls-row b {
+  color: var(--gold-2);
+  letter-spacing: 0.08em;
+}
+
+.controls-row.listening {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold), 0 0 12px rgba(240, 193, 75, 0.28);
+}
+
+.controls-row.listening b { color: #fff; }
+
 .leaderboard-panel { width: min(640px, 94vw); }
 
 .leaderboard-you {
@@ -946,4 +1002,5 @@ body.menu-cursor { cursor: auto; }
   .nameplate { width: 168px; }
   .scoreboard { min-width: 190px; }
   .game-title { font-size: 72px; }
+  .controls-list { grid-template-columns: 1fr; }
 }
