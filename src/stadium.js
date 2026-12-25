@@ -194,9 +194,28 @@ function crowdMaterial(worldW, worldH) {
   return new THREE.MeshLambertMaterial({ map, color: 0xf6f1e8 });
 }
 
-function roofShadowTexture() {
+function roofShadowTexture(kind = 'sansiro') {
   return canvasTexture((g, w, h) => {
     g.clearRect(0, 0, w, h);
+
+    if (kind === 'maracana') {
+      g.fillStyle = 'rgba(92, 64, 22, 0.08)';
+      g.fillRect(0, 0, w, h * 0.18);
+      return;
+    }
+    if (kind === 'oldtrafford') {
+      g.save();
+      g.translate(w * 0.5, h * 0.22);
+      const bandH = h * 0.16;
+      const wash = g.createLinearGradient(0, -bandH, 0, bandH);
+      wash.addColorStop(0, 'rgba(48, 18, 16, 0)');
+      wash.addColorStop(0.45, 'rgba(48, 18, 16, 0.22)');
+      wash.addColorStop(1, 'rgba(48, 18, 16, 0)');
+      g.fillStyle = wash;
+      g.fillRect(-w * 0.55, -bandH, w * 1.1, bandH * 2);
+      g.restore();
+      return;
+    }
 
     // Single San Siro-style roof-truss band across the near midfield.
     // Soft, slightly lighter than a full-pitch lattice so the emerald
@@ -325,6 +344,26 @@ function skyTexture() {
       g.fillStyle = `rgba(255,255,255,${0.18 + hash(i) * 0.2})`;
       g.beginPath();
       g.ellipse(x, y, 28 + hash(i * 2) * 36, 10 + hash(i * 4) * 8, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+  }, 512, 256);
+}
+
+function tropicalSkyTexture() {
+  return canvasTexture((g, w, h) => {
+    const grad = g.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#3d8ec4');
+    grad.addColorStop(0.38, '#7ec4e0');
+    grad.addColorStop(0.7, '#f0d9a0');
+    grad.addColorStop(1, '#f3e6b8');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 14; i++) {
+      const x = hash(i * 4.4) * w;
+      const y = h * (0.16 + hash(i * 2.8) * 0.22);
+      g.fillStyle = `rgba(255,255,255,${0.22 + hash(i) * 0.22})`;
+      g.beginPath();
+      g.ellipse(x, y, 34 + hash(i * 3) * 40, 11 + hash(i * 5) * 8, 0, 0, Math.PI * 2);
       g.fill();
     }
   }, 512, 256);
@@ -577,12 +616,17 @@ function addBanner(stand, x, y, z, color, w = 7.2, h = 1.05) {
   stand.add(stripe);
 }
 
-function makeStand(x, z, w, d, rotY) {
+function makeStand(x, z, w, d, rotY, palette = {}) {
   const stand = new THREE.Group();
-  const concrete = new THREE.MeshLambertMaterial({ color: 0xb7ad9c });
-  const concreteDark = new THREE.MeshLambertMaterial({ color: 0x8d8476 });
-  const aisleMat = new THREE.MeshLambertMaterial({ color: 0x3a3630 });
-  const railMat = new THREE.MeshLambertMaterial({ color: 0xcfc8ba });
+  const concrete = new THREE.MeshLambertMaterial({ color: palette.concrete ?? 0xb7ad9c });
+  const concreteDark = new THREE.MeshLambertMaterial({ color: palette.concreteDark ?? 0x8d8476 });
+  const aisleMat = new THREE.MeshLambertMaterial({ color: palette.aisle ?? 0x3a3630 });
+  const railMat = new THREE.MeshLambertMaterial({ color: palette.rail ?? 0xcfc8ba });
+  const roofMat = new THREE.MeshLambertMaterial({ color: palette.roof ?? 0xd5d0c6 });
+  const lipMat = new THREE.MeshLambertMaterial({ color: palette.lip ?? 0xc4beb2 });
+  const bannerColors = palette.banners || [0x9f1239, 0x0d3b8c, 0x14532d, 0x1e3a8a, 0xb45309, 0x7f1d1d];
+  const steep = palette.steep ? 1.18 : 1;
+  const roofLift = palette.cantilever ? 0.55 : 0;
   const wall = new THREE.Mesh(new THREE.BoxGeometry(w, 1.45, 0.62), concrete);
   wall.position.set(0, 0.72, d * 0.48);
   stand.add(wall);
@@ -598,7 +642,7 @@ function makeStand(x, z, w, d, rotY) {
 
   for (let tier = 0; tier < 5; tier++) {
     const depth = d * 0.105;
-    const y = 1.48 + tier * 0.84;
+    const y = 1.48 + tier * 0.84 * steep;
     const zz = d * 0.34 - tier * depth * 0.96;
     const seats = new THREE.Mesh(
       new THREE.BoxGeometry(w, 0.16, depth),
@@ -632,7 +676,7 @@ function makeStand(x, z, w, d, rotY) {
 
   for (let tier = 0; tier < 5; tier++) {
     const depth = d * 0.1;
-    const y = 7.18 + tier * 0.82;
+    const y = 7.18 + tier * 0.82 * steep;
     const zz = -d * 0.02 - tier * depth * 0.94;
     const seats = new THREE.Mesh(
       new THREE.BoxGeometry(w, 0.16, depth),
@@ -656,7 +700,6 @@ function makeStand(x, z, w, d, rotY) {
     stand.add(upperAisle);
   }
 
-  const bannerColors = [0x9f1239, 0x0d3b8c, 0x14532d, 0x1e3a8a, 0xb45309, 0x7f1d1d];
   const bannerCount = Math.max(4, Math.round(w / 22));
   for (let i = 0; i < bannerCount; i++) {
     const bx = -w * 0.38 + (i + 0.5) * ((w * 0.76) / bannerCount);
@@ -669,17 +712,17 @@ function makeStand(x, z, w, d, rotY) {
   stand.add(backWall);
 
   const roof = new THREE.Mesh(
-    new THREE.BoxGeometry(w + 2.6, 0.34, d + 2.1),
-    new THREE.MeshLambertMaterial({ color: 0xd5d0c6 }),
+    new THREE.BoxGeometry(w + 2.6 + (palette.cantilever ? 3.4 : 0), 0.34, d + 2.1 + (palette.cantilever ? 1.6 : 0)),
+    roofMat,
   );
-  roof.position.set(0, 12.05, -0.55);
-  roof.rotation.x = 0.07;
+  roof.position.set(0, 12.05 + roofLift, -0.55 + (palette.cantilever ? 0.85 : 0));
+  roof.rotation.x = palette.cantilever ? 0.02 : 0.07;
   stand.add(roof);
   const lip = new THREE.Mesh(
     new THREE.BoxGeometry(w + 2.6, 0.62, 0.18),
-    new THREE.MeshLambertMaterial({ color: 0xc4beb2 }),
+    lipMat,
   );
-  lip.position.set(0, 11.62, d * 0.46);
+  lip.position.set(0, 11.62 + roofLift, d * 0.46 + (palette.cantilever ? 1.15 : 0));
   stand.add(lip);
 
   const bulbs = new THREE.Group();
@@ -952,7 +995,127 @@ function addAdRow(group, ads, count, place) {
   }
 }
 
-export function buildStadium(scene) {
+export const STADIUM_IDS = ['sansiro', 'maracana', 'oldtrafford'];
+
+export const STADIUM_LABELS = {
+  sansiro: 'SAN SIRO',
+  maracana: 'MARACANA',
+  oldtrafford: 'OLD TRAFFORD',
+};
+
+const STAND_PALETTES = {
+  sansiro: {
+    concrete: 0xb7ad9c,
+    concreteDark: 0x8d8476,
+    aisle: 0x3a3630,
+    rail: 0xcfc8ba,
+    roof: 0xc8c2b6,
+    lip: 0xb7b1a6,
+    banners: [0x9f1239, 0x6b7280, 0x9f1239, 0x4b5563, 0x7f1d1d, 0x374151],
+  },
+  maracana: {
+    concrete: 0xcfc3a4,
+    concreteDark: 0xa89878,
+    aisle: 0x4a4336,
+    rail: 0xe8d9a8,
+    roof: 0xd9cba8,
+    lip: 0xc4b48a,
+    banners: [0xeab308, 0x16a34a, 0x2563eb, 0xeab308, 0x15803d, 0x1d4ed8],
+  },
+  oldtrafford: {
+    concrete: 0x8a3a32,
+    concreteDark: 0x6b2a24,
+    aisle: 0x3f1d1a,
+    rail: 0xf4f1ea,
+    roof: 0xf4f1ea,
+    lip: 0xe8e4dc,
+    banners: [0x9f1239, 0x7f1d1d, 0xbe123c, 0x9f1239, 0x881337, 0xb91c1c],
+    steep: true,
+    cantilever: true,
+  },
+};
+
+function makeCornerTower(x, z, color = 0xb7ad9c) {
+  const g = new THREE.Group();
+  const shaft = new THREE.Mesh(
+    new THREE.CylinderGeometry(3.1, 3.4, 16.4, 16),
+    new THREE.MeshLambertMaterial({ color }),
+  );
+  shaft.position.y = 8.2;
+  const cap = new THREE.Mesh(
+    new THREE.CylinderGeometry(3.5, 3.2, 1.1, 16),
+    new THREE.MeshLambertMaterial({ color: 0x9f1239 }),
+  );
+  cap.position.y = 16.6;
+  const band = new THREE.Mesh(
+    new THREE.CylinderGeometry(3.25, 3.25, 0.42, 16),
+    new THREE.MeshLambertMaterial({ color: 0x6b7280 }),
+  );
+  band.position.y = 11.4;
+  g.add(shaft, cap, band);
+  g.position.set(x, 0, z);
+  return g;
+}
+
+function makeTrussBeam(x, z, length, rotY, color) {
+  const beam = new THREE.Mesh(
+    new THREE.BoxGeometry(length, 0.72, 0.72),
+    new THREE.MeshLambertMaterial({ color }),
+  );
+  beam.position.set(x, 14.6, z);
+  beam.rotation.y = rotY;
+  const brace = new THREE.Mesh(
+    new THREE.BoxGeometry(length * 0.92, 0.28, 0.28),
+    new THREE.MeshLambertMaterial({ color: color === 0x9f1239 ? 0x9ca3af : 0x9f1239 }),
+  );
+  brace.position.set(x, 13.7, z);
+  brace.rotation.y = rotY;
+  brace.rotation.z = 0.08;
+  const group = new THREE.Group();
+  group.add(beam, brace);
+  return group;
+}
+
+function makeFasciaBand(z, y, color, w = 126) {
+  const band = new THREE.Mesh(
+    new THREE.BoxGeometry(w, 0.55, 0.42),
+    new THREE.MeshLambertMaterial({ color }),
+  );
+  band.position.set(0, y, z);
+  return band;
+}
+
+function makeBowlArc(radius, y, color, start, sweep) {
+  const mesh = new THREE.Mesh(
+    new THREE.TorusGeometry(radius, 1.15, 8, 28, sweep),
+    new THREE.MeshLambertMaterial({ color }),
+  );
+  mesh.rotation.x = Math.PI / 2;
+  mesh.rotation.z = start;
+  mesh.position.y = y;
+  return mesh;
+}
+
+function makeTunnelBanner(x, z, rotY) {
+  const banner = new THREE.Mesh(
+    new THREE.PlaneGeometry(8.4, 2.2),
+    new THREE.MeshLambertMaterial({ color: 0x9f1239, side: THREE.DoubleSide }),
+  );
+  banner.position.set(x, 3.4, z);
+  banner.rotation.y = rotY;
+  return banner;
+}
+
+function disposeGroup(group) {
+  if (!group) return;
+  group.traverse((obj) => {
+    obj.geometry?.dispose?.();
+    if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose?.());
+    else obj.material?.dispose?.();
+  });
+}
+
+export function buildStadium(scene, stadiumId = 'sansiro') {
   scene.background = new THREE.Color(0x8eb7d8);
   scene.fog = new THREE.Fog(0xc5d4e4, 120, 260);
 
@@ -1075,6 +1238,10 @@ export function buildStadium(scene) {
   ];
   scene.add(...stands);
 
+  const stadiumRoot = new THREE.Group();
+  stadiumRoot.name = 'stadiumRoot';
+  scene.add(stadiumRoot);
+
   const nearFloodL = makeFloodlight(-PITCH.halfL - 10, PITCH.halfW + 10);
   const nearFloodR = makeFloodlight(PITCH.halfL + 10, PITCH.halfW + 10);
   nearFloodL.userData.nearSide = true;
@@ -1109,13 +1276,189 @@ export function buildStadium(scene) {
   scene.add(aim);
   const daySky = sky.material.map;
   const nightSky = nightSkyTexture();
+  const tropicSky = tropicalSkyTexture();
 
-  return {
+  const world = {
     ball, ballShadow, flags, goals, stands, sun, fill, hemi, sky, ads: adGroup, nearAds,
     nearStand: stands[1],
-    surround, track, apron, pitch, roofShadow, extras, floods, scoreboard, aim, daySky, nightSky,
+    surround, track, apron, pitch, roofShadow, extras, floods, scoreboard, aim, daySky, nightSky, tropicSky,
+    stadiumRoot, stadium: 'sansiro',
     timeOfDay: 'day',
   };
+  applyStadium(world, scene, stadiumId);
+  return world;
+}
+
+export function applyStadium(world, scene, stadiumId = 'sansiro') {
+  if (!world) return 'sansiro';
+  const id = STADIUM_IDS.includes(stadiumId) ? stadiumId : 'sansiro';
+  world.stadium = id;
+  const palette = STAND_PALETTES[id];
+
+  if (world.stadiumRoot) {
+    while (world.stadiumRoot.children.length) {
+      const child = world.stadiumRoot.children[0];
+      world.stadiumRoot.remove(child);
+      disposeGroup(child);
+    }
+  }
+
+  const standSpecs = [
+    [0, -PITCH.halfW - 14.5, 128, 14, 0],
+    [0, PITCH.halfW + 14.5, 128, 14, Math.PI],
+    [-PITCH.halfL - 14.5, 0, 86, 13, Math.PI / 2],
+    [PITCH.halfL + 14.5, 0, 86, 13, -Math.PI / 2],
+  ];
+  if (world.stands) {
+    for (let i = 0; i < world.stands.length; i++) {
+      const old = world.stands[i];
+      world.stands[i].parent?.remove(old);
+      disposeGroup(old);
+      const spec = standSpecs[i];
+      const next = makeStand(spec[0], spec[1], spec[2], spec[3], spec[4], palette);
+      world.stands[i] = next;
+      scene.add(next);
+    }
+    world.nearStand = world.stands[1];
+  }
+
+  const deco = [];
+  if (id === 'sansiro') {
+    const towers = [
+      makeCornerTower(-PITCH.halfL - 4.2, -PITCH.halfW - 11.8),
+      makeCornerTower(PITCH.halfL + 4.2, -PITCH.halfW - 11.8),
+      makeCornerTower(-PITCH.halfL - 8.5, PITCH.halfW + 8.5),
+      makeCornerTower(PITCH.halfL + 8.5, PITCH.halfW + 8.5),
+    ];
+    towers[2].userData.nearSide = true;
+    towers[3].userData.nearSide = true;
+    deco.push(...towers);
+    deco.push(makeTrussBeam(0, -PITCH.halfW - 7.4, 122, 0, 0x9f1239));
+    deco.push(makeTrussBeam(0, -PITCH.halfW - 9.6, 122, 0, 0x6b7280));
+    deco.push(makeTrussBeam(-PITCH.halfL - 8.4, 0, 72, Math.PI / 2, 0x9f1239));
+    deco.push(makeTrussBeam(PITCH.halfL + 8.4, 0, 72, Math.PI / 2, 0x6b7280));
+    const nearTruss = makeTrussBeam(0, PITCH.halfW + 8.2, 118, 0, 0x9f1239);
+    nearTruss.userData.nearSide = true;
+    deco.push(nearTruss);
+  } else if (id === 'maracana') {
+    const bowlFar = makeBowlArc(62, 7.4, 0xcfc3a4, Math.PI * 0.12, Math.PI * 0.76);
+    bowlFar.position.z = -6;
+    deco.push(bowlFar);
+    const trimY = makeBowlArc(60.4, 4.2, 0xeab308, Math.PI * 0.14, Math.PI * 0.72);
+    trimY.position.z = -6;
+    deco.push(trimY);
+    const trimG = makeBowlArc(58.8, 2.4, 0x16a34a, Math.PI * 0.16, Math.PI * 0.68);
+    trimG.position.z = -6;
+    deco.push(trimG);
+    const trimB = makeBowlArc(57.4, 0.9, 0x2563eb, Math.PI * 0.18, Math.PI * 0.64);
+    trimB.position.z = -6;
+    deco.push(trimB);
+    deco.push(makeFasciaBand(-PITCH.halfW - 6.6, 6.35, 0xeab308));
+    deco.push(makeFasciaBand(-PITCH.halfW - 6.6, 5.7, 0x16a34a));
+    deco.push(makeFasciaBand(-PITCH.halfW - 6.6, 5.05, 0x2563eb));
+    const nearBowl = makeBowlArc(62, 7.4, 0xcfc3a4, -Math.PI * 0.88, Math.PI * 0.76);
+    nearBowl.position.z = 6;
+    nearBowl.userData.nearSide = true;
+    deco.push(nearBowl);
+  } else {
+    deco.push(makeTunnelBanner(-18, -PITCH.halfW - 6.4, 0));
+    deco.push(makeTunnelBanner(18, -PITCH.halfW - 6.4, 0));
+    deco.push(makeFasciaBand(-PITCH.halfW - 6.5, 12.55, 0xf8fafc, 130));
+    deco.push(makeFasciaBand(-PITCH.halfW - 6.5, 6.4, 0x9f1239, 126));
+    const nearBannerL = makeTunnelBanner(-18, PITCH.halfW + 6.4, Math.PI);
+    const nearBannerR = makeTunnelBanner(18, PITCH.halfW + 6.4, Math.PI);
+    nearBannerL.userData.nearSide = true;
+    nearBannerR.userData.nearSide = true;
+    deco.push(nearBannerL, nearBannerR);
+  }
+  for (const item of deco) world.stadiumRoot.add(item);
+  world.stadiumDeco = deco;
+
+  const trackW = id === 'maracana' ? PITCH.length + 28 : PITCH.length + 18;
+  const trackH = id === 'maracana' ? PITCH.width + 28 : PITCH.width + 18;
+  if (world.track) {
+    world.track.geometry.dispose();
+    world.track.geometry = new THREE.PlaneGeometry(trackW, trackH);
+    world.track.material.color.set(id === 'maracana' ? 0xc4a46a : id === 'oldtrafford' ? 0x6f6a62 : 0x8d8a7c);
+  }
+  if (world.surround) {
+    world.surround.material.color.set(id === 'maracana' ? 0xc2a36a : id === 'oldtrafford' ? 0x6a4038 : 0x8d8476);
+  }
+  if (world.apron) {
+    world.apron.material.color.set(id === 'maracana' ? 0x3d7a32 : 0x2f5c28);
+  }
+
+  const adZ = id === 'oldtrafford' ? 1.72 : 2.15;
+  const adGoal = id === 'oldtrafford' ? 3.58 : 3.65;
+  if (world.ads) {
+    let farI = 0;
+    let goalI = 0;
+    world.ads.children.forEach((board) => {
+      if (Math.abs(board.position.x) > 50) {
+        const sign = Math.sign(board.position.x) || 1;
+        board.position.x = sign * (PITCH.halfL + adGoal);
+        goalI += 1;
+      } else if (board.position.z < 0) {
+        board.position.z = -PITCH.halfW - adZ;
+        farI += 1;
+      }
+    });
+    void farI;
+    void goalI;
+  }
+  if (world.nearAds) {
+    world.nearAds.children.forEach((board) => {
+      board.position.z = PITCH.halfW + adZ;
+    });
+  }
+
+  if (world.roofShadow) {
+    const prev = world.roofShadow.material.map;
+    world.roofShadow.material.map = roofShadowTexture(id);
+    world.roofShadow.material.needsUpdate = true;
+    prev?.dispose?.();
+    world.roofShadow.material.opacity = id === 'maracana' ? 0.18 : id === 'oldtrafford' ? 0.52 : 0.46;
+  }
+
+  if (world.sky && world.timeOfDay !== 'night') {
+    world.sky.material.map = id === 'maracana' ? world.tropicSky : world.daySky;
+    world.sky.material.needsUpdate = true;
+  }
+  if (scene && world.timeOfDay !== 'night') {
+    if (id === 'maracana') {
+      scene.background = new THREE.Color(0x9fd0e4);
+      if (scene.fog) {
+        scene.fog.color.set(0xe6d7a8);
+        scene.fog.near = 128;
+        scene.fog.far = 270;
+      }
+      if (world.hemi) {
+        world.hemi.color.set(0xfff1c8);
+        world.hemi.groundColor.set(0x7a8a42);
+        world.hemi.intensity = 1.38;
+      }
+      if (world.sun) {
+        world.sun.color.set(0xffe2a8);
+        world.sun.intensity = 1.32;
+        world.sun.position.set(34, 58, -8);
+      }
+    } else if (id === 'oldtrafford') {
+      scene.background = new THREE.Color(0x8aa4bc);
+      if (scene.fog) {
+        scene.fog.color.set(0xb7c4d0);
+        scene.fog.near = 112;
+        scene.fog.far = 248;
+      }
+    } else {
+      scene.background = new THREE.Color(0x8eb7d8);
+      if (scene.fog) {
+        scene.fog.color.set(0xc5d4e4);
+        scene.fog.near = 120;
+        scene.fog.far = 260;
+      }
+    }
+  }
+  return id;
 }
 
 export function applyTimeOfDay(world, scene, renderer, night) {
@@ -1157,7 +1500,7 @@ export function applyTimeOfDay(world, scene, renderer, night) {
       scene.fog.near = 120;
       scene.fog.far = 260;
     }
-    if (world.sky) world.sky.material.map = world.daySky;
+    if (world.sky) world.sky.material.map = world.stadium === 'maracana' ? world.tropicSky : world.daySky;
     if (world.hemi) {
       world.hemi.color.set(0xf7f4e6);
       world.hemi.groundColor.set(0x6a7d48);
@@ -1173,7 +1516,9 @@ export function applyTimeOfDay(world, scene, renderer, night) {
       world.fill.intensity = 0.52;
     }
     if (world.pitch) world.pitch.material.color.set(0xf0f4e4);
-    if (world.roofShadow) world.roofShadow.material.opacity = 0.46;
+    if (world.roofShadow) {
+      world.roofShadow.material.opacity = world.stadium === 'maracana' ? 0.18 : world.stadium === 'oldtrafford' ? 0.52 : 0.46;
+    }
     if (renderer) {
       renderer.shadowMap.enabled = false;
       renderer.toneMappingExposure = 1;

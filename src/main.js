@@ -35,6 +35,9 @@ const state = {
   timeOfDay: 'day',
   weather: 'clear',
   cameraMode: 'wide',
+  stadium: 'sansiro',
+  versus: false,
+  extraTime: false,
   cupWeather: 'random',
   cupTeamId: 'bra',
   cup: null,
@@ -187,6 +190,15 @@ function renderSetup() {
   });
   document.querySelectorAll('#camera-row .choice').forEach((btn) => {
     btn.classList.toggle('selected', btn.dataset.camera === state.cameraMode);
+  });
+  document.querySelectorAll('#stadium-row .choice').forEach((btn) => {
+    btn.classList.toggle('selected', btn.dataset.stadium === state.stadium);
+  });
+  document.querySelectorAll('#mode-row .choice').forEach((btn) => {
+    btn.classList.toggle('selected', btn.dataset.mode === (state.versus ? 'versus' : 'cpu'));
+  });
+  document.querySelectorAll('#et-row .choice').forEach((btn) => {
+    btn.classList.toggle('selected', btn.dataset.et === (state.extraTime ? 'on' : 'off'));
   });
 }
 
@@ -342,6 +354,11 @@ function renderSummary(which) {
   if (which === 'half') {
     document.getElementById('half-score').textContent = score;
     document.getElementById('half-stats').innerHTML = html;
+    const etBreak = match.half === 3;
+    const title = document.getElementById('half-title');
+    const cont = document.getElementById('half-continue');
+    if (title) title.textContent = etBreak ? 'EXTRA TIME' : 'HALF TIME';
+    if (cont) cont.textContent = etBreak ? 'CONTINUE ET 2ND' : 'CONTINUE 2ND HALF';
   } else {
     document.getElementById('full-score').textContent = score;
     document.getElementById('full-stats').innerHTML = html;
@@ -434,6 +451,9 @@ function startMatch(opts = {}) {
     weather: opts.weather || state.weather,
     cameraMode: state.cameraMode,
     formation: state.formation,
+    stadium: state.stadium,
+    versus: !!(opts.versus ?? state.versus) && !opts.training && !opts.shootout,
+    extraTime: !!(opts.extraTime ?? (state.cup ? true : state.extraTime)) && !opts.training && !opts.shootout,
     shootout: !!opts.shootout,
     training: !!opts.training,
     cup: !!state.cup,
@@ -529,7 +549,7 @@ function startCupMatch() {
   state.homeId = cup.playerTeamId;
   state.awayId = oppId;
   state.weather = tie.weather === 'rain' ? 'rain' : 'clear';
-  startMatch({ weather: state.weather });
+  startMatch({ weather: state.weather, extraTime: true, versus: false });
 }
 
 function finishCupMatch() {
@@ -561,7 +581,13 @@ function handleAction(action) {
   if (action === 'quick-match') {
     audio.confirm();
     state.cup = null;
-    startMatch();
+    state.versus = false;
+    startMatch({ versus: false });
+  } else if (action === 'versus') {
+    audio.confirm();
+    state.cup = null;
+    state.versus = true;
+    startMatch({ versus: true });
   } else if (action === 'cup') {
     audio.confirm();
     show('cup-select');
@@ -633,7 +659,7 @@ function handleAction(action) {
     if (state.cup && action === 'rematch') startCupMatch();
     else {
       if (action === 'kickoff') state.cup = null;
-      startMatch();
+      startMatch({ versus: state.versus, extraTime: state.extraTime });
     }
   } else if (action === 'resume') {
     match.paused = false;
@@ -669,7 +695,7 @@ function handleAction(action) {
 }
 
 document.getElementById('ui').addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-action], .team-card, .choice, [data-cycle], [data-cup-team], [data-cup-weather], [data-weather], [data-camera], [data-pause-camera], [data-sub-slot], [data-sub-bench]');
+  const btn = e.target.closest('[data-action], .team-card, .choice, [data-cycle], [data-cup-team], [data-cup-weather], [data-weather], [data-camera], [data-pause-camera], [data-stadium], [data-mode], [data-et], [data-sub-slot], [data-sub-bench]');
   if (!btn) return;
   if (btn.dataset.action) handleAction(btn.dataset.action);
   if (btn.dataset.side) {
@@ -726,6 +752,22 @@ document.getElementById('ui').addEventListener('click', (e) => {
   }
   if (btn.dataset.camera) {
     state.cameraMode = btn.dataset.camera;
+    audio.menu();
+    renderSetup();
+  }
+  if (btn.dataset.stadium) {
+    state.stadium = btn.dataset.stadium;
+    match.setStadium(state.stadium);
+    audio.menu();
+    renderSetup();
+  }
+  if (btn.dataset.mode) {
+    state.versus = btn.dataset.mode === 'versus';
+    audio.menu();
+    renderSetup();
+  }
+  if (btn.dataset.et) {
+    state.extraTime = btn.dataset.et === 'on';
     audio.menu();
     renderSetup();
   }
@@ -902,7 +944,7 @@ function drawRadar(hud) {
   for (const p of hud.players) {
     g.fillStyle = p.team === 0 ? 'rgba(47, 111, 224, 0.92)' : 'rgba(210, 59, 59, 0.92)';
     g.beginPath();
-    g.arc(mapX(p.x), mapZ(p.z), p.id === match.controlled ? 3.1 : 2.3, 0, Math.PI * 2);
+    g.arc(mapX(p.x), mapZ(p.z), (p.id === match.controlled || (match.versus && p.id === match.controlledAway)) ? 3.1 : 2.3, 0, Math.PI * 2);
     g.fill();
   }
   g.fillStyle = '#ffffff';
@@ -948,7 +990,7 @@ function updateHud() {
   document.getElementById('hud-away-score').textContent = String(hud.score[1]);
   paintMentality(document.getElementById('hud-home-ment'), hud.mentality);
   paintMentality(document.getElementById('hud-away-ment'), hud.awayMentality);
-  document.getElementById('hud-half').textContent = hud.training ? 'TRN' : hud.half === 1 ? '1st' : '2nd';
+  document.getElementById('hud-half').textContent = hud.halfLabel || (hud.training ? 'TRN' : hud.half === 1 ? '1st' : hud.half === 3 ? 'ET 1st' : hud.half === 4 ? 'ET 2nd' : '2nd');
   document.getElementById('hud-clock').textContent = hud.clock;
   const stoppageEl = document.getElementById('hud-stoppage');
   if (stoppageEl) {
@@ -966,7 +1008,16 @@ function updateHud() {
   paintStamina(document.getElementById('hud-stamina'), hud.stamina);
   const powerPct = `${Math.round(hud.power * 100)}%`;
   document.getElementById('hud-power').style.width = powerPct;
-  document.querySelector('.nameplate.home .power-bar')?.classList.toggle('hidden', !(hud.charging && hud.power > 0.02));
+  document.querySelector('.nameplate.home .power-bar')?.classList.toggle('hidden', !(hud.charging && hud.power > 0.02 && (!hud.versus || match.ball.owner?.team === 0)));
+  document.getElementById('hud-p1-tag')?.classList.toggle('hidden', !hud.versus);
+  document.getElementById('hud-p2-tag')?.classList.toggle('hidden', !hud.versus);
+  const p2Power = document.querySelector('.nameplate.away .p2-power');
+  const p2PowerBar = document.getElementById('hud-p2-power');
+  if (p2Power && p2PowerBar) {
+    const showP2 = !!(hud.versus && hud.charging && hud.power > 0.02 && match.ball.owner?.team === 1);
+    p2Power.classList.toggle('hidden', !showP2);
+    p2PowerBar.style.width = powerPct;
+  }
   const carrierGauge = document.getElementById('carrier-gauge');
   const carrierPower = document.getElementById('carrier-power');
   if (hud.charging && hud.power > 0.02 && match.ball.owner) {
@@ -1060,7 +1111,7 @@ function updateHud() {
 
   if (hud.phase === 'halftime' && state.screen === 'match') show('half');
   if (hud.phase === 'fulltime' && state.screen === 'match') {
-    if (state.cup && match.score[0] === match.score[1] && !match.shootout?.done) {
+    if (match.score[0] === match.score[1] && !match.shootout?.done && (state.cup || match.extraTime)) {
       match.startShootout();
       return;
     }
@@ -1087,7 +1138,7 @@ function frame(now) {
     return;
   }
 
-  if (input.mutePressed()) {
+  if (input.mutePressed() && !(state.screen === 'match' && match.versus)) {
     unlockAudio();
     audio.toggle();
     setMuteLabel();
@@ -1150,6 +1201,10 @@ window.__pitchEleven = {
   social,
   controls,
   startMatch,
+  startVersus() {
+    state.versus = true;
+    startMatch({ versus: true });
+  },
   startShootout() {
     startMatch({ shootout: true });
   },

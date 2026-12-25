@@ -58,7 +58,16 @@ export class Input {
       || code === 'BracketRight'
       || code === 'KeyR'
       || code === 'KeyF'
-      || code === 'KeyT';
+      || code === 'KeyT'
+      || code === 'KeyI'
+      || code === 'KeyJ'
+      || code === 'KeyK'
+      || code === 'KeyL'
+      || code === 'KeyN'
+      || code === 'Comma'
+      || code === 'KeyU'
+      || code === 'KeyO'
+      || code === 'KeyH';
   }
 
   typingTarget(target) {
@@ -114,15 +123,22 @@ export class Input {
     return this.released.has(codeFor(action));
   }
 
-  axis() {
+  axis(slot = 0) {
     let x = 0;
     let z = 0;
-    if (this.downAction('moveLeft')) x -= 1;
-    if (this.downAction('moveRight')) x += 1;
-    if (this.downAction('moveUp')) z -= 1;
-    if (this.downAction('moveDown')) z += 1;
+    if (slot === 1) {
+      if (this.down('KeyJ')) x -= 1;
+      if (this.down('KeyL')) x += 1;
+      if (this.down('KeyI')) z -= 1;
+      if (this.down('KeyK')) z += 1;
+    } else {
+      if (this.downAction('moveLeft')) x -= 1;
+      if (this.downAction('moveRight')) x += 1;
+      if (this.downAction('moveUp')) z -= 1;
+      if (this.downAction('moveDown')) z += 1;
+    }
 
-    const pad = this.primaryPad();
+    const pad = this.padAt(slot);
     if (pad) {
       const ax = pad.axes[0] || 0;
       const ay = pad.axes[1] || 0;
@@ -142,44 +158,55 @@ export class Input {
     return { x, z, mag: Math.min(1, mag) };
   }
 
-  padButton(index) {
-    const pad = this.primaryPad();
+  padButton(index, slot = 0) {
+    const pad = this.padAt(slot);
     return !!(pad && (pad.buttons[index]?.pressed || (pad.buttons[index]?.value || 0) > 0.4));
   }
 
-  sprint() {
+  sprint(slot = 0) {
+    if (slot === 1) return this.down('KeyO') || this.padButton(PAD_SPRINT, 1);
     return this.downAction('sprint') || this.down('ShiftLeft') || this.down('ShiftRight') || this.padButton(PAD_SPRINT);
   }
 
-  closeControl() {
+  closeControl(slot = 0) {
+    if (slot === 1) return this.padButton(PAD_FINESSE, 1);
     return this.downAction('close') || this.down('ControlLeft') || this.padButton(PAD_FINESSE);
   }
 
-  skillHeld() {
+  skillHeld(slot = 0) {
+    if (slot === 1) return this.down('KeyH') || this.padButton(PAD_SKILL, 1);
     return this.downAction('skill') || this.padButton(PAD_SKILL);
   }
 
-  passHeld() {
+  passHeld(slot = 0) {
+    if (slot === 1) return this.down('KeyN') || this.padButton(PAD_PASS, 1);
     return this.downAction('pass') || this.padButton(PAD_PASS);
   }
 
-  shootHeld() {
+  shootHeld(slot = 0) {
+    if (slot === 1) return this.down('KeyM') || this.padButton(PAD_SHOOT, 1);
     return this.downAction('shoot') || this.padButton(PAD_SHOOT);
   }
 
-  lobHeld() {
+  lobHeld(slot = 0) {
+    if (slot === 1) return this.down('Comma') || this.padButton(PAD_LOB, 1);
     return this.downAction('lob') || this.padButton(PAD_LOB);
   }
 
-  throughHeld() {
+  throughHeld(slot = 0) {
+    if (slot === 1) return this.down('KeyU') || this.padButton(PAD_THROUGH, 1);
     return this.downAction('through') || this.padButton(PAD_THROUGH);
   }
 
-  secondManHeld() {
-    return this.closeControl() || this.throughHeld() || this.padButton(PAD_FINESSE);
+  secondManHeld(slot = 0) {
+    return this.closeControl(slot) || this.throughHeld(slot) || this.padButton(PAD_FINESSE, slot);
   }
 
-  superCancel() {
+  superCancel(slot = 0) {
+    if (slot === 1) {
+      return (this.sprint(1) && this.closeControl(1))
+        || (this.padButton(PAD_SPRINT, 1) && this.padButton(PAD_FINESSE, 1));
+    }
     return this.downAction('cancel')
       || (this.sprint() && this.closeControl())
       || (this.padButton(PAD_SPRINT) && this.padButton(PAD_FINESSE));
@@ -208,11 +235,16 @@ export class Input {
   }
 
   primaryPad() {
+    return this.padAt(0);
+  }
+
+  padAt(slot = 0) {
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    const live = [];
     for (const pad of pads) {
-      if (pad) return pad;
+      if (pad) live.push(pad);
     }
-    return null;
+    return live[slot] || null;
   }
 
   pollGamepadMenu() {
@@ -254,29 +286,49 @@ export class Input {
     this.padPrev.axRight = ax > 0.6;
   }
 
-  consumeMatchButtons() {
-    const pad = this.primaryPad();
+  consumeMatchButtons(slot = 0) {
+    const pad = this.padAt(slot);
     const buttons = pad ? pad.buttons.map((b) => !!b.pressed) : [];
-    const pass = this.justAction('pass') || (buttons[PAD_PASS] && !this.matchPadPrev?.[PAD_PASS]);
-    const passReleased = this.releasedAction('pass') || (!buttons[PAD_PASS] && this.matchPadPrev?.[PAD_PASS]);
-    const shootPressed = this.justAction('shoot') || (buttons[PAD_SHOOT] && !this.matchPadPrev?.[PAD_SHOOT]);
-    const shootReleased = this.releasedAction('shoot') || (!buttons[PAD_SHOOT] && this.matchPadPrev?.[PAD_SHOOT]);
-    const lob = this.justAction('lob') || (buttons[PAD_LOB] && !this.matchPadPrev?.[PAD_LOB]);
-    const through = this.justAction('through') || (buttons[PAD_THROUGH] && !this.matchPadPrev?.[PAD_THROUGH]);
-    const lobReleased = this.releasedAction('lob') || (!buttons[PAD_LOB] && this.matchPadPrev?.[PAD_LOB]);
-    const throughReleased = this.releasedAction('through') || (!buttons[PAD_THROUGH] && this.matchPadPrev?.[PAD_THROUGH]);
-    const shootHeld = this.shootHeld();
-    const passHeld = this.passHeld();
-    const lobHeld = this.lobHeld();
-    const throughHeld = this.throughHeld();
-    const superCancel = this.superCancel();
-    const skill = this.justAction('skill') || (buttons[PAD_SKILL] && !this.matchPadPrev?.[PAD_SKILL]);
-    const skillHeld = this.skillHeld();
-    this.matchPadPrev = buttons;
+    const prev = slot === 1 ? this.matchPadPrevP2 : this.matchPadPrev;
+    const pass = (slot === 1 ? this.just('KeyN') : this.justAction('pass')) || (buttons[PAD_PASS] && !prev?.[PAD_PASS]);
+    const passReleased = (slot === 1 ? this.released.has('KeyN') : this.releasedAction('pass')) || (!buttons[PAD_PASS] && prev?.[PAD_PASS]);
+    const shootPressed = (slot === 1 ? this.just('KeyM') : this.justAction('shoot')) || (buttons[PAD_SHOOT] && !prev?.[PAD_SHOOT]);
+    const shootReleased = (slot === 1 ? this.released.has('KeyM') : this.releasedAction('shoot')) || (!buttons[PAD_SHOOT] && prev?.[PAD_SHOOT]);
+    const lob = (slot === 1 ? this.just('Comma') : this.justAction('lob')) || (buttons[PAD_LOB] && !prev?.[PAD_LOB]);
+    const through = (slot === 1 ? this.just('KeyU') : this.justAction('through')) || (buttons[PAD_THROUGH] && !prev?.[PAD_THROUGH]);
+    const lobReleased = (slot === 1 ? this.released.has('Comma') : this.releasedAction('lob')) || (!buttons[PAD_LOB] && prev?.[PAD_LOB]);
+    const throughReleased = (slot === 1 ? this.released.has('KeyU') : this.releasedAction('through')) || (!buttons[PAD_THROUGH] && prev?.[PAD_THROUGH]);
+    const shootHeld = this.shootHeld(slot);
+    const passHeld = this.passHeld(slot);
+    const lobHeld = this.lobHeld(slot);
+    const throughHeld = this.throughHeld(slot);
+    const superCancel = this.superCancel(slot);
+    const skill = (slot === 1 ? this.just('KeyH') : this.justAction('skill')) || (buttons[PAD_SKILL] && !prev?.[PAD_SKILL]);
+    const skillHeld = this.skillHeld(slot);
+    if (slot === 1) this.matchPadPrevP2 = buttons;
+    else this.matchPadPrev = buttons;
     return {
       pass, passReleased, passHeld, shootPressed, shootReleased, shootHeld,
       lob, lobReleased, lobHeld, through, throughReleased, throughHeld, superCancel,
       skill, skillHeld,
+    };
+  }
+
+  p2() {
+    const input = this;
+    return {
+      axis: () => input.axis(1),
+      sprint: () => input.sprint(1),
+      closeControl: () => input.closeControl(1),
+      skillHeld: () => input.skillHeld(1),
+      passHeld: () => input.passHeld(1),
+      shootHeld: () => input.shootHeld(1),
+      lobHeld: () => input.lobHeld(1),
+      throughHeld: () => input.throughHeld(1),
+      secondManHeld: () => input.secondManHeld(1),
+      superCancel: () => input.superCancel(1),
+      consumeMatchButtons: () => input.consumeMatchButtons(1),
+      mentalityDelta: () => 0,
     };
   }
 }

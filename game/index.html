@@ -18,7 +18,7 @@
       <canvas id="view"></canvas>
       <div id="crt" class="crt" aria-hidden="true"></div>
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V20</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V21</div>
       <div id="gamepad-toast" class="gamepad-toast hidden">GAMEPAD CONNECTED</div>
       <div id="lineup-sweep" class="lineup-sweep hidden" aria-hidden="true">
         <div class="lineup-card home">
@@ -42,9 +42,10 @@
           <div class="title-wrap">
             <div class="eyebrow">CLASSIC ARCADE FOOTBALL</div>
             <h1 class="game-title">UBUNBUN</h1>
-            <p class="tagline">PES 6 FREE KICKS · RED CARDS · FREE TRAINING</p>
+            <p class="tagline">STADIUMS · EXTRA TIME · 2P VERSUS</p>
             <div class="menu-panel">
               <button class="menu-btn selected" data-action="quick-match">QUICK MATCH</button>
+              <button class="menu-btn" data-action="versus">2P VERSUS</button>
               <button class="menu-btn" data-action="cup">INTERNATIONAL CUP</button>
               <button class="menu-btn" data-action="shootout">PENALTY SHOOTOUT</button>
               <button class="menu-btn" data-action="training">FREE TRAINING</button>
@@ -56,7 +57,7 @@
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V20</p>
+            <p class="title-ver">V21</p>
           </div>
         </section>
 
@@ -83,6 +84,8 @@
               <div><b>THROW-IN</b><span>ARROWS AIM · S SHORT · A LONG</span></div>
               <div><b>DIRECT FREE KICK</b><span>ARROWS AIM · D SHOOT · LEFT/RIGHT CURL · UP DIP / DOWN LOFT</span></div>
               <div><b>FREE TRAINING</b><span>D SHOOT · C+D CHIP · F WALL · T / SPACE RESET</span></div>
+              <div><b>2P VERSUS</b><span>P1 ARROWS · P2 IJKL · N PASS · M SHOOT · , LOB · U THROUGH · O SPRINT · H SWITCH</span></div>
+              <div><b>EXTRA TIME</b><span>LEVEL AT 90' · ET 1st / ET 2nd · THEN PENALTIES IF STILL TIED</span></div>
               <div><b>SUPER CANCEL</b><span data-howto="cancel">X · W + C · PAD RB + LT</span></div>
               <div><b>SPRINT</b><span data-howto="sprint">W or SHIFT · PAD RB</span></div>
               <div><b>MENTALITY</b><span>1 / [ DEFEND · 2 / ] ATTACK</span></div>
@@ -159,10 +162,32 @@
                 </div>
               </div>
               <div class="setup-block">
+                <h3>MODE</h3>
+                <div id="mode-row" class="choice-row">
+                  <button class="choice selected" data-mode="cpu">1P vs CPU</button>
+                  <button class="choice" data-mode="versus">2P VS</button>
+                </div>
+              </div>
+              <div class="setup-block">
+                <h3>STADIUM</h3>
+                <div id="stadium-row" class="choice-row">
+                  <button class="choice selected" data-stadium="sansiro">SAN SIRO</button>
+                  <button class="choice" data-stadium="maracana">MARACANA</button>
+                  <button class="choice" data-stadium="oldtrafford">OLD TRAFFORD</button>
+                </div>
+              </div>
+              <div class="setup-block">
                 <h3>STADIUM TIME</h3>
                 <div id="time-row" class="choice-row">
                   <button class="choice selected" data-time="day">DAY</button>
                   <button class="choice" data-time="night">NIGHT</button>
+                </div>
+              </div>
+              <div class="setup-block">
+                <h3>EXTRA TIME</h3>
+                <div id="et-row" class="choice-row">
+                  <button class="choice" data-et="on">ON</button>
+                  <button class="choice selected" data-et="off">OFF</button>
                 </div>
               </div>
               <div class="setup-block">
@@ -254,12 +279,12 @@
 
         <section id="screen-half" class="screen overlay">
           <div class="panel wide">
-            <h2>HALF TIME</h2>
+            <h2 id="half-title">HALF TIME</h2>
             <div id="half-score" class="big-score">0 - 0</div>
             <div id="half-stats" class="stats-table stats-bars"></div>
             <div class="panel-actions">
               <button class="menu-btn" data-action="subs">SUBSTITUTIONS</button>
-              <button class="menu-btn selected" data-action="second-half">CONTINUE 2ND HALF</button>
+              <button class="menu-btn selected" data-action="second-half" id="half-continue">CONTINUE 2ND HALF</button>
             </div>
           </div>
         </section>
@@ -421,6 +446,7 @@
           <div class="nameplate home">
             <div class="nameplate-row">
               <i id="hud-home-chip" class="kit-chip"></i>
+              <span id="hud-p1-tag" class="p-tag p1 hidden">P1</span>
               <span id="hud-player-pos" class="pos-tag">CF</span>
               <span id="hud-player-name" class="player-name">SILVA</span>
               <i id="hud-player-form" class="form-arrow normal">→</i>
@@ -434,9 +460,11 @@
               <i id="hud-opp-form" class="form-arrow normal">→</i>
               <span id="hud-opp-name" class="player-name">ROSSI</span>
               <span id="hud-opp-pos" class="pos-tag">CB</span>
+              <span id="hud-p2-tag" class="p-tag p2 hidden">P2</span>
               <i id="hud-away-chip" class="kit-chip"></i>
             </div>
             <div class="stamina-bar"><i id="hud-opp-stamina" class="high"></i></div>
+            <div class="power-bar p2-power hidden"><i id="hud-p2-power"></i></div>
           </div>
 
           <canvas id="radar" width="160" height="92"></canvas>

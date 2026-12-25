@@ -137,8 +137,8 @@ body.menu-cursor { cursor: auto; }
 .menu-panel { width: min(360px, 86vw); margin: 0 auto; gap: 7px; }
 
 #screen-title .menu-btn {
-  min-height: 38px;
-  padding: 7px 14px;
+  min-height: 34px;
+  padding: 6px 14px;
 }
 
 .panel {
@@ -362,8 +362,8 @@ body.menu-cursor { cursor: auto; }
 
 .setup-options {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px 16px;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 4px 12px;
 }
 
 .setup-options .setup-block { margin: 4px 0; }
@@ -839,6 +839,20 @@ body.menu-cursor { cursor: auto; }
   border-right: 1px solid rgba(255,255,255,0.25);
 }
 
+.p-tag {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  padding: 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #f8fafc;
+}
+
+.p-tag.p1 { background: #1d4ed8; }
+.p-tag.p2 { background: #b91c1c; }
+.p-tag.hidden { display: none; }
+
 .pos-tag {
   display: grid;
   place-items: center;
@@ -916,7 +930,7 @@ body.menu-cursor { cursor: auto; }
 .yellow-card {
   position: absolute;
   z-index: 5;
-  top: 18%;
+  top: 28%;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -944,7 +958,7 @@ body.menu-cursor { cursor: auto; }
 .red-card {
   position: absolute;
   z-index: 5;
-  top: 18%;
+  top: 30%;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -984,7 +998,7 @@ body.menu-cursor { cursor: auto; }
   pointer-events: none;
   position: absolute;
   z-index: 4;
-  top: 42px;
+  top: 70px;
   left: 16px;
   max-width: min(620px, 62vw);
   padding: 4px 10px;
@@ -1016,7 +1030,7 @@ body.menu-cursor { cursor: auto; }
   pointer-events: none;
   position: absolute;
   z-index: 3;
-  top: 16%;
+  top: 18.5%;
   left: 50%;
   transform: translateX(-50%);
   padding: 5px 16px;
@@ -1106,7 +1120,7 @@ body.menu-cursor { cursor: auto; }
 .banner {
   position: absolute;
   z-index: 2;
-  top: 7%;
+  top: 8%;
   left: 50%;
   transform: translateX(-50%);
   padding: 8px 26px;

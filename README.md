@@ -43,11 +43,15 @@ Match Setup and Pause include a CONTROLS screen. Click an action, press a key to
 
 A gamepad works too: left stick or D-pad to move, A to pass or press, X to shoot, B to lob/cross/slide, Y for a through ball, RB to sprint, LB to switch/feint/one-two, RT for finesse or second-man press, Start to pause. A GAMEPAD CONNECTED toast appears when a controller is detected.
 
+2P VERSUS: Player 1 uses the standard keyboard or Gamepad 0 on the Home side. Player 2 uses Gamepad 1 or I/J/K/L move, N pass, M shoot, comma lob, U through, O sprint, and H switch/feint.
+
 ## Match flow
 
 Title screen, team select, match setup, a skippable pre-match lineup sweep, 3D match, half time, then full-time stats with rematch or team select. At 45:00 and 90:00 a white-on-green +1/+2/+3 stoppage-time pill appears under the clock, and play continues until added time expires and the ball leaves the attacking danger zone. A draw can go to a penalty shootout, and the title screen or Match Setup can launch a shootout directly.
 
-INTERNATIONAL CUP is an 8-team knockout: pick a nation, play the quarter-final, semi-final, and final, with the other ties simulated between rounds. A drawn cup match goes straight to penalties. Winning the final lifts the trophy, and cups won are saved in the browser.
+Match Setup includes MODE: 1P vs CPU or 2P VS, STADIUM: SAN SIRO, MARACANA, or OLD TRAFFORD, and EXTRA TIME: ON or OFF. All three stadiums keep the near touchline open. Extra Time plays ET 1st (90'–105') and ET 2nd (105'–120') when a match is level at 90:00, then a Penalty Shootout if it is still tied after 120'. International Cup knockout matches default Extra Time to ON.
+
+INTERNATIONAL CUP is an 8-team knockout: pick a nation, play the quarter-final, semi-final, and final, with the other ties simulated between rounds. A drawn cup match goes to Extra Time when Extra Time is on, then penalties if still level. Winning the final lifts the trophy, and cups won are saved in the browser.
 
 Match Setup includes WEATHER: CLEAR or RAIN. Rain darkens the turf, adds fine PS2 rain streaks and pitch splash rings, lets ground passes skid farther, and throws splash on slides and hard shots.
 
