@@ -29,15 +29,11 @@ function hash(n) {
 
 function pitchTexture() {
   return canvasTexture((g, w, h) => {
-    const cols = 18;
-    const rows = 12;
-    const bw = w / cols;
-    const bh = h / rows;
-    for (let ix = 0; ix < cols; ix++) {
-      for (let iz = 0; iz < rows; iz++) {
-        g.fillStyle = (ix + iz) % 2 === 0 ? '#4a7032' : '#628848';
-        g.fillRect(ix * bw, iz * bh, bw + 1, bh + 1);
-      }
+    const stripes = 16;
+    const bh = h / stripes;
+    for (let iz = 0; iz < stripes; iz++) {
+      g.fillStyle = iz % 2 === 0 ? '#4d7a34' : '#679448';
+      g.fillRect(0, iz * bh, w, bh + 1);
     }
     const cx = w * 0.5;
     const cy = h * 0.5;
@@ -140,46 +136,75 @@ function trackTexture() {
 
 function crowdTexture() {
   return canvasTexture((g, w, h) => {
-    g.fillStyle = '#2c2824';
+    g.fillStyle = '#3a342c';
     g.fillRect(0, 0, w, h);
-    const shirts = ['#f2ead8', '#d24a3c', '#2f5fad', '#e8d2a4', '#2f6a3c', '#e0b020', '#8a3030', '#f7f4ec', '#1c3f78', '#b33a3a', '#3a5ea0', '#6e1c28'];
-    const skins = ['#f0c8a0', '#c68642', '#8d5524', '#e0ac69', '#6b4226'];
-    for (let y = 0; y < h; y += 8) {
-      g.fillStyle = '#2a2622';
-      g.fillRect(0, y, w, 8);
-      for (let x = 0; x < w; x += 6) {
-        const shirt = shirts[Math.floor(hash(x * 0.7 + y * 1.9) * shirts.length)];
-        const skin = skins[Math.floor(hash(x * 1.4 + y * 0.8) * skins.length)];
+    const shirts = ['#f2ead8', '#d24a3c', '#2f5fad', '#e8d2a4', '#2f6a3c', '#e0b020', '#8a3030', '#f7f4ec', '#1c3f78', '#b33a3a', '#3a5ea0', '#6e1c28', '#d9c27a', '#245c8a'];
+    const skins = ['#f0c8a0', '#c68642', '#8d5524', '#e0ac69', '#6b4226', '#d4a574'];
+    const banners = [
+      ['#9f1239', '#fff7d6'],
+      ['#0d3b8c', '#f4f1ea'],
+      ['#14532d', '#f0c14b'],
+      ['#1e3a8a', '#f8fafc'],
+    ];
+    const rowH = 22;
+    for (let row = 0, y = 0; y < h; row++, y += rowH) {
+      const shade = 38 + (row % 2) * 12;
+      g.fillStyle = `rgb(${shade + 10},${shade + 6},${shade})`;
+      g.fillRect(0, y, w, rowH);
+      g.fillStyle = `rgb(${shade - 6},${shade - 8},${shade - 10})`;
+      g.fillRect(0, y, w, 7);
+      g.fillStyle = 'rgba(12, 10, 8, 0.42)';
+      g.fillRect(0, y + rowH - 3, w, 3);
+      for (let aisle = 0; aisle < w; aisle += 112) {
+        g.fillStyle = '#6a6154';
+        g.fillRect(aisle, y, 9, rowH);
+        g.fillStyle = 'rgba(255,255,255,0.10)';
+        g.fillRect(aisle + 3, y, 1, rowH);
+      }
+      if (row % 4 === 1) {
+        const banner = banners[row % banners.length];
+        const bx = 24 + (row * 53) % Math.max(40, w - 190);
+        g.fillStyle = banner[0];
+        g.fillRect(bx, y + 8, 126, 10);
+        g.fillStyle = banner[1];
+        g.fillRect(bx + 8, y + 11, 110, 4);
+      }
+      for (let x = 12; x < w - 10; x += 11) {
+        if (x % 112 < 10) continue;
+        const cluster = hash(Math.floor(x / 28) * 1.9 + row * 2.1);
+        if (cluster < 0.08) continue;
+        const shirt = shirts[Math.floor(hash(Math.floor(x / 28) * 3.1 + row * 4.1) * shirts.length)];
+        const skin = skins[Math.floor(hash(x * 1.1 + row * 0.9) * skins.length)];
+        const bob = Math.floor(hash(x * 2.2 + row) * 2);
         g.fillStyle = shirt;
-        g.fillRect(x + 1, y + 3, 4, 5);
+        g.beginPath();
+        g.ellipse(x + 4, y + 14 + bob, 4.4, 5.2, 0, 0, Math.PI * 2);
+        g.fill();
         g.fillStyle = skin;
-        g.fillRect(x + 2, y + 1, 2, 2);
+        g.beginPath();
+        g.arc(x + 4, y + 8 + bob, 2.7, 0, Math.PI * 2);
+        g.fill();
       }
     }
-  }, 768, 384);
+    const fade = g.createLinearGradient(0, 0, 0, h);
+    fade.addColorStop(0, 'rgba(18, 16, 14, 0.28)');
+    fade.addColorStop(0.18, 'rgba(18, 16, 14, 0)');
+    fade.addColorStop(0.82, 'rgba(18, 16, 14, 0)');
+    fade.addColorStop(1, 'rgba(18, 16, 14, 0.22)');
+    g.fillStyle = fade;
+    g.fillRect(0, 0, w, h);
+  }, 1024, 512);
 }
 
 function roofShadowTexture() {
   return canvasTexture((g, w, h) => {
     g.clearRect(0, 0, w, h);
-    g.strokeStyle = 'rgba(12, 24, 10, 0.52)';
-    g.lineWidth = 26;
-    for (let i = -3; i < 14; i++) {
-      g.beginPath();
-      g.moveTo(i * 108, 0);
-      g.lineTo(i * 108 + 250, h);
-      g.stroke();
-    }
-    g.lineWidth = 14;
-    g.strokeStyle = 'rgba(10, 22, 8, 0.4)';
-    for (let y = 28; y < h; y += 78) {
-      g.beginPath();
-      g.moveTo(0, y);
-      g.lineTo(w, y + 54);
-      g.stroke();
-    }
-    g.fillStyle = 'rgba(10, 20, 8, 0.22)';
-    g.fillRect(w * 0.38, 0, w * 0.34, h);
+    const edge = g.createLinearGradient(0, 0, 0, h * 0.22);
+    edge.addColorStop(0, 'rgba(28, 42, 22, 0.28)');
+    edge.addColorStop(0.55, 'rgba(28, 42, 22, 0.10)');
+    edge.addColorStop(1, 'rgba(28, 42, 22, 0)');
+    g.fillStyle = edge;
+    g.fillRect(0, 0, w, h * 0.22);
   }, 1024, 664);
 }
 
@@ -432,10 +457,10 @@ export function buildStadium(scene) {
   scene.background = new THREE.Color(0x8eb7d8);
   scene.fog = new THREE.Fog(0xc5d4e4, 120, 260);
 
-  const hemi = new THREE.HemisphereLight(0xf4f7ea, 0x5d7340, 1.15);
-  const sun = new THREE.DirectionalLight(0xfff4d2, 1.35);
-  sun.position.set(32, 48, -16);
-  const fill = new THREE.DirectionalLight(0xdce6cc, 0.42);
+  const hemi = new THREE.HemisphereLight(0xf7f4e6, 0x6a7d48, 1.28);
+  const sun = new THREE.DirectionalLight(0xfff6dc, 1.18);
+  sun.position.set(28, 54, -12);
+  const fill = new THREE.DirectionalLight(0xe4edd4, 0.52);
   fill.position.set(-18, 24, 20);
   scene.add(hemi, sun, fill);
 
@@ -475,7 +500,7 @@ export function buildStadium(scene) {
 
   const pitch = new THREE.Mesh(
     new THREE.PlaneGeometry(PITCH.length, PITCH.width),
-    new THREE.MeshLambertMaterial({ map: pitchTexture(), color: 0xe7edd8 }),
+    new THREE.MeshLambertMaterial({ map: pitchTexture(), color: 0xf0f4e4 }),
   );
   pitch.rotation.x = -Math.PI / 2;
   pitch.position.y = 0.01;
@@ -487,7 +512,7 @@ export function buildStadium(scene) {
     new THREE.MeshBasicMaterial({
       map: roofShadowTexture(),
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.55,
       depthWrite: false,
     }),
   );

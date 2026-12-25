@@ -1,6 +1,6 @@
 # Pitch Eleven
 
-A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 7-a-side match in the browser.
+A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 11-a-side match in the browser.
 
 ## Play
 

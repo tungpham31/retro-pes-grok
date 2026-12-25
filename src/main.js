@@ -335,18 +335,18 @@ function drawRadar(hud) {
   const w = c.width;
   const h = c.height;
   g.clearRect(0, 0, w, h);
-  g.fillStyle = 'rgba(10, 28, 16, 0.52)';
-  g.fillRect(8, 8, w - 16, h - 16);
-  g.strokeStyle = 'rgba(255,255,255,0.92)';
-  g.lineWidth = 2;
-  g.strokeRect(8, 8, w - 16, h - 16);
-  const mapX = (x) => 8 + ((x + 52.5) / 105) * (w - 16);
-  const mapZ = (z) => 8 + ((z + 34) / 68) * (h - 16);
+  g.fillStyle = 'rgba(8, 16, 12, 0.22)';
+  g.fillRect(4, 4, w - 8, h - 8);
+  g.strokeStyle = 'rgba(255,255,255,0.34)';
+  g.lineWidth = 1;
+  g.strokeRect(4, 4, w - 8, h - 8);
+  const mapX = (x) => 4 + ((x + 52.5) / 105) * (w - 8);
+  const mapZ = (z) => 4 + ((z + 34) / 68) * (h - 8);
   const camX = hud.camX ?? hud.ball.x;
   const camZ = hud.camZ ?? hud.ball.z;
   const nearZ = Math.min(33, camZ + 16);
   const farZ = Math.max(-33, camZ - 18);
-  g.strokeStyle = 'rgba(255,255,255,0.55)';
+  g.strokeStyle = 'rgba(255,255,255,0.32)';
   g.beginPath();
   g.moveTo(mapX(camX - 16), mapZ(nearZ));
   g.lineTo(mapX(camX - 9), mapZ(farZ));
@@ -355,26 +355,26 @@ function drawRadar(hud) {
   g.closePath();
   g.stroke();
   g.beginPath();
-  g.moveTo(w / 2, 8);
-  g.lineTo(w / 2, h - 8);
+  g.moveTo(w / 2, 4);
+  g.lineTo(w / 2, h - 4);
   g.stroke();
   g.beginPath();
-  g.arc(w / 2, h / 2, 16, 0, Math.PI * 2);
+  g.arc(w / 2, h / 2, 9, 0, Math.PI * 2);
   g.stroke();
-  g.strokeRect(8, h * 0.28, 28, h * 0.44);
-  g.strokeRect(w - 36, h * 0.28, 28, h * 0.44);
-  g.strokeRect(8, h * 0.38, 12, h * 0.24);
-  g.strokeRect(w - 20, h * 0.38, 12, h * 0.24);
+  g.strokeRect(4, h * 0.28, 16, h * 0.44);
+  g.strokeRect(w - 20, h * 0.28, 16, h * 0.44);
+  g.strokeRect(4, h * 0.38, 7, h * 0.24);
+  g.strokeRect(w - 11, h * 0.38, 7, h * 0.24);
 
   for (const p of hud.players) {
-    g.fillStyle = p.team === 0 ? '#2f6fe0' : '#d23b3b';
+    g.fillStyle = p.team === 0 ? 'rgba(47, 111, 224, 0.92)' : 'rgba(210, 59, 59, 0.92)';
     g.beginPath();
-    g.arc(mapX(p.x), mapZ(p.z), p.id === match.controlled ? 5.4 : 4.2, 0, Math.PI * 2);
+    g.arc(mapX(p.x), mapZ(p.z), p.id === match.controlled ? 3.1 : 2.3, 0, Math.PI * 2);
     g.fill();
   }
   g.fillStyle = '#ffffff';
   g.beginPath();
-  g.arc(mapX(hud.ball.x), mapZ(hud.ball.z), 2.6, 0, Math.PI * 2);
+  g.arc(mapX(hud.ball.x), mapZ(hud.ball.z), 1.7, 0, Math.PI * 2);
   g.fill();
 }
 
@@ -411,6 +411,8 @@ function updateHud() {
   if (hud.phase === 'fulltime' && state.screen === 'match') show('full');
 }
 
+let holdSim = false;
+
 function frame(now) {
   const rawDt = Math.min(0.1, (now - state.last) / 1000 || 0.016);
   state.last = now;
@@ -421,6 +423,14 @@ function frame(now) {
     audio.ensure();
     audio.toggle();
     setMuteLabel();
+  }
+
+  if (holdSim) {
+    match.render(1 / 60);
+    updateHud();
+    input.endFrame();
+    requestAnimationFrame(frame);
+    return;
   }
 
   if (state.screen === 'match') {
@@ -457,8 +467,22 @@ window.addEventListener('resize', () => match.resize());
 window.__pitchEleven = {
   state,
   match,
+  input,
   startMatch,
   show,
+  hold(on) {
+    holdSim = !!on;
+    match.paused = false;
+  },
+  step(dt = 1 / 60) {
+    input.beginFrame();
+    match.update(dt, input);
+    match.render(dt);
+    updateHud();
+    input.pressed.clear();
+    input.released.clear();
+    input.endFrame();
+  },
 };
 
 setCrt(false);

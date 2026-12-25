@@ -21,14 +21,19 @@ const DIFF = {
   hard: { speed: 1.06, react: 0.1, shoot: 22, mistake: 0.05, press: 0.95 },
 };
 
+const SQUAD = 11;
 const FORMATION = [
-  { slot: 0, role: 'gk', x: -46, z: 0 },
-  { slot: 1, role: 'def', x: -31, z: -11 },
-  { slot: 2, role: 'def', x: -31, z: 11 },
-  { slot: 3, role: 'mid', x: -13, z: -20 },
-  { slot: 4, role: 'mid', x: -16, z: 0 },
-  { slot: 5, role: 'mid', x: -13, z: 20 },
-  { slot: 6, role: 'fwd', x: 5, z: 0 },
+  { slot: 0, role: 'gk', pos: 'GK', x: -46.2, z: 0 },
+  { slot: 1, role: 'def', pos: 'LB', x: -34.5, z: -24.5 },
+  { slot: 2, role: 'def', pos: 'CB', x: -36.4, z: -8.2 },
+  { slot: 3, role: 'def', pos: 'CB', x: -36.4, z: 8.2 },
+  { slot: 4, role: 'def', pos: 'RB', x: -34.5, z: 24.5 },
+  { slot: 5, role: 'mid', pos: 'LM', x: -16.8, z: -24.2 },
+  { slot: 6, role: 'mid', pos: 'CM', x: -18.4, z: -7.4 },
+  { slot: 7, role: 'mid', pos: 'CM', x: -18.4, z: 7.4 },
+  { slot: 8, role: 'mid', pos: 'RM', x: -16.8, z: 24.2 },
+  { slot: 9, role: 'fwd', pos: 'CF', x: -2.4, z: -6.2 },
+  { slot: 10, role: 'fwd', pos: 'CF', x: -2.4, z: 6.2 },
 ];
 
 function clamp(v, a, b) {
@@ -43,7 +48,7 @@ export class MatchEngine {
   constructor(canvas, audio) {
     this.canvas = canvas;
     this.audio = audio;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = false;
@@ -94,7 +99,7 @@ export class MatchEngine {
       { shots: 0, onTarget: 0, passes: 0, poss: 0 },
       { shots: 0, onTarget: 0, passes: 0, poss: 0 },
     ];
-    this.controlled = 6;
+    this.controlled = 9;
     this.switchLock = 0;
     this.charge = 0;
     this.charging = false;
@@ -224,10 +229,10 @@ export class MatchEngine {
     const gks = [config.homeGk, config.awayGk];
     const teams = [config.home, config.away];
     for (let team = 0; team < 2; team++) {
-      for (let slot = 0; slot < 7; slot++) {
+      for (let slot = 0; slot < SQUAD; slot++) {
         const role = FORMATION[slot];
         const kit = role.role === 'gk' ? (gks[team] || kits[team]) : kits[team];
-        const mesh = createPlayerMesh(kit, team * 7 + slot, {
+        const mesh = createPlayerMesh(kit, team * SQUAD + slot, {
           number: slot + 1,
           keeper: role.role === 'gk',
         });
@@ -236,10 +241,11 @@ export class MatchEngine {
         this.meshes.push(mesh);
         const spd = teams[team].stats.spd;
         this.players.push({
-          id: team * 7 + slot,
+          id: team * SQUAD + slot,
           team,
           slot,
           role: role.role,
+          pos: role.pos,
           name: teams[team].names[slot],
           x: 0,
           z: 0,
@@ -260,7 +266,7 @@ export class MatchEngine {
         });
       }
     }
-    const refMesh = createPlayerMesh(REF_KIT, 21, { number: 0, keeper: false });
+    const refMesh = createPlayerMesh(REF_KIT, 22, { number: 0, keeper: false });
     refMesh.userData.arrow.visible = false;
     refMesh.userData.ring.visible = false;
     if (refMesh.userData.cursor) refMesh.userData.cursor.visible = false;
@@ -316,8 +322,8 @@ export class MatchEngine {
       p.slide = false;
       p.holdT = 0;
     }
-    const taker = this.players.find((p) => p.team === team && p.slot === 6);
-    const support = this.players.find((p) => p.team === team && p.slot === 4);
+    const taker = this.players.find((p) => p.team === team && p.slot === 9);
+    const support = this.players.find((p) => p.team === team && p.slot === 10);
     taker.x = -this.attackDir(team) * 1.1;
     taker.z = 0;
     support.x = -this.attackDir(team) * 8;
@@ -400,7 +406,7 @@ export class MatchEngine {
   }
 
   userPlayer() {
-    return this.players[this.controlled] || this.players[6];
+    return this.players[this.controlled] || this.players[9];
   }
 
   update(dt, input) {
@@ -768,13 +774,14 @@ export class MatchEngine {
     }
     // support runs
     if (p.role === 'fwd') {
+      const side = p.slot === 9 ? -1 : 1;
       return {
         x: clamp(owner.x + this.attackDir(p.team) * 10, -48, 48),
-        z: clamp(owner.z * 0.3 + (p.slot === 6 ? 0 : 8), -26, 26),
+        z: clamp(owner.z * 0.28 + side * 7.5, -26, 26),
       };
     }
     if (p.role === 'mid') {
-      const side = p.slot === 3 ? -1 : p.slot === 5 ? 1 : 0;
+      const side = p.pos === 'LM' ? -1 : p.pos === 'RM' ? 1 : p.slot === 6 ? -0.35 : 0.35;
       return {
         x: clamp(owner.x + this.attackDir(p.team) * 4, -46, 46),
         z: clamp(side * 16 + owner.z * 0.25, -28, 28),
@@ -1349,7 +1356,7 @@ export class MatchEngine {
     for (const p of this.players) {
       if (Math.abs(p.x) > PITCH.halfL - 10) {
         p.x = this.replayGoal * (PITCH.halfL - 14 - (p.slot % 3) * 1.4);
-        p.z = (p.slot - 3) * 2.4;
+        p.z = (p.slot - 5) * 1.7;
         p.vx = 0;
         p.vz = 0;
       }
@@ -1387,7 +1394,7 @@ export class MatchEngine {
   corner(xSide, zSide) {
     const attacking = xSide > 0 ? (this.half === 1 ? 0 : 1) : (this.half === 1 ? 1 : 0);
     this.stats[attacking].passes += 0;
-    const taker = this.players.find((p) => p.team === attacking && p.role === 'mid') || this.players.find((p) => p.team === attacking && p.slot === 3);
+    const taker = this.players.find((p) => p.team === attacking && p.pos === 'LM') || this.players.find((p) => p.team === attacking && p.role === 'mid');
     taker.x = xSide * (PITCH.halfL - 0.4);
     taker.z = zSide * (PITCH.halfW - 0.4);
     taker.facing = Math.atan2(-zSide, -xSide);
@@ -1561,10 +1568,10 @@ export class MatchEngine {
     const celebZ = shot ? shot.z : 0;
     const kick = this.phase === 'kickoff';
     let tx = closeCeleb ? celebX : focusX * 0.98 + leadX;
-    let ty = closeCeleb ? 1.58 : kick ? 12.1 : sliding ? 15.1 : nearBox ? 15.4 : 15.6;
-    const rail = kick ? 24.8 : nearBox ? 37.4 : sliding ? 36.2 : 40.0;
-    let rawZ = closeCeleb ? celebZ : focusZ * 0.05 + rail;
-    let tz = closeCeleb ? rawZ : clamp(rawZ, kick ? 23.2 : 34.6, 46.5);
+    let ty = closeCeleb ? 1.58 : kick ? 11.6 : sliding ? 13.8 : nearBox ? 14.0 : 14.2;
+    const rail = kick ? 22.8 : nearBox ? 25.6 : sliding ? 25.2 : 26.4;
+    let rawZ = closeCeleb ? celebZ : focusZ * 0.04 + rail;
+    let tz = closeCeleb ? rawZ : clamp(rawZ, kick ? 21.4 : 23.8, 32.4);
     if (replaying) {
       tx = this.replayGoal * (PITCH.halfL + 3.05);
       ty = 1.58;
@@ -1576,7 +1583,7 @@ export class MatchEngine {
       tz = taker.z - Math.sin(taker.facing) * 4.6 + 1.4;
     }
     const k = 1 - Math.pow(0.001, dt);
-    this.camera.fov = replaying ? 38.5 : setPiece ? 32.5 : closeCeleb ? 32.8 : kick ? 22.6 : sliding ? 27.0 : looseWide ? 28.6 : nearBox ? 27.2 : 27.4;
+    this.camera.fov = replaying ? 38.5 : setPiece ? 32.5 : closeCeleb ? 32.8 : kick ? 24.2 : sliding ? 27.2 : looseWide ? 28.8 : nearBox ? 26.8 : 27.2;
     if (this.scene.fog) {
       this.scene.fog.color.set(0xc5d4e4);
       this.scene.fog.near = closeCeleb || replaying ? 28 : 120;
@@ -1604,7 +1611,7 @@ export class MatchEngine {
     this.camera.updateProjectionMatrix();
     let lookX = closeCeleb ? scorer.x : focusX + leadX * 0.18;
     let lookY = closeCeleb ? 1.42 : nearBox ? 1.12 : 1.08;
-    let lookZ = closeCeleb ? scorer.z : kick ? focusZ - 0.6 : Math.min(focusZ * 0.22 - 12.5, focusZ - 8.5);
+    let lookZ = closeCeleb ? scorer.z : kick ? focusZ - 0.6 : Math.min(focusZ * 0.14 - 6.2, focusZ - 4.8);
     if (replaying) {
       lookX = this.replayGoal * (PITCH.halfL - 1.6);
       lookY = 0.58;
@@ -1693,12 +1700,11 @@ export class MatchEngine {
 
   positionTag(p) {
     if (!p) return '';
+    if (p.pos) return p.pos;
     if (p.role === 'gk') return 'GK';
     if (p.role === 'fwd') return 'CF';
     if (p.role === 'def') return 'CB';
-    if (p.slot === 3) return 'LMF';
-    if (p.slot === 5) return 'RMF';
-    return 'CMF';
+    return 'CM';
   }
 
   opponentFocus() {

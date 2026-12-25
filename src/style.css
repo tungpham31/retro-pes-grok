@@ -588,12 +588,13 @@ html, body {
 #radar {
   position: absolute;
   left: 50%;
-  bottom: 12px;
+  bottom: 6px;
   transform: translateX(-50%);
-  width: 292px;
-  height: 168px;
+  width: 160px;
+  height: 92px;
   background: transparent;
   border: 0;
+  opacity: 0.92;
 }
 
 .banner {
@@ -650,7 +651,7 @@ html, body {
   .team-columns { grid-template-columns: 1fr; }
   .versus { order: -1; }
   .howto-grid { grid-template-columns: 1fr; }
-  #radar { width: 168px; height: 110px; }
+  #radar { width: 124px; height: 72px; }
   .nameplate { width: 168px; }
   .scoreboard { min-width: 190px; }
   .game-title { font-size: 72px; }
