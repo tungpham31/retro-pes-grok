@@ -131,6 +131,7 @@ export class MatchEngine {
     this.trainingWall = false;
     this.directFkCam = false;
     this.pendingFoul = null;
+    this.advantage = null;
     this.crowdPulse = 0;
     this.callout = '';
     this.calloutT = 0;
@@ -274,6 +275,7 @@ export class MatchEngine {
     this.trainingWall = false;
     this.directFkCam = false;
     this.pendingFoul = null;
+    this.advantage = null;
     this.crowdPulse = 0;
     this.callout = '';
     this.calloutT = 0;
@@ -1194,6 +1196,7 @@ export class MatchEngine {
     this.checkBounds();
     this.updatePenaltyLive(dt);
     this.updatePossessionStats();
+    this.updateAdvantage(dt);
     this.recordReplay(dt);
     this.checkClock();
     this.updateCrowdTension();
@@ -2399,8 +2402,7 @@ export class MatchEngine {
     p.perf.sot += 1;
     this.audio.header(0.78);
     this.turf?.spawn(p.x, p.z, 8, 'shot');
-    this.showBanner('DIVING HEADER', 0.8);
-    this.showCallout('DIVING HEADER!', 1.25);
+    this.showBanner('DIVING HEADER', 1.05);
   }
 
   bicycleKick(p, att) {
@@ -2433,8 +2435,7 @@ export class MatchEngine {
     p.perf.sot += 1;
     this.audio.kick(0.78, 'volley');
     this.turf?.spawn(p.x, p.z, 10, 'shot');
-    this.showBanner('BICYCLE KICK', 0.85);
-    this.showCallout('BICYCLE KICK!', 1.3);
+    this.showBanner('BICYCLE KICK', 1.1);
   }
 
   volley(p, axis, att) {
@@ -3051,8 +3052,110 @@ export class MatchEngine {
     return ahead.length === 0 && Math.abs(victim.z) < 22;
   }
 
+  inAttackingZone(team, x) {
+    return x * this.attackDir(team) > -6;
+  }
+
+  canPlayAdvantage(victim, offender, yellow, reckless, penalty, red) {
+    if (!victim || this.training || this.shootout?.active) return false;
+    if (penalty || red || reckless) return false;
+    if (this.advantage) return false;
+    const attacking = this.inAttackingZone(victim.team, victim.x) || this.inAttackingZone(victim.team, this.ball.x);
+    if (!attacking) return false;
+    const owner = this.ball.owner;
+    const retains = owner && owner.team === victim.team;
+    const looseNear = !owner && len(this.ball.x - victim.x, this.ball.z - victim.z) < 6.5;
+    return !!(retains || looseNear || yellow);
+  }
+
+  startAdvantage(victim, offender, yellow) {
+    this.advantage = {
+      team: victim.team,
+      x: victim.x,
+      z: victim.z,
+      yellow: !!yellow,
+      offender,
+      victim,
+      t: 2.5,
+    };
+    if (offender) offender.recoverT = Math.max(offender.recoverT || 0, 0.42);
+    victim.recoverT = Math.max(victim.recoverT || 0, 0.18);
+    if (!this.ball.owner) this.giveBall(victim);
+    this.message = 'PLAY ON';
+    this.showBanner('ADVANTAGE', 0.85);
+  }
+
+  clearAdvantage() {
+    this.advantage = null;
+    if (this.message === 'PLAY ON') this.message = '';
+  }
+
+  pullBackAdvantage() {
+    const adv = this.advantage;
+    if (!adv) return;
+    this.advantage = null;
+    const victim = adv.victim;
+    const offender = adv.offender;
+    this.clearCharges();
+    clearOwner(this.ball);
+    this.ball.x = adv.x;
+    this.ball.z = adv.z;
+    this.ball.y = 0.13;
+    this.ball.vx = this.ball.vy = this.ball.vz = 0;
+    if (victim) victim.recoverT = 0.9;
+    if (offender) offender.recoverT = 1.05;
+    const yellow = !!adv.yellow;
+    this.pendingFoul = { team: adv.team, x: adv.x, z: adv.z, yellow, red: false, offender, penalty: false };
+    this.yellowCard = yellow && offender ? { name: offender.name, team: offender.team } : null;
+    this.redCard = null;
+    if (yellow && offender) offender.yellow = true;
+    this.phase = 'foul';
+    this.phaseT = yellow ? 2.05 : 1.35;
+    this.message = 'FOUL';
+    this.showBanner(yellow ? 'FOUL   YELLOW CARD' : 'FOUL', yellow ? 1.9 : 1.2);
+    this.audio.whistle(true);
+    this.noteStoppageEvent();
+  }
+
+  updateAdvantage(dt) {
+    if (!this.advantage || this.phase !== 'play') return;
+    this.advantage.t -= dt;
+    const team = this.advantage.team;
+    const owner = this.ball.owner;
+    const shotAway = !owner && this.ball.lastTeam === team && (this.lastShotT || 0) > 0.85
+      && Math.hypot(this.ball.vx, this.ball.vz) > 11;
+    if (shotAway) {
+      this.clearAdvantage();
+      return;
+    }
+    if (owner && owner.team !== team) {
+      this.pullBackAdvantage();
+      return;
+    }
+    if (!owner) {
+      const mateNear = this.players.some((p) => p.team === team && this.isOnPitch(p)
+        && len(p.x - this.ball.x, p.z - this.ball.z) < 3.4);
+      if (!mateNear && this.advantage.t < 2.15) {
+        const oppNear = this.players.some((p) => p.team !== team && this.isOnPitch(p)
+          && len(p.x - this.ball.x, p.z - this.ball.z) < 1.6);
+        if (oppNear) {
+          this.pullBackAdvantage();
+          return;
+        }
+      }
+    }
+    if (this.advantage.t <= 0) this.clearAdvantage();
+  }
+
   callFoul(victim, offender, yellow, reckless = false) {
     if (!victim || this.phase !== 'play') return;
+    const penalty = !!(offender && this.inPenaltyBox(offender.team, victim.x, victim.z));
+    const secondYellow = !!(yellow && offender?.yellow);
+    const red = !!(offender && (secondYellow || reckless));
+    if (this.canPlayAdvantage(victim, offender, yellow, reckless, penalty, red)) {
+      this.startAdvantage(victim, offender, yellow && !red);
+      return;
+    }
     this.clearCharges();
     clearOwner(this.ball);
     this.ball.x = victim.x;
@@ -3061,9 +3164,6 @@ export class MatchEngine {
     this.ball.vx = this.ball.vy = this.ball.vz = 0;
     victim.recoverT = 0.9;
     if (offender) offender.recoverT = 1.05;
-    const penalty = !!(offender && this.inPenaltyBox(offender.team, victim.x, victim.z));
-    const secondYellow = !!(yellow && offender?.yellow);
-    const red = !!(offender && (secondYellow || reckless));
     this.pendingFoul = { team: victim.team, x: victim.x, z: victim.z, yellow: !!yellow && !red, red, offender, penalty };
     this.yellowCard = yellow && !red && offender ? { name: offender.name, team: offender.team } : null;
     this.redCard = red && offender ? { name: offender.name, team: offender.team } : null;
@@ -4568,6 +4668,7 @@ export class MatchEngine {
       redCards: this.redCards || [0, 0],
       gkRush: !!(this.gkRushHold || this.gkRushAwayHold),
       offsideTrap: (this.offsideTrapT || 0) > 0,
+      advantage: !!(this.advantage && this.phase === 'play'),
       training: !!this.training,
       trainingWall: !!this.trainingWall,
       directFk: this.phase === 'restart' && this.message === 'FREE KICK' && !!this.directFkCam,
@@ -4989,6 +5090,8 @@ export class MatchEngine {
     this.stoppage = null;
     this.forceSecondMan = false;
     this.secondPresser = null;
+    this.advantage = null;
+    this.pendingFoul = null;
   }
 
   spinBallMesh(dt) {
@@ -5566,6 +5669,48 @@ export class MatchEngine {
     this.controlled = this.ball.owner ? this.ball.owner.id : this.controlled;
   }
 
+  stageAdvantage(pullBack = false) {
+    this.skipToPlay();
+    for (const p of this.players) {
+      p.yellow = false;
+      p.red = false;
+    }
+    this.yellowCard = null;
+    this.redCard = null;
+    const victim = this.players.find((p) => p.team === 0 && p.slot === 9 && this.isOnPitch(p)) || this.userPlayer();
+    const offender = this.players.find((p) => p.team === 1 && p.role === 'def' && this.isOnPitch(p));
+    if (!victim || !offender) return;
+    const dir = this.attackDir(0);
+    victim.x = dir * 16.5;
+    victim.z = 1.2;
+    victim.facing = dir > 0 ? 0 : Math.PI;
+    victim.possessT = 3.2;
+    offender.x = victim.x - dir * 1.1;
+    offender.z = victim.z + 0.4;
+    offender.slide = true;
+    for (const opp of this.players) {
+      if (opp.team === 1 && this.isOnPitch(opp)) opp.recoverT = Math.max(opp.recoverT || 0, 2.4);
+    }
+    this.giveBall(victim);
+    this.controlled = victim.id;
+    this.callFoul(victim, offender, true, false);
+    if (pullBack) {
+      const thief = this.players.find((p) => p.team === 1 && p.slot === 9 && this.isOnPitch(p))
+        || this.players.find((p) => p.team === 1 && p.role === 'fwd');
+      if (thief) {
+        thief.recoverT = 0;
+        thief.x = victim.x + dir * 2.4;
+        thief.z = victim.z - 0.6;
+        this.giveBall(thief);
+      }
+      this.updateAdvantage(0.05);
+    }
+    this.camPos.set(victim.x - dir * 6.5, 8.4, 22.4);
+    this.look.set(victim.x + dir * 2.2, 1.1, victim.z);
+    this.camera.position.copy(this.camPos);
+    this.camera.lookAt(this.look);
+  }
+
   stageYellowCard(team = 1, slot = 2) {
     this.skipToPlay();
     const offender = this.players.find((p) => p.team === team && p.slot === slot && this.isOnPitch(p))
@@ -5574,7 +5719,7 @@ export class MatchEngine {
       || this.userPlayer();
     if (!offender || !victim) return;
     offender.slide = true;
-    victim.x = this.attackDir(victim.team) * 18;
+    victim.x = this.attackDir(victim.team) * -16;
     victim.z = 1.4;
     this.giveBall(victim);
     this.callFoul(victim, offender, true, false);

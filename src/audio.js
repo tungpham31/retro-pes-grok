@@ -1,15 +1,45 @@
+const MUSIC_KEY = 'ubunbun-music';
+const SFX_KEY = 'ubunbun-sfx';
+
+function readFlag(key, fallback = true) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw == null) return fallback;
+    return raw !== '0' && raw !== 'off' && raw !== 'false';
+  } catch {
+    return fallback;
+  }
+}
+
+function writeFlag(key, on) {
+  try {
+    localStorage.setItem(key, on ? '1' : '0');
+  } catch {
+    // Ignore private-mode storage failures.
+  }
+}
+
 export class GameAudio {
   constructor() {
     this.ctx = null;
-    this.muted = false;
+    this.sfxOn = readFlag(SFX_KEY, true);
+    this.musicOn = readFlag(MUSIC_KEY, true);
+    this.muted = !this.sfxOn;
     this.unlocked = false;
     this.master = null;
+    this.sfxGain = null;
+    this.musicGain = null;
     this.crowdGain = null;
     this.crowdFilter = null;
     this.crowdStarted = false;
     this.roarUntil = 0;
     this.swell = 0;
     this.noiseBuf = null;
+    this.menuWanted = false;
+    this.menuPlaying = false;
+    this.menuTimer = 0;
+    this.menuStep = 0;
+    this.menuNext = 0;
   }
 
   ensure() {
@@ -18,8 +48,14 @@ export class GameAudio {
       if (!Ctx) return null;
       this.ctx = new Ctx();
       this.master = this.ctx.createGain();
-      this.master.gain.value = this.muted ? 0 : 1;
+      this.master.gain.value = 1;
       this.master.connect(this.ctx.destination);
+      this.sfxGain = this.ctx.createGain();
+      this.sfxGain.gain.value = this.sfxOn ? 1 : 0;
+      this.sfxGain.connect(this.master);
+      this.musicGain = this.ctx.createGain();
+      this.musicGain.gain.value = 0.0001;
+      this.musicGain.connect(this.master);
     }
     if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     this.unlocked = this.ctx.state === 'running' || this.unlocked;
@@ -31,21 +67,54 @@ export class GameAudio {
     if (!ctx) return;
     this.unlocked = true;
     if (!this.crowdStarted) this.startCrowd();
+    if (this.menuWanted) this.startMenuMusic();
   }
 
   dest() {
-    return this.master || this.ctx?.destination;
+    return this.sfxGain || this.master || this.ctx?.destination;
+  }
+
+  setSfx(on) {
+    this.sfxOn = !!on;
+    this.muted = !this.sfxOn;
+    writeFlag(SFX_KEY, this.sfxOn);
+    if (this.sfxGain) this.sfxGain.gain.value = this.sfxOn ? 1 : 0;
+    if (this.crowdGain && this.ctx) {
+      this.crowdGain.gain.setTargetAtTime(this.sfxOn ? 0.038 : 0, this.ctx.currentTime, 0.05);
+    }
+    if (this.sfxOn) this.ensure();
+  }
+
+  setMusic(on) {
+    this.musicOn = !!on;
+    writeFlag(MUSIC_KEY, this.musicOn);
+    if (!this.musicOn) this.stopMenuMusic(true);
+    else if (this.menuWanted) this.startMenuMusic();
+  }
+
+  toggleSfx() {
+    this.setSfx(!this.sfxOn);
+    return this.sfxOn;
+  }
+
+  toggleMusic() {
+    this.setMusic(!this.musicOn);
+    return this.musicOn;
   }
 
   setMuted(muted) {
-    this.muted = muted;
-    if (this.master) this.master.gain.value = muted ? 0 : 1;
-    if (!muted) this.ensure();
+    this.setSfx(!muted);
   }
 
   toggle() {
-    this.setMuted(!this.muted);
+    this.toggleSfx();
     return this.muted;
+  }
+
+  setMenuWanted(on) {
+    this.menuWanted = !!on;
+    if (this.menuWanted) this.startMenuMusic();
+    else this.fadeMenuMusic();
   }
 
   makeNoise(seconds = 1.4) {
@@ -267,8 +336,8 @@ export class GameAudio {
     this.noiseBurst(0.28, 0.045, 'highpass', 1400, 0.8);
     if (this.crowdGain) {
       const now = ctx.currentTime;
-      this.crowdGain.gain.setTargetAtTime(this.muted ? 0 : 0.11, now, 0.05);
-      this.crowdGain.gain.setTargetAtTime(this.muted ? 0 : 0.04, now + 0.38, 0.22);
+      this.crowdGain.gain.setTargetAtTime(this.sfxOn ? 0.11 : 0, now, 0.05);
+      this.crowdGain.gain.setTargetAtTime(this.sfxOn ? 0.04 : 0, now + 0.38, 0.22);
     }
   }
 
@@ -332,7 +401,7 @@ export class GameAudio {
     low.frequency.value = 1800;
     this.crowdFilter = filter;
     this.crowdGain = ctx.createGain();
-    this.crowdGain.gain.value = this.muted ? 0 : 0.038;
+    this.crowdGain.gain.value = this.sfxOn ? 0.038 : 0;
     src.connect(filter);
     filter.connect(low);
     low.connect(this.crowdGain);
@@ -352,10 +421,164 @@ export class GameAudio {
     const target = roaring
       ? 0.12 + Math.min(0.05, level * 0.04)
       : 0.032 + Math.min(0.07, level * 0.055) + this.swell * 0.05;
-    this.crowdGain.gain.setTargetAtTime(this.muted ? 0 : target, now, 0.18);
+    this.crowdGain.gain.setTargetAtTime(this.sfxOn ? target : 0, now, 0.18);
     if (this.crowdFilter) {
       const freq = roaring ? 1250 : 640 + level * 420 + this.swell * 280;
       this.crowdFilter.frequency.setTargetAtTime(freq, now, 0.22);
+    }
+  }
+
+  musicDest() {
+    return this.musicGain || this.master || this.ctx?.destination;
+  }
+
+  pianoChord(freqs, when, dur = 1.55) {
+    const ctx = this.ctx;
+    if (!ctx || !this.musicGain) return;
+    freqs.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      osc.type = 'sine';
+      osc2.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, when);
+      osc2.frequency.setValueAtTime(freq * 1.003, when);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1800, when);
+      filter.frequency.exponentialRampToValueAtTime(720, when + dur);
+      gain.gain.setValueAtTime(0.0001, when);
+      gain.gain.exponentialRampToValueAtTime(0.045 - i * 0.004, when + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      osc.connect(filter);
+      osc2.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.musicDest());
+      osc.start(when);
+      osc2.start(when);
+      osc.stop(when + dur + 0.04);
+      osc2.stop(when + dur + 0.04);
+    });
+  }
+
+  bassNote(freq, when, dur = 0.42) {
+    const ctx = this.ctx;
+    if (!ctx || !this.musicGain) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, when);
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.exponentialRampToValueAtTime(0.09, when + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    osc.connect(gain);
+    gain.connect(this.musicDest());
+    osc.start(when);
+    osc.stop(when + dur + 0.03);
+  }
+
+  hatTick(when, open = false) {
+    const ctx = this.ctx;
+    if (!ctx || !this.musicGain) return;
+    const src = ctx.createBufferSource();
+    src.buffer = this.makeNoise(0.12);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = open ? 5200 : 7400;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(open ? 0.028 : 0.018, when);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + (open ? 0.09 : 0.04));
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.musicDest());
+    src.start(when);
+    src.stop(when + 0.1);
+  }
+
+  kickPulse(when) {
+    const ctx = this.ctx;
+    if (!ctx || !this.musicGain) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(118, when);
+    osc.frequency.exponentialRampToValueAtTime(46, when + 0.12);
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.exponentialRampToValueAtTime(0.11, when + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.16);
+    osc.connect(gain);
+    gain.connect(this.musicDest());
+    osc.start(when);
+    osc.stop(when + 0.18);
+  }
+
+  scheduleMenuBar(when) {
+    const chords = [
+      [261.63, 329.63, 392.0, 493.88],
+      [220.0, 261.63, 329.63, 392.0],
+      [174.61, 220.0, 261.63, 329.63],
+      [196.0, 246.94, 293.66, 349.23],
+    ];
+    const bass = [65.41, 55.0, 43.65, 49.0];
+    const bar = this.menuStep % 4;
+    this.pianoChord(chords[bar], when, 1.72);
+    this.bassNote(bass[bar], when, 0.46);
+    this.bassNote(bass[bar] * 1.5, when + 0.92, 0.32);
+    for (let i = 0; i < 8; i += 1) {
+      const t = when + i * 0.23;
+      this.hatTick(t, i % 4 === 2);
+      if (i % 2 === 0) this.kickPulse(t);
+    }
+    this.menuStep += 1;
+  }
+
+  pumpMenuMusic() {
+    if (!this.menuPlaying || !this.ctx || !this.musicOn) return;
+    const look = this.ctx.currentTime + 0.28;
+    while (this.menuNext < look) {
+      this.scheduleMenuBar(this.menuNext);
+      this.menuNext += 1.84;
+    }
+    this.menuTimer = window.setTimeout(() => this.pumpMenuMusic(), 90);
+  }
+
+  startMenuMusic() {
+    if (!this.musicOn || !this.menuWanted) return;
+    const ctx = this.ensure();
+    if (!ctx || !this.unlocked) return;
+    if (this.musicGain) {
+      const now = ctx.currentTime;
+      this.musicGain.gain.cancelScheduledValues(now);
+      this.musicGain.gain.setTargetAtTime(0.85, now, 0.18);
+    }
+    if (this.menuPlaying) return;
+    this.menuPlaying = true;
+    this.menuNext = ctx.currentTime + 0.04;
+    this.pumpMenuMusic();
+  }
+
+  fadeMenuMusic() {
+    if (this.musicGain && this.ctx) {
+      const now = this.ctx.currentTime;
+      this.musicGain.gain.cancelScheduledValues(now);
+      this.musicGain.gain.setTargetAtTime(0.0001, now, 0.28);
+    }
+    window.setTimeout(() => {
+      if (!this.menuWanted) this.stopMenuMusic(false);
+    }, 700);
+  }
+
+  stopMenuMusic(immediate = false) {
+    this.menuPlaying = false;
+    if (this.menuTimer) {
+      window.clearTimeout(this.menuTimer);
+      this.menuTimer = 0;
+    }
+    if (this.musicGain && this.ctx) {
+      const now = this.ctx.currentTime;
+      this.musicGain.gain.cancelScheduledValues(now);
+      if (immediate) this.musicGain.gain.setValueAtTime(0.0001, now);
+      else this.musicGain.gain.setTargetAtTime(0.0001, now, 0.12);
     }
   }
 }

@@ -26,6 +26,11 @@ import { MatchEngine } from './match.js';
 import { preloadAthletes } from './players.js';
 import { createSocial } from './social.js';
 import { createControls } from './controls.js';
+import {
+  createFormationAnimator,
+  previewFormationPlayers,
+  tickFormationAnimator,
+} from './formationView.js';
 
 const social = createSocial();
 const controls = createControls();
@@ -70,6 +75,10 @@ const state = {
 
 const titleButtons = [...document.querySelectorAll('#screen-title .menu-btn')];
 const pauseButtons = [...document.querySelectorAll('#screen-pause .menu-btn')];
+const setupFormAnim = createFormationAnimator();
+const pauseFormAnim = createFormationAnimator();
+const subsFormAnim = createFormationAnimator();
+const MENU_MUSIC_SCREENS = new Set(['title', 'setup', 'league', 'cup', 'league-select', 'cup-select']);
 
 function unlockAudio() {
   audio.unlock();
@@ -117,7 +126,10 @@ function show(screen) {
     document.getElementById('sub-bar')?.classList.add('hidden');
     document.getElementById('lineup-sweep')?.classList.add('hidden');
     document.getElementById('hud-stoppage')?.classList.add('hidden');
+    document.getElementById('advantage-badge')?.classList.add('hidden');
   }
+  audio.setMenuWanted(MENU_MUSIC_SCREENS.has(screen));
+  paintFormationViews();
   if (screen === 'teams') renderTeams();
   if (screen === 'setup') renderSetup();
   if (screen === 'cup-select') renderCupSelect();
@@ -146,11 +158,46 @@ function setCrt(on) {
 }
 
 function setMuteLabel() {
-  const on = !audio.muted;
-  document.getElementById('mute-btn').textContent = on ? 'SOUND ON' : 'SOUND OFF';
-  document.querySelectorAll('[data-action="toggle-mute"]').forEach((btn) => {
-    if (btn.closest('#screen-title')) btn.textContent = on ? 'SOUND: ON' : 'SOUND: OFF';
+  const sfx = audio.sfxOn;
+  const music = audio.musicOn;
+  document.getElementById('mute-btn').textContent = sfx ? 'SFX ON' : 'SFX OFF';
+  document.querySelectorAll('[data-action="toggle-sfx"], [data-action="toggle-mute"]').forEach((btn) => {
+    if (btn.closest('#screen-title')) btn.textContent = sfx ? 'SFX: ON' : 'SFX: OFF';
+    else btn.textContent = sfx ? 'SFX: ON' : 'SFX: OFF';
   });
+  document.querySelectorAll('[data-action="toggle-music"]').forEach((btn) => {
+    if (btn.closest('#screen-title')) btn.textContent = music ? 'MUSIC: ON' : 'MUSIC: OFF';
+    else btn.textContent = music ? 'MUSIC: ON' : 'MUSIC: OFF';
+  });
+}
+
+function paintFormationViews() {
+  const home = teamById(state.homeId);
+  if (state.screen === 'setup') {
+    tickFormationAnimator(
+      setupFormAnim,
+      document.getElementById('setup-formation-pitch'),
+      state.formation,
+      previewFormationPlayers(home, state.formation, 19),
+    );
+  }
+  const live = match?.players?.length ? match.squadCards(0) : previewFormationPlayers(home, state.formation, 19);
+  if (state.screen === 'pause') {
+    tickFormationAnimator(
+      pauseFormAnim,
+      document.getElementById('pause-formation-pitch'),
+      state.formation,
+      live,
+    );
+  }
+  if (state.screen === 'subs') {
+    tickFormationAnimator(
+      subsFormAnim,
+      document.getElementById('subs-formation-pitch'),
+      state.formation,
+      live,
+    );
+  }
 }
 
 function statBars(team) {
@@ -219,6 +266,7 @@ function renderSetup() {
   document.querySelectorAll('#et-row .choice').forEach((btn) => {
     btn.classList.toggle('selected', btn.dataset.et === (state.extraTime ? 'on' : 'off'));
   });
+  paintFormationViews();
 }
 
 function renderPauseFormation() {
@@ -228,6 +276,7 @@ function renderPauseFormation() {
   document.querySelectorAll('#pause-camera-row .choice').forEach((btn) => {
     btn.classList.toggle('selected', btn.dataset.pauseCamera === state.cameraMode);
   });
+  paintFormationViews();
 }
 
 function paintFormArrow(el, form) {
@@ -499,6 +548,7 @@ function startMatch(opts = {}) {
   state.homeShirt = kits.homeKit.shirt;
   state.awayShirt = kits.awayKit.shirt;
   renderPauseFormation();
+  audio.setMenuWanted(false);
   show('match');
 }
 
@@ -838,8 +888,11 @@ function handleAction(action) {
   } else if (action === 'toggle-crt') {
     setCrt(!state.crt);
     audio.menu();
-  } else if (action === 'toggle-mute') {
-    audio.toggle();
+  } else if (action === 'toggle-mute' || action === 'toggle-sfx') {
+    audio.toggleSfx();
+    setMuteLabel();
+  } else if (action === 'toggle-music') {
+    audio.toggleMusic();
     setMuteLabel();
   }
 }
@@ -946,7 +999,7 @@ document.getElementById('ui').addEventListener('click', (e) => {
 
 document.getElementById('mute-btn').addEventListener('click', () => {
   unlockAudio();
-  audio.toggle();
+  audio.toggleSfx();
   setMuteLabel();
 });
 
@@ -1221,6 +1274,7 @@ function updateHud() {
   document.getElementById('hud-away-red')?.classList.toggle('hidden', !(hud.redCards?.[1] > 0));
   document.getElementById('gk-rush-pip')?.classList.toggle('hidden', !(hud.gkRush && state.screen === 'match'));
   document.getElementById('offside-trap-pip')?.classList.toggle('hidden', !(hud.offsideTrap && state.screen === 'match'));
+  document.getElementById('advantage-badge')?.classList.toggle('hidden', !(hud.advantage && state.screen === 'match'));
   const trainingHint = document.getElementById('training-hint');
   if (trainingHint) trainingHint.classList.toggle('hidden', !(hud.training && state.screen === 'match'));
   document.getElementById('hud-opp-name').textContent = hud.opponent ? hud.opponent.charAt(0) + hud.opponent.slice(1).toLowerCase() : '';
@@ -1314,7 +1368,7 @@ function frame(now) {
 
   if (input.mutePressed() && !(state.screen === 'match' && match.versus)) {
     unlockAudio();
-    audio.toggle();
+    audio.toggleSfx();
     setMuteLabel();
   }
 
@@ -1361,6 +1415,7 @@ function frame(now) {
 
   match.render(rawDt);
   updateHud();
+  paintFormationViews();
   paintGamepadToast(rawDt);
   input.endFrame();
   requestAnimationFrame(frame);
@@ -1442,6 +1497,7 @@ window.__pitchEleven = {
     if (renderNow) {
       match.renderer.render(match.scene, match.camera);
       updateHud();
+      paintFormationViews();
     }
     input.pressed.clear();
     input.released.clear();
@@ -1452,4 +1508,6 @@ window.__pitchEleven = {
 setCrt(false);
 setMuteLabel();
 renderTeams();
+audio.setMenuWanted(true);
+paintFormationViews();
 requestAnimationFrame(frame);

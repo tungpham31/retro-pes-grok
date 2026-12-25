@@ -35,7 +35,8 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Super Cancel: X (or hold W + C)
 - Instant Replay: R, or Pause → INSTANT REPLAY (skip with Enter / Space / Esc / R)
 - Pause: P or Esc
-- Mute: M
+- Mute SFX: M
+- Music / SFX: Title and Pause MUSIC / SFX toggles
 - Mentality: 1 or [ more defensive, 2 or ] more attacking
 - Volley: D on a dropping ball at waist-to-knee height
 - Keeper with the ball: S rolls to a defender, A or D punts upfield
@@ -87,12 +88,16 @@ Pause, Half Time, and Full Time show comparison bars for Possession %, Shots (On
 
 Broadcast banners mark CORNER KICK, THROW-IN, GOAL KICK, CLOSE!, and HAT-TRICK!.
 
-Match Setup and Pause let you pick a formation: 4-4-2, 4-3-3, 3-5-2, or 4-2-3-1. Attack/Defense mentality has five levels, shown as pips beside the team badge.
+Match Setup and Pause let you pick a formation: 4-4-2, 4-3-3, 3-5-2, or 4-2-3-1. A PES 6-style FORMATION VIEW pitch shows all 11 dots, position labels, and condition arrows, and the dots slide when you switch shape. Substitutions keep a compact preview of the same diagram. Attack/Defense mentality has five levels, shown as pips beside the team badge.
+
+A minor foul against an attacking player who still has the ball, or whose teammate can collect it in the attacking zone, triggers a 2.5-second ADVANTAGE · PLAY ON window. If the fouled team keeps the ball or shoots, play continues. If they lose possession, the referee pulls play back for the free kick and any delayed yellow card.
+
+Title, Match Setup, League Table, and Cup Bracket play a warm PS2-style menu groove after the first click or key. The groove fades out at kickoff. MUSIC and SFX toggle separately and stay saved in the browser.
 
 Crosses and corners trigger aerial headers in the box. Keepers dive for corner shots, parry hard efforts, and catch comfortable ones.
 
 Sprint, burst dribbles, and slide tackles drain stamina. Jogging and standing recover it. Below 25% stamina, top sprint speed drops and full-sprint passes and shots scatter more.
 
-Fouls inside the box award a penalty kick with the classic behind-the-taker camera. National kits use distinct patterns, including Argentina stripes, Brazil green trim, and Germany's chest band. Crowd noise swells in the final third, woodwork hits clang, and broadcast callouts mark penalties, saves, and strikes.
+Fouls inside the box award a penalty kick with the classic behind-the-taker camera. Bicycle kicks and diving headers keep rigid boots locked to the shin, with one broadcast banner. National kits use distinct patterns, including Argentina stripes, Brazil green trim, and Germany's chest band. Crowd noise swells in the final third, woodwork hits clang, and broadcast callouts mark penalties, saves, and strikes.
 
 Goal celebrations mix airplane glides, fist-pump runs, and knee-slides for the scorer, while teammates jog in at staggered speeds with different arm heights.

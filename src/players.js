@@ -256,6 +256,121 @@ function revealAthleteBoots(scene) {
   }
 }
 
+function skinnedWorldPositions(bootMesh) {
+  const pos = bootMesh.geometry.attributes.position;
+  const worlds = [];
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i += 1) {
+    v.fromBufferAttribute(pos, i);
+    if (bootMesh.isSkinnedMesh && typeof bootMesh.applyBoneTransform === 'function') {
+      bootMesh.applyBoneTransform(i, v);
+    }
+    v.applyMatrix4(bootMesh.matrixWorld);
+    worlds.push(v.clone());
+  }
+  return worlds;
+}
+
+function extractBootSide(bootMesh, worlds, bone, keepLeft) {
+  const geometry = bootMesh.geometry;
+  const pos = geometry.attributes.position;
+  const uv = geometry.attributes.uv;
+  const index = geometry.index;
+  const triCount = index ? index.count / 3 : pos.count / 3;
+  const vertexAt = (i) => (index ? index.getX(i) : i);
+  const boneWorld = new THREE.Vector3().setFromMatrixPosition(bone.matrixWorld);
+  const used = new Map();
+  const nextIndex = [];
+  const boneInv = bone.matrixWorld.clone().invert();
+  for (let t = 0; t < triCount; t += 1) {
+    const ia = vertexAt(t * 3);
+    const ib = vertexAt(t * 3 + 1);
+    const ic = vertexAt(t * 3 + 2);
+    const cx = (worlds[ia].x + worlds[ib].x + worlds[ic].x) / 3;
+    const take = keepLeft ? (boneWorld.x >= 0 ? cx >= 0 : cx < 0) : (boneWorld.x >= 0 ? cx < 0 : cx >= 0);
+    if (!take) continue;
+    for (const src of [ia, ib, ic]) {
+      if (!used.has(src)) used.set(src, used.size);
+      nextIndex.push(used.get(src));
+    }
+  }
+  if (!nextIndex.length) return null;
+  const next = new THREE.BufferGeometry();
+  const positions = new Float32Array(used.size * 3);
+  const uvs = uv ? new Float32Array(used.size * 2) : null;
+  const local = new THREE.Vector3();
+  for (const [src, dst] of used) {
+    local.copy(worlds[src]).applyMatrix4(boneInv);
+    positions[dst * 3] = local.x;
+    positions[dst * 3 + 1] = local.y;
+    positions[dst * 3 + 2] = local.z;
+    if (uvs) {
+      uvs[dst * 2] = uv.getX(src);
+      uvs[dst * 2 + 1] = uv.getY(src);
+    }
+  }
+  next.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  if (uvs) next.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  next.setIndex(nextIndex);
+  next.computeVertexNormals();
+  next.computeBoundingBox();
+  next.computeBoundingSphere();
+  return next;
+}
+
+function findNamedBone(root, names) {
+  let found = null;
+  root.traverse((obj) => {
+    if (!found && names.includes(obj.name)) found = obj;
+  });
+  return found;
+}
+
+function rigidifyAthleteBoots(scene) {
+  scene.updateMatrixWorld(true);
+  scene.traverse((obj) => {
+    if (obj.isSkinnedMesh && obj.skeleton) obj.skeleton.update();
+  });
+  const boots = [];
+  scene.traverse((obj) => {
+    if (obj.isMesh && (obj.name === 'Boots' || obj.material?.name === 'Boots')) boots.push(obj);
+  });
+  const shinL = findNamedBone(scene, ['LowerLegL', 'LowerLeg.L']);
+  const shinR = findNamedBone(scene, ['LowerLegR', 'LowerLeg.R']);
+  if (!shinL || !shinR) return;
+  for (const boot of boots) {
+    boot.updateMatrixWorld(true);
+    if (boot.isSkinnedMesh && boot.skeleton) boot.skeleton.update();
+    const worlds = skinnedWorldPositions(boot);
+    const leftGeo = extractBootSide(boot, worlds, shinL, true);
+    const rightGeo = extractBootSide(boot, worlds, shinR, false);
+    const attach = (geo, bone, side) => {
+      if (!geo) return;
+      const mesh = new THREE.Mesh(geo, bootMaterial());
+      mesh.name = side === 'L' ? 'BootL' : 'BootR';
+      mesh.material.name = 'Boots';
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      mesh.scale.set(1, 1, 1);
+      bone.add(mesh);
+    };
+    attach(leftGeo, shinL, 'L');
+    attach(rightGeo, shinR, 'R');
+    boot.visible = false;
+    boot.parent?.remove(boot);
+  }
+}
+
+function clampBootRig(mesh) {
+  mesh.traverse((obj) => {
+    if (obj.name !== 'BootL' && obj.name !== 'BootR' && obj.name !== 'Boots') return;
+    obj.scale.set(1, 1, 1);
+    obj.quaternion.identity();
+    if (obj.name === 'Boots') obj.visible = false;
+  });
+}
+
 function sculptAthleteMesh(geometry, kind) {
   const pos = geometry.attributes.position;
   if (!pos) return;
@@ -713,6 +828,7 @@ function prepareAthlete(gltf) {
     if (name === 'Hair') hairGeo = obj.geometry;
   });
   revealAthleteBoots(gltf.scene);
+  rigidifyAthleteBoots(gltf.scene);
   if (hairGeo) seatAuthoredHair(hairGeo);
   gltf.userData.hairShell = null;
   gltf.scene.traverse((obj) => {
@@ -1510,9 +1626,11 @@ export function createPlayerMesh(kit, index, opts = {}) {
       shoulderL: findBone(model, 'ShoulderL'),
       shoulderR: findBone(model, 'ShoulderR'),
       upperLegL: findBone(model, 'UpperLegL'),
-      lowerLegL: findBone(model, 'LowerLegL'),
+      lowerLegL: findBone(model, 'LowerLegL') || findBone(model, 'LowerLeg.L'),
       upperLegR: findBone(model, 'UpperLegR'),
-      lowerLegR: findBone(model, 'LowerLegR'),
+      lowerLegR: findBone(model, 'LowerLegR') || findBone(model, 'LowerLeg.R'),
+      footL: findBone(model, 'FootL') || findBone(model, 'Foot.L'),
+      footR: findBone(model, 'FootR') || findBone(model, 'Foot.R'),
       abdomen: findBone(model, 'Abdomen'),
       torso: findBone(model, 'Torso'),
       neck: findBone(model, 'Neck'),
@@ -1975,6 +2093,7 @@ export function animatePlayer(mesh, pose, dt) {
     if (!pose.diveT) mesh.position.y = 0;
   }
 
+  const aerialPose = (pose.bicycleT || 0) > 0 || (pose.diveHeaderT || 0) > 0;
   if (pose.celebrate) {
     u.celebrateT += dt;
     if (pose.celebStyle === 'kneeslide') {
@@ -1990,8 +2109,10 @@ export function animatePlayer(mesh, pose, dt) {
     }
   } else {
     u.celebrateT = 0;
-    mesh.rotation.x = 0;
+    if (!aerialPose) mesh.rotation.x = 0;
   }
+
+  clampBootRig(mesh);
 
   if (pose.wallJumpT > 0) {
     const t = 1 - Math.min(1, pose.wallJumpT / 0.58);
