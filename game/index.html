@@ -18,7 +18,7 @@
       <canvas id="view"></canvas>
       <div id="crt" class="crt" aria-hidden="true"></div>
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V18</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V19</div>
       <div id="gamepad-toast" class="gamepad-toast hidden">GAMEPAD CONNECTED</div>
       <div id="lineup-sweep" class="lineup-sweep hidden" aria-hidden="true">
         <div class="lineup-card home">
@@ -42,7 +42,7 @@
           <div class="title-wrap">
             <div class="eyebrow">CLASSIC ARCADE FOOTBALL</div>
             <h1 class="game-title">UBUNBUN</h1>
-            <p class="tagline">PES 6 NET RIPPLE · NIGHT GLOW · INSTANT REPLAY</p>
+            <p class="tagline">PES 6 CORNERS · THROW-INS · CONDITION ARROWS</p>
             <div class="menu-panel">
               <button class="menu-btn selected" data-action="quick-match">QUICK MATCH</button>
               <button class="menu-btn" data-action="cup">INTERNATIONAL CUP</button>
@@ -55,7 +55,7 @@
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V18</p>
+            <p class="title-ver">V19</p>
           </div>
         </section>
 
@@ -78,6 +78,8 @@
               <div><b>VOLLEY</b><span data-howto="volley">D ON A DROPPING BALL</span></div>
               <div><b>KEEPER ROLL / PUNT</b><span data-howto="keeper">S ROLL · A or D PUNT</span></div>
               <div><b>PENALTY KICK</b><span>ARROWS AIM · HOLD D FOR POWER</span></div>
+              <div><b>CORNER KICK</b><span>ARROWS AIM · A or D CROSS · HOLD TO CURL</span></div>
+              <div><b>THROW-IN</b><span>ARROWS AIM · S SHORT · A LONG</span></div>
               <div><b>SUPER CANCEL</b><span data-howto="cancel">X · W + C · PAD RB + LT</span></div>
               <div><b>SPRINT</b><span data-howto="sprint">W or SHIFT · PAD RB</span></div>
               <div><b>MENTALITY</b><span>1 / [ DEFEND · 2 / ] ATTACK</span></div>
@@ -231,6 +233,7 @@
                 <button class="choice" data-pause-camera="dynamic">DYNAMIC</button>
               </div>
             </div>
+            <div id="pause-stats" class="stats-table stats-bars"></div>
             <div class="menu-stack">
               <button class="menu-btn selected" data-action="resume">RESUME</button>
               <button class="menu-btn" data-action="instant-replay">INSTANT REPLAY</button>
@@ -248,7 +251,7 @@
           <div class="panel wide">
             <h2>HALF TIME</h2>
             <div id="half-score" class="big-score">0 - 0</div>
-            <div id="half-stats" class="stats-table"></div>
+            <div id="half-stats" class="stats-table stats-bars"></div>
             <div class="panel-actions">
               <button class="menu-btn" data-action="subs">SUBSTITUTIONS</button>
               <button class="menu-btn selected" data-action="second-half">CONTINUE 2ND HALF</button>
@@ -262,7 +265,7 @@
             <h2 id="full-result">DRAW</h2>
             <div id="full-score" class="big-score">0 - 0</div>
             <div id="full-motm" class="motm-badge">MAN OF THE MATCH</div>
-            <div id="full-stats" class="stats-table"></div>
+            <div id="full-stats" class="stats-table stats-bars"></div>
             <div class="panel-actions">
               <button class="menu-btn" data-action="quit-teams">TEAM SELECT</button>
               <button class="menu-btn hidden" data-action="shootout" id="full-shootout">PENALTY SHOOTOUT</button>
@@ -396,6 +399,7 @@
           <div id="banner" class="banner hidden"></div>
           <div id="callout" class="callout hidden"></div>
           <div id="penalty-hud" class="penalty-hud hidden">ARROWS AIM · HOLD D POWER</div>
+          <div id="setpiece-hud" class="penalty-hud hidden">ARROWS AIM</div>
           <div id="shootout-strip" class="shootout-strip hidden" aria-hidden="true"></div>
           <div id="yellow-card" class="yellow-card hidden" aria-hidden="true"><i></i><span>YELLOW CARD</span></div>
           <div id="finesse-tag" class="finesse-tag hidden">FINESSE</div>
@@ -410,6 +414,7 @@
               <i id="hud-home-chip" class="kit-chip"></i>
               <span id="hud-player-pos" class="pos-tag">CF</span>
               <span id="hud-player-name" class="player-name">SILVA</span>
+              <i id="hud-player-form" class="form-arrow normal">→</i>
             </div>
             <div class="stamina-bar"><i id="hud-stamina" class="high"></i></div>
             <div class="power-bar"><i id="hud-power"></i></div>
@@ -417,6 +422,7 @@
 
           <div class="nameplate away">
             <div class="nameplate-row">
+              <i id="hud-opp-form" class="form-arrow normal">→</i>
               <span id="hud-opp-name" class="player-name">ROSSI</span>
               <span id="hud-opp-pos" class="pos-tag">CB</span>
               <i id="hud-away-chip" class="kit-chip"></i>

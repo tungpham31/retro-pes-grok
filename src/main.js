@@ -91,6 +91,7 @@ function show(screen) {
     document.getElementById('yellow-card')?.classList.add('hidden');
     document.getElementById('callout')?.classList.add('hidden');
     document.getElementById('penalty-hud')?.classList.add('hidden');
+    document.getElementById('setpiece-hud')?.classList.add('hidden');
     document.getElementById('shootout-strip')?.classList.add('hidden');
     document.getElementById('sub-bar')?.classList.add('hidden');
     document.getElementById('lineup-sweep')?.classList.add('hidden');
@@ -102,7 +103,10 @@ function show(screen) {
   if (screen === 'cup') renderCup();
   if (screen === 'cup-champion') renderCupChampion();
   if (screen === 'cup-out') renderCupOut();
-  if (screen === 'pause') renderPauseFormation();
+  if (screen === 'pause') {
+    renderPauseFormation();
+    renderSummary('pause');
+  }
   if (screen === 'half') renderSummary('half');
   if (screen === 'full') renderSummary('full');
   if (screen === 'subs') renderSubs();
@@ -193,6 +197,15 @@ function renderPauseFormation() {
   });
 }
 
+function paintFormArrow(el, form) {
+  if (!el) return;
+  const arrow = form?.formArrow || '→';
+  el.textContent = arrow;
+  el.className = `form-arrow ${form?.form || 'normal'}`;
+  el.style.color = form?.formColor || '#22c55e';
+  el.title = form?.formLabel || 'NORMAL';
+}
+
 function stamClass(value) {
   const stam = Math.max(0, Math.min(1, Number(value) || 0));
   if (stam < 0.25) return 'low';
@@ -214,6 +227,7 @@ function renderSubs() {
         <span>${p.pos}</span>
         <b>${p.number}</b>
         <span>${p.name}</span>
+        <i class="form-arrow ${p.form || 'normal'}" style="color:${p.formColor || '#22c55e'}">${p.formArrow || '→'}</i>
         <span class="stam ${stamClass(p.stamina)}"><i style="width:${Math.round((p.stamina || 0) * 100)}%"></i></span>
         <i class="ycard${p.yellow ? ' on' : ''}"></i>
       </button>
@@ -225,6 +239,7 @@ function renderSubs() {
         <span>${p.pos}</span>
         <b>${p.number}</b>
         <span>${p.name}</span>
+        <i class="form-arrow ${p.form || 'normal'}" style="color:${p.formColor || '#22c55e'}">${p.formArrow || '→'}</i>
         <span class="stam high"><i style="width:${Math.round((p.stamina || 1) * 100)}%"></i></span>
         <i class="ycard"></i>
       </button>
@@ -278,21 +293,50 @@ function paintMentality(el, level) {
   }).join('');
 }
 
+function passPct(stats) {
+  const total = stats?.passes || 0;
+  if (!total) return 0;
+  return Math.round(((stats.passOk || 0) / total) * 100);
+}
+
+function statBarRow(label, homeVal, awayVal, homeText, awayText) {
+  const h = Math.max(0, Number(homeVal) || 0);
+  const a = Math.max(0, Number(awayVal) || 0);
+  const sum = h + a || 1;
+  const homeW = Math.round((h / sum) * 100);
+  const awayW = 100 - homeW;
+  return `<div class="stat-bar-row">
+    <span class="stat-val home">${homeText}</span>
+    <div class="stat-bar-mid">
+      <b>${label}</b>
+      <div class="stat-bar">
+        <i class="home" style="width:${homeW}%"></i>
+        <i class="away" style="width:${awayW}%"></i>
+      </div>
+    </div>
+    <span class="stat-val away">${awayText}</span>
+  </div>`;
+}
+
 function renderSummary(which) {
   const hud = match.hud();
   const home = teamById(state.homeId);
   const away = teamById(state.awayId);
   const score = `${home.code}  ${hud.score[0]} - ${hud.score[1]}  ${away.code}`;
-  const rows = [
-    ['POSSESSION', `${hud.poss[0]}%`, `${hud.poss[1]}%`],
-    ['SHOTS', hud.stats[0].shots, hud.stats[1].shots],
-    ['ON TARGET', hud.stats[0].onTarget, hud.stats[1].onTarget],
-    ['PASSES', hud.stats[0].passes, hud.stats[1].passes],
-    ['TACKLES', hud.stats[0].tackles || 0, hud.stats[1].tackles || 0],
-    ['CORNERS', hud.stats[0].corners || 0, hud.stats[1].corners || 0],
-  ];
-  const html = `<div class="row head"><span>${home.code}</span><span></span><span>${away.code}</span></div>`
-    + rows.map((r) => `<div class="row"><span>${r[1]}</span><span>${r[0]}</span><span>${r[2]}</span></div>`).join('');
+  const hs = hud.stats[0] || {};
+  const as = hud.stats[1] || {};
+  const html = `<div class="row head"><span>${home.code}</span><span>MATCH STATS</span><span>${away.code}</span></div>`
+    + statBarRow('POSSESSION %', hud.poss[0], hud.poss[1], `${hud.poss[0]}%`, `${hud.poss[1]}%`)
+    + statBarRow('SHOTS (ON TARGET)', hs.shots || 0, as.shots || 0, `${hs.shots || 0} (${hs.onTarget || 0})`, `${as.shots || 0} (${as.onTarget || 0})`)
+    + statBarRow('PASS COMPLETION %', passPct(hs), passPct(as), `${passPct(hs)}%`, `${passPct(as)}%`)
+    + statBarRow('TACKLES', hs.tackles || 0, as.tackles || 0, hs.tackles || 0, as.tackles || 0)
+    + statBarRow('CORNERS', hs.corners || 0, as.corners || 0, hs.corners || 0, as.corners || 0)
+    + statBarRow('OFFSIDES', hs.offsides || 0, as.offsides || 0, hs.offsides || 0, as.offsides || 0);
+  if (which === 'pause') {
+    const el = document.getElementById('pause-stats');
+    if (el) el.innerHTML = html;
+    return;
+  }
   if (which === 'half') {
     document.getElementById('half-score').textContent = score;
     document.getElementById('half-stats').innerHTML = html;
@@ -873,7 +917,7 @@ function paintLineup(hud) {
   document.getElementById('lineup-away-name').textContent = away.name.toUpperCase();
   document.getElementById('lineup-home-form').textContent = cards.homeForm;
   document.getElementById('lineup-away-form').textContent = cards.awayForm;
-  const row = (p) => `<li>${p.number}  ${p.pos}  ${p.name}</li>`;
+  const row = (p) => `<li>${p.number}  ${p.pos}  ${p.name} <i class="form-arrow ${p.form || 'normal'}" style="color:${p.formColor || '#22c55e'}">${p.formArrow || '→'}</i></li>`;
   document.getElementById('lineup-home-list').innerHTML = cards.home.map(row).join('');
   document.getElementById('lineup-away-list').innerHTML = cards.away.map(row).join('');
   el.classList.remove('hidden');
@@ -884,7 +928,7 @@ let gamepadToastT = 0;
 function paintGamepadToast(dt) {
   const toast = document.getElementById('gamepad-toast');
   if (!toast) return;
-  if (input.gamepadJustConnected) gamepadToastT = 2.2;
+  if (input.gamepadJustConnected && !captureMode) gamepadToastT = 2.2;
   gamepadToastT = Math.max(0, gamepadToastT - dt);
   toast.classList.toggle('hidden', gamepadToastT <= 0);
 }
@@ -910,6 +954,7 @@ function updateHud() {
   paintLineup(hud);
   document.getElementById('hud-player-name').textContent = hud.player ? hud.player.charAt(0) + hud.player.slice(1).toLowerCase() : '';
   document.getElementById('hud-player-pos').textContent = hud.playerPos;
+  paintFormArrow(document.getElementById('hud-player-form'), hud.playerForm);
   paintStamina(document.getElementById('hud-stamina'), hud.stamina);
   const powerPct = `${Math.round(hud.power * 100)}%`;
   document.getElementById('hud-power').style.width = powerPct;
@@ -937,6 +982,19 @@ function updateHud() {
   if (yellow) yellow.classList.toggle('hidden', !(hud.yellowCard && state.screen === 'match'));
   document.getElementById('hud-opp-name').textContent = hud.opponent ? hud.opponent.charAt(0) + hud.opponent.slice(1).toLowerCase() : '';
   document.getElementById('hud-opp-pos').textContent = hud.opponentPos;
+  paintFormArrow(document.getElementById('hud-opp-form'), hud.opponentForm);
+  const setHud = document.getElementById('setpiece-hud');
+  if (setHud) {
+    if (hud.setPiece === 'CORNER KICK') {
+      setHud.textContent = 'ARROWS AIM · A/D CROSS · HOLD TO CURL';
+      setHud.classList.remove('hidden');
+    } else if (hud.setPiece === 'THROW IN') {
+      setHud.textContent = 'ARROWS AIM · S SHORT THROW · A LONG THROW';
+      setHud.classList.remove('hidden');
+    } else {
+      setHud.classList.add('hidden');
+    }
+  }
   paintStamina(document.getElementById('hud-opp-stamina'), hud.opponentStamina);
   const banner = document.getElementById('banner');
   if (hud.banner && state.screen === 'match') {

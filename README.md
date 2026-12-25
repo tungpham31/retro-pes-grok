@@ -34,6 +34,8 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Volley: D on a dropping ball at waist-to-knee height
 - Keeper with the ball: S rolls to a defender, A or D punts upfield
 - Penalty kick: Arrows aim, hold D to fill the green-yellow-red power gauge
+- Corner kick: Arrows aim, A or D to whip the cross, hold and steer for in-swing / out-swing curl
+- Throw-in: Arrows aim, S short throw, A long throw
 
 Match Setup and Pause include a CONTROLS screen. Click an action, press a key to rebind it, and use Reset Defaults to restore this layout. Custom keys are saved in the browser.
 
@@ -57,9 +59,15 @@ Full Time shows MAN OF THE MATCH with a 0.0–10.0 rating from goals, assists, s
 
 On-demand Instant Replay keeps the last four seconds of play. Press R, or choose INSTANT REPLAY from Pause, to watch the last action in letterboxed slow motion.
 
-Night matches light the four corner floodlights and a glowing upper-stand scoreboard with team abbreviations, score, and clock. Goals bulge the white net with a damped ripple from the impact point.
+Night matches light the four corner floodlights and a glowing upper-stand scoreboard with team abbreviations, score, and clock. Goals bulge the white net with a damped ripple from the impact point. End-line ad-boards sit farther behind each goal so the billowing net stays cleanly in front.
 
 A forward pass can catch a runner offside. When that player touches the ball, the referee flags OFFSIDE, a blue-and-gold line freezes across the pitch, and the defending team restarts with an indirect free kick. Throw-ins, corners, and goal kicks stay exempt.
+
+When the ball crosses the end-line off a defender, play stops for a CORNER KICK. The camera drops behind the flag, a gold aiming arrow sits on the turf, and A or D fills the power gauge to whip a curling cross into a packed box. When the ball crosses a touchline, the nearest player takes a THROW-IN with the ball overhead, a teammate shows nearby, S plays a short throw, and A launches a long throw.
+
+Each player starts the match with a PES 6 condition arrow: red ↑ Peak, orange ↗ Good, green → Normal, blue ↘ Poor, or purple ↓ Slump. The arrows appear on the pre-match lineup, substitutions screen, and HUD name plate, and they nudge pace, shot power, and stamina recovery by ±6% / ±3%.
+
+Pause, Half Time, and Full Time show comparison bars for Possession %, Shots (On Target), Pass Completion %, Tackles, Corners, and Offsides. The referee uses a sharp single whistle for kickoff and fouls, a double whistle at half time, and a triple whistle at full time. Broadcast callouts mark CORNER KICK, THROW-IN, GOAL KICK, CLOSE!, and HAT-TRICK!.
 
 Match Setup and Pause let you pick a formation: 4-4-2, 4-3-3, 3-5-2, or 4-2-3-1. Attack/Defense mentality has five levels, shown as pips beside the team badge.
 

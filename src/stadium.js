@@ -474,7 +474,9 @@ export function impactGoalNet(goal, hitZ, hitY, power = 1) {
       const kick = impulse * falloff * falloff;
       if (net === goal.userData.net) {
         vel[i * 3 + 2] += xSign * kick;
-        net.userData.disp[i * 3 + 2] += xSign * falloff * 0.42 * power;
+        net.userData.disp[i * 3 + 2] += xSign * falloff * 0.34 * power;
+        const outward = net.userData.disp[i * 3 + 2] * xSign;
+        if (outward > 0.58) net.userData.disp[i * 3 + 2] = 0.58 * xSign;
       } else if (net.rotation.x) vel[i * 3 + 1] += kick * 0.42;
       else vel[i * 3] += Math.sign(net.position.z || 1) * kick * 0.55;
     }
@@ -513,7 +515,7 @@ export function rippleGoalNet(goal, dt) {
         const idx = i * 3 + a;
         vel[idx] += (-stiffness * disp[idx] - damping * vel[idx]) * step;
         disp[idx] += vel[idx] * step;
-        disp[idx] = Math.max(-0.95, Math.min(0.95, disp[idx]));
+        disp[idx] = Math.max(-0.62, Math.min(0.62, disp[idx]));
         if (Math.abs(disp[idx]) > 0.0008 || Math.abs(vel[idx]) > 0.01) moving = true;
       }
       if (live) {
@@ -523,6 +525,11 @@ export function rippleGoalNet(goal, dt) {
         const age = (goal.userData.rippleDur || 1.55) - (goal.userData.rippleT || 0);
         const wave = Math.sin(dist * 7.2 - age * 16.5) * falloff * 0.11 * Math.max(0, goal.userData.rippleT);
         if (net === goal.userData.net) disp[i * 3 + 2] += wave * xSign * 0.08;
+      }
+      if (net === goal.userData.net) {
+        const outward = disp[i * 3 + 2] * xSign;
+        if (outward > 0.58) disp[i * 3 + 2] = 0.58 * xSign;
+        if (outward < -0.22) disp[i * 3 + 2] = -0.22 * xSign;
       }
       pos.setXYZ(i, rx + disp[i * 3], ry + disp[i * 3 + 1], rz + disp[i * 3 + 2]);
     }
@@ -877,26 +884,35 @@ export function updateStadiumScoreboard(world, info = {}) {
 function makeAimIndicator() {
   const g = new THREE.Group();
   const arc = new THREE.Mesh(
-    new THREE.RingGeometry(0.95, 1.18, 28, 1, -0.85, 1.7),
-    new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false }),
+    new THREE.RingGeometry(1.05, 1.34, 32, 1, -0.95, 1.9),
+    new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }),
   );
   arc.rotation.x = -Math.PI / 2;
   const shaft = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.12, 2.6),
-    new THREE.MeshBasicMaterial({ color: 0xf0c14b, transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false }),
+    new THREE.PlaneGeometry(0.28, 5.6),
+    new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false }),
   );
   shaft.rotation.x = -Math.PI / 2;
-  shaft.position.z = 1.85;
+  shaft.position.z = 3.35;
   const tip = new THREE.Mesh(
-    new THREE.CircleGeometry(0.2, 3),
-    new THREE.MeshBasicMaterial({ color: 0xf0c14b, transparent: true, opacity: 0.46, side: THREE.DoubleSide, depthWrite: false }),
+    new THREE.CircleGeometry(0.28, 3),
+    new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.78, side: THREE.DoubleSide, depthWrite: false }),
   );
   tip.rotation.x = -Math.PI / 2;
   tip.rotation.z = Math.PI;
-  tip.position.z = 4.05;
-  g.add(arc, shaft, tip);
+  tip.position.z = 6.35;
+  const curl = new THREE.Mesh(
+    new THREE.RingGeometry(1.55, 1.78, 24, 1, -0.55, 1.1),
+    new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false }),
+  );
+  curl.rotation.x = -Math.PI / 2;
+  curl.position.z = 1.4;
+  g.add(arc, shaft, tip, curl);
   g.position.y = 0.04;
   g.visible = false;
+  g.userData.curl = curl;
+  g.userData.shaft = shaft;
+  g.userData.tip = tip;
   return g;
 }
 
@@ -1043,11 +1059,11 @@ export function buildStadium(scene) {
   });
   addAdRow(adGroup, ads, 6, (board, i) => {
     board.rotation.y = Math.PI / 2;
-    board.position.set(-PITCH.halfL - 2.15, 0.62, -26 + i * 10.2);
+    board.position.set(-PITCH.halfL - 3.65, 0.62, -26 + i * 10.2);
   });
   addAdRow(adGroup, ads, 6, (board, i) => {
     board.rotation.y = -Math.PI / 2;
-    board.position.set(PITCH.halfL + 2.15, 0.62, -26 + i * 10.2);
+    board.position.set(PITCH.halfL + 3.65, 0.62, -26 + i * 10.2);
   });
   scene.add(adGroup, nearAds);
 

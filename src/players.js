@@ -1630,34 +1630,41 @@ function dropShoulders(u, amount) {
 
 function applyThrowPose(u, swing = 0) {
   const t = THREE.MathUtils.clamp(swing, 0, 1);
-  // Local X is the raise axis on this rig. Absolute values keep the two-handed
-  // overhead hold stable after the idle clip, then swing the arms forward.
-  const armX = THREE.MathUtils.lerp(-2.58, -0.42, t);
-  const elbowX = THREE.MathUtils.lerp(-0.28, 0.55, t);
-  if (u.bones.shoulderL) u.bones.shoulderL.rotation.z = -0.18;
-  if (u.bones.shoulderR) u.bones.shoulderR.rotation.z = 0.18;
+  // This athlete rig raises the hands overhead on local Z. Hold the ball
+  // above the head, then swing both arms forward through the release.
+  const armZ = THREE.MathUtils.lerp(1.02, 0.18, t);
+  const armX = THREE.MathUtils.lerp(-0.12, -1.15, t);
+  const elbowX = THREE.MathUtils.lerp(-0.22, 0.48, t);
+  if (u.bones.shoulderL) {
+    u.bones.shoulderL.rotation.z = -0.12;
+    u.bones.shoulderL.rotation.x = -0.08;
+  }
+  if (u.bones.shoulderR) {
+    u.bones.shoulderR.rotation.z = 0.12;
+    u.bones.shoulderR.rotation.x = -0.08;
+  }
   if (u.bones.upperArmL) {
     u.bones.upperArmL.rotation.x = armX;
-    u.bones.upperArmL.rotation.y = 0.12;
-    u.bones.upperArmL.rotation.z = 0.18;
+    u.bones.upperArmL.rotation.y = 0.08;
+    u.bones.upperArmL.rotation.z = armZ;
   }
   if (u.bones.upperArmR) {
     u.bones.upperArmR.rotation.x = armX;
-    u.bones.upperArmR.rotation.y = -0.12;
-    u.bones.upperArmR.rotation.z = -0.18;
+    u.bones.upperArmR.rotation.y = -0.08;
+    u.bones.upperArmR.rotation.z = -armZ;
   }
   if (u.bones.lowerArmL) {
     u.bones.lowerArmL.rotation.x = elbowX;
-    u.bones.lowerArmL.rotation.z = 0.08;
+    u.bones.lowerArmL.rotation.z = 0.06;
   }
   if (u.bones.lowerArmR) {
     u.bones.lowerArmR.rotation.x = elbowX;
-    u.bones.lowerArmR.rotation.z = -0.08;
+    u.bones.lowerArmR.rotation.z = -0.06;
   }
-  if (u.bones.palmL) u.bones.palmL.rotation.x = -0.22;
-  if (u.bones.palmR) u.bones.palmR.rotation.x = -0.22;
-  if (u.bones.abdomen) u.bones.abdomen.rotation.x = THREE.MathUtils.lerp(-0.06, 0.18, t);
-  if (u.bones.head) u.bones.head.rotation.x = THREE.MathUtils.lerp(0.06, -0.08, t);
+  if (u.bones.palmL) u.bones.palmL.rotation.x = -0.18;
+  if (u.bones.palmR) u.bones.palmR.rotation.x = -0.18;
+  if (u.bones.abdomen) u.bones.abdomen.rotation.x = THREE.MathUtils.lerp(-0.08, 0.2, t);
+  if (u.bones.head) u.bones.head.rotation.x = THREE.MathUtils.lerp(0.08, -0.1, t);
 }
 
 function applyIdleArms(u) {
@@ -1790,6 +1797,8 @@ export function animatePlayer(mesh, pose, dt) {
 
   if (pose.throwIn) {
     applyThrowPose(u, pose.throwSwing || 0);
+    mesh.updateMatrixWorld(true);
+    mesh.traverse((obj) => obj.skeleton?.update());
   } else if ((u.current === 'Man_Walk' || u.current === 'Man_Run') && !pose.celebrate) {
     applyRunPose(u, pose);
   } else if (!pose.celebrate && !pose.slide) {

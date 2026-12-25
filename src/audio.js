@@ -115,7 +115,22 @@ export class GameAudio {
     setTimeout(() => this.tone(780, 0.1, 'square', 0.05), 70);
   }
 
-  whistle(long = false) {
+  whistle(kind = false) {
+    if (kind === 'double' || kind === 2) {
+      this.whistleOnce(false);
+      setTimeout(() => this.whistleOnce(false), 210);
+      return;
+    }
+    if (kind === 'triple' || kind === 3) {
+      this.whistleOnce(false);
+      setTimeout(() => this.whistleOnce(false), 200);
+      setTimeout(() => this.whistleOnce(true), 420);
+      return;
+    }
+    this.whistleOnce(kind === true || kind === 'long');
+  }
+
+  whistleOnce(long = false) {
     const ctx = this.ensure();
     if (!ctx || this.muted) return;
     const now = ctx.currentTime;

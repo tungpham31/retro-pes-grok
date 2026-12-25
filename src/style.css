@@ -158,6 +158,10 @@ body.menu-cursor { cursor: auto; }
   overflow: auto;
 }
 
+#screen-pause .panel {
+  width: min(640px, 94vw);
+}
+
 .panel h2, .panel h3 {
   margin: 0;
   letter-spacing: 0.08em;
@@ -594,6 +598,34 @@ body.menu-cursor { cursor: auto; }
   line-height: 1.45;
 }
 
+.lineup-card li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-arrow {
+  display: inline-grid;
+  place-items: center;
+  min-width: 14px;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+}
+
+.form-arrow.peak { color: #ef4444; }
+.form-arrow.good { color: #f59e0b; }
+.form-arrow.normal { color: #22c55e; }
+.form-arrow.poor { color: #3b82f6; }
+.form-arrow.slump { color: #a855f7; }
+
+.nameplate .form-arrow {
+  margin: 0 6px;
+  font-size: 16px;
+}
+
 .lineup-vs {
   color: #fff;
   font-size: 28px;
@@ -1023,6 +1055,49 @@ body.menu-cursor { cursor: auto; }
 .stats-table .row span:nth-child(2) { text-align: center; color: var(--gold-2); }
 .stats-table .row span:nth-child(3) { text-align: left; }
 
+.stats-bars .stat-bar-row {
+  display: grid;
+  grid-template-columns: 78px 1fr 78px;
+  gap: 8px;
+  align-items: center;
+  padding: 5px 0 6px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.stat-val {
+  font-family: "Trebuchet MS", sans-serif;
+  font-size: 13px;
+  color: #f4f7ff;
+}
+
+.stat-val.home { text-align: right; }
+.stat-val.away { text-align: left; }
+
+.stat-bar-mid b {
+  display: block;
+  text-align: center;
+  color: var(--gold-2);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  margin-bottom: 4px;
+}
+
+.stat-bar {
+  display: flex;
+  height: 9px;
+  overflow: hidden;
+  background: #071833;
+  border: 1px solid rgba(215, 230, 255, 0.28);
+}
+
+.stat-bar i { display: block; height: 100%; }
+.stat-bar i.home { background: linear-gradient(90deg, #1d4ed8, #60a5fa); }
+.stat-bar i.away { background: linear-gradient(90deg, #f0c14b, #f59e0b); }
+
+#pause-stats {
+  margin: 8px 0 12px;
+}
+
 .player-pill {
   display: inline-flex;
   align-items: center;
@@ -1317,7 +1392,7 @@ body.menu-cursor { cursor: auto; }
 
 .subs-row {
   display: grid;
-  grid-template-columns: 34px 42px 1fr 92px 18px;
+  grid-template-columns: 34px 42px 1fr 18px 92px 18px;
   gap: 8px;
   align-items: center;
   padding: 4px 8px;
