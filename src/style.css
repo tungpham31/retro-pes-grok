@@ -520,6 +520,38 @@ body.menu-cursor { cursor: auto; }
   letter-spacing: 0.04em;
 }
 
+.ment-pips {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 16px;
+}
+
+.ment-pips i {
+  display: block;
+  width: 5px;
+  border-radius: 1px;
+  background: rgba(244, 247, 239, 0.22);
+}
+
+.ment-pips i.on { background: currentColor; }
+
+.ment-pips.m0 { color: #3b82f6; }
+.ment-pips.m1 { color: #60a5fa; }
+.ment-pips.m2 { color: #e5e7eb; }
+.ment-pips.m3 { color: #f97316; }
+.ment-pips.m4 { color: #ef4444; }
+
+.pause-tactics {
+  margin: 8px 0 12px;
+}
+
+.pause-tactics h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
 .sb-code { display: none; }
 
 #hud-away-badge { justify-content: flex-end; }

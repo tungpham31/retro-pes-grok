@@ -1167,6 +1167,7 @@ function findBone(model, name) {
 function clipName(pose) {
   if (pose.slide && pose.tackleT > 0) return 'Man_Roll';
   if (pose.diveT > 0) return 'Man_Jump';
+  if ((pose.headerT || 0) > 0) return 'Man_Jump';
   if (pose.celebrate && (pose.speed || 0) > 1.15) return 'Man_Run';
   if (pose.celebrate) return 'Man_Standing';
   if (pose.concede) return 'Man_Standing';
@@ -1650,12 +1651,13 @@ export function animatePlayer(mesh, pose, dt) {
   captureAnimatedPose(u);
 
   if (pose.kickT > 0 && u.bones.upperLegR) {
-    const window = pose.shot ? 0.42 : 0.28;
+    const window = pose.volley ? 0.28 : pose.shot ? 0.42 : 0.28;
     const t = 1 - Math.min(1, pose.kickT / window);
     const kick = Math.sin(t * Math.PI);
-    const reach = pose.shot ? 1.05 : 0.62;
+    const reach = pose.volley ? 1.28 : pose.shot ? 1.05 : 0.62;
     u.bones.upperLegR.rotateX(-reach * kick);
-    if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.52 * kick);
+    if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX((pose.volley ? 0.72 : 0.52) * kick);
+    if (pose.volley && u.bones.abdomen) u.bones.abdomen.rotateX(0.16 * kick);
   }
 
   if (pose.throwIn) {
@@ -1678,6 +1680,31 @@ export function animatePlayer(mesh, pose, dt) {
     mesh.position.y = 0;
     if (u.bones.upperLegR) u.bones.upperLegR.rotateX(-0.55);
     if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.28);
+  } else if ((pose.headerT || 0) > 0) {
+    const t = 1 - Math.min(1, pose.headerT / 0.52);
+    const hop = Math.sin(Math.min(1, t) * Math.PI);
+    mesh.rotation.z = 0;
+    mesh.position.y = hop * 0.56;
+    if (u.bones.abdomen) u.bones.abdomen.rotateX(0.18 + hop * 0.16);
+    if (u.bones.torso) u.bones.torso.rotateX(0.08);
+    if (u.bones.head) u.bones.head.rotateX(-0.22 - hop * 0.28);
+    if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.42 * hop);
+    if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.42 * hop);
+  } else if (pose.diveT > 0 && pose.keeperDive) {
+    const t = 1 - Math.min(1, pose.diveT / 0.56);
+    const stretch = Math.sin(Math.min(1, t) * Math.PI);
+    const side = pose.diveSide || 1;
+    mesh.rotation.z = side * -1.28 * stretch;
+    mesh.position.y = stretch * 0.22;
+    if (u.bones.upperArmL) {
+      u.bones.upperArmL.rotation.z = side > 0 ? 1.15 * stretch : 0.35 * stretch;
+      u.bones.upperArmL.rotation.x = -0.85 * stretch;
+    }
+    if (u.bones.upperArmR) {
+      u.bones.upperArmR.rotation.z = side < 0 ? -1.15 * stretch : -0.35 * stretch;
+      u.bones.upperArmR.rotation.x = -0.85 * stretch;
+    }
+    if (u.bones.head) u.bones.head.rotateX(-0.12 * stretch);
   } else if (!pose.celebrate) {
     mesh.rotation.z = 0;
     if (!pose.diveT) mesh.position.y = 0;
@@ -1693,6 +1720,11 @@ export function animatePlayer(mesh, pose, dt) {
   if (pose.wallJumpT > 0) {
     const t = 1 - Math.min(1, pose.wallJumpT / 0.58);
     mesh.position.y = Math.sin(Math.min(1, t) * Math.PI) * 0.46;
+  }
+
+  if (pose.diveT > 0 && !pose.keeperDive) {
+    const t = 1 - Math.min(1, pose.diveT / 0.48);
+    mesh.position.y = Math.max(mesh.position.y, Math.sin(Math.min(1, t) * Math.PI) * 0.18);
   }
 }
 

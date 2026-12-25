@@ -43,6 +43,10 @@ const RESERVED = new Set([
   'MetaRight',
   'AltLeft',
   'AltRight',
+  'Digit1',
+  'Digit2',
+  'BracketLeft',
+  'BracketRight',
 ]);
 
 let current = { ...DEFAULT_KEYS };
@@ -157,6 +161,8 @@ export function reservedReason(code) {
   if (code === 'Enter') return 'ENTER stays menu confirm.';
   if (code === 'ShiftLeft' || code === 'ShiftRight') return 'SHIFT stays the extra Sprint key.';
   if (code === 'ControlLeft' || code === 'ControlRight') return 'CTRL stays the extra Close Control key.';
+  if (code === 'Digit1' || code === 'BracketLeft') return '1 and [ stay Mentality Down.';
+  if (code === 'Digit2' || code === 'BracketRight') return '2 and ] stay Mentality Up.';
   if (RESERVED.has(code)) return 'That key is reserved.';
   return '';
 }

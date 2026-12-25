@@ -18,7 +18,7 @@
       <canvas id="view"></canvas>
       <div id="crt" class="crt" aria-hidden="true"></div>
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V12</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V13</div>
       <div id="replay-label" class="replay-label hidden">REPLAY</div>
       <div id="replay-skip" class="replay-skip hidden">Press any key to skip</div>
 
@@ -38,7 +38,7 @@
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V12</p>
+            <p class="title-ver">V13</p>
           </div>
         </section>
 
@@ -55,8 +55,11 @@
               <div><b>FINESSE SHOT</b><span data-howto="finesse">HOLD C + D · PAD LT + B</span></div>
               <div><b>SWITCH / FEINT / ONE-TWO</b><span data-howto="skill">E · E + S · PAD LB</span></div>
               <div><b>SHOT FAKE</b><span data-howto="fake">HOLD D, THEN S</span></div>
+              <div><b>VOLLEY</b><span data-howto="volley">D ON A DROPPING BALL</span></div>
+              <div><b>KEEPER ROLL / PUNT</b><span data-howto="keeper">S ROLL · A or D PUNT</span></div>
               <div><b>SUPER CANCEL</b><span data-howto="cancel">W + C · PAD RB + LT</span></div>
               <div><b>SPRINT</b><span data-howto="sprint">W or SHIFT · PAD RB</span></div>
+              <div><b>MENTALITY</b><span>1 / [ DEFEND · 2 / ] ATTACK</span></div>
               <div><b>PAUSE</b><span>P or ESC · PAD START</span></div>
               <div><b>MUTE</b><span>M</span></div>
               <div><b>MENUS</b><span>ARROWS + ENTER · ESC BACK</span></div>
@@ -119,6 +122,15 @@
               </div>
             </div>
             <div class="setup-block">
+              <h3>FORMATION</h3>
+              <div id="form-row" class="choice-row">
+                <button class="choice selected" data-form="4-4-2">4-4-2</button>
+                <button class="choice" data-form="4-3-3">4-3-3</button>
+                <button class="choice" data-form="3-5-2">3-5-2</button>
+                <button class="choice" data-form="4-2-3-1">4-2-3-1</button>
+              </div>
+            </div>
+            <div class="setup-block">
               <h3>STADIUM TIME</h3>
               <div id="time-row" class="choice-row">
                 <button class="choice selected" data-time="day">DAY</button>
@@ -161,6 +173,15 @@
             <div class="legend">
               <b>CONTROLS</b>
               <span data-controls-legend="pause">ARROWS MOVE · S PASS · D SHOOT · A LOB · Q THROUGH · W SPRINT · E SWITCH/FEINT · C FINESSE · M MUTE</span>
+            </div>
+            <div class="setup-block pause-tactics">
+              <h3>FORMATION</h3>
+              <div id="pause-form-row" class="choice-row">
+                <button class="choice selected" data-pause-form="4-4-2">4-4-2</button>
+                <button class="choice" data-pause-form="4-3-3">4-3-3</button>
+                <button class="choice" data-pause-form="3-5-2">3-5-2</button>
+                <button class="choice" data-pause-form="4-2-3-1">4-2-3-1</button>
+              </div>
             </div>
             <div class="menu-stack">
               <button class="menu-btn selected" data-action="resume">RESUME</button>
@@ -215,9 +236,11 @@
               <span id="hud-home-badge" class="sb-badge">
                 <i id="hud-home-swatch" class="swatch"></i>
                 <b id="hud-home-code" class="sb-code">BRA</b>
+                <span id="hud-home-ment" class="ment-pips" aria-hidden="true"></span>
               </span>
               <span class="sb-score"><span id="hud-home-score">0</span><em>-</em><span id="hud-away-score">0</span></span>
               <span id="hud-away-badge" class="sb-badge">
+                <span id="hud-away-ment" class="ment-pips" aria-hidden="true"></span>
                 <b id="hud-away-code" class="sb-code">ITA</b>
                 <i id="hud-away-swatch" class="swatch"></i>
               </span>

@@ -51,7 +51,7 @@ export function createControls() {
     });
     const hint = document.getElementById('howto-hint');
     if (hint) {
-      hint.textContent = `On the ball: ${actionLabel('pass')} passes, ${actionLabel('through')} plays a through ball, ${actionLabel('lob')} lofts, hold ${actionLabel('shoot')} to fill the power gauge, then ${actionLabel('pass')} for a shot fake. Off the ball: ${actionLabel('skill')} switches player, ${actionLabel('pass')} tackles, ${actionLabel('lob')} slides, ${actionLabel('through')} rushes the keeper. Hold ${actionLabel('sprint')} and ${actionLabel('close')} to Super Cancel.`;
+      hint.textContent = `On the ball: ${actionLabel('pass')} passes, ${actionLabel('through')} plays a through ball, ${actionLabel('lob')} lofts, hold ${actionLabel('shoot')} to fill the power gauge, then ${actionLabel('pass')} for a shot fake. A dropping ball at waist-to-knee height can be volleyed with ${actionLabel('shoot')}. Keeper in hand: ${actionLabel('pass')} rolls, ${actionLabel('lob')} or ${actionLabel('shoot')} punts. Off the ball: ${actionLabel('skill')} switches player, ${actionLabel('pass')} tackles, ${actionLabel('lob')} slides, ${actionLabel('through')} rushes the keeper. Hold ${actionLabel('sprint')} and ${actionLabel('close')} to Super Cancel. Mentality: 1/[ defend, 2/] attack.`;
     }
   }
 

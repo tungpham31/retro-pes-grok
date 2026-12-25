@@ -197,42 +197,40 @@ function crowdMaterial(worldW, worldH) {
 function roofShadowTexture() {
   return canvasTexture((g, w, h) => {
     g.clearRect(0, 0, w, h);
-    const edge = g.createLinearGradient(0, 0, 0, h * 0.26);
-    edge.addColorStop(0, 'rgba(22, 36, 18, 0.34)');
-    edge.addColorStop(0.55, 'rgba(22, 36, 18, 0.12)');
-    edge.addColorStop(1, 'rgba(22, 36, 18, 0)');
-    g.fillStyle = edge;
-    g.fillRect(0, 0, w, h * 0.26);
 
-    // Soft PS2-style roof truss lattice: diagonal members plus cross ties.
+    // Single San Siro-style roof-truss band across the near midfield.
+    // Soft, slightly lighter than a full-pitch lattice so the emerald
+    // mowing stripes and player kits stay readable.
     g.save();
-    g.translate(w * 0.08, -h * 0.08);
-    g.rotate(-0.46);
-    for (let i = -6; i < 22; i++) {
-      const x = i * 72;
-      const band = g.createLinearGradient(x, 0, x + 38, 0);
-      band.addColorStop(0, 'rgba(16, 30, 14, 0)');
-      band.addColorStop(0.32, 'rgba(16, 30, 14, 0.48)');
-      band.addColorStop(0.68, 'rgba(16, 30, 14, 0.48)');
-      band.addColorStop(1, 'rgba(16, 30, 14, 0)');
-      g.fillStyle = band;
-      g.fillRect(x, -h * 0.4, 38, h * 2.4);
-    }
-    g.restore();
+    g.translate(w * 0.5, h * 0.58);
+    g.rotate(-0.18);
+    const bandH = h * 0.22;
+    const wash = g.createLinearGradient(0, -bandH * 0.7, 0, bandH * 0.7);
+    wash.addColorStop(0, 'rgba(28, 46, 22, 0)');
+    wash.addColorStop(0.28, 'rgba(28, 46, 22, 0.16)');
+    wash.addColorStop(0.5, 'rgba(24, 40, 20, 0.28)');
+    wash.addColorStop(0.72, 'rgba(28, 46, 22, 0.16)');
+    wash.addColorStop(1, 'rgba(28, 46, 22, 0)');
+    g.fillStyle = wash;
+    g.fillRect(-w * 0.62, -bandH * 0.7, w * 1.24, bandH * 1.4);
 
-    g.save();
-    g.translate(w * 0.12, h * 0.04);
-    g.rotate(0.38);
-    for (let i = -8; i < 20; i++) {
-      const x = i * 86;
-      const band = g.createLinearGradient(x, 0, x + 22, 0);
-      band.addColorStop(0, 'rgba(18, 32, 16, 0)');
-      band.addColorStop(0.4, 'rgba(18, 32, 16, 0.22)');
-      band.addColorStop(0.6, 'rgba(18, 32, 16, 0.22)');
-      band.addColorStop(1, 'rgba(18, 32, 16, 0)');
-      g.fillStyle = band;
-      g.fillRect(x, -h * 0.3, 22, h * 2.2);
+    for (let i = -7; i <= 7; i++) {
+      const x = i * 78;
+      const member = g.createLinearGradient(x, 0, x + 16, 0);
+      member.addColorStop(0, 'rgba(22, 38, 18, 0)');
+      member.addColorStop(0.38, 'rgba(22, 38, 18, 0.20)');
+      member.addColorStop(0.62, 'rgba(22, 38, 18, 0.20)');
+      member.addColorStop(1, 'rgba(22, 38, 18, 0)');
+      g.fillStyle = member;
+      g.fillRect(x, -bandH * 0.62, 16, bandH * 1.24);
     }
+
+    g.strokeStyle = 'rgba(22, 38, 18, 0.14)';
+    g.lineWidth = 7;
+    g.beginPath();
+    g.moveTo(-w * 0.52, -bandH * 0.18);
+    g.lineTo(w * 0.52, bandH * 0.12);
+    g.stroke();
     g.restore();
   }, 1024, 664);
 }
@@ -973,7 +971,7 @@ export function applyTimeOfDay(world, scene, renderer, night) {
       world.fill.intensity = 0.52;
     }
     if (world.pitch) world.pitch.material.color.set(0xf0f4e4);
-    if (world.roofShadow) world.roofShadow.material.opacity = 0.68;
+    if (world.roofShadow) world.roofShadow.material.opacity = 0.46;
     if (renderer) {
       renderer.shadowMap.enabled = false;
       renderer.toneMappingExposure = 1;

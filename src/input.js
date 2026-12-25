@@ -29,7 +29,13 @@ export class Input {
   }
 
   shouldPrevent(code) {
-    return BASE_PREVENT.has(code) || boundCodes().includes(code) || code.startsWith('Arrow');
+    return BASE_PREVENT.has(code)
+      || boundCodes().includes(code)
+      || code.startsWith('Arrow')
+      || code === 'Digit1'
+      || code === 'Digit2'
+      || code === 'BracketLeft'
+      || code === 'BracketRight';
   }
 
   typingTarget(target) {
@@ -148,6 +154,12 @@ export class Input {
 
   mutePressed() {
     return this.just('KeyM');
+  }
+
+  mentalityDelta() {
+    if (this.just('Digit1') || this.just('BracketLeft')) return -1;
+    if (this.just('Digit2') || this.just('BracketRight')) return 1;
+    return 0;
   }
 
   primaryPad() {

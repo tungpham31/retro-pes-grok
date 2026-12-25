@@ -23,6 +23,7 @@ const state = {
   teamFocus: 'home',
   difficulty: 'regular',
   timeOfDay: 'day',
+  formation: '4-4-2',
   minutes: 3,
   setupIndex: 0,
   pauseIndex: 0,
@@ -72,6 +73,7 @@ function show(screen) {
   }
   if (screen === 'teams') renderTeams();
   if (screen === 'setup') renderSetup();
+  if (screen === 'pause') renderPauseFormation();
   if (screen === 'half') renderSummary('half');
   if (screen === 'full') renderSummary('full');
 }
@@ -141,6 +143,25 @@ function renderSetup() {
   document.querySelectorAll('#len-row .choice').forEach((btn) => {
     btn.classList.toggle('selected', Number(btn.dataset.len) === state.minutes);
   });
+  document.querySelectorAll('#form-row .choice').forEach((btn) => {
+    btn.classList.toggle('selected', btn.dataset.form === state.formation);
+  });
+}
+
+function renderPauseFormation() {
+  document.querySelectorAll('#pause-form-row .choice').forEach((btn) => {
+    btn.classList.toggle('selected', btn.dataset.pauseForm === state.formation);
+  });
+}
+
+function paintMentality(el, level) {
+  if (!el) return;
+  const ment = Math.max(0, Math.min(4, Number(level) || 0));
+  el.className = `ment-pips m${ment}`;
+  el.innerHTML = [0, 1, 2, 3, 4].map((i) => {
+    const h = 6 + i * 2;
+    return `<i class="${i <= ment ? 'on' : ''}" style="height:${h}px"></i>`;
+  }).join('');
 }
 
 function renderSummary(which) {
@@ -233,6 +254,7 @@ function startMatch() {
     difficulty: state.difficulty,
     minutes: state.minutes,
     timeOfDay: state.timeOfDay,
+    formation: state.formation,
   });
   document.getElementById('hud-home-code').textContent = home.code;
   document.getElementById('hud-away-code').textContent = away.code;
@@ -242,6 +264,7 @@ function startMatch() {
   paintPortrait(document.getElementById('hud-away-chip'), kits.awayKit);
   state.homeShirt = kits.homeKit.shirt;
   state.awayShirt = kits.awayKit.shirt;
+  renderPauseFormation();
   show('match');
 }
 
@@ -345,6 +368,17 @@ document.getElementById('ui').addEventListener('click', (e) => {
     state.minutes = Number(btn.dataset.len);
     audio.menu();
     renderSetup();
+  }
+  if (btn.dataset.form) {
+    state.formation = btn.dataset.form;
+    audio.menu();
+    renderSetup();
+  }
+  if (btn.dataset.pauseForm) {
+    state.formation = btn.dataset.pauseForm;
+    match.setFormation(state.formation);
+    audio.menu();
+    renderPauseFormation();
   }
 });
 
@@ -462,6 +496,8 @@ function updateHud() {
   const hud = match.hud();
   document.getElementById('hud-home-score').textContent = String(hud.score[0]);
   document.getElementById('hud-away-score').textContent = String(hud.score[1]);
+  paintMentality(document.getElementById('hud-home-ment'), hud.mentality);
+  paintMentality(document.getElementById('hud-away-ment'), hud.awayMentality);
   document.getElementById('hud-half').textContent = hud.half === 1 ? '1st' : '2nd';
   document.getElementById('hud-clock').textContent = hud.clock;
   document.getElementById('hud-player-name').textContent = hud.player ? hud.player.charAt(0) + hud.player.slice(1).toLowerCase() : '';
@@ -511,6 +547,7 @@ function updateHud() {
 }
 
 let holdSim = false;
+let captureMode = false;
 
 function frame(now) {
   const rawDt = Math.min(0.1, (now - state.last) / 1000 || 0.016);
@@ -534,8 +571,10 @@ function frame(now) {
   }
 
   if (holdSim) {
-    match.render(1 / 60);
-    updateHud();
+    if (!captureMode) {
+      match.render(1 / 60);
+      updateHud();
+    }
     input.endFrame();
     requestAnimationFrame(frame);
     return;
@@ -588,15 +627,31 @@ window.__pitchEleven = {
   controls,
   startMatch,
   show,
+  setFormation(id) {
+    state.formation = id;
+    match.setFormation(id);
+    renderPauseFormation();
+  },
+  setMentality(level) {
+    match.mentality[0] = Math.max(0, Math.min(4, Number(level) || 0));
+  },
   hold(on) {
     holdSim = !!on;
     match.paused = false;
   },
-  step(dt = 1 / 60) {
+  setCaptureMode(on) {
+    captureMode = !!on;
+    holdSim = !!on;
+    match.paused = false;
+  },
+  step(dt = 1 / 60, renderNow = true) {
     input.beginFrame();
     match.update(dt, input);
-    match.render(dt);
-    updateHud();
+    match.updateCamera(dt);
+    if (renderNow) {
+      match.renderer.render(match.scene, match.camera);
+      updateHud();
+    }
     input.pressed.clear();
     input.released.clear();
     input.endFrame();
