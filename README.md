@@ -37,6 +37,12 @@ A gamepad works too: left stick to move, A to pass or switch, B to shoot or tack
 
 Title screen, team select, match setup, 3D match, half time, then full-time stats with rematch or team select. A draw can go to a penalty shootout, and the title screen or Match Setup can launch a shootout directly.
 
+INTERNATIONAL CUP is an 8-team knockout: pick a nation, play the quarter-final, semi-final, and final, with the other ties simulated between rounds. A drawn cup match goes straight to penalties. Winning the final lifts the trophy, and cups won are saved in the browser.
+
+Match Setup includes WEATHER: CLEAR or RAIN. Rain darkens the turf, adds PS2 rain streaks, lets ground passes skid farther, and throws splash on slides and hard shots.
+
+A forward pass can catch a runner offside. When that player touches the ball, the referee flags OFFSIDE, a blue-and-gold line freezes across the pitch, and the defending team restarts with an indirect free kick. Throw-ins, corners, and goal kicks stay exempt.
+
 Match Setup and Pause let you pick a formation: 4-4-2, 4-3-3, 3-5-2, or 4-2-3-1. Attack/Defense mentality has five levels, shown as pips beside the team badge.
 
 Crosses and corners trigger aerial headers in the box. Keepers dive for corner shots, parry hard efforts, and catch comfortable ones.
@@ -44,3 +50,5 @@ Crosses and corners trigger aerial headers in the box. Keepers dive for corner s
 Sprint, burst dribbles, and slide tackles drain stamina. Jogging and standing recover it. Below 25% stamina, top sprint speed drops and full-sprint passes and shots scatter more.
 
 Fouls inside the box award a penalty kick with the classic behind-the-taker camera. National kits use distinct patterns, including Argentina stripes, Brazil green trim, and Germany's chest band. Crowd noise swells in the final third, woodwork hits clang, and broadcast callouts mark penalties, saves, and strikes.
+
+Goal celebrations mix airplane glides, fist-pump runs, and knee-slides for the scorer, while teammates jog in at staggered speeds with different arm heights.

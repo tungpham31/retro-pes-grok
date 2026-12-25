@@ -13,7 +13,10 @@ import {
   integrateFreeBall,
   interceptPoint,
   predictTrajectory,
+  setWetPitch,
 } from './ballPhysics.js';
+import { collectOffsideIds, isForwardPass, offsideRestartExempt, secondLastLineX } from './offside.js';
+import { applyWetPitch, createRain } from './weather.js';
 
 const REF_KIT = { shirt: '#1c1c1c', shorts: '#111111', socks: '#111111', trim: '#2a2a2a', pattern: 'solid' };
 
@@ -53,6 +56,9 @@ export class MatchEngine {
     this.camera = new THREE.PerspectiveCamera(21.4, 1, 0.05, 320);
     this.world = buildStadium(this.scene);
     this.turf = createTurfFx(this.scene);
+    this.rain = createRain(this.scene);
+    this.offsideLine = this.makeOffsideLine();
+    this.scene.add(this.offsideLine);
     this.players = [];
     this.meshes = [];
     this.badges = [];
@@ -95,6 +101,10 @@ export class MatchEngine {
     this.shootout = null;
     this.throughCallT = 0;
     this.woodworkLock = 0;
+    this.weather = 'clear';
+    this.offside = null;
+    this.pendingOffside = null;
+    this.indirectFk = false;
     this.formationId = '4-4-2';
     this.awayFormationId = '4-4-2';
     this.mentality = [2, 2];
@@ -133,11 +143,13 @@ export class MatchEngine {
       { shots: 0, onTarget: 0, passes: 0, poss: 0, tackles: 0, corners: 0 },
     ];
     this.timeOfDay = config.timeOfDay === 'night' ? 'night' : 'day';
+    this.weather = config.weather === 'rain' ? 'rain' : 'clear';
     this.formationId = FORMATION_IDS.includes(config.formation) ? config.formation : '4-4-2';
     this.awayFormationId = FORMATION_IDS.includes(config.awayFormation) ? config.awayFormation : '4-4-2';
     this.mentality = [2, 2];
     this.aerialLock = 0;
     applyTimeOfDay(this.world, this.scene, this.renderer, this.timeOfDay === 'night');
+    this.applyWeather();
     this.replayBuf = [];
     this.replayAcc = 0;
     this.replayFrames = [];
@@ -177,6 +189,9 @@ export class MatchEngine {
     this.shootout = config.shootout ? { active: true, kicks: [[], []], order: 0, sudden: false, done: false } : null;
     this.throughCallT = 0;
     this.woodworkLock = 0;
+    this.offside = null;
+    this.pendingOffside = null;
+    this.indirectFk = false;
     this.phase = 'kickoff';
     this.phaseT = 0;
     this.kickoffTeam = 0;
@@ -414,6 +429,8 @@ export class MatchEngine {
     support.x = -this.attackDir(team) * 8;
     support.z = 6.5;
     this.giveBall(taker);
+    this.clearOffside();
+    this.offsideKickExempt = true;
     if (team === 0) this.controlled = taker.id;
     if (this.ref) {
       this.ref.x = 0.35;
@@ -508,7 +525,107 @@ export class MatchEngine {
     return { x, z };
   }
 
+  makeOffsideLine() {
+    const group = new THREE.Group();
+    const blue = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.34, PITCH.width + 0.4),
+      new THREE.MeshBasicMaterial({ color: 0x2f6fe0, transparent: true, opacity: 0.88, depthWrite: false, side: THREE.DoubleSide }),
+    );
+    const gold = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.12, PITCH.width + 0.4),
+      new THREE.MeshBasicMaterial({ color: 0xf0c14b, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide }),
+    );
+    blue.rotation.x = -Math.PI / 2;
+    gold.rotation.x = -Math.PI / 2;
+    gold.position.y = 0.004;
+    group.add(blue, gold);
+    group.position.y = 0.045;
+    group.visible = false;
+    group.renderOrder = 4;
+    return group;
+  }
+
+  applyWeather() {
+    const raining = this.weather === 'rain';
+    setWetPitch(raining);
+    this.turf?.setRain(raining);
+    this.rain?.setActive(raining && this.mode === 'match');
+    applyWetPitch(this.world, raining);
+  }
+
+  clearOffside() {
+    this.offside = null;
+    this.pendingOffside = null;
+    if (this.offsideLine) this.offsideLine.visible = false;
+  }
+
+  markOffsideFromPass(passer, tx, tz) {
+    if (!passer || this.phase !== 'play') return;
+    if (this.offsideKickExempt || offsideRestartExempt(this.message)) {
+      this.offsideKickExempt = false;
+      this.clearOffside();
+      return;
+    }
+    const dir = this.attackDir(passer.team);
+    if (!isForwardPass(passer, tx, tz, dir)) {
+      this.clearOffside();
+      return;
+    }
+    const ids = collectOffsideIds(passer, this.players, this.ball, dir);
+    if (!ids.size) {
+      this.clearOffside();
+      return;
+    }
+    const opponents = this.opponents(passer);
+    this.offside = {
+      team: passer.team,
+      ids,
+      lineX: secondLastLineX(opponents, dir),
+      passerId: passer.id,
+    };
+  }
+
+  callOffside(player) {
+    if (!player || this.phase !== 'play') return;
+    this.clearCharges();
+    clearOwner(this.ball);
+    this.ball.x = player.x;
+    this.ball.z = player.z;
+    this.ball.y = 0.13;
+    this.ball.vx = this.ball.vy = this.ball.vz = 0;
+    const defend = player.team === 0 ? 1 : 0;
+    this.pendingOffside = { team: defend, x: player.x, z: player.z, lineX: this.offside?.lineX ?? player.x };
+    this.phase = 'offside';
+    this.phaseT = 1.2;
+    this.message = 'OFFSIDE';
+    this.showBanner('OFFSIDE', 1.2);
+    this.showCallout('OFFSIDE', 1.15);
+    this.audio.whistle(true);
+    if (this.offsideLine) {
+      this.offsideLine.position.x = this.pendingOffside.lineX;
+      this.offsideLine.visible = true;
+    }
+  }
+
+  awardIndirectFreeKick(team, x, z) {
+    this.awardFreeKick(team, x, z);
+    this.indirectFk = true;
+    this.message = 'INDIRECT FREE KICK';
+    this.showBanner('INDIRECT FREE KICK', 1.2);
+  }
+
   giveBall(player) {
+    if (
+      this.phase === 'play'
+      && this.offside?.ids?.has(player.id)
+      && this.ball.lastTeam === player.team
+      && player.id !== this.offside.passerId
+    ) {
+      this.callOffside(player);
+      return;
+    }
+    if (this.offside && player.team !== this.offside.team) this.clearOffside();
+    else if (this.offside && player.team === this.offside.team && !this.offside.ids.has(player.id)) this.clearOffside();
     attachBall(this.ball, player);
     this.ball.strideT = 0;
     const close = !!player.close;
@@ -600,6 +717,24 @@ export class MatchEngine {
       return;
     }
 
+    if (this.phase === 'offside') {
+      this.phaseT -= dt;
+      this.elapsed += dt;
+      for (const p of this.players) {
+        p.vx = 0;
+        p.vz = 0;
+      }
+      this.syncMeshes(dt);
+      if (this.phaseT <= 0 && this.pendingOffside) {
+        const call = this.pendingOffside;
+        this.pendingOffside = null;
+        this.clearOffside();
+        this.awardIndirectFreeKick(call.team, call.x, call.z);
+      }
+      this.checkClock();
+      return;
+    }
+
     if (this.phase === 'goal') {
       this.phaseT -= dt;
       this.crowdPulse = Math.max(this.crowdPulse || 0, 0.72);
@@ -612,18 +747,35 @@ export class MatchEngine {
         const cornerZ = (scorer.z >= 0 ? 1 : -1) * (PITCH.halfW - 3.4);
         const runX = clamp(scorer.x + dir * 6.5, -PITCH.halfL + 2.2, PITCH.halfL - 2.2);
         const runZ = clamp(scorer.z + Math.sign(cornerZ - scorer.z || 1) * 5.2, -PITCH.halfW + 2.4, PITCH.halfW - 2.4);
-        this.drivePlayer(scorer, runX - scorer.x, runZ - scorer.z, true, dt, false);
+        const age = 1.82 - this.phaseT;
+        const slide = scorer.celebStyle === 'kneeslide' && age > 0.42;
+        if (slide) {
+          scorer.vx *= 0.82;
+          scorer.vz *= 0.82;
+        } else {
+          this.drivePlayer(scorer, runX - scorer.x, runZ - scorer.z, scorer.celebStyle !== 'airplane', dt, false);
+        }
         for (const p of this.players) {
           if (p === scorer) continue;
           if (p.team === this.scoreFlashTeam && p.role !== 'gk') {
-            const dx = scorer.x - p.x;
-            const dz = scorer.z - p.z;
+            const delay = p.celebDelay || 0;
+            const dx = scorer.x - p.x + ((p.slot % 3) - 1) * 1.15;
+            const dz = scorer.z - p.z + ((p.slot % 5) - 2) * 0.85;
             const dist = Math.hypot(dx, dz) || 1;
-            this.drivePlayer(p, dx, dz, true, dt, false);
-            if (dist > 1.8) {
-              const chase = Math.min(9.6, 6.4 + dist * 0.18);
+            if (age < delay) {
+              p.vx *= 0.9;
+              p.vz *= 0.9;
+              continue;
+            }
+            this.drivePlayer(p, dx, dz, (p.celebPace || 6) > 6.4, dt, false);
+            const hold = 1.35 + (p.slot % 4) * 0.28;
+            if (dist > hold) {
+              const chase = Math.min(p.celebPace || 6.4, 4.6 + dist * 0.12 + (p.slot % 3) * 0.35);
               p.vx = (dx / dist) * chase;
               p.vz = (dz / dist) * chase;
+            } else {
+              p.vx *= 0.72;
+              p.vz *= 0.72;
             }
           } else {
             p.vx = 0;
@@ -1914,8 +2066,10 @@ export class MatchEngine {
     const speed = clamp(10 + dist * 0.46 + power * 5, 12, 22);
     passer.facing = Math.atan2(dz, dx);
     this.releaseBall(passer, (dx / dist) * speed, 0.35, (dz / dist) * speed);
+    this.markOffsideFromPass(passer, tx, tz);
     this.stats[passer.team].passes += 1;
     this.audio.kick(0.28 + power * 0.22, 'pass');
+    if (this.weather === 'rain') this.turf?.spawn(passer.x, passer.z, 6, 'splash');
   }
 
   lobPass(passer, axis, err, power = 0.7) {
@@ -1945,6 +2099,7 @@ export class MatchEngine {
     const vy = clamp(5.2 + dist * 0.12 + power * 1.6, 6, 11);
     passer.facing = Math.atan2(dz, dx);
     this.releaseBall(passer, (dx / dist) * speed, vy, (dz / dist) * speed);
+    this.markOffsideFromPass(passer, tx, tz);
     this.stats[passer.team].passes += 1;
     this.audio.kick(0.42 + power * 0.28, 'loft');
   }
@@ -1989,6 +2144,7 @@ export class MatchEngine {
     if (Math.abs(aimZ) < 4 && used < 0.9) this.stats[passer.team].onTarget += 1;
     this.audio.kick(0.38 + used * 0.42, 'shot');
     this.turf?.spawn(passer.x, passer.z, used > 0.7 ? 12 : 8, 'shot');
+    this.clearOffside();
     this.clearCharges();
   }
 
@@ -2068,8 +2224,10 @@ export class MatchEngine {
     const speed = clamp(13 + dist * 0.42 + power * 3.4, 14, 23);
     passer.facing = Math.atan2(dz, dx);
     this.releaseBall(passer, (dx / dist) * speed, 0.35, (dz / dist) * speed);
+    this.markOffsideFromPass(passer, tx, tz);
     this.stats[passer.team].passes += 1;
     this.audio.kick(0.34 + power * 0.22, 'through');
+    if (this.weather === 'rain') this.turf?.spawn(passer.x, passer.z, 7, 'splash');
   }
 
   shotFake(passer, axis) {
@@ -2150,6 +2308,15 @@ export class MatchEngine {
     this.ball.vz *= 0.2;
     const scorer = this.ball.lastPlayer ? this.ball.lastPlayer.name : 'GOAL';
     const tag = this.positionTag(this.ball.lastPlayer);
+    const styles = ['airplane', 'fist', 'kneeslide'];
+    if (this.ball.lastPlayer) this.ball.lastPlayer.celebStyle = styles[(this.ball.lastPlayer.slot + this.score[team]) % 3];
+    for (const p of this.players) {
+      p.celebArm = 0.32 + ((p.slot * 13) % 7) * 0.11;
+      p.celebPace = 4.8 + (p.slot % 4) * 0.9;
+      p.celebDelay = (p.slot % 6) * 0.08;
+      p.celebPhase = p.slot * 0.7;
+      if (p !== this.ball.lastPlayer) p.celebStyle = 'mate';
+    }
     this.showBanner(`${tag}   ${scorer}      Goals today  ${this.score[team]}`, 2.4);
     if (ballSpeed(this.ball) > 16 || Math.abs(this.ball.lastPlayer?.x || 0) < 28) this.showCallout('WHAT A STRIKE!', 1.4);
     this.audio.goal();
@@ -2277,7 +2444,9 @@ export class MatchEngine {
     this.message = 'FREE KICK';
     this.setPieceT = 0;
     this.setPieceTeam = team;
+    this.indirectFk = false;
     this.fkCurl = 0;
+    this.clearOffside();
     this.freeKickDist = Math.round(Math.abs(goalX - taker.x));
     this.placeFreeKickWall(team, taker);
     this.showBanner(`FREE KICK   ${this.freeKickDist}M`, 1.1);
@@ -2348,6 +2517,8 @@ export class MatchEngine {
     this.setPieceT = 0;
     this.message = message;
     this.setPieceTeam = this.ball.owner ? this.ball.owner.team : 0;
+    this.clearOffside();
+    this.offsideKickExempt = offsideRestartExempt(message);
     this.clearCharges();
     this.showBanner(banner, 1.15);
     this.audio.whistle(false);
@@ -2469,9 +2640,10 @@ export class MatchEngine {
       }
       taker.facing = Math.atan2((this.penaltyAim || 0) * 2.4, this.oppGoalX(taker.team) - taker.x);
     }
-    if (human && (this.message === 'CORNER KICK' || this.message === 'THROW IN' || this.message === 'FREE KICK')) {
+    const freeKick = this.message === 'FREE KICK' || this.message === 'INDIRECT FREE KICK';
+    if (human && (this.message === 'CORNER KICK' || this.message === 'THROW IN' || freeKick)) {
       const axis = input?.axis?.() || { x: 0, z: 0, mag: 0 };
-      if (this.message === 'FREE KICK') {
+      if (freeKick) {
         const lat = -Math.sin(taker.facing) * axis.x + Math.cos(taker.facing) * axis.z;
         if (this.lobCharging || buttons.shootHeld || buttons.lobHeld) {
           this.fkCurl = clamp((this.fkCurl || 0) + lat * dt * 1.9, -1, 1);
@@ -2487,7 +2659,7 @@ export class MatchEngine {
         this.takeSetPiece(taker, 0.45);
         return;
       }
-      if (this.message === 'PENALTY KICK' || this.message === 'CORNER KICK' || this.message === 'GOAL KICK' || this.message === 'FREE KICK') {
+      if (this.message === 'PENALTY KICK' || this.message === 'CORNER KICK' || this.message === 'GOAL KICK' || freeKick) {
         if (buttons.lob || buttons.shootPressed) {
           this.lobCharging = true;
           this.lobCharge = Math.max(this.lobCharge, 0.16);
@@ -2522,6 +2694,7 @@ export class MatchEngine {
     const axis = { x: Math.cos(taker.facing), z: Math.sin(taker.facing), mag: 1 };
     this.phase = 'play';
     this.clearCharges();
+    const restartMsg = this.message;
     if (this.message === 'THROW IN') {
       const mate = this.pickTarget(taker, axis, false, 0.4)
         || this.teammates(taker).find((p) => p !== taker && p.role !== 'gk');
@@ -2555,7 +2728,7 @@ export class MatchEngine {
       this.lobPass(taker, axis, taker.team === 1, 0.78);
       return;
     }
-    if (this.message === 'FREE KICK') {
+    if (this.message === 'FREE KICK' || this.message === 'INDIRECT FREE KICK') {
       this.takeFreeKick(taker, power);
       return;
     }
@@ -2570,6 +2743,12 @@ export class MatchEngine {
     const goalX = this.oppGoalX(taker.team);
     const dist = Math.abs(goalX - taker.x);
     this.jumpWall();
+    if (this.indirectFk) {
+      const axis = { x: Math.cos(taker.facing), z: Math.sin(taker.facing), mag: 1 };
+      this.groundPass(taker, axis, this.teamStats(taker).mid, taker.team === 1, Math.max(0.42, power));
+      this.indirectFk = false;
+      return;
+    }
     if (dist < 34 && Math.abs(taker.z) < 24) {
       const finesse = Math.abs(this.fkCurl || 0) > 0.12 || taker.team === 1;
       this.shoot(taker, Math.max(0.52, power), this.teamStats(taker).att, taker.team === 1, finesse);
@@ -2651,6 +2830,10 @@ export class MatchEngine {
         sprint: speed > 6.15,
         charge: this.ball.owner === p ? this.gaugePower() : 0,
         celebrate: celebrating && p.team === this.scoreFlashTeam && p.role !== 'gk',
+        celebStyle: celebrating ? (p === this.celebrationScorer() ? (p.celebStyle || 'fist') : 'mate') : '',
+        celebArm: p.celebArm || 0.6,
+        celebPhase: p.celebPhase || 0,
+        slotBob: 0.015 + (p.slot % 4) * 0.008,
         embrace: '',
         huddle: false,
         concede: celebrating && p.team !== this.scoreFlashTeam && p.role === 'gk',
@@ -2700,6 +2883,8 @@ export class MatchEngine {
       animatePlayer(this.ref.mesh, { speed: len(this.ref.vx, this.ref.vz) }, dt);
     }
     updateStadiumAtmosphere(this.world, this.time, this.crowdPulse || 0, this.timeOfDay === 'night');
+    this.rain?.update(dt, this.camPos.x, this.camPos.z);
+    if (this.offsideLine) this.offsideLine.visible = this.phase === 'offside';
     if (this.world.goals) {
       for (const goal of this.world.goals) rippleGoalNet(goal, dt);
     }
@@ -2717,7 +2902,7 @@ export class MatchEngine {
   updateAimIndicator() {
     const aim = this.world.aim;
     if (!aim) return;
-    const show = this.phase === 'restart' && (this.message === 'CORNER KICK' || this.message === 'FREE KICK' || this.message === 'PENALTY KICK') && this.ball.owner && this.ball.owner.team === 0;
+    const show = this.phase === 'restart' && (this.message === 'CORNER KICK' || this.message === 'FREE KICK' || this.message === 'INDIRECT FREE KICK' || this.message === 'PENALTY KICK') && this.ball.owner && this.ball.owner.team === 0;
     aim.visible = !!show;
     if (!show) return;
     const taker = this.ball.owner;
@@ -2762,7 +2947,7 @@ export class MatchEngine {
     const closeCeleb = celebrating && scorer;
     const replaying = this.phase === 'replay';
     const penaltyCam = (this.phase === 'restart' && this.message === 'PENALTY KICK') || this.penaltyLive || this.phase === 'shootoutWait';
-    const setPiece = this.phase === 'restart' && (this.message === 'CORNER KICK' || this.message === 'FREE KICK' || this.message === 'GOAL KICK' || this.message === 'THROW IN' || this.message === 'PENALTY KICK');
+    const setPiece = this.phase === 'restart' && (this.message === 'CORNER KICK' || this.message === 'FREE KICK' || this.message === 'INDIRECT FREE KICK' || this.message === 'GOAL KICK' || this.message === 'THROW IN' || this.message === 'PENALTY KICK');
     const shot = closeCeleb ? this.celebrationShot(scorer) : null;
     const celebX = shot ? shot.x : 0;
     const celebZ = shot ? shot.z : 0;
@@ -2799,11 +2984,12 @@ export class MatchEngine {
     this.camera.fov = (replaying ? 38.5 : penaltyCam ? 34.8 : setPiece ? 32.5 : closeCeleb ? 36.4 : kick ? 24.2 : sliding ? 27.2 : looseWide ? 28.8 : nearBox ? 26.8 : 27.2) + (replaying || setPiece || closeCeleb || kick || penaltyCam ? 0 : nearEase * 5.4);
     const night = this.timeOfDay === 'night';
     if (this.scene.fog) {
-      this.scene.fog.color.set(night ? 0x10243f : 0xc5d4e4);
-      this.scene.fog.near = closeCeleb || replaying ? 28 : night ? 98 : 120;
-      this.scene.fog.far = closeCeleb || replaying ? 140 : night ? 245 : 260;
+      this.scene.fog.color.set(this.weather === 'rain' ? (night ? 0x1a2a3c : 0x8aa0b4) : (night ? 0x10243f : 0xc5d4e4));
+      this.scene.fog.near = closeCeleb || replaying ? 28 : this.weather === 'rain' ? 72 : night ? 98 : 120;
+      this.scene.fog.far = closeCeleb || replaying ? 140 : this.weather === 'rain' ? 210 : night ? 245 : 260;
     }
-    this.scene.background.set(night ? 0x0b1a33 : 0x8eb7d8);
+    const raining = this.weather === 'rain';
+    this.scene.background.set(raining ? (night ? 0x132033 : 0x6f8eaa) : (night ? 0x0b1a33 : 0x8eb7d8));
     if (this.world.sky) this.world.sky.visible = !kick;
     if (this.world.stands) {
       for (const stand of this.world.stands) stand.visible = !kick;
@@ -3006,6 +3192,8 @@ export class MatchEngine {
       formation: this.formationId,
       mentality: this.mentality?.[0] ?? 2,
       awayMentality: this.mentality?.[1] ?? 2,
+      weather: this.weather,
+      offside: this.phase === 'offside',
       ball: this.ball,
       camX: this.look.x,
       camZ: this.look.z,
@@ -3030,6 +3218,9 @@ export class MatchEngine {
     this.resetIdleBall();
     this.banner = '';
     this.timeOfDay = 'day';
+    this.weather = 'clear';
+    this.applyWeather();
+    this.clearOffside();
     this.yellowCard = null;
     this.pendingFoul = null;
     this.crowdPulse = 0;
@@ -3257,6 +3448,8 @@ export class MatchEngine {
     this.phase = 'play';
     this.phaseT = 0;
     this.graceT = 0;
+    this.offsideKickExempt = false;
+    this.message = 'PLAY';
   }
 
   stageCross() {
@@ -3339,6 +3532,65 @@ export class MatchEngine {
     this.look.set(this.oppGoalX(0) - dir * 2, 1.2, 0.4);
     this.camera.position.copy(this.camPos);
     this.camera.lookAt(this.look);
+  }
+
+  stageOffside() {
+    this.skipToPlay();
+    this.half = 1;
+    const dir = this.attackDir(0);
+    const passer = this.players.find((p) => p.team === 0 && p.slot === 6) || this.userPlayer();
+    const runner = this.players.find((p) => p.team === 0 && p.slot === 9);
+    const defs = this.players.filter((p) => p.team === 1 && p.role === 'def');
+    passer.x = dir * 8;
+    passer.z = -2.2;
+    passer.facing = dir > 0 ? 0 : Math.PI;
+    passer.vx = 0;
+    passer.vz = 0;
+    if (runner) {
+      runner.x = dir * 28.5;
+      runner.z = 1.4;
+      runner.facing = passer.facing;
+      runner.vx = dir * 4.2;
+      runner.vz = 0;
+    }
+    defs.forEach((p, i) => {
+      p.x = dir * (18.4 + (i % 2) * 0.6);
+      p.z = -10 + i * 6.4;
+      p.vx = 0;
+      p.vz = 0;
+    });
+    const gk = this.players.find((p) => p.team === 1 && p.role === 'gk');
+    if (gk) {
+      gk.x = this.ownGoalX(1) + this.attackDir(1) * 2.2;
+      gk.z = 0;
+    }
+    this.giveBall(passer);
+    this.throughPass(passer, { x: dir, z: 0.08, mag: 1 }, 8, false, 0.78);
+    if (runner) this.callOffside(runner);
+    this.camPos.set(dir * 18, 13.6, 24.8);
+    this.look.set(dir * 22, 1.05, 0.4);
+    this.camera.position.copy(this.camPos);
+    this.camera.lookAt(this.look);
+  }
+
+  stageCelebration(style = 'airplane') {
+    this.skipToPlay();
+    const scorer = this.players.find((p) => p.team === 0 && p.slot === 9) || this.userPlayer();
+    const dir = this.attackDir(0);
+    scorer.x = this.oppGoalX(0) - dir * 8.4;
+    scorer.z = 2.2;
+    scorer.facing = dir > 0 ? 0 : Math.PI;
+    this.ball.lastPlayer = scorer;
+    this.ball.lastTeam = 0;
+    this.score[0] = Math.max(1, this.score[0] || 0);
+    this.awardGoal(0);
+    scorer.celebStyle = style;
+    this.phaseT = 1.7;
+  }
+
+  setWeather(weather) {
+    this.weather = weather === 'rain' ? 'rain' : 'clear';
+    this.applyWeather();
   }
 
   stageKeeperHold() {

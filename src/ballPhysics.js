@@ -1,7 +1,18 @@
 const GRAVITY = 10.37;
 const ROLL_KEEP = 0.9827;
+const ROLL_KEEP_WET = 0.9914;
 const AIR_DRAG = 0.0048;
 const GROUND_Y = 0.13;
+
+let wetPitch = false;
+
+export function setWetPitch(on) {
+  wetPitch = !!on;
+}
+
+export function isWetPitch() {
+  return wetPitch;
+}
 
 function hypot2(x, z) {
   return Math.hypot(x, z);
@@ -87,7 +98,7 @@ function applyAir(ball, dt) {
 function applyBounce(ball) {
   const incoming = Math.abs(ball.vy);
   const horiz = ballSpeed(ball);
-  const rest = 0.53 + Math.min(0.10, horiz * 0.004);
+  const rest = (wetPitch ? 0.46 : 0.53) + Math.min(0.10, horiz * 0.004);
   ball.y = GROUND_Y;
   ball.vy = incoming * rest;
   let loss = 0.08 + Math.min(0.10, horiz * 0.003);
@@ -105,12 +116,12 @@ function applyRoll(ball, dt) {
   ball.y = GROUND_Y;
   ball.vy = 0;
   const frames = dt * 60;
-  const keep = ROLL_KEEP ** frames;
+  const keep = (wetPitch ? ROLL_KEEP_WET : ROLL_KEEP) ** frames;
   ball.vx *= keep;
   ball.vz *= keep;
   const speed = ballSpeed(ball);
   if (speed > 0.01) {
-    const drop = Math.min(speed, 0.22 * dt);
+    const drop = Math.min(speed, (wetPitch ? 0.11 : 0.22) * dt);
     const scale = (speed - drop) / speed;
     ball.vx *= scale;
     ball.vz *= scale;

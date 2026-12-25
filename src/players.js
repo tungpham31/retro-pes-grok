@@ -1231,6 +1231,7 @@ function clipName(pose) {
   if (pose.slide && pose.tackleT > 0) return 'Man_Roll';
   if (pose.diveT > 0) return 'Man_Jump';
   if ((pose.headerT || 0) > 0) return 'Man_Jump';
+  if (pose.celebrate && pose.celebStyle === 'kneeslide') return 'Man_Standing';
   if (pose.celebrate && (pose.speed || 0) > 1.15) return 'Man_Run';
   if (pose.celebrate) return 'Man_Standing';
   if (pose.concede) return 'Man_Standing';
@@ -1484,6 +1485,23 @@ export function createPlayerMesh(kit, index, opts = {}) {
   return root;
 }
 
+function setArm(u, side, x, y, z, elbow = -0.22) {
+  const upper = side === 'L' ? u.bones.upperArmL : u.bones.upperArmR;
+  const lower = side === 'L' ? u.bones.lowerArmL : u.bones.lowerArmR;
+  const shoulder = side === 'L' ? u.bones.shoulderL : u.bones.shoulderR;
+  if (shoulder) shoulder.rotation.set(0, 0, side === 'L' ? -0.16 : 0.16);
+  if (upper) {
+    upper.rotation.x = x;
+    upper.rotation.y = y;
+    upper.rotation.z = z;
+  }
+  if (lower) {
+    lower.rotation.x = elbow;
+    lower.rotation.y = 0;
+    lower.rotation.z = side === 'L' ? 0.04 : -0.04;
+  }
+}
+
 function applyCelebratePose(u, pose) {
   if (pose.embrace === 'mate') {
     if (u.bones.shoulderR) u.bones.shoulderR.rotation.z += 0.10;
@@ -1521,33 +1539,40 @@ function applyCelebratePose(u, pose) {
     }
     return;
   }
-  // Run-clip shoulders fold the arms down, so the celebration sets the
-  // shoulder and arm chain absolutely and lifts both hands above the head.
-  if (u.bones.shoulderL) u.bones.shoulderL.rotation.set(0, 0, -0.18);
-  if (u.bones.shoulderR) u.bones.shoulderR.rotation.set(0, 0, 0.18);
-  if (u.bones.upperArmL) {
-    u.bones.upperArmL.rotation.x = -0.28;
-    u.bones.upperArmL.rotation.y = 0.16;
-    u.bones.upperArmL.rotation.z = 0.38;
+
+  const style = pose.celebStyle || 'mate';
+  const t = u.celebrateT || 0;
+  if (style === 'airplane') {
+    setArm(u, 'L', -0.08, 0.08, 1.42, -0.08);
+    setArm(u, 'R', -0.08, -0.08, -1.42, -0.08);
+    if (u.bones.abdomen) u.bones.abdomen.rotation.x += 0.16;
+    if (u.bones.head) u.bones.head.rotation.x -= 0.08;
+    return;
   }
-  if (u.bones.upperArmR) {
-    u.bones.upperArmR.rotation.x = -0.28;
-    u.bones.upperArmR.rotation.y = -0.16;
-    u.bones.upperArmR.rotation.z = -0.38;
+  if (style === 'fist') {
+    const pump = Math.sin(t * 11.5);
+    setArm(u, 'R', -1.55 - pump * 0.28, -0.12, -0.22, -1.15);
+    setArm(u, 'L', -0.18, 0.22, 0.42, -0.55);
+    if (u.bones.head) u.bones.head.rotation.x -= 0.1;
+    return;
   }
-  if (u.bones.lowerArmL) {
-    u.bones.lowerArmL.rotation.x = -0.22;
-    u.bones.lowerArmL.rotation.y = 0;
-    u.bones.lowerArmL.rotation.z = 0.04;
+  if (style === 'kneeslide') {
+    setArm(u, 'L', -0.42, 0.18, 0.72, -0.35);
+    setArm(u, 'R', -0.22, -0.28, -0.95, -0.18);
+    if (u.bones.abdomen) u.bones.abdomen.rotation.x -= 0.22;
+    if (u.bones.upperLegL) u.bones.upperLegL.rotateX(1.15);
+    if (u.bones.upperLegR) u.bones.upperLegR.rotateX(1.22);
+    if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(-1.35);
+    if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(-1.42);
+    if (u.bones.head) u.bones.head.rotation.x -= 0.18;
+    return;
   }
-  if (u.bones.lowerArmR) {
-    u.bones.lowerArmR.rotation.x = -0.22;
-    u.bones.lowerArmR.rotation.y = 0;
-    u.bones.lowerArmR.rotation.z = -0.04;
-  }
-  if (u.bones.palmL) u.bones.palmL.rotation.x -= 0.08;
-  if (u.bones.palmR) u.bones.palmR.rotation.x -= 0.08;
-  if (u.bones.head) u.bones.head.rotation.x -= 0.12;
+
+  const arm = Math.max(0.22, Math.min(1.15, pose.celebArm ?? 0.62));
+  const swing = Math.sin(t * (5.4 + arm * 2.2) + (pose.celebPhase || 0));
+  setArm(u, 'L', -0.12 - arm * 0.55, 0.12, 0.28 + arm * 0.55 + swing * 0.08, -0.18 - arm * 0.12);
+  setArm(u, 'R', -0.08 - arm * 0.35, -0.16, -0.22 - arm * 0.42 - swing * 0.1, -0.16);
+  if (u.bones.head) u.bones.head.rotation.x -= 0.06 + arm * 0.05;
 }
 
 function tuckArms(u, amount) {
@@ -1770,14 +1795,26 @@ export function animatePlayer(mesh, pose, dt) {
     if (u.bones.head) u.bones.head.rotateX(-0.12 * stretch);
   } else if (!pose.celebrate) {
     mesh.rotation.z = 0;
+    mesh.rotation.x = 0;
     if (!pose.diveT) mesh.position.y = 0;
   }
 
   if (pose.celebrate) {
     u.celebrateT += dt;
-    mesh.position.y = Math.abs(Math.sin(u.celebrateT * 6.4)) * 0.05;
+    if (pose.celebStyle === 'kneeslide') {
+      mesh.rotation.z = -0.08;
+      mesh.rotation.x = 0.42;
+      mesh.position.y = 0.02;
+    } else if (pose.celebStyle === 'airplane') {
+      mesh.rotation.x = 0.12;
+      mesh.position.y = 0.04 + Math.abs(Math.sin(u.celebrateT * 5.2)) * 0.03;
+    } else {
+      mesh.rotation.x = 0;
+      mesh.position.y = Math.abs(Math.sin(u.celebrateT * (5.2 + (pose.celebArm || 0.5) * 2.4))) * (0.03 + (pose.slotBob || 0.02));
+    }
   } else {
     u.celebrateT = 0;
+    mesh.rotation.x = 0;
   }
 
   if (pose.wallJumpT > 0) {

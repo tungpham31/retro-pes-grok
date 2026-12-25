@@ -18,7 +18,7 @@
       <canvas id="view"></canvas>
       <div id="crt" class="crt" aria-hidden="true"></div>
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V14</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V15</div>
       <div id="replay-label" class="replay-label hidden">REPLAY</div>
       <div id="replay-skip" class="replay-skip hidden">Press any key to skip</div>
 
@@ -27,9 +27,10 @@
           <div class="title-wrap">
             <div class="eyebrow">CLASSIC ARCADE FOOTBALL</div>
             <h1 class="game-title">UBUNBUN</h1>
-            <p class="tagline">PES 6 PENALTIES · NATIONAL KITS · 11-A-SIDE</p>
+            <p class="tagline">PES 6 INTERNATIONAL CUP · OFFSIDE · RAIN</p>
             <div class="menu-panel">
               <button class="menu-btn selected" data-action="quick-match">QUICK MATCH</button>
+              <button class="menu-btn" data-action="cup">INTERNATIONAL CUP</button>
               <button class="menu-btn" data-action="shootout">PENALTY SHOOTOUT</button>
               <button class="menu-btn" data-action="start">MATCH SETUP</button>
               <button class="menu-btn" data-action="leaderboard">LEADERBOARD</button>
@@ -39,7 +40,7 @@
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V14</p>
+            <p class="title-ver">V15</p>
           </div>
         </section>
 
@@ -140,6 +141,13 @@
               </div>
             </div>
             <div class="setup-block">
+              <h3>WEATHER</h3>
+              <div id="weather-row" class="choice-row">
+                <button class="choice selected" data-weather="clear">CLEAR</button>
+                <button class="choice" data-weather="rain">RAIN</button>
+              </div>
+            </div>
+            <div class="setup-block">
               <h3>DIFFICULTY</h3>
               <div id="diff-row" class="choice-row">
                 <button class="choice" data-diff="amateur">AMATEUR</button>
@@ -218,6 +226,69 @@
               <button class="menu-btn" data-action="leaderboard">LEADERBOARD</button>
               <button class="menu-btn selected" data-action="rematch">REMATCH</button>
             </div>
+          </div>
+        </section>
+
+        <section id="screen-cup-select" class="screen">
+          <div class="panel wide">
+            <div class="panel-head">
+              <h2>UBUNBUN · INTERNATIONAL CUP</h2>
+              <span id="cup-trophy-count">TROPHIES  0</span>
+            </div>
+            <p class="hint">CHOOSE YOUR NATION FOR THE 8-TEAM KNOCKOUT</p>
+            <div id="cup-team-list" class="cup-team-grid"></div>
+            <div class="setup-block">
+              <h3>WEATHER</h3>
+              <div id="cup-weather-row" class="choice-row">
+                <button class="choice selected" data-cup-weather="random">RANDOM</button>
+                <button class="choice" data-cup-weather="clear">CLEAR</button>
+                <button class="choice" data-cup-weather="rain">RAIN</button>
+              </div>
+            </div>
+            <div class="panel-actions">
+              <button class="menu-btn" data-action="back-title">BACK</button>
+              <button class="menu-btn selected" data-action="cup-start">ENTER CUP</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="screen-cup" class="screen">
+          <div class="panel wide cup-panel">
+            <div class="panel-head">
+              <h2>UBUNBUN · INTERNATIONAL CUP</h2>
+              <span id="cup-round-label">QUARTER-FINAL</span>
+            </div>
+            <div id="cup-bracket"></div>
+            <p class="hint" id="cup-next-fixture">NEXT  BRA vs ITA</p>
+            <div class="panel-actions">
+              <button class="menu-btn" data-action="cup-quit">TITLE</button>
+              <button class="menu-btn selected" data-action="cup-play">PLAY MATCH</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="screen-cup-champion" class="screen overlay">
+          <div class="panel wide cup-champion">
+            <div class="eyebrow">UBUNBUN INTERNATIONAL CUP</div>
+            <div class="trophy-lift" aria-hidden="true">
+              <i class="trophy-cup"></i>
+              <i class="trophy-stem"></i>
+              <i class="trophy-base"></i>
+            </div>
+            <h2>CHAMPION</h2>
+            <p id="cup-champion-team" class="cup-champion-team">BRAZIL</p>
+            <div id="cup-champion-stats" class="stats-table"></div>
+            <button class="menu-btn selected" data-action="cup-quit">TITLE</button>
+          </div>
+        </section>
+
+        <section id="screen-cup-out" class="screen overlay">
+          <div class="panel wide">
+            <div class="eyebrow">INTERNATIONAL CUP</div>
+            <h2>ELIMINATED</h2>
+            <p class="hint" id="cup-out-copy">YOUR RUN ENDS HERE</p>
+            <div id="cup-out-bracket"></div>
+            <button class="menu-btn selected" data-action="cup-quit">TITLE</button>
           </div>
         </section>
 
