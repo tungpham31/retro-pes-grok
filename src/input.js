@@ -60,6 +60,7 @@ export class Input {
       || code === 'BracketLeft'
       || code === 'BracketRight'
       || code === 'KeyR'
+      || code === 'KeyV'
       || code === 'KeyF'
       || code === 'KeyT'
       || code === 'KeyI'
@@ -221,6 +222,10 @@ export class Input {
 
   replayPressed() {
     return this.just('KeyR');
+  }
+
+  cameraPressed() {
+    return this.just('KeyV');
   }
 
   mutePressed() {

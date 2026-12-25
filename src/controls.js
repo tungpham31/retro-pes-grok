@@ -73,11 +73,17 @@ export function createControls() {
         el.textContent = '1 COUNTER · 2 WING ATK · 3 OFFSIDE TRAP · 4 LOW BLOCK';
       } else if (kind === 'stepover') {
         el.textContent = `DOUBLE-TAP ${actionLabel('close')} WHILE DRIBBLING`;
+      } else if (kind === 'keeper') {
+        el.textContent = `${actionLabel('pass')} ROLL · ${actionLabel('through')} THROW · ${actionLabel('lob')}/${actionLabel('shoot')} PUNT`;
+      } else if (kind === 'onetouch') {
+        el.textContent = `PRESS ${actionLabel('pass')} / ${actionLabel('through')} / ${actionLabel('lob')} / ${actionLabel('shoot')} JUST BEFORE THE BALL ARRIVES`;
+      } else if (kind === 'camera') {
+        el.textContent = 'V CYCLES WIDE · NORMAL LONG · DYNAMIC';
       }
     });
     const hint = document.getElementById('howto-hint');
     if (hint) {
-      hint.textContent = `On the ball: ${actionLabel('pass')} passes, ${actionLabel('through')} plays a through ball, ${actionLabel('lob')} lofts, double-tap ${actionLabel('lob')} or ${actionLabel('close')} + ${actionLabel('lob')} from the flanks for a driven low cross. Hold a direction when receiving to trap into space, or hold ${actionLabel('sprint')} for a knock-on. Hold ${actionLabel('shoot')} or ${actionLabel('lob')} then ${actionLabel('pass')} for a fake-shot chop. Hold ${actionLabel('close')} + tap ${actionLabel('shoot')} in the final third for a chip. Double-tap ${actionLabel('skill')} for a Marseille Roulette. Double-tap ${actionLabel('close')} for a Step-Over. ${actionLabel('shoot')} on a waist-to-chest cross is a diving header; ${actionLabel('shoot')} on a high ball behind the shoulder is a bicycle kick. A dropping ball at waist-to-knee height can be volleyed with ${actionLabel('shoot')}. Keeper in hand: ${actionLabel('pass')} rolls, ${actionLabel('lob')} or ${actionLabel('shoot')} punts. Off the ball: ${actionLabel('skill')} switches player, ${actionLabel('pass')} tackles, ${actionLabel('lob')} slides, hold ${actionLabel('close')} or ${actionLabel('through')} for second-man press, tap ${actionLabel('through')} rushes the keeper, hold ${actionLabel('gkRush')} or PAD Y to rush the keeper, press 3 for an offside trap. Press ${actionLabel('cancel')} to Super Cancel. Tactics: 1/2/3/4. Mentality: [ defend, ] attack.`;
+      hint.textContent = `On the ball: ${actionLabel('pass')} passes, ${actionLabel('through')} plays a through ball, ${actionLabel('lob')} lofts, double-tap ${actionLabel('lob')} or ${actionLabel('close')} + ${actionLabel('lob')} from the flanks for a driven low cross. Hold a direction when receiving to trap into space, or hold ${actionLabel('sprint')} for a knock-on. Hold ${actionLabel('shoot')} or ${actionLabel('lob')} then ${actionLabel('pass')} for a fake-shot chop. Hold ${actionLabel('close')} + tap ${actionLabel('shoot')} in the final third for a chip. Double-tap ${actionLabel('skill')} for a Marseille Roulette. Double-tap ${actionLabel('close')} for a Step-Over. ${actionLabel('shoot')} on a waist-to-chest cross is a diving header; ${actionLabel('shoot')} on a high ball behind the shoulder is a bicycle kick. A dropping ball at waist-to-knee height can be volleyed with ${actionLabel('shoot')}. Keeper in hand: ${actionLabel('pass')} rolls, ${actionLabel('through')} throws, ${actionLabel('lob')} or ${actionLabel('shoot')} punts. Press ${actionLabel('pass')}, ${actionLabel('through')}, ${actionLabel('lob')} or ${actionLabel('shoot')} just before a pass arrives for a first-time one-touch. Press V to cycle the camera. Off the ball: ${actionLabel('skill')} switches player, ${actionLabel('pass')} tackles, ${actionLabel('lob')} slides, hold ${actionLabel('close')} or ${actionLabel('through')} for second-man press, tap ${actionLabel('through')} rushes the keeper, hold ${actionLabel('gkRush')} or PAD Y to rush the keeper, press 3 for an offside trap. Press ${actionLabel('cancel')} to Super Cancel. Tactics: 1/2/3/4. Mentality: [ defend, ] attack.`;
     }
   }
 
@@ -92,7 +98,10 @@ export function createControls() {
       + `<div class="controls-row combo"><span>LOB THROUGH</span><b>${actionLabel('skill')}+${actionLabel('through')}</b></div>`
       + `<div class="controls-row combo"><span>EARLY CROSS</span><b>${actionLabel('skill')}+${actionLabel('lob')}</b></div>`
       + `<div class="controls-row combo"><span>STEP-OVER</span><b>DOUBLE-TAP ${actionLabel('close')}</b></div>`
-      + `<div class="controls-row combo"><span>1/2/3/4 TACTICS</span><b>1 COUNTER · 2 WING · 3 TRAP · 4 LOW BLOCK</b></div>`;
+      + `<div class="controls-row combo"><span>1/2/3/4 TACTICS</span><b>1 COUNTER · 2 WING · 3 TRAP · 4 LOW BLOCK</b></div>`
+      + `<div class="controls-row combo"><span>V CAMERA</span><b>WIDE · NORMAL LONG · DYNAMIC</b></div>`
+      + `<div class="controls-row combo"><span>KEEPER DISTRIBUTION</span><b>${actionLabel('pass')} ROLL · ${actionLabel('through')} THROW · ${actionLabel('lob')}/${actionLabel('shoot')} PUNT</b></div>`
+      + `<div class="controls-row combo"><span>ONE-TOUCH</span><b>${actionLabel('pass')} / ${actionLabel('through')} / ${actionLabel('lob')} / ${actionLabel('shoot')} BEFORE RECEIVE</b></div>`;
   }
 
   function setStatus(text) {

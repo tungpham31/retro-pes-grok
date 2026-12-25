@@ -140,20 +140,25 @@ export function applyWetPitch(world, raining) {
   if (!world?.pitch) return;
   world.raining = !!raining;
   if (raining) {
-    world.pitch.material.color.set(0xb7c9a4);
-    if ('roughness' in world.pitch.material) world.pitch.material.roughness = 0.34;
-    if ('metalness' in world.pitch.material) world.pitch.material.metalness = 0.22;
-    if (world.apron) world.apron.material.color.set(0x244820);
+    // Damp turf: darker saturated grass, high roughness, almost no metal so stadium
+    // lights never throw a blown-out vertical specular band across the pitch.
+    world.pitch.material.color.set(0x7f9a68);
+    if ('roughness' in world.pitch.material) world.pitch.material.roughness = 0.88;
+    if ('metalness' in world.pitch.material) world.pitch.material.metalness = 0.03;
+    if ('envMapIntensity' in world.pitch.material) world.pitch.material.envMapIntensity = 0.18;
+    if (world.apron) world.apron.material.color.set(0x1f3f1c);
     if (world.roofShadow) world.roofShadow.material.opacity = Math.min(world.roofShadow.material.opacity, 0.28);
   } else if (world.timeOfDay === 'night') {
     world.pitch.material.color.set(0xffffff);
     if ('roughness' in world.pitch.material) world.pitch.material.roughness = 0.92;
     if ('metalness' in world.pitch.material) world.pitch.material.metalness = 0.02;
+    if ('envMapIntensity' in world.pitch.material) world.pitch.material.envMapIntensity = 1;
     if (world.apron) world.apron.material.color.set(0x2f5c28);
   } else {
     world.pitch.material.color.set(0xf0f4e4);
     if ('roughness' in world.pitch.material) world.pitch.material.roughness = 0.92;
     if ('metalness' in world.pitch.material) world.pitch.material.metalness = 0.02;
+    if ('envMapIntensity' in world.pitch.material) world.pitch.material.envMapIntensity = 1;
     if (world.apron) world.apron.material.color.set(0x2f5c28);
   }
 }

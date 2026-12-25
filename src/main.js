@@ -111,7 +111,10 @@ function show(screen) {
     document.getElementById('hud')?.classList.remove('celebrate');
     document.getElementById('hud')?.classList.remove('replay');
     document.getElementById('replay-label')?.classList.add('hidden');
+    document.getElementById('replay-telemetry')?.classList.add('hidden');
     document.getElementById('replay-skip')?.classList.add('hidden');
+    document.getElementById('camera-toast')?.classList.add('hidden');
+    document.getElementById('gk-dist-hint')?.classList.add('hidden');
     document.getElementById('carrier-gauge')?.classList.add('hidden');
     document.getElementById('finesse-tag')?.classList.add('hidden');
     document.getElementById('yellow-card')?.classList.add('hidden');
@@ -1384,6 +1387,17 @@ function updateHud() {
   document.getElementById('one-two-badge')?.classList.toggle('hidden', !(hud.oneTwo && state.screen === 'match'));
   const trainingHint = document.getElementById('training-hint');
   if (trainingHint) trainingHint.classList.toggle('hidden', !(hud.training && state.screen === 'match'));
+  const gkHint = document.getElementById('gk-dist-hint');
+  if (gkHint) gkHint.classList.toggle('hidden', !(hud.gkHold && state.screen === 'match' && hud.phase !== 'replay'));
+  const cameraToast = document.getElementById('camera-toast');
+  if (cameraToast) {
+    if (hud.cameraToast && state.screen === 'match') {
+      cameraToast.textContent = hud.cameraToast;
+      cameraToast.classList.remove('hidden');
+    } else {
+      cameraToast.classList.add('hidden');
+    }
+  }
   document.getElementById('hud-opp-name').textContent = hud.opponent ? hud.opponent.charAt(0) + hud.opponent.slice(1).toLowerCase() : '';
   document.getElementById('hud-opp-pos').textContent = hud.opponentPos;
   paintFormArrow(document.getElementById('hud-opp-form'), hud.opponentForm);
@@ -1440,6 +1454,12 @@ function updateHud() {
   document.getElementById('letterbox').classList.toggle('on', celebrating || replaying);
   document.getElementById('replay-label')?.classList.toggle('hidden', !replaying);
   document.getElementById('replay-skip')?.classList.toggle('hidden', !replaying);
+  const replayTelemetry = document.getElementById('replay-telemetry');
+  if (replayTelemetry) {
+    const label = hud.replayTelemetry || '';
+    replayTelemetry.textContent = label;
+    replayTelemetry.classList.toggle('hidden', !(replaying && label));
+  }
   const subBar = document.getElementById('sub-bar');
   if (subBar) {
     const graphic = hud.subGraphic;

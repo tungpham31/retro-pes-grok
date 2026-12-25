@@ -619,10 +619,28 @@ body.menu-cursor { cursor: auto; }
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
 }
 
+.replay-telemetry {
+  pointer-events: none;
+  position: absolute;
+  top: 50px;
+  left: 28px;
+  z-index: 5;
+  padding: 3px 10px 4px;
+  background: rgba(8, 12, 16, 0.7);
+  color: #ffe08a;
+  font-family: "Trebuchet MS", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+}
+
+.replay-telemetry.hidden { display: none; }
+
 .replay-skip {
   pointer-events: none;
   position: absolute;
-  top: 52px;
+  top: 78px;
   left: 28px;
   z-index: 5;
   color: rgba(244, 247, 239, 0.86);
@@ -708,6 +726,23 @@ body.menu-cursor { cursor: auto; }
 }
 
 .gamepad-toast.hidden { display: none; }
+
+.camera-toast {
+  pointer-events: none;
+  position: absolute;
+  z-index: 8;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  background: rgba(8, 18, 32, 0.78);
+  color: #ffe08a;
+  border: 1px solid rgba(240, 193, 75, 0.45);
+  letter-spacing: 0.14em;
+  font-size: 12px;
+}
+
+.camera-toast.hidden { display: none; }
 
 .lineup-sweep {
   pointer-events: none;
@@ -1131,6 +1166,24 @@ body.menu-cursor { cursor: auto; }
 }
 
 .training-hint.hidden { display: none; }
+
+.gk-dist-hint {
+  pointer-events: none;
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  background: rgba(8, 16, 28, 0.7);
+  border: 1px solid rgba(240, 193, 75, 0.5);
+  color: #ffe08a;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.gk-dist-hint.hidden { display: none; }
 
 .finesse-tag {
   position: absolute;

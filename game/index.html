@@ -18,7 +18,7 @@
       <canvas id="view"></canvas>
       <div id="crt" class="crt" aria-hidden="true"></div>
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V27</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V28</div>
       <div id="gamepad-toast" class="gamepad-toast hidden">GAMEPAD CONNECTED</div>
       <div id="lineup-sweep" class="lineup-sweep hidden" aria-hidden="true">
         <div class="lineup-card home">
@@ -35,14 +35,16 @@
         <p class="lineup-skip">ENTER / SPACE / S TO SKIP</p>
       </div>
       <div id="replay-label" class="replay-label hidden">REPLAY</div>
+      <div id="replay-telemetry" class="replay-telemetry hidden"></div>
       <div id="replay-skip" class="replay-skip hidden">ENTER / SPACE / ESC / R TO SKIP</div>
+      <div id="camera-toast" class="camera-toast hidden">CAM: WIDE</div>
 
       <div id="ui">
         <section id="screen-title" class="screen active">
           <div class="title-wrap">
             <div class="eyebrow">CLASSIC ARCADE FOOTBALL</div>
             <h1 class="game-title">UBUNBUN</h1>
-            <p class="tagline">TEAM RATINGS · LIVE TACTICS · STEP-OVER</p>
+            <p class="tagline">GK DISTRIBUTION · ONE-TOUCH · REPLAY TELEMETRY</p>
             <div class="menu-panel">
               <button class="menu-btn selected" data-action="quick-match">QUICK MATCH</button>
               <button class="menu-btn" data-action="versus">2P VERSUS</button>
@@ -59,7 +61,7 @@
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V27</p>
+            <p class="title-ver">V28</p>
           </div>
         </section>
 
@@ -90,7 +92,9 @@
               <div><b>SWITCH / FEINT / ONE-TWO</b><span data-howto="skill">E · E+S ONE-TWO · PAD LB</span></div>
               <div><b>FAKE SHOT</b><span data-howto="fake">HOLD D (or A), THEN S</span></div>
               <div><b>VOLLEY</b><span data-howto="volley">D ON A DROPPING BALL</span></div>
-              <div><b>KEEPER ROLL / PUNT</b><span data-howto="keeper">S ROLL · A or D PUNT</span></div>
+              <div><b>KEEPER DISTRIBUTION</b><span data-howto="keeper">S ROLL · Q THROW · A/D PUNT</span></div>
+              <div><b>ONE-TOUCH</b><span data-howto="onetouch">PRESS S / Q / A / D JUST BEFORE THE BALL ARRIVES</span></div>
+              <div><b>CAMERA</b><span data-howto="camera">V CYCLES WIDE · NORMAL LONG · DYNAMIC</span></div>
               <div><b>PENALTY KICK</b><span>ARROWS AIM · HOLD D FOR POWER</span></div>
               <div><b>CORNER KICK</b><span>ARROWS AIM · A or D CROSS · HOLD TO CURL</span></div>
               <div><b>THROW-IN</b><span>ARROWS AIM · S SHORT · A LONG</span></div>
@@ -527,6 +531,7 @@
           <div id="yellow-card" class="yellow-card hidden" aria-hidden="true"><i></i><span>YELLOW CARD</span></div>
           <div id="red-card" class="red-card hidden" aria-hidden="true"><i></i><span id="red-card-name">RED CARD</span></div>
           <div id="training-hint" class="training-hint hidden">D SHOOT · C+D CHIP · C+D CURL · E+E ROULETTE · F FREE KICK · T RESET · ESC MENU</div>
+          <div id="gk-dist-hint" class="gk-dist-hint hidden">S ROLL · Q THROW · A/D PUNT</div>
           <div id="finesse-tag" class="finesse-tag hidden">FINESSE</div>
           <div id="sub-bar" class="sub-bar hidden" aria-hidden="true">
             <b>SUBSTITUTION</b>

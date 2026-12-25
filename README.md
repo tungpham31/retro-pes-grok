@@ -44,7 +44,9 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Music / SFX: Title and Pause MUSIC / SFX toggles
 - Mentality: [ more defensive, ] more attacking
 - Volley: D on a dropping ball at waist-to-knee height
-- Keeper with the ball: S rolls to a defender, A or D punts upfield
+- Keeper with the ball: S rolls to a defender or fullback, Q throws overarm to a sprinting winger or midfielder, A or D drop-kicks a punt scaled by the power bar. The keeper can move inside the box, and a 6-second safety timer auto-releases the ball
+- First-time one-touch: press S, Q, A, or D up to about 0.35s before a pass or cross arrives to queue a first-time pass, volley, or strike
+- Live camera: V cycles WIDE → NORMAL LONG → DYNAMIC during a match
 - Penalty kick: Arrows aim, hold D to fill the green-yellow-red power gauge
 - Corner kick: Arrows aim, A or D to whip the cross, hold and steer for in-swing / out-swing curl
 - Throw-in: Arrows aim, S short throw, A long throw
@@ -67,11 +69,11 @@ INTERNATIONAL CUP is an 8-team knockout drawn from 12 nations: pick a side, play
 
 LEAGUE is a 4-team round-robin mini-league. Pick a nation, play three matchdays, and watch the PES 6 blue-and-gold table update after each round. CPU vs CPU fixtures simulate automatically. In-progress leagues save in the browser. A drawn cup match goes to Extra Time when Extra Time is on, then penalties if still level. Winning the final lifts the trophy, and cups won are saved in the browser.
 
-Match Setup includes WEATHER: CLEAR or RAIN. Rain darkens the turf, adds a wet-pitch sheen under the stadium lights, fine PS2 rain streaks, pitch splash rings, and crisp water splash particles on ball bounces and slide tackles. Ground passes skid farther, and low first bounces keep about 8% more forward pace.
+Match Setup includes WEATHER: CLEAR or RAIN. Rain darkens the turf into a damp, saturated grass tint with a soft diffuse sheen, fine PS2 rain streaks, pitch splash rings, and crisp water splash particles on ball bounces and slide tackles. Ground passes skid farther, and low first bounces keep about 8% more forward pace.
 
 Match Setup shows compact PES 6 ATT / DEF / SPD / TEC bars under the selected Home and Away nations so you can compare all 12 sides at a glance.
 
-Match Setup and Pause include CAMERA: WIDE (near-touchline broadcast), NORMAL LONG (closer classic framing), or DYNAMIC (slight pan toward the attacking goal). All three keep the near touchline clear.
+Match Setup and Pause include CAMERA: WIDE (near-touchline broadcast), NORMAL LONG (closer classic framing), or DYNAMIC (slight pan toward the attacking goal). During a match, V cycles those three cameras on the fly and shows a small CAM toast. All three keep the near touchline clear.
 
 Pause and Half Time open SUBSTITUTIONS. Each nation has a 5-man bench (GK, DF, MF, WF, CF). You can make up to 3 substitutions per match; incoming players arrive with fresh stamina. After play resumes, a SUBSTITUTION lower-third shows OUT and IN for about 2.5 seconds.
 
@@ -81,7 +83,7 @@ Half Time and Full Time list each team's goal scorers under the scoreline, with 
 
 Full Time shows MAN OF THE MATCH with a 5.0–9.5 rating from goals, assists, shots on target, completed passes, saves, and tackles, plus a 2D shot map and top player match ratings.
 
-On-demand Instant Replay keeps the last four seconds of play. Press R, or choose INSTANT REPLAY from Pause, to watch the last action in letterboxed slow motion.
+On-demand Instant Replay keeps the last four seconds of play. Press R, or choose INSTANT REPLAY from Pause, to watch the last action in letterboxed slow motion. Goal Replays and the Full-Time WATCH GOAL REPLAYS reel show a PES 6-style telemetry badge under REPLAY with the shot speed in km/h and distance from goal, plus HEADER, VOLLEY, BICYCLE, or PENALTY when those finishes apply.
 
 Night matches light the four corner floodlights and a glowing upper-stand scoreboard with team abbreviations, score, and clock. Goals bulge the white net with a damped ripple from the impact point. End-line ad-boards sit farther behind each goal so the billowing net stays cleanly in front.
 
