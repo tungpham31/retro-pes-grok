@@ -1,7 +1,7 @@
-const GRAVITY = 10.37;
-const ROLL_KEEP = 0.9827;
-const ROLL_KEEP_WET = 0.9914;
-const AIR_DRAG = 0.0048;
+const GRAVITY = 10.62;
+const ROLL_KEEP = 0.9814;
+const ROLL_KEEP_WET = 0.9906;
+const AIR_DRAG = 0.0052;
 const GROUND_Y = 0.13;
 const BALL_R = 0.13;
 const POST_R = 0.06;
@@ -110,7 +110,7 @@ function applyAir(ball, dt) {
   const sidespin = (ball.wy || 0) + (ball.curl || 0) * 2.15;
   if (Math.abs(sidespin) > 0.08 && horiz > 0.4) {
     const dir = Math.atan2(ball.vz, ball.vx);
-    const magnus = sidespin * horiz * 0.018;
+    const magnus = sidespin * horiz * 0.022;
     const bend = clampBend((horiz * dt) / Math.max(1.85, 7.4 / Math.max(0.35, Math.abs(sidespin) * 0.22)));
     const next = dir + Math.sign(sidespin) * bend + magnus * dt * 0.012;
     ball.vx = Math.cos(next) * horiz;
@@ -138,8 +138,9 @@ function applyAir(ball, dt) {
     ball.wz *= Math.max(0, 1 - 1.6 * dt);
     ball.spin *= Math.max(0, 1 - 1.4 * dt);
   }
-  const lift = (ball.spin || 0) * horiz * horiz * 0.00055 + Math.max(0, -(ball.wx * ball.vz - ball.wz * ball.vx)) * 0.00018;
-  ball.vy -= (GRAVITY - lift) * dt;
+  const lift = (ball.spin || 0) * horiz * horiz * 0.00048 + Math.max(0, -(ball.wx * ball.vz - ball.wz * ball.vx)) * 0.00016;
+  const topspinDip = Math.max(0, (ball.wx * ball.vz - ball.wz * ball.vx)) * 0.00022;
+  ball.vy -= (GRAVITY - lift + topspinDip) * dt;
   ball.wx *= Math.max(0, 1 - 0.18 * dt);
   ball.wy *= Math.max(0, 1 - 0.12 * dt);
   ball.wz *= Math.max(0, 1 - 0.18 * dt);
@@ -249,7 +250,7 @@ function applyRoll(ball, dt) {
   ball.vz *= keep;
   const speed = ballSpeed(ball);
   if (speed > 0.01) {
-    const drop = Math.min(speed, (wetPitch ? 0.11 : 0.22) * dt);
+    const drop = Math.min(speed, (wetPitch ? 0.12 : 0.26) * dt);
     const scale = (speed - drop) / speed;
     ball.vx *= scale;
     ball.vz *= scale;

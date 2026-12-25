@@ -1,4 +1,4 @@
-# Ubunbun V41
+# Ubunbun V42
 
 A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 11-a-side match in the browser.
 

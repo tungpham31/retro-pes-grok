@@ -24,7 +24,7 @@ export const TEAMS = [
     look: {
       skins: [0x8d5524, 0x6b4226, 0xc68642, 0xa86b3c, 0x5c3317, 0xd4a574, 0x7a4a28, 0xe0ac69],
       hairs: [0x1a1410, 0x111111, 0x2c1c14, 0x3b2718, 0x0d0d0d, 0x241c18, 0x4a2e1c, 0x1f140e],
-      styles: [0, 1, 2, 1, 3, 0, 2, 1, 3, 0, 2],
+      styles: [0, 1, 2, 1, 3, 4, 2, 1, 3, 0, 2],
     },
   },
   {
@@ -52,7 +52,7 @@ export const TEAMS = [
     look: {
       skins: [0xf1c7a1, 0x8d5524, 0xe0ac69, 0x6b4226, 0xc68642, 0xffdbac, 0xa86b3c, 0xd4a574],
       hairs: [0x1a1410, 0x111111, 0x3b2718, 0x2c1c14, 0x4a2e1c, 0x1f2933, 0x241c18, 0x6a4a28],
-      styles: [1, 0, 2, 3, 1, 0, 2, 1, 0, 3, 2],
+      styles: [1, 0, 2, 3, 1, 4, 2, 1, 0, 3, 2],
     },
   },
   {
@@ -80,7 +80,7 @@ export const TEAMS = [
     look: {
       skins: [0xe0ac69, 0xd4a574, 0xc68642, 0xf1c7a1, 0xa86b3c, 0xffdbac, 0x8d5524, 0xe0ac69],
       hairs: [0x1a1410, 0x2c1c14, 0x111111, 0x3b2718, 0x241c18, 0x4a2e1c, 0x1f140e, 0x2c1c14],
-      styles: [0, 2, 1, 0, 3, 1, 2, 0, 1, 3, 2],
+      styles: [0, 2, 1, 4, 3, 1, 2, 0, 1, 3, 2],
     },
   },
   {
@@ -108,7 +108,7 @@ export const TEAMS = [
     look: {
       skins: [0xe0ac69, 0xc68642, 0xd4a574, 0xf1c7a1, 0xa86b3c, 0x8d5524, 0xffdbac, 0xd4a574],
       hairs: [0x1a1410, 0x2c1c14, 0x111111, 0x3b2718, 0x4a2e1c, 0x241c18, 0x1f140e, 0x2c1c14],
-      styles: [2, 0, 1, 3, 0, 2, 1, 0, 3, 1, 2],
+      styles: [2, 0, 1, 3, 4, 2, 1, 0, 3, 1, 2],
     },
   },
   {
@@ -136,7 +136,7 @@ export const TEAMS = [
     look: {
       skins: [0xffdbac, 0xf1c7a1, 0xe0ac69, 0x8d5524, 0xd4a574, 0xc68642, 0xffdbac, 0x6b4226],
       hairs: [0x6a4a28, 0x3b2718, 0x1a1410, 0x111111, 0x4a2e1c, 0x2c1c14, 0x8a6232, 0x1f2933],
-      styles: [0, 1, 2, 0, 3, 1, 0, 2, 1, 3, 0],
+      styles: [0, 1, 2, 4, 3, 1, 0, 2, 1, 3, 0],
     },
   },
   {
@@ -164,7 +164,7 @@ export const TEAMS = [
     look: {
       skins: [0xffdbac, 0xf1c7a1, 0xe0ac69, 0xd4a574, 0xffdbac, 0xc68642, 0xf1c7a1, 0xe0ac69],
       hairs: [0x6a4a28, 0x3b2718, 0x1a1410, 0x8a6232, 0x2c1c14, 0x4a2e1c, 0x1f2933, 0x111111],
-      styles: [1, 0, 2, 1, 0, 3, 1, 2, 0, 1, 3],
+      styles: [1, 0, 2, 1, 4, 3, 1, 2, 0, 1, 3],
     },
   },
   {
@@ -192,7 +192,7 @@ export const TEAMS = [
     look: {
       skins: [0xffdbac, 0xf1c7a1, 0xe0ac69, 0x8d5524, 0xd4a574, 0xc68642, 0x6b4226, 0xf1c7a1],
       hairs: [0x6a4a28, 0x3b2718, 0x1a1410, 0x111111, 0x8a6232, 0x4a2e1c, 0x2c1c14, 0x1f2933],
-      styles: [0, 2, 1, 0, 3, 1, 2, 0, 1, 3, 2],
+      styles: [0, 2, 1, 4, 3, 1, 2, 0, 1, 3, 2],
     },
   },
   {
@@ -220,7 +220,7 @@ export const TEAMS = [
     look: {
       skins: [0xe0ac69, 0xd4a574, 0xc68642, 0xf1c7a1, 0xa86b3c, 0xffdbac, 0x8d5524, 0xd4a574],
       hairs: [0x1a1410, 0x2c1c14, 0x111111, 0x3b2718, 0x4a2e1c, 0x241c18, 0x1f140e, 0x2c1c14],
-      styles: [1, 0, 2, 3, 1, 0, 2, 1, 3, 0, 2],
+      styles: [1, 0, 2, 3, 1, 4, 2, 1, 3, 0, 2],
     },
   },
   {
@@ -248,7 +248,7 @@ export const TEAMS = [
     look: {
       skins: [0xe0ac69, 0xc68642, 0xd4a574, 0xf1c7a1, 0xa86b3c, 0x8d5524, 0xffdbac, 0xd4a574],
       hairs: [0x1a1410, 0x2c1c14, 0x111111, 0x3b2718, 0x4a2e1c, 0x241c18, 0x1f140e, 0x2c1c14],
-      styles: [0, 2, 1, 3, 0, 1, 2, 0, 3, 1, 2],
+      styles: [0, 2, 1, 3, 4, 1, 2, 0, 3, 1, 2],
     },
   },
   {
@@ -276,7 +276,7 @@ export const TEAMS = [
     look: {
       skins: [0xf1c7a1, 0xe0ac69, 0xffdbac, 0xd4a574, 0xf1c7a1, 0xe0ac69, 0xc68642, 0xffdbac],
       hairs: [0x1a1410, 0x111111, 0x2c1c14, 0x1f140e, 0x0d0d0d, 0x241c18, 0x1a1410, 0x111111],
-      styles: [0, 1, 0, 2, 1, 0, 3, 1, 0, 2, 1],
+      styles: [0, 1, 4, 2, 1, 0, 3, 1, 0, 2, 1],
     },
   },
   {
@@ -304,7 +304,7 @@ export const TEAMS = [
     look: {
       skins: [0xffdbac, 0xf1c7a1, 0xe0ac69, 0xd4a574, 0xffdbac, 0xc68642, 0xf1c7a1, 0xe0ac69],
       hairs: [0x3b2718, 0x1a1410, 0x6a4a28, 0x2c1c14, 0x111111, 0x4a2e1c, 0x1f2933, 0x2c1c14],
-      styles: [1, 0, 2, 1, 0, 3, 1, 2, 0, 1, 3],
+      styles: [1, 0, 2, 1, 4, 3, 1, 2, 0, 1, 3],
     },
   },
   {
@@ -332,7 +332,7 @@ export const TEAMS = [
     look: {
       skins: [0x5c3317, 0x6b4226, 0x8d5524, 0x4a2c17, 0x7a4a28, 0x3d2314, 0x6b4226, 0x8d5524],
       hairs: [0x0d0d0d, 0x111111, 0x1a1410, 0x1f140e, 0x0d0d0d, 0x241c18, 0x111111, 0x1a1410],
-      styles: [2, 1, 3, 0, 2, 1, 3, 0, 2, 1, 3],
+      styles: [2, 1, 3, 4, 2, 1, 3, 0, 2, 1, 3],
     },
   },
 ];

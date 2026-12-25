@@ -1292,9 +1292,9 @@ body.menu-cursor { cursor: auto; }
 
 .nameplate {
   position: absolute;
-  bottom: 18px;
-  width: 268px;
-  padding: 0 0 5px;
+  bottom: 8px;
+  width: 214px;
+  padding: 0 0 3px;
   color: #f4f7ef;
   background: rgba(10, 12, 12, 0.62);
   border: 1px solid rgba(220, 228, 236, 0.18);
@@ -1306,7 +1306,7 @@ body.menu-cursor { cursor: auto; }
 .nameplate-row {
   display: flex;
   align-items: stretch;
-  min-height: 26px;
+  min-height: 22px;
   background: transparent;
   border: 0;
   color: #f4f7ef;
@@ -1315,8 +1315,8 @@ body.menu-cursor { cursor: auto; }
 .nameplate.away .nameplate-row { justify-content: flex-end; }
 
 .kit-chip {
-  width: 34px;
-  min-height: 34px;
+  width: 26px;
+  min-height: 26px;
   display: inline-block;
   background: #1a2418 center / cover no-repeat;
   border-right: 1px solid rgba(255,255,255,0.25);
@@ -1351,8 +1351,8 @@ body.menu-cursor { cursor: auto; }
 .player-name {
   display: flex;
   align-items: center;
-  padding: 0 10px;
-  font-size: 15px;
+  padding: 0 8px;
+  font-size: 13px;
   letter-spacing: 0.06em;
   color: #f4f7ef;
 }
@@ -1483,13 +1483,13 @@ body.menu-cursor { cursor: auto; }
 #radar {
   position: absolute;
   left: 50%;
-  bottom: 6px;
+  bottom: 4px;
   transform: translateX(-50%);
-  width: 160px;
-  height: 92px;
+  width: 128px;
+  height: 72px;
   background: transparent;
   border: 0;
-  opacity: 0.92;
+  opacity: 0.9;
 }
 
 .yellow-card {
