@@ -401,6 +401,25 @@ export class GameAudio {
     this.ooh(0.42);
   }
 
+  heelTap() {
+    const ctx = this.ensure();
+    if (!ctx || this.muted) return;
+    const now = ctx.currentTime;
+    const tap = ctx.createOscillator();
+    const gain = ctx.createGain();
+    tap.type = 'triangle';
+    tap.frequency.setValueAtTime(420, now);
+    tap.frequency.exponentialRampToValueAtTime(168, now + 0.055);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.07, now + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+    tap.connect(gain);
+    gain.connect(this.dest());
+    tap.start(now);
+    tap.stop(now + 0.08);
+    this.noiseBurst(0.035, 0.045, 'bandpass', 980, 1.4);
+  }
+
   ooh(seconds = 0.58) {
     const ctx = this.ensure();
     if (!ctx || this.muted) return;

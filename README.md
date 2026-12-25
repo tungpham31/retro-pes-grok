@@ -34,13 +34,16 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Second-man press: hold C or Q while defending
 - Marseille Roulette: hold E and press C while dribbling (`E+C`), or double-tap E. A 360° pirouette with close drag-back control, dust puff, and a `ROULETTE!` pill
 - Sprint Knock-On: double-tap W while sprinting with the ball to knock it about 3.4m ahead and burst forward
+- Backheel Pass: S to a nearby trailing teammate more than about 125° behind facing for a PES 6 backheel flick
+- Rabona Cross / Shot: TEC 8+ attacker, A cross or C+D finesse from a weak-foot cutback near the box
 - Step-Over / Scissors Feint: double-tap C while dribbling
 - Switch player / feint: E
 - One-two wall pass: hold E and press S (`E+S ONE-TWO`). The passer sprints into space for about 3 seconds under a gold chevron, with a `1-2 RUN` HUD pill, ready for a Q through ball or S return pass
 - Sprint: W or Shift
 - Fake shot: press D or A, then S within about 240ms. Nearby defenders bite the wrong way for about 0.45s.
 - Super Cancel: hold W + C (or press X) to cancel a power bar or one-touch pre-input and take free positioning off the pass-reception rails
-- Instant Replay: R, or Pause → INSTANT REPLAY (skip with Enter / Space / Esc / R)
+- Instant Replay: R, or Pause → INSTANT REPLAY (skip with Enter / Esc / R)
+- Goal Replay cameras: 1 BROADCAST, 2 BEHIND GOAL, 3 PITCHSIDE. Space toggles 0.35× slow-motion
 - Pause: P or Esc
 - Mute SFX: M
 - Music / SFX: Title and Pause MUSIC / SFX toggles
@@ -67,7 +70,7 @@ A gamepad works too: left stick or D-pad to move, A to pass or press, X to shoot
 
 Title screen, team select, match setup, a skippable ~3.2s PS2 broadcast stadium intro pan, 3D match, a PS2 HALF TIME broadcast stats screen with 2ND HALF KICKOFF / SUBSTITUTIONS / FORMATION, then full-time stats with rematch or team select. Press any key or click to skip the intro. At 45:00 and 90:00 a white-on-green +1/+2/+3 stoppage-time pill appears under the clock, and play continues until added time expires and the ball leaves the attacking danger zone. A draw can go to a penalty shootout, and the title screen or Match Setup can launch a shootout directly.
 
-Match Setup includes MODE: 1P vs CPU or 2P VS, STADIUM: SAN SIRO, MARACANA, or OLD TRAFFORD, STADIUM TIME: DAY, EVENING, or NIGHT, and EXTRA TIME: ON or OFF. Evening matches use a warm golden-hour sunset sky, longer angled shadows, and gently lit floodlights. Pitch-side ad-boards stay flush to the touchline and crossfade to the next retro advert about every 12 seconds. Each Home and Away card has a compact HOME / AWAY kit toggle with a four-stripe swatch of the active shirt, trim, shorts, and socks. If the two primary kits sit too close in color, the Away side automatically switches to its alternate kit. All three stadiums keep the near touchline open. Extra Time plays ET 1st (90'–105') and ET 2nd (105'–120') when a match is level at 90:00, then a Penalty Shootout if it is still tied after 120'. International Cup knockout matches default Extra Time to ON.
+Match Setup includes MODE: 1P vs CPU or 2P VS, STADIUM: SAN SIRO, MARACANA, or OLD TRAFFORD, STADIUM TIME: DAY, EVENING, or NIGHT, EXTRA TIME: ON or OFF, and a 5-star PES 6 DIFFICULTY selector from BEGINNER ★☆☆☆☆ through TOP PLAYER ★★★★★ (saved in the browser, default REGULAR ★★★☆☆). Higher tiers pass faster, play more one-touch balls, press and intercept sooner, dive quicker in goal, and shoot more accurately. Evening matches use a warm golden-hour sunset sky, longer angled shadows, and gently lit floodlights. Pitch-side ad-boards stay flush to the touchline and crossfade to the next retro advert about every 12 seconds. Each Home and Away card has a compact HOME / AWAY kit toggle with a four-stripe swatch of the active shirt, trim, shorts, and socks. If the two primary kits sit too close in color, the Away side automatically switches to its alternate kit. All three stadiums keep the near touchline open. Extra Time plays ET 1st (90'–105') and ET 2nd (105'–120') when a match is level at 90:00, then a Penalty Shootout if it is still tied after 120'. International Cup knockout matches default Extra Time to ON.
 
 INTERNATIONAL CUP is an 8-team knockout drawn from 12 nations: pick a side, play the quarter-final, semi-final, and final, with the other ties simulated between rounds.
 
@@ -79,7 +82,7 @@ Match Setup shows compact PES 6 ATT / DEF / SPD / TEC bars under the selected Ho
 
 Match Setup and Pause include CAMERA: WIDE (near-touchline broadcast), NORMAL LONG (closer classic framing), or DYNAMIC (slight pan toward the attacking goal). During a match, V cycles those three cameras on the fly and shows a small CAM toast. All three keep the near touchline clear.
 
-Pause and Half Time open SUBSTITUTIONS. Each nation has a 5-man bench (GK, DF, MF, WF, CF). You can make up to 3 substitutions per match; incoming players arrive with fresh stamina. After play resumes, a SUBSTITUTION lower-third shows OUT and IN for about 2.5 seconds.
+Pause and Half Time open SUBSTITUTIONS. Each nation has a 5-man bench (GK, DF, MF, WF, CF). You can make up to 3 substitutions per match; incoming players arrive with 100% stamina and jog on from the far-touchline dugout. After play resumes, a PS2 SUBSTITUTION lower-third shows red ▼ OUT and green ▲ IN for about 3.5 seconds.
 
 Press Shoot or Lob, then Pass within about 240ms, to cancel into a fake-shot cut that wrong-foots nearby defenders. Super Cancel (X) breaks a locked pass-chase or auto-run so you can move freely.
 
@@ -87,7 +90,7 @@ Half Time and Full Time list each team's goal scorers under the scoreline, with 
 
 Full Time shows MAN OF THE MATCH with a 5.0–9.5 rating from goals, assists, shots on target, completed passes, saves, and tackles, plus a 2D shot map and top player match ratings.
 
-On-demand Instant Replay keeps the last four seconds of play. Press R, or choose INSTANT REPLAY from Pause, to watch the last action in letterboxed slow motion. Goal Replays and the Full-Time WATCH GOAL REPLAYS reel show a PES 6-style telemetry badge under REPLAY with the shot speed in km/h and distance from goal, plus HEADER, VOLLEY, BICYCLE, or PENALTY when those finishes apply.
+On-demand Instant Replay keeps the last four seconds of play. Press R, or choose INSTANT REPLAY from Pause, to watch the last action in letterboxed slow motion. Goal Replays and the Full-Time WATCH HIGHLIGHTS reel let you switch 1 BROADCAST, 2 BEHIND GOAL, and 3 PITCHSIDE cameras, toggle 0.35× slow-motion with Space, and show a PS2 VCR corner badge plus a PES 6-style telemetry badge under REPLAY with the shot speed in km/h and distance from goal, plus HEADER, VOLLEY, BICYCLE, or PENALTY when those finishes apply.
 
 A retro 3D Stadium Jumbotron sits above the far-side main stand roof and shows team abbreviations, the live score, and the match clock. When a goal is scored it flashes a gold GOAL! banner during play, corners, and replays. Night and evening matches light the four corner floodlights with subtle volumetric beams toward the pitch, plus a glowing upper-stand scoreboard at night. Two assistant referees patrol the far touchline and raise a yellow-orange flag for offside, corners, and throw-ins. Direct free kicks paint a vanishing white foam arc and a 9.15m wall line that fade over about 8 seconds after the kick. Goals bulge the white net with a damped spring-wave ripple from the impact point that settles in about 0.75s. End-line ad-boards sit farther behind each goal so the billowing net stays cleanly in front. Slide tackles and knee slides leave narrow, translucent olive-brown boot-stud scuffs on the turf.
 

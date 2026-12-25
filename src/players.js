@@ -2222,7 +2222,24 @@ export function animatePlayer(mesh, pose, dt) {
     if (u.bones.abdomen) u.bones.abdomen.rotateY(0.18 * sweep);
   }
 
-  if (pose.kickT > 0 && u.bones.upperLegR) {
+  if ((pose.backheelT || 0) > 0 && u.bones.upperLegR) {
+    const t = 1 - Math.min(1, pose.backheelT / 0.32);
+    const flick = Math.sin(Math.min(1, t) * Math.PI);
+    u.bones.upperLegR.rotateX(0.92 * flick);
+    if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(-0.78 * flick);
+    if (u.bones.abdomen) u.bones.abdomen.rotateY(-0.22 * flick);
+    if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.28 * flick);
+  } else if ((pose.rabonaT || 0) > 0 && u.bones.upperLegR) {
+    const t = 1 - Math.min(1, pose.rabonaT / 0.46);
+    const wrap = Math.sin(Math.min(1, t) * Math.PI);
+    u.bones.upperLegR.rotateX(-1.18 * wrap);
+    u.bones.upperLegR.rotateZ(-1.22 * wrap);
+    if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.84 * wrap);
+    if (u.bones.upperLegL) u.bones.upperLegL.rotateZ(0.28 * wrap);
+    if (u.bones.abdomen) u.bones.abdomen.rotateY(0.42 * wrap);
+    if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.55 * wrap);
+    if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.38 * wrap);
+  } else if (pose.kickT > 0 && u.bones.upperLegR) {
     const window = pose.volley ? 0.28 : pose.shot ? 0.42 : 0.28;
     const t = 1 - Math.min(1, pose.kickT / window);
     const kick = Math.sin(t * Math.PI);

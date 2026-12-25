@@ -50,7 +50,7 @@ const state = {
   homeKitSide: 'home',
   awayKitSide: 'home',
   teamFocus: 'home',
-  difficulty: 'regular',
+  difficulty: readDifficulty(),
   timeOfDay: 'day',
   weather: 'clear',
   cameraMode: 'wide',
@@ -85,6 +85,26 @@ const pauseFormAnim = createFormationAnimator();
 const halfFormAnim = createFormationAnimator();
 const subsFormAnim = createFormationAnimator();
 const MENU_MUSIC_SCREENS = new Set(['title', 'setup', 'league', 'cup', 'league-select', 'cup-select']);
+const DIFF_KEY = 'ubunbun-difficulty';
+const DIFF_IDS = ['beginner', 'amateur', 'regular', 'professional', 'top'];
+
+function readDifficulty() {
+  try {
+    const raw = localStorage.getItem(DIFF_KEY);
+    if (DIFF_IDS.includes(raw)) return raw;
+  } catch {
+    // Ignore private-mode storage failures.
+  }
+  return 'regular';
+}
+
+function writeDifficulty(value) {
+  try {
+    localStorage.setItem(DIFF_KEY, DIFF_IDS.includes(value) ? value : 'regular');
+  } catch {
+    // Ignore private-mode storage failures.
+  }
+}
 
 function unlockAudio() {
   audio.unlock();
@@ -119,6 +139,7 @@ function show(screen) {
     document.getElementById('replay-label')?.classList.add('hidden');
     document.getElementById('replay-telemetry')?.classList.add('hidden');
     document.getElementById('replay-skip')?.classList.add('hidden');
+    document.getElementById('replay-vcr')?.classList.add('hidden');
     document.getElementById('camera-toast')?.classList.add('hidden');
     document.getElementById('gk-dist-hint')?.classList.add('hidden');
     document.getElementById('setpiece-taker')?.classList.add('hidden');
@@ -1154,7 +1175,8 @@ document.getElementById('ui').addEventListener('click', (e) => {
     audio.menu();
   }
   if (btn.dataset.diff) {
-    state.difficulty = btn.dataset.diff;
+    state.difficulty = DIFF_IDS.includes(btn.dataset.diff) ? btn.dataset.diff : 'regular';
+    writeDifficulty(state.difficulty);
     audio.menu();
     renderSetup();
   }
@@ -1586,6 +1608,8 @@ function updateHud() {
   document.getElementById('wall-jump-pill')?.classList.toggle('hidden', !(hud.wallJumpPill && state.screen === 'match'));
   document.getElementById('roulette-pill')?.classList.toggle('hidden', !(hud.roulettePill && state.screen === 'match'));
   document.getElementById('knockon-pill')?.classList.toggle('hidden', !(hud.knockOnPill && state.screen === 'match'));
+  document.getElementById('backheel-pill')?.classList.toggle('hidden', !(hud.backheelPill && state.screen === 'match'));
+  document.getElementById('rabona-pill')?.classList.toggle('hidden', !(hud.rabonaPill && state.screen === 'match'));
   paintRunnerArrow(hud);
   const trainingHint = document.getElementById('training-hint');
   if (trainingHint) trainingHint.classList.toggle('hidden', !(hud.training && state.screen === 'match'));
@@ -1658,6 +1682,16 @@ function updateHud() {
       commentary.classList.add('hidden');
     }
   }
+  const hintRaised = !!(
+    state.screen === 'match'
+    && (
+      (hud.setPiece && hud.phase !== 'replay')
+      || (hud.penalty && match.phase === 'restart')
+      || (hud.gkHold && hud.phase !== 'replay')
+    )
+  );
+  document.getElementById('hud')?.classList.toggle('hint-raised', hintRaised);
+  document.getElementById('hud')?.classList.toggle('sub-live', !!(hud.subGraphic && state.screen === 'match' && !match.paused));
   const penaltyHud = document.getElementById('penalty-hud');
   if (penaltyHud) {
     penaltyHud.textContent = 'ARROWS AIM · HOLD D POWER · C+D PANENKA';
@@ -1682,6 +1716,11 @@ function updateHud() {
   if (champSkip) champSkip.classList.toggle('hidden', !(trophy && state.screen === 'match'));
   document.getElementById('replay-label')?.classList.toggle('hidden', !replaying);
   document.getElementById('replay-skip')?.classList.toggle('hidden', !replaying);
+  const replayVcr = document.getElementById('replay-vcr');
+  if (replayVcr) {
+    replayVcr.textContent = hud.replayVcr || '● REPLAY · CAM 1 BROADCAST · 0.55x · 1-3 CAM · SPACE SLOW-MO';
+    replayVcr.classList.toggle('hidden', !replaying);
+  }
   const exitHighlights = document.getElementById('exit-highlights');
   if (exitHighlights) {
     const showExit = !!(hud.goalReel && state.screen === 'match');
@@ -1701,7 +1740,7 @@ function updateHud() {
   const subBar = document.getElementById('sub-bar');
   if (subBar) {
     const graphic = hud.subGraphic;
-    if (graphic && state.screen === 'match') {
+    if (graphic && state.screen === 'match' && !match.paused) {
       document.getElementById('sub-out').textContent = `▼ OUT ${graphic.outNumber} ${graphic.outName}`;
       document.getElementById('sub-in').textContent = `▲ IN ${graphic.inNumber} ${graphic.inName}`;
       subBar.classList.remove('hidden');
