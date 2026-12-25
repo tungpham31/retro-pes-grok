@@ -30,28 +30,34 @@ export function createControls() {
       } else if (kind === 'pass') {
         el.textContent = `${actionLabel('pass')} · PAD A`;
       } else if (kind === 'shoot') {
-        el.textContent = `${actionLabel('shoot')} · PAD B · HOLD TO CHARGE`;
+        el.textContent = `${actionLabel('shoot')} · PAD X · HOLD TO CHARGE`;
       } else if (kind === 'lob') {
-        el.textContent = `${actionLabel('lob')} · PAD X`;
+        el.textContent = `${actionLabel('lob')} · PAD B`;
       } else if (kind === 'through') {
         el.textContent = `${actionLabel('through')} · PAD Y`;
       } else if (kind === 'close') {
-        el.textContent = `HOLD ${actionLabel('close')} or CTRL · PAD LT`;
+        el.textContent = `HOLD ${actionLabel('close')} or CTRL · PAD RT`;
       } else if (kind === 'finesse') {
-        el.textContent = `HOLD ${actionLabel('close')} + ${actionLabel('shoot')} · PAD LT + B`;
+        el.textContent = `HOLD ${actionLabel('close')} + ${actionLabel('shoot')} · PAD RT + X`;
+      } else if (kind === 'chip') {
+        el.textContent = `${actionLabel('close')} + ${actionLabel('shoot')} IN FINAL THIRD`;
+      } else if (kind === 'press') {
+        el.textContent = `HOLD ${actionLabel('close')} or ${actionLabel('through')} · PAD RT`;
+      } else if (kind === 'roulette') {
+        el.textContent = `DOUBLE-TAP ${actionLabel('skill')} · PAD LB`;
       } else if (kind === 'skill') {
         el.textContent = `${actionLabel('skill')} · ${actionLabel('skill')} + ${actionLabel('pass')} · PAD LB`;
       } else if (kind === 'fake') {
         el.textContent = `HOLD ${actionLabel('shoot')} or ${actionLabel('lob')}, THEN ${actionLabel('pass')}`;
       } else if (kind === 'cancel') {
-        el.textContent = `${actionLabel('cancel')} · ${actionLabel('sprint')} + ${actionLabel('close')} · PAD RB + LT`;
+        el.textContent = `${actionLabel('cancel')} · ${actionLabel('sprint')} + ${actionLabel('close')} · PAD RB + RT`;
       } else if (kind === 'sprint') {
         el.textContent = `${actionLabel('sprint')} or SHIFT · PAD RB`;
       }
     });
     const hint = document.getElementById('howto-hint');
     if (hint) {
-      hint.textContent = `On the ball: ${actionLabel('pass')} passes, ${actionLabel('through')} plays a through ball, ${actionLabel('lob')} lofts, hold ${actionLabel('shoot')} or ${actionLabel('lob')} then ${actionLabel('pass')} for a fake-shot chop. A dropping ball at waist-to-knee height can be volleyed with ${actionLabel('shoot')}. Keeper in hand: ${actionLabel('pass')} rolls, ${actionLabel('lob')} or ${actionLabel('shoot')} punts. Off the ball: ${actionLabel('skill')} switches player, ${actionLabel('pass')} tackles, ${actionLabel('lob')} slides, ${actionLabel('through')} rushes the keeper. Press ${actionLabel('cancel')} to Super Cancel. Mentality: 1/[ defend, 2/] attack.`;
+      hint.textContent = `On the ball: ${actionLabel('pass')} passes, ${actionLabel('through')} plays a through ball, ${actionLabel('lob')} lofts, hold ${actionLabel('shoot')} or ${actionLabel('lob')} then ${actionLabel('pass')} for a fake-shot chop. Hold ${actionLabel('close')} + tap ${actionLabel('shoot')} in the final third for a chip. Double-tap ${actionLabel('skill')} for a Marseille Roulette. A dropping ball at waist-to-knee height can be volleyed with ${actionLabel('shoot')}. Keeper in hand: ${actionLabel('pass')} rolls, ${actionLabel('lob')} or ${actionLabel('shoot')} punts. Off the ball: ${actionLabel('skill')} switches player, ${actionLabel('pass')} tackles, ${actionLabel('lob')} slides, hold ${actionLabel('close')} or ${actionLabel('through')} for second-man press, tap ${actionLabel('through')} rushes the keeper. Press ${actionLabel('cancel')} to Super Cancel. Mentality: 1/[ defend, 2/] attack.`;
     }
   }
 

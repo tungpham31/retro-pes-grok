@@ -18,6 +18,10 @@ function hypot2(x, z) {
   return Math.hypot(x, z);
 }
 
+function clampBend(v) {
+  return Math.max(-0.085, Math.min(0.085, v));
+}
+
 export function createBallState() {
   return {
     x: 0,
@@ -28,6 +32,9 @@ export function createBallState() {
     vz: 0,
     spin: 0,
     curl: 0,
+    wx: 0,
+    wy: 0,
+    wz: 0,
     owner: null,
     carrier: null,
     attached: false,
@@ -56,6 +63,9 @@ export function attachBall(ball, player) {
   ball.vy = 0;
   ball.spin = 0;
   ball.curl = 0;
+  ball.wx = 0;
+  ball.wy = 0;
+  ball.wz = 0;
   ball.y = GROUND_Y;
 }
 
@@ -71,17 +81,37 @@ export function clearOwner(ball) {
   ball.released = false;
 }
 
+export function setBallAngular(ball, backspin = 0, sidespin = 0) {
+  const horiz = ballSpeed(ball);
+  const invR = 1 / 0.13;
+  const rollX = horiz > 0.05 ? (ball.vz / Math.max(horiz, 0.05)) * horiz * invR : 0;
+  const rollZ = horiz > 0.05 ? -(ball.vx / Math.max(horiz, 0.05)) * horiz * invR : 0;
+  const sideX = horiz > 0.05 ? -(ball.vz / horiz) : 0;
+  const sideZ = horiz > 0.05 ? ball.vx / horiz : 1;
+  ball.wx = rollX + sideX * backspin;
+  ball.wz = rollZ + sideZ * backspin;
+  ball.wy = sidespin;
+  ball.spin = backspin * 0.08;
+  ball.curl = sidespin * 0.42;
+}
+
 function applyAir(ball, dt) {
   const horiz = ballSpeed(ball);
-  if (ball.curl) {
+  const sidespin = (ball.wy || 0) + (ball.curl || 0) * 2.15;
+  if (Math.abs(sidespin) > 0.08 && horiz > 0.4) {
     const dir = Math.atan2(ball.vz, ball.vx);
-    const bend = (horiz * dt) / Math.max(3.4, Math.abs(ball.curl));
-    const next = dir + Math.sign(ball.curl) * bend;
+    const magnus = sidespin * horiz * 0.018;
+    const bend = clampBend((horiz * dt) / Math.max(1.85, 7.4 / Math.max(0.35, Math.abs(sidespin) * 0.22)));
+    const next = dir + Math.sign(sidespin) * bend + magnus * dt * 0.012;
     ball.vx = Math.cos(next) * horiz;
     ball.vz = Math.sin(next) * horiz;
+    ball.curl = sidespin * 0.42;
   }
-  const lift = ball.spin * horiz * horiz * 0.00042;
+  const lift = (ball.spin || 0) * horiz * horiz * 0.00055 + Math.max(0, -(ball.wx * ball.vz - ball.wz * ball.vx)) * 0.00018;
   ball.vy -= (GRAVITY - lift) * dt;
+  ball.wx *= Math.max(0, 1 - 0.18 * dt);
+  ball.wy *= Math.max(0, 1 - 0.12 * dt);
+  ball.wz *= Math.max(0, 1 - 0.18 * dt);
   const total = Math.hypot(horiz, ball.vy);
   if (total > 0.001) {
     const drag = AIR_DRAG * total * (total > 20.7 ? 0.72 : 1);
@@ -106,6 +136,9 @@ function applyBounce(ball) {
   ball.vx *= 1 - loss;
   ball.vz *= 1 - loss;
   ball.spin *= 0.72;
+  ball.wx *= 0.72;
+  ball.wy *= 0.78;
+  ball.wz *= 0.72;
   if (ball.curl) ball.curl += 0.35;
   if (ball.vy < 1.15) {
     ball.vy = 0;
@@ -127,12 +160,21 @@ function applyRoll(ball, dt) {
     ball.vz *= scale;
   }
   ball.spin += (ballSpeed(ball) - ball.spin) * Math.min(1, 4 * dt);
+  const rollSpeed = ballSpeed(ball);
+  if (rollSpeed > 0.05) {
+    ball.wx += ((ball.vz / 0.13) - ball.wx) * Math.min(1, 8 * dt);
+    ball.wz += ((-ball.vx / 0.13) - ball.wz) * Math.min(1, 8 * dt);
+  }
+  ball.wy *= Math.max(0, 1 - 1.6 * dt);
   ball.x += ball.vx * dt;
   ball.z += ball.vz * dt;
   if (ballSpeed(ball) < 0.24) {
     ball.vx = 0;
     ball.vz = 0;
     ball.spin = 0;
+    ball.wx = 0;
+    ball.wy = 0;
+    ball.wz = 0;
   }
 }
 
@@ -161,6 +203,9 @@ export function predictTrajectory(ball, steps = 96, dt = 1 / 60) {
     vz: ball.vz,
     spin: ball.spin || 0,
     curl: ball.curl || 0,
+    wx: ball.wx || 0,
+    wy: ball.wy || 0,
+    wz: ball.wz || 0,
   };
   const path = [];
   for (let i = 0; i < steps; i++) {

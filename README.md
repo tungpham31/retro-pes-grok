@@ -20,6 +20,9 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Through ball / GK rush: Q (hold to charge)
 - Close control: hold C or Ctrl
 - Finesse shot: hold C + D
+- Chip shot: C + D in the final third, or hold Finesse and tap Shoot at low/medium power
+- Second-man press: hold C or Q while defending
+- Marseille Roulette: double-tap E while dribbling
 - Switch player / feint / one-two: E, or E + S
 - Sprint: W or Shift
 - Fake shot: hold D or A, then S
@@ -33,11 +36,11 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 
 Match Setup and Pause include a CONTROLS screen. Click an action, press a key to rebind it, and use Reset Defaults to restore this layout. Custom keys are saved in the browser.
 
-A gamepad works too: left stick to move, A to pass or switch, B to shoot or tackle, X to lob, RB to sprint, Start to pause.
+A gamepad works too: left stick or D-pad to move, A to pass or press, X to shoot, B to lob/cross/slide, Y for a through ball, RB to sprint, LB to switch/feint/one-two, RT for finesse or second-man press, Start to pause. A GAMEPAD CONNECTED toast appears when a controller is detected.
 
 ## Match flow
 
-Title screen, team select, match setup, 3D match, half time, then full-time stats with rematch or team select. A draw can go to a penalty shootout, and the title screen or Match Setup can launch a shootout directly.
+Title screen, team select, match setup, a skippable pre-match lineup sweep, 3D match, half time, then full-time stats with rematch or team select. At 45:00 and 90:00 a white-on-green +1/+2/+3 stoppage-time pill appears under the clock, and play continues until added time expires and the ball leaves the attacking danger zone. A draw can go to a penalty shootout, and the title screen or Match Setup can launch a shootout directly.
 
 INTERNATIONAL CUP is an 8-team knockout: pick a nation, play the quarter-final, semi-final, and final, with the other ties simulated between rounds. A drawn cup match goes straight to penalties. Winning the final lifts the trophy, and cups won are saved in the browser.
 

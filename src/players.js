@@ -1455,7 +1455,23 @@ export function createPlayerMesh(kit, index, opts = {}) {
   runCue.position.y = 2.92;
   runCue.visible = false;
 
-  root.add(shadow, cursor, cursorNum, model, indicator, runCue);
+  const pressCue = new THREE.Mesh(
+    new THREE.ConeGeometry(0.16, 0.28, 3),
+    new THREE.MeshBasicMaterial({ color: 0x3dff7a }),
+  );
+  pressCue.rotation.x = Math.PI;
+  pressCue.position.y = 2.38;
+  pressCue.visible = false;
+
+  const pressRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.52, 0.68, 24),
+    new THREE.MeshBasicMaterial({ color: 0x3dff7a, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false }),
+  );
+  pressRing.rotation.x = -Math.PI / 2;
+  pressRing.position.y = 0.045;
+  pressRing.visible = false;
+
+  root.add(shadow, cursor, cursorNum, model, indicator, runCue, pressCue, pressRing);
   root.frustumCulled = false;
   shadow.frustumCulled = false;
   root.userData = {
@@ -1495,6 +1511,8 @@ export function createPlayerMesh(kit, index, opts = {}) {
     indicator,
     nameSprite: indicator,
     runCue,
+    pressCue,
+    pressRing,
     nameLabel: '',
     setName(label) {
       const next = nameTexture(label || 'PLAYER');

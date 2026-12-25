@@ -93,6 +93,8 @@ function show(screen) {
     document.getElementById('penalty-hud')?.classList.add('hidden');
     document.getElementById('shootout-strip')?.classList.add('hidden');
     document.getElementById('sub-bar')?.classList.add('hidden');
+    document.getElementById('lineup-sweep')?.classList.add('hidden');
+    document.getElementById('hud-stoppage')?.classList.add('hidden');
   }
   if (screen === 'teams') renderTeams();
   if (screen === 'setup') renderSetup();
@@ -852,6 +854,36 @@ function drawRadar(hud) {
   g.fill();
 }
 
+function paintLineup(hud) {
+  const el = document.getElementById('lineup-sweep');
+  if (!el) return;
+  if (!hud?.lineup || state.screen !== 'match') {
+    el.classList.add('hidden');
+    return;
+  }
+  const cards = match.lineupCards();
+  const home = teamById(state.homeId);
+  const away = teamById(state.awayId);
+  document.getElementById('lineup-home-name').textContent = home.name.toUpperCase();
+  document.getElementById('lineup-away-name').textContent = away.name.toUpperCase();
+  document.getElementById('lineup-home-form').textContent = cards.homeForm;
+  document.getElementById('lineup-away-form').textContent = cards.awayForm;
+  const row = (p) => `<li>${p.number}  ${p.pos}  ${p.name}</li>`;
+  document.getElementById('lineup-home-list').innerHTML = cards.home.map(row).join('');
+  document.getElementById('lineup-away-list').innerHTML = cards.away.map(row).join('');
+  el.classList.remove('hidden');
+}
+
+let gamepadToastT = 0;
+
+function paintGamepadToast(dt) {
+  const toast = document.getElementById('gamepad-toast');
+  if (!toast) return;
+  if (input.gamepadJustConnected) gamepadToastT = 2.2;
+  gamepadToastT = Math.max(0, gamepadToastT - dt);
+  toast.classList.toggle('hidden', gamepadToastT <= 0);
+}
+
 function updateHud() {
   if (match.mode !== 'match') return;
   const hud = match.hud();
@@ -861,6 +893,16 @@ function updateHud() {
   paintMentality(document.getElementById('hud-away-ment'), hud.awayMentality);
   document.getElementById('hud-half').textContent = hud.half === 1 ? '1st' : '2nd';
   document.getElementById('hud-clock').textContent = hud.clock;
+  const stoppageEl = document.getElementById('hud-stoppage');
+  if (stoppageEl) {
+    if (hud.stoppage) {
+      stoppageEl.textContent = `+${hud.stoppage}`;
+      stoppageEl.classList.remove('hidden');
+    } else {
+      stoppageEl.classList.add('hidden');
+    }
+  }
+  paintLineup(hud);
   document.getElementById('hud-player-name').textContent = hud.player ? hud.player.charAt(0) + hud.player.slice(1).toLowerCase() : '';
   document.getElementById('hud-player-pos').textContent = hud.playerPos;
   paintStamina(document.getElementById('hud-stamina'), hud.stamina);
@@ -881,7 +923,11 @@ function updateHud() {
     carrierGauge.classList.add('hidden');
     carrierGauge.classList.remove('finesse');
   }
-  document.getElementById('finesse-tag')?.classList.toggle('hidden', !(hud.finesse && hud.charging));
+  const finesseTag = document.getElementById('finesse-tag');
+  if (finesseTag) {
+    finesseTag.textContent = hud.chip ? 'CHIP' : 'FINESSE';
+    finesseTag.classList.toggle('hidden', !((hud.finesse || hud.chip) && hud.charging));
+  }
   const yellow = document.getElementById('yellow-card');
   if (yellow) yellow.classList.toggle('hidden', !(hud.yellowCard && state.screen === 'match'));
   document.getElementById('hud-opp-name').textContent = hud.opponent ? hud.opponent.charAt(0) + hud.opponent.slice(1).toLowerCase() : '';
@@ -1005,6 +1051,7 @@ function frame(now) {
 
   match.render(rawDt);
   updateHud();
+  paintGamepadToast(rawDt);
   input.endFrame();
   requestAnimationFrame(frame);
 }

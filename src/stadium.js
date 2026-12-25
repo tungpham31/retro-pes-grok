@@ -239,6 +239,8 @@ function ballTexture() {
   return canvasTexture((g, w, h) => {
     g.fillStyle = '#f4f1ea';
     g.fillRect(0, 0, w, h);
+    g.fillStyle = '#c81e3a';
+    g.fillRect(0, h * 0.46, w, h * 0.08);
     g.fillStyle = '#1f2937';
     const spots = [
       [0.5, 0.5, 0.16],
