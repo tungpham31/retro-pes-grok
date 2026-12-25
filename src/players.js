@@ -96,18 +96,18 @@ function unwrapShorts(geometry) {
 
 function unwrapSkin(geometry) {
   setPlanarUVs(geometry, (x, y, z) => {
-    if (y > 4.02 && Math.abs(x) < 0.38) {
-      const u = 0.5 + THREE.MathUtils.clamp(x / 0.34, -1, 1) * 0.42;
-      const v = THREE.MathUtils.clamp((y - 4.02) / 0.68, 0, 1);
-      if (z > -0.04) return [u, 0.12 + v * 0.8];
-      return [0.08, 0.08];
+    // Face only. The neck sits lower and must stay on plain skin.
+    if (y > 4.16 && Math.abs(x) < 0.36 && z > -0.02) {
+      const u = 0.5 + THREE.MathUtils.clamp(x / 0.32, -1, 1) * 0.40;
+      const v = THREE.MathUtils.clamp((y - 4.16) / 0.52, 0, 1);
+      return [u, 0.16 + v * 0.72];
     }
     if (y < 1.62 && y > 0.22 && Math.abs(x) < 0.28) {
       const u = 0.12 + THREE.MathUtils.clamp((x + 0.22) / 0.44, 0, 1) * 0.28;
       const v = THREE.MathUtils.clamp((y - 0.22) / 1.4, 0, 1);
       return [u, 0.04 + v * 0.12];
     }
-    return [0.06, 0.06];
+    return [0.06, 0.52];
   });
 }
 
@@ -158,28 +158,28 @@ function sculptAthleteMesh(geometry, kind) {
     if (kind === 'Hair') {
       // Hair is seated on the scalp after the head is rounded.
     } else if (kind === 'Skin') {
-      if (y > 3.78 && y < 4.18 && Math.hypot(x, z - 0.02) < 0.3) {
+      if (y > 3.68 && y < 4.20 && Math.hypot(x, z - 0.02) < 0.32) {
         const r = Math.hypot(x, z - 0.02);
-        if (r > 0.025) {
-          const target = 0.176;
+        if (r > 0.02) {
+          const target = 0.206;
           const s = Math.max(1, target / r);
           x *= s;
           z = 0.02 + (z - 0.02) * s;
         }
-        if (y < 4.02) y -= 0.07;
-      } else if (y > 3.5 && y < 4.05 && Math.abs(x) > 0.4 && Math.abs(x) < 1.15) {
-        const side = x < 0 ? -1 : 1;
+        // Drop the neck column into the collar. Leave the jaw shelf where it is.
+        if (y < 4.05 && z < 0.14) y -= 0.055;
+      } else if (y > 3.48 && y < 4.08 && Math.abs(x) > 0.38 && Math.abs(x) < 1.22) {
         const cy = 3.8;
         const cz = -0.04;
         const dy = y - cy;
         const dz = z - cz;
         const r = Math.hypot(dy, dz);
-        if (r > 0.012 && r < 0.18) {
-          const s = Math.max(1, 0.162 / r);
+        if (r > 0.01 && r < 0.22) {
+          const target = 0.176;
+          const s = Math.max(1, target / r);
           y = cy + dy * s;
           z = cz + dz * s;
         }
-        if (Math.abs(x) < 1.08) x -= side * 0.14;
       } else if (y < 2.55 && y > 0.18 && Math.abs(x) < 0.55) {
         const side = x < 0 ? -1 : 1;
         const cx = side * 0.30;
@@ -194,18 +194,51 @@ function sculptAthleteMesh(geometry, kind) {
         z *= 1.08;
         y += 0.01;
       }
+      // The jaw is an open shell. Lift the throat into that cavity so the
+      // underside of the chin meets skin instead of the shirt opening.
+      if (y > 3.94 && y < 4.20 && z > 0.05 && Math.abs(x) < 0.22) {
+        const front = THREE.MathUtils.clamp((z - 0.05) / 0.16, 0, 1);
+        z += front * 0.018;
+        y += front * 0.012;
+      }
+      if (y > 4.10 && y < 4.175 && z > 0.15 && Math.abs(x) < 0.17) {
+        y -= 0.018;
+      }
     } else if (kind === 'Shirt') {
-      if (y > 3.66 && Math.hypot(x, z) < 0.48) {
-        x *= 0.74;
-        z *= 0.76;
-        y += 0.035;
-      } else if (Math.abs(x) > 0.4 && y > 3.28) {
+      if (y > 3.64 && Math.hypot(x, z - 0.02) < 0.46) {
+        const r = Math.hypot(x, z - 0.02);
+        if (r > 0.02 && r < 0.30) {
+          const target = 0.192;
+          const s = Math.min(1, target / r);
+          x *= s;
+          z = 0.02 + (z - 0.02) * s;
+        } else if (r >= 0.30) {
+          x *= 0.86;
+          z = 0.02 + (z - 0.02) * 0.88;
+        }
+        y += 0.062;
+        // Lift the front collar into the neck so it does not hang as a shelf.
+        if (z > 0.02) {
+          y += 0.036;
+          z = 0.02 + (z - 0.02) * 0.62;
+          x *= 0.88;
+        }
+      } else if (Math.abs(x) > 0.38 && y > 3.22) {
         const side = x < 0 ? -1 : 1;
-        const cy = 3.81;
+        const cy = 3.8;
         const cz = -0.04;
-        y = cy + (y - cy) * 1.08;
-        z = cz + (z - cz) * 1.1;
-        x = side * (Math.abs(x) + (Math.abs(x) > 0.8 ? 0.09 : 0.02));
+        const dy = y - cy;
+        const dz = z - cz;
+        const r = Math.hypot(dy, dz);
+        const hem = THREE.MathUtils.clamp((Math.abs(x) - 0.70) / 0.22, 0, 1);
+        // Wrap the hem outside the upper arm so the sleeve opening stays closed.
+        const target = 0.188 - hem * 0.004;
+        if (r > 0.01) {
+          const s = target / r;
+          y = cy + dy * s;
+          z = cz + dz * s;
+        }
+        x = side * (Math.abs(x) + 0.048 + hem * 0.028);
       } else if (y > 3.35) {
         x *= 1.08;
         z *= 1.05;
@@ -260,7 +293,7 @@ function seatHairOnScalp(hairGeo, skinGeo) {
     const x = skin.getX(i);
     const y = skin.getY(i);
     const z = skin.getZ(i);
-    if (y < 4.08 || Math.abs(x) > 0.5) continue;
+    if (y < 4.16 || Math.abs(x) > 0.5 || (z > 0.16 && y < 4.42)) continue;
     head.push(x, y, z);
     cx += x;
     cy += y;
@@ -271,11 +304,7 @@ function seatHairOnScalp(hairGeo, skinGeo) {
   cx /= n;
   cy /= n;
   cz /= n;
-  const offset = 0.028;
-  for (let i = 0; i < hair.count; i++) {
-    const x = hair.getX(i);
-    const y = hair.getY(i);
-    const z = hair.getZ(i);
+  const nearestHead = (x, y, z) => {
     let best = 0;
     let bestD = Infinity;
     for (let h = 0; h < head.length; h += 3) {
@@ -285,14 +314,36 @@ function seatHairOnScalp(hairGeo, skinGeo) {
         best = h;
       }
     }
-    let ox = head[best] - cx;
-    let oy = head[best + 1] - cy;
-    let oz = head[best + 2] - cz;
+    return best;
+  };
+  for (let i = 0; i < hair.count; i++) {
+    let x = hair.getX(i);
+    let y = hair.getY(i);
+    let z = hair.getZ(i);
+    // Seat the cap on the skull, then pull the rim down the sides and nape.
+    // The source hair is narrower and higher than the cranium.
+    const back = THREE.MathUtils.clamp((-z + 0.04) / 0.30, 0, 1);
+    const sideAmt = THREE.MathUtils.clamp((Math.abs(x) - 0.06) / 0.16, 0, 1);
+    const rim = Math.max(back, sideAmt);
+    if (rim > 0.15) {
+      y -= 0.05 + rim * 0.08;
+      x += Math.sign(x || 1) * rim * 0.012;
+    }
+    const best = nearestHead(x, y, z);
+    const hx = head[best];
+    const hy = head[best + 1];
+    const hz = head[best + 2];
+    let ox = hx - cx;
+    let oy = hy - cy;
+    let oz = hz - cz;
     const len = Math.hypot(ox, oy, oz) || 1;
-    ox /= len;
-    oy /= len;
-    oz /= len;
-    hair.setXYZ(i, head[best] + ox * offset, head[best + 1] + oy * offset, head[best + 2] + oz * offset);
+    const thick = 0.016;
+    x = hx + (ox / len) * thick;
+    y = hy + (oy / len) * thick;
+    z = hz + (oz / len) * thick;
+    // Keep a little of the original cap height so the crown is not a bare shell.
+    if (y > 4.52 && rim < 0.35) y += 0.006;
+    hair.setXYZ(i, x, y, z);
   }
   hair.needsUpdate = true;
   hairGeo.computeBoundingBox();
@@ -509,46 +560,49 @@ function skinTexture(skin, kit) {
     g.ellipse(w * 0.5, h * 0.3, w * 0.09, h * 0.045, 0, 0, Math.PI * 2);
     g.fill();
 
+    const eyeY = 0.408;
+    const eyeL = 0.366;
+    const eyeR = 0.634;
     g.fillStyle = shade(46, 0.5);
     g.beginPath();
-    g.ellipse(w * 0.392, h * 0.338, 16, 8, 0, 0, Math.PI * 2);
-    g.ellipse(w * 0.608, h * 0.338, 16, 8, 0, 0, Math.PI * 2);
+    g.ellipse(w * eyeL, h * (eyeY - 0.006), 28, 13, 0, 0, Math.PI * 2);
+    g.ellipse(w * eyeR, h * (eyeY - 0.006), 28, 13, 0, 0, Math.PI * 2);
     g.fill();
     g.fillStyle = '#f4efe6';
     g.beginPath();
-    g.ellipse(w * 0.392, h * 0.342, 18, 8.2, 0, 0, Math.PI * 2);
-    g.ellipse(w * 0.608, h * 0.342, 18, 8.2, 0, 0, Math.PI * 2);
+    g.ellipse(w * eyeL, h * eyeY, 26, 12.5, 0, 0, Math.PI * 2);
+    g.ellipse(w * eyeR, h * eyeY, 26, 12.5, 0, 0, Math.PI * 2);
     g.fill();
     g.fillStyle = '#4a3424';
     g.beginPath();
-    g.arc(w * 0.392, h * 0.344, 6.4, 0, Math.PI * 2);
-    g.arc(w * 0.608, h * 0.344, 6.4, 0, Math.PI * 2);
+    g.arc(w * eyeL, h * (eyeY + 0.004), 9.2, 0, Math.PI * 2);
+    g.arc(w * eyeR, h * (eyeY + 0.004), 9.2, 0, Math.PI * 2);
     g.fill();
     g.fillStyle = '#16110c';
     g.beginPath();
-    g.arc(w * 0.392, h * 0.344, 3.1, 0, Math.PI * 2);
-    g.arc(w * 0.608, h * 0.344, 3.1, 0, Math.PI * 2);
+    g.arc(w * eyeL, h * (eyeY + 0.004), 4.4, 0, Math.PI * 2);
+    g.arc(w * eyeR, h * (eyeY + 0.004), 4.4, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = 'rgba(255,255,255,0.7)';
+    g.fillStyle = 'rgba(255,255,255,0.78)';
     g.beginPath();
-    g.arc(w * 0.384, h * 0.336, 1.6, 0, Math.PI * 2);
-    g.arc(w * 0.600, h * 0.336, 1.6, 0, Math.PI * 2);
+    g.arc(w * (eyeL - 0.012), h * (eyeY - 0.01), 2.4, 0, Math.PI * 2);
+    g.arc(w * (eyeR - 0.012), h * (eyeY - 0.01), 2.4, 0, Math.PI * 2);
     g.fill();
     g.strokeStyle = '#1a120c';
-    g.lineWidth = 2.8;
+    g.lineWidth = 3.2;
     g.beginPath();
-    g.moveTo(w * 0.338, h * 0.326);
-    g.quadraticCurveTo(w * 0.392, h * 0.312, w * 0.446, h * 0.328);
-    g.moveTo(w * 0.554, h * 0.328);
-    g.quadraticCurveTo(w * 0.608, h * 0.312, w * 0.662, h * 0.326);
+    g.moveTo(w * 0.312, h * 0.388);
+    g.quadraticCurveTo(w * eyeL, h * 0.372, w * 0.424, h * 0.390);
+    g.moveTo(w * 0.576, h * 0.390);
+    g.quadraticCurveTo(w * eyeR, h * 0.372, w * 0.688, h * 0.388);
     g.stroke();
     g.strokeStyle = '#24180f';
-    g.lineWidth = 4.2;
+    g.lineWidth = 5.2;
     g.beginPath();
-    g.moveTo(w * 0.318, h * 0.288);
-    g.quadraticCurveTo(w * 0.392, h * 0.258, w * 0.466, h * 0.290);
-    g.moveTo(w * 0.534, h * 0.290);
-    g.quadraticCurveTo(w * 0.608, h * 0.258, w * 0.682, h * 0.288);
+    g.moveTo(w * 0.292, h * 0.348);
+    g.quadraticCurveTo(w * eyeL, h * 0.308, w * 0.448, h * 0.350);
+    g.moveTo(w * 0.552, h * 0.350);
+    g.quadraticCurveTo(w * eyeR, h * 0.308, w * 0.708, h * 0.348);
     g.stroke();
 
     g.fillStyle = lift(22, 0.34);
@@ -691,6 +745,7 @@ function applyKit(model, kit, index, number) {
       if (name === 'Pants') return clothMaterial(shortMap, kit.shorts);
       if (name === 'Socks') return clothMaterial(sockMap, kit.socks);
       if (name === 'Skin') {
+        obj.userData.skin = true;
         return new THREE.MeshStandardMaterial({ color: 0xffffff, map: skinMap, roughness: 0.64, metalness: 0.0, side: THREE.DoubleSide });
       }
       if (name === 'Hair') {
@@ -711,6 +766,79 @@ function applyKit(model, kit, index, number) {
     obj.castShadow = false;
     obj.frustumCulled = false;
   });
+}
+
+function plainSkinMaterial(source) {
+  const mat = source.clone();
+  mat.side = THREE.DoubleSide;
+  return mat;
+}
+
+function paintPlainSkin(geometry) {
+  const uv = geometry.attributes.uv;
+  if (!uv) return;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.06, 0.52);
+  uv.needsUpdate = true;
+}
+
+// The head mesh stops at the jaw lip, so a short skin plug on the neck bone
+// closes the cavity under the chin and the ring inside the collar.
+function attachNeckSeal(model) {
+  let neck = null;
+  let head = null;
+  let skinMesh = null;
+  model.traverse((obj) => {
+    if (obj.isBone && obj.name === 'Neck') neck = obj;
+    if (obj.isBone && obj.name === 'Head') head = obj;
+    if (obj.isMesh && obj.userData.skin) skinMesh = obj;
+  });
+  if (!neck || !head || !skinMesh) return;
+  const source = Array.isArray(skinMesh.material) ? skinMesh.material[0] : skinMesh.material;
+  const mat = plainSkinMaterial(source);
+
+  // Neck bone local +Z points toward the face. The column fills the collar
+  // ring and stays inside the neck shell.
+  const throat = new THREE.CylinderGeometry(0.138, 0.150, 0.26, 16, 1, false);
+  paintPlainSkin(throat);
+  const throatMesh = new THREE.Mesh(throat, mat);
+  throatMesh.position.set(0, 0.00, 0.01);
+  throatMesh.name = 'NeckSeal';
+  neck.add(throatMesh);
+
+  // Jaw lip sits at head-local y≈-0.14, z≈0.37. The disk closes the cavity
+  // from inside that lip so the profile does not grow a second chin.
+  const chin = new THREE.CircleGeometry(0.118, 22);
+  paintPlainSkin(chin);
+  const chinMesh = new THREE.Mesh(chin, mat);
+  chinMesh.rotation.x = Math.PI / 2;
+  chinMesh.position.set(0, -0.150, 0.230);
+  chinMesh.name = 'ChinSeal';
+  head.add(chinMesh);
+
+  attachSleeveSeals(model, mat);
+}
+
+function attachSleeveSeals(model, mat) {
+  // Upper-arm local Y runs down the limb. The open hem sits near y=0.50.
+  const place = (boneName, pos) => {
+    const bone = findBone(model, boneName);
+    if (!bone) return;
+    const cuff = new THREE.CylinderGeometry(0.210, 0.216, 0.18, 16, 1, false);
+    paintPlainSkin(cuff);
+    const mesh = new THREE.Mesh(cuff, mat);
+    mesh.position.set(...pos);
+    mesh.name = boneName === 'UpperArmL' ? 'SleeveSealL' : 'SleeveSealR';
+    bone.add(mesh);
+    const cap = new THREE.CircleGeometry(0.208, 16);
+    paintPlainSkin(cap);
+    const capMesh = new THREE.Mesh(cap, mat);
+    capMesh.rotation.x = Math.PI / 2;
+    capMesh.position.set(pos[0], pos[1] + 0.02, pos[2]);
+    capMesh.name = mesh.name + 'Cap';
+    bone.add(capMesh);
+  };
+  place('UpperArmL', [0.139, 0.50, 0.02]);
+  place('UpperArmR', [-0.041, 0.50, 0.00]);
 }
 
 function nameTexture(label) {
@@ -766,6 +894,7 @@ export function createPlayerMesh(kit, index, opts = {}) {
   const model = cloneSkinned(athleteGltf.scene);
   const number = opts.number ?? ((index % 7) + 1);
   applyKit(model, kit, index, number);
+  attachNeckSeal(model);
 
   const build = index % 3;
   const height = build === 0 ? 1.82 : build === 2 ? 1.94 : 1.88;
