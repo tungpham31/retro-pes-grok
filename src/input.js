@@ -171,10 +171,17 @@ export class Input {
     const shootReleased = this.released.has('KeyC') || this.released.has('KeyK') || (!buttons[1] && this.matchPadPrev?.[1]);
     const lob = this.just('KeyZ') || this.just('KeyL') || (buttons[2] && !this.matchPadPrev?.[2]);
     const through = this.just('KeyE') || this.just('KeyI') || (buttons[3] && !this.matchPadPrev?.[3]);
+    const lobReleased = this.released.has('KeyZ') || this.released.has('KeyL') || (!buttons[2] && this.matchPadPrev?.[2]);
+    const throughReleased = this.released.has('KeyE') || this.released.has('KeyI') || (!buttons[3] && this.matchPadPrev?.[3]);
     const shootHeld = this.shootHeld();
     const passHeld = this.passHeld();
+    const lobHeld = this.lobHeld();
+    const throughHeld = this.throughHeld();
     const superCancel = this.superCancel();
     this.matchPadPrev = buttons;
-    return { pass, passReleased, passHeld, shootPressed, shootReleased, lob, through, shootHeld, superCancel };
+    return {
+      pass, passReleased, passHeld, shootPressed, shootReleased, shootHeld,
+      lob, lobReleased, lobHeld, through, throughReleased, throughHeld, superCancel,
+    };
   }
 }

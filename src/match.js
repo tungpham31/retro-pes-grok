@@ -68,6 +68,15 @@ export class MatchEngine {
     this.banner = '';
     this.bannerT = 0;
     this.config = null;
+    this.charge = 0;
+    this.charging = false;
+    this.passCharge = 0;
+    this.passCharging = false;
+    this.lobCharge = 0;
+    this.lobCharging = false;
+    this.throughCharge = 0;
+    this.throughCharging = false;
+    this.setPieceT = 0;
     this.resetIdleBall();
     this.prediction = [];
     this.resize();
@@ -105,6 +114,12 @@ export class MatchEngine {
     this.charging = false;
     this.passCharge = 0;
     this.passCharging = false;
+    this.lobCharge = 0;
+    this.lobCharging = false;
+    this.throughCharge = 0;
+    this.throughCharging = false;
+    this.setPieceT = 0;
+    this.setPieceTeam = 0;
     this.phase = 'kickoff';
     this.phaseT = 0;
     this.kickoffTeam = 0;
@@ -497,13 +512,13 @@ export class MatchEngine {
     if (this.phase === 'kickoff' || this.phase === 'restart') {
       this.phaseT -= dt;
       this.elapsed += dt;
+      this.setPieceT = (this.setPieceT || 0) + dt;
       this.holdSetPiece(dt);
       const buttons = input.consumeMatchButtons();
-      if (this.phaseT <= 0 || buttons.pass || buttons.shootReleased) {
+      if (this.phase === 'restart') {
+        this.updateSetPiece(dt, buttons);
+      } else if (this.phaseT <= 0 || buttons.pass || buttons.shootReleased) {
         this.phase = 'play';
-        if (this.ball.owner && this.kickoffTeam !== undefined && this.message === 'KICK OFF') {
-          // leave ball with taker; first action is live
-        }
       }
       this.syncMeshes(dt);
       this.checkClock();
@@ -523,7 +538,9 @@ export class MatchEngine {
     this.checkBounds();
     this.updatePossessionStats();
     this.checkClock();
-    this.audio.setCrowdExcitement(Math.abs(this.ball.x) / PITCH.halfL);
+    const attack = Math.abs(this.ball.x) / PITCH.halfL;
+    const shotHeat = !this.ball.owner && ballSpeed(this.ball) > 18 ? 0.35 : 0;
+    this.audio.setCrowdExcitement(Math.min(1, attack * 0.85 + shotHeat + (Math.abs(this.ball.x) > 34 ? 0.18 : 0)));
     this.syncMeshes(dt);
   }
 
@@ -588,52 +605,99 @@ export class MatchEngine {
     const p = this.userPlayer();
     const sprint = input.sprint() && p.stamina > 0.08 && axis.mag > 0.2;
     p.close = input.closeControl();
+    const defending = !homeHasBall;
+    if (defending) this.jockeyPress(p, axis, dt);
     this.drivePlayer(p, axis.x, axis.z, sprint, dt, true);
 
     if (buttons.superCancel) {
-      this.charging = false;
-      this.charge = 0;
+      this.clearCharges();
       p.kickT = 0;
     }
 
     if (homeHasBall && p === this.ball.owner) {
-      if (buttons.shootPressed && !buttons.superCancel) {
-        this.charging = true;
-        this.charge = 0.08;
-        this.passCharging = false;
-        this.passCharge = 0;
-      }
-      if (this.charging && buttons.shootHeld) {
-        this.charge = Math.min(1, this.charge + dt / 0.25);
-      }
-      if (this.charging && buttons.pass) {
-        this.shotFake(p, axis);
-      } else if (this.charging && buttons.shootReleased && !buttons.superCancel) {
-        this.shoot(p, this.charge, this.config.home.stats.att, false);
-        this.charging = false;
-        this.charge = 0;
-      }
-      if (!this.charging && buttons.pass) {
-        this.passCharging = true;
-        this.passCharge = 0.12;
-      }
-      if (this.passCharging && buttons.passHeld) {
-        this.passCharge = Math.min(1, this.passCharge + dt / 0.25);
-      }
-      if (this.passCharging && buttons.passReleased) {
-        this.groundPass(p, axis, this.config.home.stats.mid, false, this.passCharge);
-        this.passCharging = false;
-        this.passCharge = 0;
-      }
-      if (buttons.through) this.throughPass(p, axis, this.config.home.stats.mid, false);
-      if (buttons.lob) this.lobPass(p, axis, false);
+      this.chargeOnBall(p, axis, buttons, dt, this.config.home.stats);
     } else {
-      this.charging = false;
-      this.charge = 0;
+      this.clearCharges();
+      if (buttons.shootPressed) this.tackle(p, sprint);
+      if (buttons.lob) this.tackle(p, true);
+    }
+  }
+
+  clearCharges() {
+    this.charging = false;
+    this.charge = 0;
+    this.passCharging = false;
+    this.passCharge = 0;
+    this.lobCharging = false;
+    this.lobCharge = 0;
+    this.throughCharging = false;
+    this.throughCharge = 0;
+  }
+
+  chargeRate() {
+    return 1 / 0.38;
+  }
+
+  chargeOnBall(p, axis, buttons, dt, stats) {
+    const rate = this.chargeRate();
+    if (buttons.shootPressed && !buttons.superCancel) {
+      this.clearCharges();
+      this.charging = true;
+      this.charge = 0.08;
+    }
+    if (this.charging && buttons.shootHeld) this.charge = Math.min(1, this.charge + dt * rate);
+    if (this.charging && buttons.pass) {
+      this.shotFake(p, axis);
+    } else if (this.charging && buttons.shootReleased && !buttons.superCancel) {
+      this.shoot(p, this.charge, stats.att, false);
+      this.clearCharges();
+    }
+    if (!this.charging && buttons.pass) {
+      this.passCharging = true;
+      this.passCharge = 0.12;
+    }
+    if (this.passCharging && buttons.passHeld) this.passCharge = Math.min(1, this.passCharge + dt * rate);
+    if (this.passCharging && buttons.passReleased) {
+      this.groundPass(p, axis, stats.mid, false, this.passCharge);
       this.passCharging = false;
       this.passCharge = 0;
-      if (buttons.shootPressed || buttons.shootReleased) this.tackle(p, sprint);
-      if (buttons.lob) this.tackle(p, true);
+    }
+    if (!this.charging && buttons.through) {
+      this.throughCharging = true;
+      this.throughCharge = 0.14;
+    }
+    if (this.throughCharging && buttons.throughHeld) this.throughCharge = Math.min(1, this.throughCharge + dt * rate);
+    if (this.throughCharging && buttons.throughReleased) {
+      this.throughPass(p, axis, stats.mid, false, this.throughCharge);
+      this.throughCharging = false;
+      this.throughCharge = 0;
+    }
+    if (!this.charging && buttons.lob) {
+      this.lobCharging = true;
+      this.lobCharge = 0.16;
+    }
+    if (this.lobCharging && buttons.lobHeld) this.lobCharge = Math.min(1, this.lobCharge + dt * rate);
+    if (this.lobCharging && buttons.lobReleased) {
+      this.lobPass(p, axis, false, this.lobCharge);
+      this.lobCharging = false;
+      this.lobCharge = 0;
+    }
+  }
+
+  jockeyPress(p, axis, dt) {
+    const owner = this.ball.owner;
+    if (!owner || owner.team === p.team) return;
+    const d = len(owner.x - p.x, owner.z - p.z);
+    if (d > 4.8) return;
+    const want = Math.atan2(this.ball.z - p.z, this.ball.x - p.x);
+    let delta = want - p.facing;
+    while (delta > Math.PI) delta -= Math.PI * 2;
+    while (delta < -Math.PI) delta += Math.PI * 2;
+    p.facing += clamp(delta, -8.5 * dt, 8.5 * dt);
+    p.jockey = true;
+    if (p.close && axis.mag < 0.2) {
+      p.vx *= 0.82;
+      p.vz *= 0.82;
     }
   }
 
@@ -671,7 +735,9 @@ export class MatchEngine {
   drivePlayer(p, ax, az, sprint, dt, user) {
     const mag = Math.hypot(ax, az);
     const close = !!p.close && this.ball.owner === p;
-    const max = (sprint ? 8.6 : close ? 4.7 : 6.35) * p.speedMul * (0.72 + 0.28 * p.stamina) * (user ? 1 : this.aiSpeed(p));
+    const jockey = !!p.jockey && this.ball.owner && this.ball.owner.team !== p.team;
+    p.jockey = false;
+    const max = (sprint ? 8.6 : close ? 4.7 : jockey ? 5.15 : 6.35) * p.speedMul * (0.72 + 0.28 * p.stamina) * (user ? 1 : this.aiSpeed(p));
     p.sprinting = !!sprint;
     if (p.recoverT > 0) {
       p.vx *= 0.86;
@@ -1179,12 +1245,13 @@ export class MatchEngine {
           ball.z = pz + (dz / d) * 0.22;
           ball.vx *= -0.55;
           ball.vz *= -0.55;
-          this.audio.kick(0.4);
+          this.audio.post();
         }
       }
       if (Math.abs(ball.x - gx) < 0.3 && Math.abs(ball.z) < PITCH.goalW / 2 && Math.abs(ball.y - PITCH.goalH) < 0.28) {
         ball.vy = -Math.abs(ball.vy) * 0.4 - 1;
         ball.vx *= -0.4;
+        this.audio.post();
       }
     }
   }
@@ -1217,10 +1284,13 @@ export class MatchEngine {
       if (p.team === owner.team || (p.recoverT > 0 && p.tackleT <= 0)) continue;
       const d = len(p.x - owner.x, p.z - owner.z);
       const tackling = p.tackleT > 0;
-      if ((tackling && d < 1.7) || (!tackling && d < 0.95 && Math.random() < 0.03)) {
+      const slideReach = tackling && p.slide ? 1.85 : tackling ? 1.55 : 0.95;
+      if ((tackling && d < slideReach) || (!tackling && d < 0.95 && Math.random() < 0.03)) {
         const def = this.teamStats(p).def;
         const easy = p.team === 1 && this.config.difficulty === 'easy';
-        const chance = tackling ? (easy ? 0.28 : 0.5) + def * 0.015 : 0.12;
+        const chance = tackling
+          ? (p.slide ? 0.62 : 0.5) + def * 0.018 - (easy ? 0.16 : 0)
+          : 0.12;
         if (Math.random() < chance) {
           owner.recoverT = 0.35;
           clearOwner(this.ball);
@@ -1228,11 +1298,11 @@ export class MatchEngine {
           this.ball.vx = (Math.random() - 0.5) * 3;
           this.ball.vz = (Math.random() - 0.5) * 3;
           this.giveBall(p);
-          this.audio.kick(0.25);
+          this.audio.kick(0.25, 'pass');
           return;
         }
-        if (tackling) p.recoverT = 0.4;
-        if (tackling && p.slide && d < 1.45) {
+        if (tackling) p.recoverT = p.slide ? 0.85 : 0.38;
+        if (tackling && p.slide && d < 1.35 && Math.random() < 0.22) {
           this.awardFreeKick(owner.team, owner.x, owner.z);
           return;
         }
@@ -1310,11 +1380,11 @@ export class MatchEngine {
     passer.facing = Math.atan2(dz, dx);
     this.releaseBall(passer, (dx / dist) * speed, 0.35, (dz / dist) * speed);
     this.stats[passer.team].passes += 1;
-    this.audio.kick(0.35);
+    this.audio.kick(0.28 + power * 0.22, 'pass');
   }
 
-  lobPass(passer, axis, err) {
-    const target = this.pickTarget(passer, axis, true, 0.7);
+  lobPass(passer, axis, err, power = 0.7) {
+    const target = this.pickTarget(passer, axis, true, power);
     const dir = this.attackDir(passer.team);
     let tx;
     let tz;
@@ -1336,12 +1406,12 @@ export class MatchEngine {
     const dx = tx - passer.x;
     const dz = tz - passer.z;
     const dist = len(dx, dz) || 1;
-    const speed = clamp(10 + dist * 0.38, 12, 20);
-    const vy = clamp(5.5 + dist * 0.12, 6, 10);
+    const speed = clamp(10 + dist * 0.38 + power * 3.2, 12, 22);
+    const vy = clamp(5.2 + dist * 0.12 + power * 1.6, 6, 11);
     passer.facing = Math.atan2(dz, dx);
     this.releaseBall(passer, (dx / dist) * speed, vy, (dz / dist) * speed);
     this.stats[passer.team].passes += 1;
-    this.audio.kick(0.55);
+    this.audio.kick(0.42 + power * 0.28, 'loft');
   }
 
   shoot(passer, power, att, err) {
@@ -1368,19 +1438,19 @@ export class MatchEngine {
     if (err) spread += 0.08 + (this.config.difficulty === 'easy' ? 0.08 : 0);
     dz += (Math.random() - 0.5) * spread;
     const speed = 20 + power * 16 + att * 0.2;
-    const vy = 1.1 + power * 3.8;
+    const overhit = Math.max(0, power - 0.7);
+    const vy = 1.12 + power * 1.7 + overhit * overhit * 42;
     passer.facing = Math.atan2(dz, dx);
     this.releaseBall(passer, dx * speed, vy, dz * speed);
     passer.kickT = 0.42;
     this.stats[passer.team].shots += 1;
-    if (Math.abs(aimZ) < 4) this.stats[passer.team].onTarget += 1;
-    this.audio.kick(0.4 + power * 0.5);
-    this.charging = false;
-    this.charge = 0;
+    if (Math.abs(aimZ) < 4 && power < 0.9) this.stats[passer.team].onTarget += 1;
+    this.audio.kick(0.45 + power * 0.55, 'shot');
+    this.clearCharges();
   }
 
-  throughPass(passer, axis, mid, err) {
-    const target = this.pickTarget(passer, axis, false, 0.82);
+  throughPass(passer, axis, mid, err, power = 0.82) {
+    const target = this.pickTarget(passer, axis, false, power);
     const dir = this.attackDir(passer.team);
     let tx = passer.x + dir * 14;
     let tz = passer.z;
@@ -1402,11 +1472,11 @@ export class MatchEngine {
     const dx = tx - passer.x;
     const dz = tz - passer.z;
     const dist = len(dx, dz) || 1;
-    const speed = clamp(13 + dist * 0.42, 14, 22);
+    const speed = clamp(13 + dist * 0.42 + power * 3.4, 14, 23);
     passer.facing = Math.atan2(dz, dx);
     this.releaseBall(passer, (dx / dist) * speed, 0.35, (dz / dist) * speed);
     this.stats[passer.team].passes += 1;
-    this.audio.kick(0.4);
+    this.audio.kick(0.34 + power * 0.22, 'through');
   }
 
   shotFake(passer, axis) {
@@ -1417,29 +1487,29 @@ export class MatchEngine {
     const dirZ = axis.mag > 0.2 ? axis.z : Math.sin(passer.facing);
     const mag = Math.hypot(dirX, dirZ) || 1;
     this.releaseBall(passer, (dirX / mag) * 4.6, 0.2, (dirZ / mag) * 4.6);
-    this.audio.kick(0.22);
+    this.audio.kick(0.22, 'pass');
   }
 
   tackle(p, slide) {
     if (p.recoverT > 0 || p.tackleT > 0) return;
-    p.tackleT = slide ? 0.46 : 0.28;
+    p.tackleT = slide ? 0.52 : 0.26;
     p.slide = !!slide;
-    p.recoverT = slide ? 0.7 : 0.4;
-    p.vx = Math.cos(p.facing) * (slide ? 8.5 : 6);
-    p.vz = Math.sin(p.facing) * (slide ? 8.5 : 6);
-    this.audio.kick(0.2);
+    p.recoverT = slide ? 0.95 : 0.34;
+    const burst = slide ? 10.2 : 6.4;
+    p.vx = Math.cos(p.facing) * burst;
+    p.vz = Math.sin(p.facing) * burst;
+    this.audio.kick(slide ? 0.28 : 0.18, 'pass');
   }
 
   checkBounds() {
     if (this.phase !== 'play') return;
     const b = this.ball;
-    if (Math.abs(b.z) > PITCH.halfW + 0.15 && Math.abs(b.x) < PITCH.halfL + 0.4) {
-      this.throwIn(b.z > 0 ? 1 : -1);
-      return;
-    }
-    if (Math.abs(b.x) > PITCH.halfL + 0.12) {
+    const outX = Math.abs(b.x) > PITCH.halfL + 0.08;
+    const outZ = Math.abs(b.z) > PITCH.halfW + 0.08;
+    if (outX) {
       const scoringTeam = b.x > 0 ? (this.half === 1 ? 0 : 1) : (this.half === 1 ? 1 : 0);
-      const inGoal = Math.abs(b.z) <= PITCH.goalW / 2 + 0.05 && b.y <= PITCH.goalH + 0.05;
+      const inMouth = Math.abs(b.z) <= PITCH.goalW / 2 + 0.08;
+      const inGoal = inMouth && b.y <= PITCH.goalH + 0.08 && b.y >= -0.05;
       if (inGoal) {
         this.awardGoal(scoringTeam);
         return;
@@ -1447,7 +1517,9 @@ export class MatchEngine {
       const defendingTeam = b.x > 0 ? (this.half === 1 ? 1 : 0) : (this.half === 1 ? 0 : 1);
       if (b.lastTeam === defendingTeam) this.corner(b.x > 0 ? 1 : -1, b.z >= 0 ? 1 : -1);
       else this.goalKick(defendingTeam);
+      return;
     }
+    if (outZ) this.throwIn(b.z > 0 ? 1 : -1);
   }
 
   awardGoal(team) {
@@ -1459,7 +1531,8 @@ export class MatchEngine {
     this.replayLabel = false;
     const scoredGoal = this.world.goals[this.ball.x > 0 ? 1 : 0];
     if (scoredGoal) {
-      scoredGoal.userData.rippleT = 1.05;
+      scoredGoal.userData.rippleT = 1.25;
+      scoredGoal.userData.rippleDur = 1.25;
       scoredGoal.userData.hitZ = this.ball.z;
       scoredGoal.userData.hitY = this.ball.y;
     }
@@ -1501,52 +1574,144 @@ export class MatchEngine {
     this.phase = 'restart';
     this.phaseT = 1.15;
     this.message = 'FREE KICK';
+    this.setPieceT = 0;
+    this.setPieceTeam = team;
     this.freeKickDist = Math.round(Math.abs(this.oppGoalX(team) - taker.x));
     this.showBanner(`FREE KICK   ${this.freeKickDist}M`, 1.1);
     this.audio.whistle(false);
+    taker.possessT = 0;
+  }
+
+  beginRestart(message, banner, hold = 1.35) {
+    this.phase = 'restart';
+    this.phaseT = hold;
+    this.setPieceT = 0;
+    this.message = message;
+    this.setPieceTeam = this.ball.owner ? this.ball.owner.team : 0;
+    this.clearCharges();
+    this.showBanner(banner, 1.15);
+    this.audio.whistle(false);
+    if (this.ball.owner) this.ball.owner.possessT = 0;
   }
 
   throwIn(side) {
-    const team = this.ball.lastTeam === 0 ? 1 : 0;
-    const taker = this.nearestRestartTaker(team, this.ball.x, side * (PITCH.halfW - 0.4));
-    taker.x = clamp(this.ball.x, -PITCH.halfL + 1, PITCH.halfL - 1);
-    taker.z = side * (PITCH.halfW - 0.2);
+    const last = this.ball.lastTeam === 1 ? 1 : 0;
+    const team = last === 0 ? 1 : 0;
+    const spotX = clamp(this.ball.x, -PITCH.halfL + 1, PITCH.halfL - 1);
+    const taker = this.nearestRestartTaker(team, spotX, side * (PITCH.halfW - 0.4));
+    taker.x = spotX;
+    taker.z = side * (PITCH.halfW - 0.15);
     taker.facing = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+    taker.vx = 0;
+    taker.vz = 0;
+    this.ball.x = spotX;
+    this.ball.z = side * PITCH.halfW;
+    this.ball.vx = this.ball.vy = this.ball.vz = 0;
     this.giveBall(taker);
-    this.phase = 'restart';
-    this.phaseT = 0.7;
-    this.message = 'THROW IN';
-    this.showBanner('THROW IN', 0.8);
-    this.audio.whistle(false);
+    this.beginRestart('THROW IN', 'THROW IN', 1.45);
   }
 
   corner(xSide, zSide) {
     const attacking = xSide > 0 ? (this.half === 1 ? 0 : 1) : (this.half === 1 ? 1 : 0);
-    this.stats[attacking].passes += 0;
-    const taker = this.players.find((p) => p.team === attacking && p.pos === 'LM') || this.players.find((p) => p.team === attacking && p.role === 'mid');
-    taker.x = xSide * (PITCH.halfL - 0.4);
-    taker.z = zSide * (PITCH.halfW - 0.4);
-    taker.facing = Math.atan2(-zSide, -xSide);
+    const taker = this.players.find((p) => p.team === attacking && p.pos === 'LM')
+      || this.players.find((p) => p.team === attacking && p.role === 'mid');
+    taker.x = xSide * (PITCH.halfL - 0.35);
+    taker.z = zSide * (PITCH.halfW - 0.35);
+    taker.facing = Math.atan2(-zSide * 0.72, -xSide);
+    taker.vx = 0;
+    taker.vz = 0;
     this.giveBall(taker);
-    this.phase = 'restart';
-    this.phaseT = 0.85;
-    this.message = 'CORNER';
-    this.showBanner('CORNER', 0.9);
-    this.audio.whistle(false);
+    this.beginRestart('CORNER KICK', 'CORNER KICK', 1.5);
   }
 
   goalKick(team) {
     const gk = this.players.find((p) => p.team === team && p.role === 'gk');
-    gk.x = this.ownGoalX(team) + this.attackDir(team) * 5.2;
+    gk.x = this.ownGoalX(team) + this.attackDir(team) * 5.5;
     gk.z = 0;
     gk.facing = this.attackDir(team) > 0 ? 0 : Math.PI;
+    gk.vx = 0;
+    gk.vz = 0;
+    gk.holdT = 0;
     this.giveBall(gk);
-    gk.holdT = 0.4;
-    this.phase = 'restart';
-    this.phaseT = 0.8;
-    this.message = 'GOAL KICK';
-    this.showBanner('GOAL KICK', 0.8);
-    this.audio.whistle(false);
+    this.beginRestart('GOAL KICK', 'GOAL KICK', 1.45);
+  }
+
+  updateSetPiece(dt, buttons) {
+    const taker = this.ball.owner;
+    if (!taker) {
+      if (this.phaseT <= 0) this.phase = 'play';
+      return;
+    }
+    const human = taker.team === 0;
+    const axis = {
+      x: Math.cos(taker.facing),
+      z: Math.sin(taker.facing),
+      mag: 1,
+    };
+    if (human) {
+      if (this.message === 'THROW IN' && (buttons.pass || buttons.passReleased)) {
+        this.takeSetPiece(taker, 0.45);
+        return;
+      }
+      if (this.message === 'CORNER KICK' || this.message === 'GOAL KICK' || this.message === 'FREE KICK') {
+        if (buttons.lob || buttons.shootPressed) {
+          this.lobCharging = true;
+          this.lobCharge = Math.max(this.lobCharge, 0.16);
+        }
+        if (this.lobCharging && (buttons.lobHeld || buttons.shootHeld)) {
+          this.lobCharge = Math.min(1, this.lobCharge + dt * this.chargeRate());
+        }
+        if ((this.lobCharging && (buttons.lobReleased || buttons.shootReleased)) || buttons.pass) {
+          this.takeSetPiece(taker, buttons.pass ? 0.4 : Math.max(0.45, this.lobCharge));
+          return;
+        }
+      } else if (buttons.pass || buttons.shootReleased) {
+        this.takeSetPiece(taker, 0.5);
+        return;
+      }
+    }
+    const aiReady = !human && this.setPieceT >= 1.05;
+    const humanTimeout = human && this.setPieceT >= 3.4;
+    if (aiReady || humanTimeout || this.phaseT <= -0.2) {
+      this.takeSetPiece(taker, this.message === 'CORNER KICK' ? 0.72 : 0.55);
+    }
+  }
+
+  takeSetPiece(taker, power = 0.55) {
+    if (!taker) {
+      this.phase = 'play';
+      return;
+    }
+    const axis = { x: Math.cos(taker.facing), z: Math.sin(taker.facing), mag: 1 };
+    this.phase = 'play';
+    this.clearCharges();
+    if (this.message === 'THROW IN') {
+      const mate = this.pickTarget(taker, axis, false, 0.4)
+        || this.teammates(taker).find((p) => p !== taker && p.role !== 'gk');
+      if (mate) {
+        axis.x = mate.x - taker.x;
+        axis.z = mate.z - taker.z;
+        axis.mag = 1;
+      }
+      this.groundPass(taker, axis, 8, false, Math.max(0.28, power * 0.7));
+      return;
+    }
+    if (this.message === 'CORNER KICK') {
+      const dir = this.attackDir(taker.team);
+      axis.x = dir;
+      axis.z = -Math.sign(taker.z || 1) * 0.35;
+      axis.mag = 1;
+      this.lobPass(taker, axis, taker.team === 1, power);
+      return;
+    }
+    if (this.message === 'GOAL KICK') {
+      axis.x = this.attackDir(taker.team);
+      axis.z = (Math.random() - 0.5) * 0.4;
+      axis.mag = 1;
+      this.lobPass(taker, axis, taker.team === 1, 0.78);
+      return;
+    }
+    this.groundPass(taker, axis, 7, taker.team === 1, power);
   }
 
   nearestRestartTaker(team, x, z) {
@@ -1609,7 +1774,7 @@ export class MatchEngine {
         hold: p.role === 'gk' && p.holdT > 0,
         hasBall: this.ball.owner === p,
         sprint: speed > 6.15,
-        charge: this.ball.owner === p ? (this.charging ? this.charge : this.passCharging ? this.passCharge : 0) : 0,
+        charge: this.ball.owner === p ? this.gaugePower() : 0,
         celebrate: celebrating && p.team === this.scoreFlashTeam && p.role !== 'gk',
         embrace,
         huddle: false,
@@ -1690,7 +1855,7 @@ export class MatchEngine {
     const sliding = this.players.some((p) => p.slide && p.tackleT > 0);
     const closeCeleb = celebrating && scorer && this.phaseT <= 1.85;
     const replaying = this.phase === 'replay';
-    const setPiece = this.phase === 'restart' && (this.message === 'CORNER' || this.message === 'FREE KICK');
+    const setPiece = this.phase === 'restart' && (this.message === 'CORNER KICK' || this.message === 'FREE KICK' || this.message === 'GOAL KICK' || this.message === 'THROW IN');
     const shot = closeCeleb ? this.celebrationShot(scorer) : null;
     const celebX = shot ? shot.x : 0;
     const celebZ = shot ? shot.z : 0;
@@ -1762,6 +1927,14 @@ export class MatchEngine {
     }
     this.camera.position.copy(this.camPos);
     this.camera.lookAt(this.look);
+  }
+
+  projectToScreen(x, y, z) {
+    const v = new THREE.Vector3(x, y, z).project(this.camera);
+    return {
+      x: (v.x * 0.5 + 0.5) * window.innerWidth,
+      y: (-v.y * 0.5 + 0.5) * window.innerHeight,
+    };
   }
 
   render(dt) {
@@ -1850,6 +2023,14 @@ export class MatchEngine {
     return best;
   }
 
+  gaugePower() {
+    if (this.charging) return this.charge;
+    if (this.passCharging) return this.passCharge;
+    if (this.lobCharging) return this.lobCharge;
+    if (this.throughCharging) return this.throughCharge;
+    return 0;
+  }
+
   hud() {
     const p = this.userPlayer();
     const opp = this.opponentFocus();
@@ -1869,7 +2050,8 @@ export class MatchEngine {
       player: p ? p.name : '',
       playerPos: this.positionTag(p),
       stamina: p ? p.stamina : 1,
-      power: this.charging ? this.charge : this.passCharging ? this.passCharge : 0,
+      power: this.gaugePower(),
+      charging: this.gaugePower() > 0.02,
       opponent: opp ? opp.name : '',
       opponentPos: this.positionTag(opp),
       opponentStamina: opp ? opp.stamina : 1,

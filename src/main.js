@@ -28,8 +28,14 @@ const state = {
 const titleButtons = [...document.querySelectorAll('#screen-title .menu-btn')];
 const pauseButtons = [...document.querySelectorAll('#screen-pause .menu-btn')];
 
+function unlockAudio() {
+  audio.unlock();
+}
+
 function show(screen) {
   state.screen = screen;
+  document.body.classList.toggle('menu-cursor', screen !== 'match');
+  document.body.classList.toggle('match-live', screen === 'match');
   document.querySelectorAll('.screen').forEach((el) => el.classList.remove('active'));
   const hud = document.getElementById('hud');
   if (screen === 'match') {
@@ -48,6 +54,7 @@ function show(screen) {
     document.getElementById('hud')?.classList.remove('celebrate');
     document.getElementById('hud')?.classList.remove('replay');
     document.getElementById('replay-label')?.classList.add('hidden');
+    document.getElementById('carrier-gauge')?.classList.add('hidden');
   }
   if (screen === 'teams') renderTeams();
   if (screen === 'setup') renderSetup();
@@ -280,10 +287,13 @@ document.getElementById('ui').addEventListener('click', (e) => {
 });
 
 document.getElementById('mute-btn').addEventListener('click', () => {
-  audio.ensure();
+  unlockAudio();
   audio.toggle();
   setMuteLabel();
 });
+
+window.addEventListener('pointerdown', unlockAudio, { once: false });
+window.addEventListener('keydown', unlockAudio, { once: false });
 
 function updateMenus() {
   const m = input.menu;
@@ -388,7 +398,20 @@ function updateHud() {
   document.getElementById('hud-player-name').textContent = hud.player ? hud.player.charAt(0) + hud.player.slice(1).toLowerCase() : '';
   document.getElementById('hud-player-pos').textContent = hud.playerPos;
   document.getElementById('hud-stamina').style.width = `${Math.round(hud.stamina * 100)}%`;
-  document.getElementById('hud-power').style.width = `${Math.round(hud.power * 100)}%`;
+  const powerPct = `${Math.round(hud.power * 100)}%`;
+  document.getElementById('hud-power').style.width = powerPct;
+  const carrierGauge = document.getElementById('carrier-gauge');
+  const carrierPower = document.getElementById('carrier-power');
+  if (hud.charging && hud.power > 0.02 && match.ball.owner) {
+    const owner = match.ball.owner;
+    const screen = match.projectToScreen(owner.x, 0.05, owner.z);
+    carrierGauge.classList.remove('hidden');
+    carrierGauge.style.left = `${screen.x}px`;
+    carrierGauge.style.top = `${screen.y}px`;
+    carrierPower.style.width = powerPct;
+  } else {
+    carrierGauge.classList.add('hidden');
+  }
   document.getElementById('hud-opp-name').textContent = hud.opponent ? hud.opponent.charAt(0) + hud.opponent.slice(1).toLowerCase() : '';
   document.getElementById('hud-opp-pos').textContent = hud.opponentPos;
   document.getElementById('hud-opp-stamina').style.width = `${Math.round(hud.opponentStamina * 100)}%`;
@@ -420,7 +443,7 @@ function frame(now) {
   input.pollGamepadMenu();
 
   if (input.mutePressed()) {
-    audio.ensure();
+    unlockAudio();
     audio.toggle();
     setMuteLabel();
   }

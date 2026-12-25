@@ -1498,8 +1498,13 @@ export function animatePlayer(mesh, pose, dt) {
   }
 
   if (pose.slide && pose.tackleT > 0) {
-    mesh.rotation.z = -0.35;
+    mesh.rotation.z = -0.42;
     mesh.position.y = 0.02;
+  } else if (pose.tackleT > 0 && !pose.slide) {
+    mesh.rotation.z = -0.16;
+    mesh.position.y = 0;
+    if (u.bones.upperLegR) u.bones.upperLegR.rotateX(-0.55);
+    if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.28);
   } else if (!pose.celebrate) {
     mesh.rotation.z = 0;
     if (!pose.diveT) mesh.position.y = 0;

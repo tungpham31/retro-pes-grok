@@ -16,7 +16,8 @@ Then open the local URL shown in the terminal.
 - Move: Arrow keys or WASD (screen directions)
 - Pass / switch player: X or J
 - Shoot / tackle: C or K (hold to charge the power gauge)
-- Lob / through ball: Z or L
+- Lob / cross: Z or L (hold to charge)
+- Through ball: E or I (hold to charge)
 - Sprint: Shift
 - Pause: P or Esc
 - Mute: M

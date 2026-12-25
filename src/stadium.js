@@ -238,18 +238,27 @@ function ballTexture() {
 function netTexture() {
   return canvasTexture((g, w, h) => {
     g.clearRect(0, 0, w, h);
-    g.strokeStyle = 'rgba(236,242,255,0.78)';
-    g.lineWidth = 1.15;
-    for (let x = 0; x <= w; x += 8) {
+    g.strokeStyle = 'rgba(255,255,255,0.98)';
+    g.lineWidth = 2.35;
+    g.lineCap = 'square';
+    for (let x = 0; x <= w; x += 10) {
       g.beginPath();
-      g.moveTo(x, 0);
-      g.lineTo(x, h);
+      g.moveTo(x + 0.5, 0);
+      g.lineTo(x + 0.5, h);
       g.stroke();
     }
-    for (let y = 0; y <= h; y += 8) {
+    for (let y = 0; y <= h; y += 10) {
       g.beginPath();
-      g.moveTo(0, y);
-      g.lineTo(w, y);
+      g.moveTo(0, y + 0.5);
+      g.lineTo(w, y + 0.5);
+      g.stroke();
+    }
+    g.strokeStyle = 'rgba(226, 234, 242, 0.55)';
+    g.lineWidth = 1.05;
+    for (let x = 5; x <= w; x += 10) {
+      g.beginPath();
+      g.moveTo(x + 0.5, 0);
+      g.lineTo(x + 0.5, h);
       g.stroke();
     }
   }, 256, 256);
@@ -302,47 +311,63 @@ function makeGoal(xSign) {
   bar.rotation.x = Math.PI / 2;
   bar.position.set(0, PITCH.goalH, 0);
 
-  const stayMat = new THREE.MeshLambertMaterial({ color: 0xe8eef4 });
-  const stayL = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.7, 6), stayMat);
-  const stayR = stayL.clone();
-  stayL.position.set(xSign * 1.7, 1.2, -PITCH.goalW / 2);
-  stayR.position.set(xSign * 1.7, 1.2, PITCH.goalW / 2);
-  stayL.rotation.z = xSign * 0.55;
-  stayR.rotation.z = xSign * 0.55;
+  const stayMat = new THREE.MeshLambertMaterial({ color: 0xf4f7fb });
+  const stayGeo = new THREE.CylinderGeometry(0.055, 0.055, 2.85, 8);
+  const stayL = new THREE.Mesh(stayGeo, stayMat);
+  const stayR = new THREE.Mesh(stayGeo, stayMat);
+  stayL.position.set(xSign * 1.78, 1.22, -PITCH.goalW / 2);
+  stayR.position.set(xSign * 1.78, 1.22, PITCH.goalW / 2);
+  stayL.rotation.z = xSign * 0.52;
+  stayR.rotation.z = xSign * 0.52;
+  const rearL = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, PITCH.goalH, 8), stayMat);
+  const rearR = rearL.clone();
+  rearL.position.set(xSign * 2.05, PITCH.goalH / 2, -PITCH.goalW / 2);
+  rearR.position.set(xSign * 2.05, PITCH.goalH / 2, PITCH.goalW / 2);
+  const rearBar = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, PITCH.goalW + 0.08, 8), stayMat);
+  rearBar.rotation.x = Math.PI / 2;
+  rearBar.position.set(xSign * 2.05, PITCH.goalH, 0);
+  const groundBar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, PITCH.goalW, 6), stayMat);
+  groundBar.rotation.x = Math.PI / 2;
+  groundBar.position.set(xSign * 2.05, 0.04, 0);
 
   const netMap = netTexture();
   netMap.wrapS = THREE.RepeatWrapping;
   netMap.wrapT = THREE.RepeatWrapping;
-  netMap.repeat.set(7, 5);
-  const netMat = new THREE.MeshLambertMaterial({
+  netMap.repeat.set(8, 6);
+  netMap.magFilter = THREE.LinearFilter;
+  netMap.minFilter = THREE.LinearMipmapLinearFilter;
+  const netMat = new THREE.MeshBasicMaterial({
     map: netMap,
+    color: 0xffffff,
     transparent: true,
-    opacity: 0.84,
+    opacity: 1,
+    alphaTest: 0.22,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(PITCH.goalW, PITCH.goalH, 10, 8), netMat);
-  back.position.set(xSign * 1.85, PITCH.goalH / 2, 0);
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(PITCH.goalW, PITCH.goalH, 14, 10), netMat);
+  back.position.set(xSign * 2.02, PITCH.goalH / 2, 0);
   back.rotation.y = Math.PI / 2;
-  const sideGeo = new THREE.PlaneGeometry(1.85, PITCH.goalH, 6, 8);
+  const sideGeo = new THREE.PlaneGeometry(2.02, PITCH.goalH, 8, 10);
   const sideL = new THREE.Mesh(sideGeo, netMat);
   const sideR = new THREE.Mesh(sideGeo, netMat);
-  sideL.position.set(xSign * 0.92, PITCH.goalH / 2, -PITCH.goalW / 2);
-  sideR.position.set(xSign * 0.92, PITCH.goalH / 2, PITCH.goalW / 2);
-  const roof = new THREE.Mesh(new THREE.PlaneGeometry(1.85, PITCH.goalW, 6, 10), netMat);
+  sideL.position.set(xSign * 1.01, PITCH.goalH / 2, -PITCH.goalW / 2);
+  sideR.position.set(xSign * 1.01, PITCH.goalH / 2, PITCH.goalW / 2);
+  const roof = new THREE.Mesh(new THREE.PlaneGeometry(2.02, PITCH.goalW, 8, 12), netMat);
   roof.rotation.x = Math.PI / 2;
-  roof.position.set(xSign * 0.92, PITCH.goalH, 0);
+  roof.position.set(xSign * 1.01, PITCH.goalH, 0);
 
   const nets = [back, sideL, sideR, roof];
   for (const net of nets) {
     net.userData.rest = net.geometry.attributes.position.array.slice();
   }
 
-  goal.add(left, right, bar, stayL, stayR, back, sideL, sideR, roof);
+  goal.add(left, right, bar, stayL, stayR, rearL, rearR, rearBar, groundBar, back, sideL, sideR, roof);
   goal.position.x = xSign * PITCH.halfL;
   goal.userData.net = back;
   goal.userData.nets = nets;
   goal.userData.rippleT = 0;
+  goal.userData.rippleDur = 1.25;
   goal.userData.hitZ = 0;
   goal.userData.hitY = 1.1;
   return goal;
@@ -350,11 +375,13 @@ function makeGoal(xSign) {
 
 export function rippleGoalNet(goal, dt) {
   if (!goal?.userData?.nets) return;
+  const dur = goal.userData.rippleDur || 1.25;
   goal.userData.rippleT = Math.max(0, (goal.userData.rippleT || 0) - dt);
   const t = goal.userData.rippleT;
   const hitZ = goal.userData.hitZ || 0;
   const hitY = goal.userData.hitY || 1.1;
-  const amp = t > 0 ? Math.sin((1 - t / 1.05) * Math.PI) * Math.min(1, t / 0.16) * 0.48 : 0;
+  const amp = t > 0 ? Math.sin((1 - t / dur) * Math.PI) * Math.min(1, t / 0.12) * 0.78 : 0;
+  const xSign = Math.sign(goal.position.x || 1);
   for (const net of goal.userData.nets) {
     const pos = net.geometry.attributes.position;
     const rest = net.userData.rest;
@@ -370,11 +397,12 @@ export function rippleGoalNet(goal, dt) {
       const worldY = net.position.y + (net.rotation.x ? rz : ry);
       const worldZ = net.rotation.y ? rx : net.rotation.x ? ry : rz;
       const dist = Math.hypot(worldZ - hitZ, worldY - hitY);
-      const falloff = Math.max(0, 1 - dist / 2.4);
-      const wave = Math.sin(dist * 7.2 - (0.85 - t) * 16) * falloff * amp;
-      if (net === goal.userData.net) pos.setXYZ(i, rx, ry, rz + wave);
-      else if (net.rotation.x) pos.setXYZ(i, rx, ry + wave * 0.35, rz);
-      else pos.setXYZ(i, rx + wave * 0.45, ry, rz);
+      const falloff = Math.max(0, 1 - dist / 2.8);
+      const bulge = falloff * amp * 0.62;
+      const wave = Math.sin(dist * 6.4 - (dur - t) * 18) * falloff * amp;
+      if (net === goal.userData.net) pos.setXYZ(i, rx, ry, rz + wave + xSign * bulge);
+      else if (net.rotation.x) pos.setXYZ(i, rx, ry + wave * 0.28, rz);
+      else pos.setXYZ(i, rx + wave * 0.5, ry, rz);
     }
     pos.needsUpdate = true;
     net.geometry.computeVertexNormals();

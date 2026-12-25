@@ -29,7 +29,10 @@ html, body {
   display: block;
 }
 
-#view { position: absolute; inset: 0; }
+#view { position: absolute; inset: 0; cursor: none; }
+
+body.menu-cursor #view,
+body.menu-cursor { cursor: auto; }
 
 #ui {
   position: absolute;
@@ -484,18 +487,37 @@ html, body {
 .mute-btn {
   pointer-events: auto;
   position: absolute;
-  top: 44px;
+  top: 46px;
   left: 18px;
-  border: 0;
-  background: rgba(8, 16, 12, 0.28);
+  border: 1px solid rgba(244, 247, 239, 0.28);
+  background: rgba(8, 16, 12, 0.38);
   color: #f4f7ef;
   font-family: inherit;
-  font-size: 11px;
-  padding: 4px 6px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  padding: 3px 7px;
   cursor: pointer;
 }
 
-.hud .mute-btn { display: none; }
+.hud .mute-btn { display: block; }
+
+.carrier-gauge {
+  position: absolute;
+  width: 54px;
+  height: 7px;
+  transform: translate(-50%, 10px);
+  background: rgba(8, 10, 12, 0.72);
+  border: 1px solid rgba(244, 247, 251, 0.78);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.carrier-gauge > i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #2fbf4a 0%, #c6d23a 42%, #f0c14b 68%, #e24b3b 100%);
+}
 
 .nameplate {
   position: absolute;
@@ -578,11 +600,7 @@ html, body {
 
 .power-bar > i {
   width: 0%;
-  background: repeating-linear-gradient(
-    90deg,
-    #f0c14b 0 8px,
-    #e24b3b 8px 10px
-  );
+  background: linear-gradient(90deg, #2fbf4a 0%, #c6d23a 42%, #f0c14b 68%, #e24b3b 100%);
 }
 
 #radar {

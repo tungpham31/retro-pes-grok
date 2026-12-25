@@ -13,12 +13,12 @@
     <link rel="icon" href="./favicon.svg" />
     <link rel="stylesheet" href="./src/style.css" />
   </head>
-  <body>
+  <body class="menu-cursor">
     <div id="app">
       <canvas id="view"></canvas>
       <div id="crt" class="crt" aria-hidden="true"></div>
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V7</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V8</div>
       <div id="replay-label" class="replay-label hidden">Replay</div>
 
       <div id="ui">
@@ -34,7 +34,7 @@
               <button class="menu-btn" data-action="toggle-mute">SOUND: ON</button>
             </div>
             <p class="press-start">PRESS ENTER OR CLICK START</p>
-            <p class="title-ver">V7</p>
+            <p class="title-ver">V8</p>
           </div>
         </section>
 
@@ -174,7 +174,8 @@
             </div>
           </div>
 
-          <button id="mute-btn" class="mute-btn" type="button">SOUND ON</button>
+          <button id="mute-btn" class="mute-btn" type="button" aria-label="Mute">SOUND ON</button>
+          <div id="carrier-gauge" class="carrier-gauge hidden" aria-hidden="true"><i id="carrier-power"></i></div>
 
           <div id="banner" class="banner hidden"></div>
 
