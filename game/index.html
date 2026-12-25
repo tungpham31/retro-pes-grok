@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Ubunbun</title>
+    <title>Ubunbun V31</title>
     <meta property="og:title" content="Ubunbun">
     <meta property="og:image" content="/og.jpg">
     <meta property="og:image:type" content="image/jpeg">
@@ -20,7 +20,7 @@
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
       <div id="champions-banner" class="champions-banner hidden">CHAMPIONS!</div>
       <div id="champions-skip" class="replay-skip hidden">ENTER / SPACE / ESC TO CONTINUE</div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V30</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V31</div>
       <div id="gamepad-toast" class="gamepad-toast hidden">GAMEPAD CONNECTED</div>
       <div id="lineup-sweep" class="lineup-sweep hidden" aria-hidden="true">
         <div class="lineup-card home">
@@ -34,7 +34,15 @@
           <span id="lineup-away-form">4-4-2</span>
           <ol id="lineup-away-list"></ol>
         </div>
-        <p class="lineup-skip">ENTER / SPACE / S TO SKIP</p>
+        <p class="lineup-skip">PRESS ANY KEY TO SKIP</p>
+      </div>
+      <div id="stadium-intro" class="stadium-intro hidden" aria-hidden="true">
+        <div class="intro-lower">
+          <div class="intro-kicker">UBUNBUN · LIVE</div>
+          <b id="intro-title">BRAZIL vs ITALY</b>
+          <span id="intro-meta">SAN SIRO · DAY · CLEAR</span>
+        </div>
+        <p class="intro-skip">PRESS ANY KEY TO SKIP</p>
       </div>
       <div id="replay-label" class="replay-label hidden">REPLAY</div>
       <div id="replay-telemetry" class="replay-telemetry hidden"></div>
@@ -46,7 +54,7 @@
           <div class="title-wrap">
             <div class="eyebrow">CLASSIC ARCADE FOOTBALL</div>
             <h1 class="game-title">UBUNBUN</h1>
-            <p class="tagline">TROPHY LIFT · BALL SHIELD · EVENING KICKOFF</p>
+            <p class="tagline">FAKE SHOT · GK RUSH · STADIUM INTRO</p>
             <div class="menu-panel">
               <button class="menu-btn selected" data-action="quick-match">QUICK MATCH</button>
               <button class="menu-btn" data-action="versus">2P VERSUS</button>
@@ -63,7 +71,7 @@
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V30</p>
+            <p class="title-ver">V31</p>
           </div>
         </section>
 
@@ -79,10 +87,10 @@
               <div><b>FIRST-TOUCH TRAP</b><span data-howto="trapreceive">HOLD A DIRECTION ON RECEIVE · W SPRINT KNOCK-ON</span></div>
               <div><b>DIVING HEADER</b><span data-howto="diveheader">D ON A WAIST-TO-CHEST CROSS IN THE BOX</span></div>
               <div><b>BICYCLE KICK</b><span data-howto="bicycle">D ON A HIGH CROSS BEHIND THE SHOULDER</span></div>
-              <div><b>THROUGH / GK RUSH</b><span data-howto="through">Q · PAD Y</span></div>
+              <div><b>THROUGH BALL</b><span data-howto="through">Q · PAD Y</span></div>
               <div><b>LOB THROUGH</b><span data-howto="lobthrough">E+Q LOB THROUGH · PAD LB + Y</span></div>
               <div><b>EARLY CROSS</b><span data-howto="earlycross">E+A EARLY CROSS FROM DEEPER FLANKS</span></div>
-              <div><b>MANUAL GK RUSH</b><span data-howto="gkrush">HOLD G · PAD Y WHILE DEFENDING</span></div>
+              <div><b>MANUAL GK RUSH</b><span data-howto="gkrush">HOLD Q · PAD Y WHILE DEFENDING</span></div>
               <div><b>OFFSIDE TRAP</b><span data-howto="trap">3 WHILE DEFENDING · 1.8s BACKLINE STEP-UP</span></div>
               <div><b>TACTICS</b><span data-howto="tactics">1 COUNTER · 2 WING ATK · 3 OFFSIDE TRAP · 4 LOW BLOCK</span></div>
               <div><b>CLOSE CONTROL</b><span data-howto="close">HOLD C or CTRL · PAD RT</span></div>
@@ -93,7 +101,7 @@
               <div><b>SECOND MAN PRESS</b><span data-howto="press">HOLD C or Q · PAD RT</span></div>
               <div><b>MARSEILLE ROULETTE</b><span data-howto="roulette">DOUBLE-TAP E · PAD LB</span></div>
               <div><b>SWITCH / FEINT / ONE-TWO</b><span data-howto="skill">E · E+S ONE-TWO · PAD LB</span></div>
-              <div><b>FAKE SHOT</b><span data-howto="fake">HOLD D (or A), THEN S</span></div>
+              <div><b>FAKE SHOT</b><span data-howto="fake">D THEN S WITHIN 240ms · A THEN S</span></div>
               <div><b>VOLLEY</b><span data-howto="volley">D ON A DROPPING BALL</span></div>
               <div><b>KEEPER DISTRIBUTION</b><span data-howto="keeper">S ROLL · Q THROW · A/D PUNT</span></div>
               <div><b>ONE-TOUCH</b><span data-howto="onetouch">PRESS S / Q / A / D JUST BEFORE THE BALL ARRIVES</span></div>
@@ -114,7 +122,7 @@
               <div><b>MUTE</b><span>M</span></div>
               <div><b>MENUS</b><span>ARROWS + ENTER · ESC BACK</span></div>
             </div>
-            <p class="hint" id="howto-hint">On the ball: S passes, Q plays a through ball, A lofts, hold D to fill the power gauge, then S for a fake-shot chop. Off the ball: E switches player, S tackles, A slides, Q rushes the keeper. Press X to Super Cancel.</p>
+            <p class="hint" id="howto-hint">On the ball: S passes, Q plays a through ball, A lofts, hold D then S within 240ms for a fake-shot cut. Off the ball: E switches player, S tackles, A slides, hold Q to rush the keeper. Press X to Super Cancel.</p>
             <button class="menu-btn selected" data-action="back-title">BACK</button>
           </div>
         </section>
@@ -538,6 +546,7 @@
             <div id="offside-trap-pip" class="tactic-pip trap hidden">OFFSIDE TRAP</div>
             <div id="strategy-pip" class="tactic-pip strategy hidden">COUNTER</div>
             <div id="shield-pill" class="tactic-pip shield hidden">SHIELD</div>
+            <div id="fake-shot-pill" class="tactic-pip fake hidden">FAKE SHOT</div>
           </div>
           <div id="yellow-card" class="yellow-card hidden" aria-hidden="true"><i></i><span>YELLOW CARD</span></div>
           <div id="red-card" class="red-card hidden" aria-hidden="true"><i></i><span id="red-card-name">RED CARD</span></div>

@@ -2040,6 +2040,44 @@ function applyThrowPose(u, swing = 0) {
   if (u.bones.head) u.bones.head.rotation.x = THREE.MathUtils.lerp(0.08, -0.1, t);
 }
 
+function applyShieldPose(u) {
+  // Low wide hold-up. On this athlete rig, positive upper-arm local Z lifts
+  // the hands overhead, so shielding uses a negative Z drop that keeps the
+  // palms at chest/waist height with elbows bent out to fend a presser.
+  if (u.bones.shoulderL) u.bones.shoulderL.rotation.set(0.04, 0.02, -0.18);
+  if (u.bones.shoulderR) u.bones.shoulderR.rotation.set(0.04, -0.02, 0.18);
+  if (u.bones.upperArmL) u.bones.upperArmL.rotation.set(-0.10, 0.20, -1.65);
+  if (u.bones.upperArmR) u.bones.upperArmR.rotation.set(-0.10, -0.20, 1.65);
+  if (u.bones.lowerArmL) u.bones.lowerArmL.rotation.set(-0.85, 0.55, 0.55);
+  if (u.bones.lowerArmR) u.bones.lowerArmR.rotation.set(-0.85, -0.55, -0.55);
+  if (u.bones.palmL) u.bones.palmL.rotation.set(-0.18, 0.12, 0.08);
+  if (u.bones.palmR) u.bones.palmR.rotation.set(-0.18, -0.12, -0.08);
+  if (u.bones.abdomen) {
+    u.bones.abdomen.rotation.x += 0.18;
+    u.bones.abdomen.rotation.y += 0.16;
+  }
+  if (u.bones.torso) u.bones.torso.rotation.x += 0.08;
+  if (u.bones.upperLegL) u.bones.upperLegL.rotateZ(0.24);
+  if (u.bones.upperLegR) u.bones.upperLegR.rotateZ(-0.24);
+  if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.2);
+  if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.2);
+  if (u.bones.head) {
+    u.bones.head.rotation.y -= 0.22;
+    u.bones.head.rotation.x += 0.1;
+  }
+}
+
+function applyFakeShotPose(u, pose) {
+  const window = 0.34;
+  const t = 1 - Math.min(1, (pose.fakeShotT || 0) / window);
+  const cut = Math.sin(Math.min(1, t) * Math.PI);
+  if (u.bones.upperLegR) u.bones.upperLegR.rotateX(-0.72 * cut);
+  if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.48 * cut);
+  if (u.bones.abdomen) u.bones.abdomen.rotateY((pose.fakeCut || 1) * 0.28 * cut);
+  if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.22 * cut);
+  if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.18 * cut);
+}
+
 function applyIdleArms(u) {
   // Hang the arms beside the hips. A light adduction keeps the elbows off
   // the chicken-wing flare without folding the forearms behind the back.
@@ -2203,12 +2241,11 @@ export function animatePlayer(mesh, pose, dt) {
   }
 
   if (pose.shield) {
-    setArm(u, 'L', -0.18, 0.42, 1.18, -0.28);
-    setArm(u, 'R', -0.08, -0.22, -0.55, -0.42);
-    if (u.bones.abdomen) u.bones.abdomen.rotation.y += 0.22;
-    if (u.bones.upperLegL) u.bones.upperLegL.rotateZ(0.18);
-    if (u.bones.upperLegR) u.bones.upperLegR.rotateZ(-0.18);
-    if (u.bones.head) u.bones.head.rotation.y -= 0.28;
+    applyShieldPose(u);
+  }
+
+  if ((pose.fakeShotT || 0) > 0) {
+    applyFakeShotPose(u, pose);
   }
 
   if (pose.cardRaise) {

@@ -204,7 +204,7 @@ export class Input {
   }
 
   secondManHeld(slot = 0) {
-    return this.closeControl(slot) || this.throughHeld(slot) || this.padButton(PAD_FINESSE, slot);
+    return this.closeControl(slot) || this.padButton(PAD_FINESSE, slot);
   }
 
   superCancel(slot = 0) {
@@ -234,7 +234,7 @@ export class Input {
   }
 
   lineupSkipPressed() {
-    return this.just('Enter') || this.just('Space') || this.justAction('pass') || this.padButton(PAD_PASS) || this.padButton(PAD_START);
+    return this.anySkipPressed();
   }
 
   mentalityDelta() {
@@ -261,8 +261,14 @@ export class Input {
   }
 
   gkRushHeld(slot = 0) {
-    if (slot === 1) return this.down('KeyB') || this.padButton(PAD_THROUGH, 1);
-    return this.downAction('gkRush') || this.padButton(PAD_THROUGH);
+    if (slot === 1) return this.down('KeyU') || this.down('KeyB') || this.padButton(PAD_THROUGH, 1);
+    return this.throughHeld(0) || this.downAction('gkRush') || this.padButton(PAD_THROUGH);
+  }
+
+  anySkipPressed() {
+    if (this.pressed.size > 0) return true;
+    if (this.padButton(PAD_PASS) || this.padButton(PAD_SHOOT) || this.padButton(PAD_LOB) || this.padButton(PAD_THROUGH) || this.padButton(PAD_START)) return true;
+    return false;
   }
 
   offsideTrapPressed() {

@@ -20,12 +20,12 @@ export const ACTIONS = [
   { id: 'pass', label: 'PASS / PRESS / TACKLE' },
   { id: 'shoot', label: 'SHOOT / CLEAR' },
   { id: 'lob', label: 'LOB / CROSS / SLIDE' },
-  { id: 'through', label: 'THROUGH BALL / GK RUSH' },
+  { id: 'through', label: 'THROUGH BALL' },
   { id: 'sprint', label: 'SPRINT' },
   { id: 'skill', label: 'SWITCH / FEINT / ONE-TWO' },
   { id: 'close', label: 'CLOSE CONTROL / FINESSE / SHIELD' },
   { id: 'cancel', label: 'SUPER CANCEL' },
-  { id: 'gkRush', label: 'GK RUSH' },
+  { id: 'gkRush', label: 'GK RUSH (ALT)' },
   { id: 'moveUp', label: 'MOVE UP' },
   { id: 'moveDown', label: 'MOVE DOWN' },
   { id: 'moveLeft', label: 'MOVE LEFT' },
@@ -161,7 +161,7 @@ export function legendText({ mute = false } = {}) {
     `${actionLabel('skill')}+${actionLabel('lob')} EARLY CROSS`,
     `${actionLabel('close')} FINESSE`,
     `${actionLabel('cancel')} SUPER CANCEL`,
-    `${actionLabel('gkRush')} GK RUSH`,
+    `${actionLabel('through')} GK RUSH`,
   ];
   if (mute) parts.push('M MUTE');
   return parts.join(' · ');

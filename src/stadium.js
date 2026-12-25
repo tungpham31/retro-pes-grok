@@ -488,10 +488,13 @@ function makeGoal(xSign) {
   goal.userData.net = back;
   goal.userData.nets = nets;
   goal.userData.rippleT = 0;
-  goal.userData.rippleDur = 1.55;
+  goal.userData.rippleDur = 0.75;
   goal.userData.hitZ = 0;
   goal.userData.hitY = 1.1;
   goal.userData.hitPower = 1;
+  goal.userData.hitVx = 1;
+  goal.userData.hitVy = 0;
+  goal.userData.hitVz = 0;
   return goal;
 }
 
@@ -517,19 +520,29 @@ function netWorldPoint(net, rx, ry, rz) {
   return { x: worldX, y: worldY, z: worldZ };
 }
 
-export function impactGoalNet(goal, hitZ, hitY, power = 1) {
+export function impactGoalNet(goal, hitZ, hitY, power = 1, vel = null) {
   if (!goal?.userData?.nets) return;
   goal.userData.hitZ = hitZ;
   goal.userData.hitY = hitY;
   goal.userData.hitPower = power;
-  goal.userData.rippleT = goal.userData.rippleDur || 1.55;
+  goal.userData.rippleT = goal.userData.rippleDur || 0.75;
   const xSign = Math.sign(goal.position.x || 1);
-  const impulse = 9.2 * Math.max(0.55, Math.min(1.9, power));
+  const vx = vel?.x ?? xSign * 12;
+  const vy = vel?.y ?? 0.4;
+  const vz = vel?.z ?? 0;
+  goal.userData.hitVx = vx;
+  goal.userData.hitVy = vy;
+  goal.userData.hitVz = vz;
+  const speed = Math.hypot(vx, vy, vz) || 1;
+  const dirX = vx / speed;
+  const dirY = vy / speed;
+  const dirZ = vz / speed;
+  const impulse = 11.4 * Math.max(0.55, Math.min(2.1, power));
   for (const net of goal.userData.nets) {
     const rest = net.userData.rest;
-    const vel = net.userData.vel;
+    const nvel = net.userData.vel;
     const pinned = net.userData.pinned;
-    if (!rest || !vel) continue;
+    if (!rest || !nvel) continue;
     for (let i = 0; i < rest.length / 3; i++) {
       if (pinned?.[i]) continue;
       const rx = rest[i * 3];
@@ -537,16 +550,23 @@ export function impactGoalNet(goal, hitZ, hitY, power = 1) {
       const rz = rest[i * 3 + 2];
       const world = netWorldPoint(net, rx, ry, rz);
       const dist = Math.hypot(world.z - hitZ, world.y - hitY);
-      const falloff = Math.max(0, 1 - dist / 2.55);
+      const falloff = Math.max(0, 1 - dist / 2.85);
       if (falloff <= 0) continue;
       const kick = impulse * falloff * falloff;
       if (net === goal.userData.net) {
-        vel[i * 3 + 2] += xSign * kick;
-        net.userData.disp[i * 3 + 2] += xSign * falloff * 0.34 * power;
+        nvel[i * 3 + 2] += (Math.abs(dirX) > 0.15 ? Math.sign(dirX) : xSign) * kick;
+        nvel[i * 3] += dirZ * kick * 0.42;
+        nvel[i * 3 + 1] += dirY * kick * 0.28;
+        net.userData.disp[i * 3 + 2] += xSign * falloff * 0.42 * power;
         const outward = net.userData.disp[i * 3 + 2] * xSign;
-        if (outward > 0.58) net.userData.disp[i * 3 + 2] = 0.58 * xSign;
-      } else if (net.rotation.x) vel[i * 3 + 1] += kick * 0.42;
-      else vel[i * 3] += Math.sign(net.position.z || 1) * kick * 0.55;
+        if (outward > 0.72) net.userData.disp[i * 3 + 2] = 0.72 * xSign;
+      } else if (net.rotation.x) {
+        nvel[i * 3 + 1] += kick * 0.48;
+        nvel[i * 3] += dirZ * kick * 0.22;
+      } else {
+        nvel[i * 3] += Math.sign(net.position.z || dirZ || 1) * kick * 0.68;
+        nvel[i * 3 + 2] += dirX * kick * 0.22;
+      }
     }
   }
 }
@@ -555,12 +575,13 @@ export function rippleGoalNet(goal, dt) {
   if (!goal?.userData?.nets) return;
   const step = Math.min(0.033, Math.max(0.001, dt || 0.016));
   goal.userData.rippleT = Math.max(0, (goal.userData.rippleT || 0) - step);
-  const stiffness = 46;
-  const damping = 7.1;
+  const stiffness = 52;
+  const damping = 8.4;
   const hitZ = goal.userData.hitZ || 0;
   const hitY = goal.userData.hitY || 1.1;
   const live = (goal.userData.rippleT || 0) > 0;
   const xSign = Math.sign(goal.position.x || 1);
+  const rippleDur = goal.userData.rippleDur || 0.75;
   for (const net of goal.userData.nets) {
     const pos = net.geometry.attributes.position;
     const rest = net.userData.rest;
@@ -583,21 +604,24 @@ export function rippleGoalNet(goal, dt) {
         const idx = i * 3 + a;
         vel[idx] += (-stiffness * disp[idx] - damping * vel[idx]) * step;
         disp[idx] += vel[idx] * step;
-        disp[idx] = Math.max(-0.62, Math.min(0.62, disp[idx]));
+        disp[idx] = Math.max(-0.74, Math.min(0.74, disp[idx]));
         if (Math.abs(disp[idx]) > 0.0008 || Math.abs(vel[idx]) > 0.01) moving = true;
       }
       if (live) {
         const world = netWorldPoint(net, rx, ry, rz);
         const dist = Math.hypot(world.z - hitZ, world.y - hitY);
         const falloff = Math.max(0, 1 - dist / 3.1);
-        const age = (goal.userData.rippleDur || 1.55) - (goal.userData.rippleT || 0);
-        const wave = Math.sin(dist * 7.2 - age * 16.5) * falloff * 0.11 * Math.max(0, goal.userData.rippleT);
-        if (net === goal.userData.net) disp[i * 3 + 2] += wave * xSign * 0.08;
+        const age = rippleDur - (goal.userData.rippleT || 0);
+        const decay = Math.max(0, (goal.userData.rippleT || 0) / rippleDur);
+        const wave = Math.sin(dist * 8.4 - age * 22.5) * falloff * 0.16 * decay;
+        if (net === goal.userData.net) disp[i * 3 + 2] += wave * xSign;
+        else if (net.rotation.x) disp[i * 3 + 1] += wave * 0.42;
+        else disp[i * 3] += wave * Math.sign(net.position.z || 1) * 0.55;
       }
       if (net === goal.userData.net) {
         const outward = disp[i * 3 + 2] * xSign;
-        if (outward > 0.58) disp[i * 3 + 2] = 0.58 * xSign;
-        if (outward < -0.22) disp[i * 3 + 2] = -0.22 * xSign;
+        if (outward > 0.72) disp[i * 3 + 2] = 0.72 * xSign;
+        if (outward < -0.26) disp[i * 3 + 2] = -0.26 * xSign;
       }
       pos.setXYZ(i, rx + disp[i * 3], ry + disp[i * 3 + 1], rz + disp[i * 3 + 2]);
     }
@@ -1153,22 +1177,45 @@ export function updateAdBoards(world, time) {
   if (!world) return;
   const ads = world.adCatalog || AD_CATALOG;
   const period = 12;
-  const spinDur = 0.85;
+  const fadeDur = 0.72;
   const cycle = ((time || 0) % period + period) % period;
-  const spinning = cycle > period - spinDur;
-  const spinT = spinning ? (cycle - (period - spinDur)) / spinDur : 0;
-  const ease = spinT * spinT * (3 - 2 * spinT);
+  const fading = cycle > period - fadeDur;
+  const fadeT = fading ? (cycle - (period - fadeDur)) / fadeDur : 0;
   const boards = [...(world.ads?.children || []), ...(world.nearAds?.children || [])];
   for (const board of boards) {
     const base = board.userData.baseRotY ?? board.rotation.y;
     if (board.userData.baseRotY == null) board.userData.baseRotY = base;
-    board.rotation.y = base + ease * Math.PI;
-    if (spinning && !board.userData.adSpin) {
-      board.userData.adSpin = 1;
-      paintAdBoard(board, ads, (board.userData.adIndex || 0) + 1);
-    } else if (!spinning) {
+    board.rotation.x = 0;
+    board.rotation.y = base;
+    board.rotation.z = 0;
+    const mats = board.material;
+    if (Array.isArray(mats)) {
+      mats[4].transparent = true;
+      mats[5].transparent = true;
+    }
+    if (fading && fadeT < 0.5) {
+      const opacity = 1 - fadeT * 2;
+      if (Array.isArray(mats)) {
+        mats[4].opacity = opacity;
+        mats[5].opacity = opacity;
+      }
       board.userData.adSpin = 0;
-      board.rotation.y = base;
+    } else if (fading) {
+      if (!board.userData.adSpin) {
+        board.userData.adSpin = 1;
+        paintAdBoard(board, ads, (board.userData.adIndex || 0) + 1);
+      }
+      const opacity = (fadeT - 0.5) * 2;
+      if (Array.isArray(mats)) {
+        mats[4].opacity = opacity;
+        mats[5].opacity = opacity;
+      }
+    } else {
+      board.userData.adSpin = 0;
+      if (Array.isArray(mats)) {
+        mats[4].opacity = 1;
+        mats[5].opacity = 1;
+      }
     }
   }
 }

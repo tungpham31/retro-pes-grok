@@ -378,9 +378,18 @@ export class GameAudio {
   net() {
     const ctx = this.ensure();
     if (!ctx || this.muted) return;
-    this.noiseBurst(0.22, 0.11, 'bandpass', 2400, 0.55);
-    this.noiseBurst(0.34, 0.07, 'highpass', 1400, 0.4);
-    this.tone(420, 0.08, 'triangle', 0.02);
+    this.noiseBurst(0.16, 0.14, 'bandpass', 2800, 0.72);
+    this.noiseBurst(0.28, 0.09, 'highpass', 1800, 0.55);
+    this.tone(510, 0.06, 'triangle', 0.028);
+    this.tone(740, 0.04, 'sine', 0.016);
+  }
+
+  scuff() {
+    const ctx = this.ensure();
+    if (!ctx || this.muted) return;
+    this.noiseBurst(0.07, 0.09, 'highpass', 2400, 1.6);
+    this.noiseBurst(0.11, 0.05, 'bandpass', 980, 0.9);
+    this.tone(186, 0.05, 'triangle', 0.018);
   }
 
   crowdBurst() {

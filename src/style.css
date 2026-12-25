@@ -917,6 +917,63 @@ body.menu-cursor { cursor: auto; }
   font-size: 13px;
 }
 
+.stadium-intro {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+}
+
+.stadium-intro.hidden { display: none; }
+
+.intro-lower {
+  position: absolute;
+  left: 36px;
+  right: 36px;
+  bottom: 54px;
+  padding: 12px 18px 11px;
+  background: linear-gradient(90deg, rgba(8, 22, 58, 0.92), rgba(18, 58, 140, 0.78) 46%, rgba(140, 108, 22, 0.72));
+  border-left: 5px solid #f0c14b;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+}
+
+.intro-kicker {
+  letter-spacing: 0.22em;
+  font-size: 11px;
+  color: #ffe08a;
+}
+
+.intro-lower b {
+  display: block;
+  margin-top: 3px;
+  font-size: 26px;
+  letter-spacing: 0.08em;
+}
+
+.intro-lower span {
+  display: block;
+  margin-top: 4px;
+  letter-spacing: 0.16em;
+  font-size: 13px;
+  color: #f4f7ef;
+}
+
+.intro-skip {
+  position: absolute;
+  right: 42px;
+  bottom: 28px;
+  margin: 0;
+  letter-spacing: 0.16em;
+  font-size: 12px;
+  color: rgba(244, 247, 239, 0.86);
+}
+
+.tactic-pip.fake {
+  background: rgba(18, 58, 140, 0.82);
+  border-color: rgba(240, 193, 75, 0.7);
+  color: #ffe08a;
+}
+
 .scoreboard {
   position: absolute;
   top: 12px;

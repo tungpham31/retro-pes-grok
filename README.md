@@ -21,10 +21,10 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Directional first-touch trap: hold a movement direction as you receive; hold W Sprint for a knock-on
 - Diving header: D on a waist-to-chest cross inside the box
 - Overhead bicycle kick: D on a high cross near or behind the shoulder inside the box
-- Through ball / GK rush: Q (hold to charge)
+- Through ball: Q (hold to charge)
 - Lobbed through ball: hold E and press Q (`E+Q LOB THROUGH`)
 - Early cross: hold E and press A from the deeper flanks (`E+A EARLY CROSS`)
-- Manual GK Rush: hold G while defending (Gamepad Y / Triangle)
+- Manual GK Rush: hold Q while defending (Gamepad Y / Triangle). Release Q to send the keeper back to the positional arc. Within about 2.2m the keeper dives at the carrier's feet to smother.
 - Offside Trap: 3 while defending
 - Live tactics: 1 Counter Attack, 2 Wing Attack, 4 All-Out Defense (press again to toggle off). 3 remains Offside Trap
 - Close control: hold C or Ctrl
@@ -37,7 +37,7 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Switch player / feint: E
 - One-two wall pass: hold E and press S (`E+S ONE-TWO`). The passer sprints into space for about 3 seconds under a gold chevron, with a `1-2 RUN` HUD pill, ready for a Q through ball or S return pass
 - Sprint: W or Shift
-- Fake shot: hold D or A, then S
+- Fake shot: press D or A, then S within about 240ms. Nearby defenders bite the wrong way for about 0.45s.
 - Super Cancel: X (or hold W + C)
 - Instant Replay: R, or Pause → INSTANT REPLAY (skip with Enter / Space / Esc / R)
 - Pause: P or Esc
@@ -63,9 +63,9 @@ A gamepad works too: left stick or D-pad to move, A to pass or press, X to shoot
 
 ## Match flow
 
-Title screen, team select, match setup, a skippable pre-match lineup sweep, 3D match, half time, then full-time stats with rematch or team select. At 45:00 and 90:00 a white-on-green +1/+2/+3 stoppage-time pill appears under the clock, and play continues until added time expires and the ball leaves the attacking danger zone. A draw can go to a penalty shootout, and the title screen or Match Setup can launch a shootout directly.
+Title screen, team select, match setup, a skippable ~3.2s PS2 broadcast stadium intro pan, 3D match, half time, then full-time stats with rematch or team select. Press any key or click to skip the intro. At 45:00 and 90:00 a white-on-green +1/+2/+3 stoppage-time pill appears under the clock, and play continues until added time expires and the ball leaves the attacking danger zone. A draw can go to a penalty shootout, and the title screen or Match Setup can launch a shootout directly.
 
-Match Setup includes MODE: 1P vs CPU or 2P VS, STADIUM: SAN SIRO, MARACANA, or OLD TRAFFORD, STADIUM TIME: DAY, EVENING, or NIGHT, and EXTRA TIME: ON or OFF. Evening matches use a warm golden-hour sunset sky, longer angled shadows, and gently lit floodlights. Pitch-side ad-boards rotate to the next retro advert about every 12 seconds. Each Home and Away card has a compact HOME / AWAY kit toggle with a four-stripe swatch of the active shirt, trim, shorts, and socks. If the two primary kits sit too close in color, the Away side automatically switches to its alternate kit. All three stadiums keep the near touchline open. Extra Time plays ET 1st (90'–105') and ET 2nd (105'–120') when a match is level at 90:00, then a Penalty Shootout if it is still tied after 120'. International Cup knockout matches default Extra Time to ON.
+Match Setup includes MODE: 1P vs CPU or 2P VS, STADIUM: SAN SIRO, MARACANA, or OLD TRAFFORD, STADIUM TIME: DAY, EVENING, or NIGHT, and EXTRA TIME: ON or OFF. Evening matches use a warm golden-hour sunset sky, longer angled shadows, and gently lit floodlights. Pitch-side ad-boards stay flush to the touchline and crossfade to the next retro advert about every 12 seconds. Each Home and Away card has a compact HOME / AWAY kit toggle with a four-stripe swatch of the active shirt, trim, shorts, and socks. If the two primary kits sit too close in color, the Away side automatically switches to its alternate kit. All three stadiums keep the near touchline open. Extra Time plays ET 1st (90'–105') and ET 2nd (105'–120') when a match is level at 90:00, then a Penalty Shootout if it is still tied after 120'. International Cup knockout matches default Extra Time to ON.
 
 INTERNATIONAL CUP is an 8-team knockout drawn from 12 nations: pick a side, play the quarter-final, semi-final, and final, with the other ties simulated between rounds.
 
@@ -79,7 +79,7 @@ Match Setup and Pause include CAMERA: WIDE (near-touchline broadcast), NORMAL LO
 
 Pause and Half Time open SUBSTITUTIONS. Each nation has a 5-man bench (GK, DF, MF, WF, CF). You can make up to 3 substitutions per match; incoming players arrive with fresh stamina. After play resumes, a SUBSTITUTION lower-third shows OUT and IN for about 2.5 seconds.
 
-Hold Shoot or Lob, then press Pass, to cancel into a fake-shot body chop that wrong-foots nearby defenders. Super Cancel (X) breaks a locked pass-chase or auto-run so you can move freely.
+Press Shoot or Lob, then Pass within about 240ms, to cancel into a fake-shot cut that wrong-foots nearby defenders. Super Cancel (X) breaks a locked pass-chase or auto-run so you can move freely.
 
 Half Time and Full Time list each team's goal scorers under the scoreline, with penalty `(P)` and stoppage-time minutes such as `90+2'`. Full Time adds WATCH GOAL REPLAYS when at least one goal was scored; Enter, Space, or Esc skips the reel.
 
@@ -87,7 +87,7 @@ Full Time shows MAN OF THE MATCH with a 5.0–9.5 rating from goals, assists, sh
 
 On-demand Instant Replay keeps the last four seconds of play. Press R, or choose INSTANT REPLAY from Pause, to watch the last action in letterboxed slow motion. Goal Replays and the Full-Time WATCH GOAL REPLAYS reel show a PES 6-style telemetry badge under REPLAY with the shot speed in km/h and distance from goal, plus HEADER, VOLLEY, BICYCLE, or PENALTY when those finishes apply.
 
-Night matches light the four corner floodlights and a glowing upper-stand scoreboard with team abbreviations, score, and clock. Goals bulge the white net with a damped ripple from the impact point. End-line ad-boards sit farther behind each goal so the billowing net stays cleanly in front.
+Night matches light the four corner floodlights and a glowing upper-stand scoreboard with team abbreviations, score, and clock. Goals bulge the white net with a damped spring-wave ripple from the impact point that settles in about 0.75s. End-line ad-boards sit farther behind each goal so the billowing net stays cleanly in front.
 
 A forward pass can catch a runner offside. When that player touches the ball, the referee flags OFFSIDE, a blue-and-gold line freezes across the pitch, and the defending team restarts with an indirect free kick. Throw-ins, corners, and goal kicks stay exempt.
 

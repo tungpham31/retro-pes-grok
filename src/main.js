@@ -135,6 +135,7 @@ function show(screen) {
     document.getElementById('shootout-strip')?.classList.add('hidden');
     document.getElementById('sub-bar')?.classList.add('hidden');
     document.getElementById('lineup-sweep')?.classList.add('hidden');
+    document.getElementById('stadium-intro')?.classList.add('hidden');
     document.getElementById('hud-stoppage')?.classList.add('hidden');
     document.getElementById('advantage-badge')?.classList.add('hidden');
     document.getElementById('one-two-badge')?.classList.add('hidden');
@@ -1195,6 +1196,11 @@ document.getElementById('mute-btn').addEventListener('click', () => {
 
 window.addEventListener('pointerdown', unlockAudio, { once: false });
 window.addEventListener('keydown', unlockAudio, { once: false });
+window.addEventListener('pointerdown', () => {
+  if (state.screen === 'match' && match.phase === 'lineup' && (match.lineupSkipLock || 0) <= 0) {
+    match.finishLineup();
+  }
+});
 
 function updateMenus() {
   if (social.locked || controls.locked) return;
@@ -1368,23 +1374,18 @@ function drawRadar(hud) {
 }
 
 function paintLineup(hud) {
+  const intro = document.getElementById('stadium-intro');
   const el = document.getElementById('lineup-sweep');
-  if (!el) return;
-  if (!hud?.lineup || state.screen !== 'match') {
-    el.classList.add('hidden');
-    return;
+  if (intro) {
+    if (!hud?.intro || state.screen !== 'match') {
+      intro.classList.add('hidden');
+    } else {
+      document.getElementById('intro-title').textContent = hud.introTitle || 'UBUNBUN';
+      document.getElementById('intro-meta').textContent = hud.introMeta || 'SAN SIRO · DAY · CLEAR';
+      intro.classList.remove('hidden');
+    }
   }
-  const cards = match.lineupCards();
-  const home = teamById(state.homeId);
-  const away = teamById(state.awayId);
-  document.getElementById('lineup-home-name').textContent = home.name.toUpperCase();
-  document.getElementById('lineup-away-name').textContent = away.name.toUpperCase();
-  document.getElementById('lineup-home-form').textContent = cards.homeForm;
-  document.getElementById('lineup-away-form').textContent = cards.awayForm;
-  const row = (p) => `<li>${p.number}  ${p.pos}  ${p.name} <i class="form-arrow ${p.form || 'normal'}" style="color:${p.formColor || '#22c55e'}">${p.formArrow || '→'}</i></li>`;
-  document.getElementById('lineup-home-list').innerHTML = cards.home.map(row).join('');
-  document.getElementById('lineup-away-list').innerHTML = cards.away.map(row).join('');
-  el.classList.remove('hidden');
+  if (el) el.classList.add('hidden');
 }
 
 let gamepadToastT = 0;
@@ -1416,6 +1417,7 @@ function updateHud() {
     }
   }
   paintLineup(hud);
+  document.getElementById('hud')?.classList.toggle('hidden', state.screen !== 'match' || !!hud.intro);
   document.getElementById('hud-player-name').textContent = hud.player ? hud.player.charAt(0) + hud.player.slice(1).toLowerCase() : '';
   document.getElementById('hud-player-pos').textContent = hud.playerPos;
   paintFormArrow(document.getElementById('hud-player-form'), hud.playerForm);
@@ -1473,6 +1475,7 @@ function updateHud() {
   document.getElementById('advantage-badge')?.classList.toggle('hidden', !(hud.advantage && state.screen === 'match'));
   document.getElementById('one-two-badge')?.classList.toggle('hidden', !(hud.oneTwo && state.screen === 'match'));
   document.getElementById('shield-pill')?.classList.toggle('hidden', !(hud.shield && state.screen === 'match'));
+  document.getElementById('fake-shot-pill')?.classList.toggle('hidden', !(hud.fakeShot && state.screen === 'match'));
   const trainingHint = document.getElementById('training-hint');
   if (trainingHint) trainingHint.classList.toggle('hidden', !(hud.training && state.screen === 'match'));
   const gkHint = document.getElementById('gk-dist-hint');
