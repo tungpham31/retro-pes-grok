@@ -8,6 +8,7 @@ import {
   publicRoom,
   reactRoom,
   rematchRoom,
+  rematchReady,
   swapRoom,
   updateLobby,
 } from '../../../../../lib/mp.js';
@@ -41,6 +42,7 @@ export async function POST(request, { params }) {
   else if (op === 'leave') result = leaveRoom(code, token);
   else if (op === 'ping') result = pingRoom(code, token, payload.rtt);
   else if (op === 'rematch') result = rematchRoom(code, token);
+  else if (op === 'rematch-ready') result = rematchReady(code, token);
   else if (op === 'swap') result = swapRoom(code, token);
   else if (op === 'continue-cpu') result = continueCpu(code, token);
   else if (op === 'react') result = reactRoom(code, token, payload.text);

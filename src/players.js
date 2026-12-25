@@ -2239,6 +2239,13 @@ export function animatePlayer(mesh, pose, dt) {
     if (u.bones.abdomen) u.bones.abdomen.rotateY(0.42 * wrap);
     if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.55 * wrap);
     if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.38 * wrap);
+  } else if ((pose.trapT || 0) > 0 && u.bones.upperLegR) {
+    const t = 1 - Math.min(1, pose.trapT / 0.28);
+    const trap = Math.sin(Math.min(1, t) * Math.PI);
+    u.bones.upperLegR.rotateX(-0.42 * trap);
+    if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.78 * trap);
+    if (u.bones.abdomen) u.bones.abdomen.rotateX(0.18 * trap);
+    if (u.bones.upperLegL) u.bones.upperLegL.rotateX(0.12 * trap);
   } else if (pose.kickT > 0 && u.bones.upperLegR) {
     const window = pose.volley ? 0.28 : pose.shot ? 0.42 : 0.28;
     const t = 1 - Math.min(1, pose.kickT / window);

@@ -181,9 +181,9 @@ export function reservedReason(code) {
   if (code === 'ShiftLeft' || code === 'ShiftRight') return 'SHIFT stays the extra Sprint key.';
   if (code === 'ControlLeft' || code === 'ControlRight') return 'CTRL stays the extra Close Control key.';
   if (code === 'Digit1') return '1 stays Counter Attack.';
-  if (code === 'Digit2') return '2 stays Wing Attack.';
-  if (code === 'Digit3') return '3 stays Offside Trap.';
-  if (code === 'Digit4') return '4 stays All-Out Defense.';
+  if (code === 'Digit2') return '2 stays Wing Play.';
+  if (code === 'Digit3') return '3 stays All-Out Attack.';
+  if (code === 'Digit4') return '4 stays Offside Trap.';
   if (code === 'BracketLeft') return '[ stays Mentality Down.';
   if (code === 'BracketRight') return '] stays Mentality Up.';
   if (code === 'Minus') return '- stays Mentality Down.';

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Ubunbun V39</title>
+    <title>Ubunbun V40</title>
     <meta property="og:title" content="Ubunbun">
     <meta property="og:image" content="/og.jpg">
     <meta property="og:image:type" content="image/jpeg">
@@ -20,7 +20,7 @@
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
       <div id="champions-banner" class="champions-banner hidden">CHAMPIONS!</div>
       <div id="champions-skip" class="replay-skip hidden">ENTER / SPACE / ESC TO CONTINUE</div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V39</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V40</div>
       <div id="hud-online-badge" class="online-badge hidden">ONLINE · --</div>
       <div id="copy-toast" class="copy-toast hidden">COPIED!</div>
       <div id="kickoff-countdown" class="kickoff-countdown hidden" aria-hidden="true">3</div>
@@ -86,7 +86,7 @@
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V39</p>
+            <p class="title-ver">V40</p>
           </div>
         </section>
 
@@ -193,8 +193,8 @@
               <div><b>LOB THROUGH</b><span data-howto="lobthrough">E+Q LOB THROUGH · PAD LB + Y</span></div>
               <div><b>EARLY CROSS</b><span data-howto="earlycross">E+A EARLY CROSS FROM DEEPER FLANKS</span></div>
               <div><b>MANUAL GK RUSH</b><span data-howto="gkrush">HOLD Q · PAD Y WHILE DEFENDING</span></div>
-              <div><b>OFFSIDE TRAP</b><span data-howto="trap">3 WHILE DEFENDING · 1.8s BACKLINE STEP-UP</span></div>
-              <div><b>TACTICS</b><span data-howto="tactics">1 COUNTER · 2 WING ATK · 3 OFFSIDE TRAP · 4 LOW BLOCK</span></div>
+              <div><b>OFFSIDE TRAP</b><span data-howto="trap">4 WHILE DEFENDING · 2.5s BACKLINE STEP-UP</span></div>
+              <div><b>TACTICS</b><span data-howto="tactics">1 COUNTER · 2 WING PLAY · 3 ALL-OUT ATTACK · 4 OFFSIDE TRAP</span></div>
               <div><b>CLOSE CONTROL</b><span data-howto="close">HOLD C or CTRL · PAD RT</span></div>
               <div><b>BALL SHIELD</b><span data-howto="shield">HOLD C WHILE JOGGING OR STANDING · BODY BETWEEN BALL AND PRESSER</span></div>
               <div><b>STEP-OVER</b><span data-howto="stepover">DOUBLE-TAP C WHILE DRIBBLING</span></div>
@@ -265,7 +265,7 @@
         <section id="screen-setup" class="screen">
           <div class="panel wide">
             <div class="panel-head">
-              <h2>UBUNBUN · MATCH SETUP · V39</h2>
+              <h2>UBUNBUN · MATCH SETUP · V40</h2>
               <span id="setup-fixture">BRA vs ITA</span>
             </div>
             <div class="setup-teams">
@@ -477,6 +477,10 @@
               <button class="react-pill" type="button" data-react="CLOSE!">3 CLOSE!</button>
               <button class="react-pill" type="button" data-react="REMATCH?">4 REMATCH?</button>
             </div>
+            <div id="full-rematch-ready" class="rematch-ready hidden" aria-live="polite">
+              <span id="full-host-ready" class="ready-badge">HOST READY</span>
+              <span id="full-guest-ready" class="ready-badge">GUEST READY</span>
+            </div>
             <div class="panel-actions">
               <button class="menu-btn" data-action="quit-teams">TEAM SELECT</button>
               <button class="menu-btn hidden" data-action="shootout" id="full-shootout">PENALTY SHOOTOUT</button>
@@ -648,9 +652,11 @@
                 <b id="hud-home-code" class="sb-code">BRA</b>
                 <i id="hud-home-red" class="red-pip hidden" aria-hidden="true"></i>
                 <span id="hud-home-ment" class="ment-pips" aria-hidden="true"></span>
+                <span id="hud-home-strategy" class="strategy-hud-pill hidden">COUNTER</span>
               </span>
               <span class="sb-score"><span id="hud-home-score">0</span><em>-</em><span id="hud-away-score">0</span></span>
               <span id="hud-away-badge" class="sb-badge">
+                <span id="hud-away-strategy" class="strategy-hud-pill hidden">COUNTER</span>
                 <span id="hud-away-ment" class="ment-pips" aria-hidden="true"></span>
                 <b id="hud-away-code" class="sb-code">ITA</b>
                 <i id="hud-away-red" class="red-pip hidden" aria-hidden="true"></i>

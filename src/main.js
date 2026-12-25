@@ -153,6 +153,8 @@ function show(screen) {
     document.getElementById('gk-rush-pip')?.classList.add('hidden');
     document.getElementById('offside-trap-pip')?.classList.add('hidden');
     document.getElementById('strategy-pip')?.classList.add('hidden');
+    document.getElementById('hud-home-strategy')?.classList.add('hidden');
+    document.getElementById('hud-away-strategy')?.classList.add('hidden');
     document.getElementById('training-hint')?.classList.add('hidden');
     document.getElementById('callout')?.classList.add('hidden');
     document.getElementById('penalty-hud')?.classList.add('hidden');
@@ -1579,6 +1581,18 @@ function updateHud() {
   document.getElementById('hud-away-score').textContent = String(hud.score[1]);
   paintMentality(document.getElementById('hud-home-ment'), hud.mentality);
   paintMentality(document.getElementById('hud-away-ment'), hud.awayMentality);
+  const homeStrat = document.getElementById('hud-home-strategy');
+  if (homeStrat) {
+    const showHome = !!(hud.homeStrategy && state.screen === 'match');
+    homeStrat.classList.toggle('hidden', !showHome);
+    if (showHome) homeStrat.textContent = hud.homeStrategy;
+  }
+  const awayStrat = document.getElementById('hud-away-strategy');
+  if (awayStrat) {
+    const showAway = !!(hud.awayStrategy && state.screen === 'match');
+    awayStrat.classList.toggle('hidden', !showAway);
+    if (showAway) awayStrat.textContent = hud.awayStrategy;
+  }
   document.getElementById('hud-half').textContent = hud.halfLabel || (hud.training ? 'TRN' : hud.half === 1 ? '1st' : hud.half === 3 ? 'ET 1st' : hud.half === 4 ? 'ET 2nd' : '2nd');
   document.getElementById('hud-clock').textContent = hud.clock;
   const stoppageEl = document.getElementById('hud-stoppage');

@@ -1,4 +1,4 @@
-# Ubunbun V39
+# Ubunbun V40
 
 A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 11-a-side match in the browser.
 
@@ -11,7 +11,7 @@ npm run dev
 
 Then open the local URL shown in the terminal. New visitors enter a player name, and the shared playtime leaderboard ranks everyone by minutes spent in the app. The Leaderboard modal also shows a personal local match-record strip (W-D-L, goals for/against, cups and leagues won, and current streak) stored in the browser.
 
-ONLINE MULTIPLAYER: from the Title Screen or Match Setup, choose ONLINE MULTIPLAYER, create a room, and share the invite link (`/?room=CODE`). A friend opens the link, joins as Away, and plays in real time with their own keybindings. Rooms stay in server memory with automatic cleanup; no extra database tables are used. When the host kicks off, both screens play a synced 1.8s `3 · 2 · 1 · KICK OFF!` countdown. Lobby and Full Time include Quick-Reaction Pills (`GG!`, `NICE GOAL!`, `CLOSE!`, `REMATCH?`) and keys `1–4` that broadcast a floating toast to both players.
+ONLINE MULTIPLAYER: from the Title Screen or Match Setup, choose ONLINE MULTIPLAYER, create a room, and share the invite link (`/?room=CODE`). A friend opens the link, joins as Away, and plays in real time with their own keybindings. Rooms stay in server memory with automatic cleanup; no extra database tables are used. When the host kicks off, both screens play a synced 1.8s `3 · 2 · 1 · KICK OFF!` countdown. Lobby and Full Time include Quick-Reaction Pills (`GG!`, `NICE GOAL!`, `CLOSE!`, `REMATCH?`) and keys `1–4` that broadcast a floating toast to both players. On the Online Full-Time screen, REMATCH marks HOST READY / GUEST READY; when both friends are ready the same room starts a fresh match, with optional SWAP SIDES, without creating a new room or re-sharing the link.
 
 ## Controls
 
@@ -22,15 +22,15 @@ ONLINE MULTIPLAYER: from the Title Screen or Match Setup, choose ONLINE MULTIPLA
 - Driven Cross: double-tap A within 260ms from the flanks for a waist-high bending delivery (`DRIVEN CROSS!`)
 - Low Ground Cutback: triple-tap A within 340ms from the flanks for a fizzing ball along the turf toward the penalty spot (`LOW CUTBACK!`)
 - Driven cross shortcut: C + A from the flanks
-- Directional first-touch trap: hold a movement direction as you receive; hold W Sprint for a knock-on
+- First touch: receive without Sprint to cushion the ball dead at your boots; hold W Sprint and a direction to knock the ball about 1.4m into stride
 - Diving header: D on a waist-to-chest cross inside the box
 - Overhead bicycle kick: D on a high cross near or behind the shoulder inside the box
 - Through ball: Q (hold to charge)
 - Lobbed through ball: hold E and press Q (`E+Q LOB THROUGH`)
 - Early cross: hold E and press A from the deeper flanks (`E+A EARLY CROSS`)
 - Manual GK Rush: hold Q while defending (Gamepad Y / Triangle). Release Q to send the keeper back to the positional arc. Within about 2.2m the keeper dives at the carrier's feet to smother.
-- Offside Trap: 3 while defending
-- Live tactics: 1 Counter Attack, 2 Wing Attack, 4 All-Out Defense (press again to toggle off). 3 remains Offside Trap
+- Offside Trap: 4 while defending (2.5s synchronized back-line step-up, `OFFSIDE TRAP!` toast)
+- Live tactics: 1 Counter Attack, 2 Wing Play, 3 All-Out Attack (press again to toggle off). Replay cameras 1/2/3 still apply only during replay
 - Close control: hold C or Ctrl
 - Ball shielding: hold C while stationary or jogging with a defender within about 2.2m. The carrier turns their body between the ball and the presser and resists standing tackles from behind
 - Finesse shot: hold C + D for a placed curl toward the far post
@@ -102,7 +102,7 @@ A retro 3D Stadium Jumbotron sits above the far-side main stand roof and shows t
 
 A forward pass can catch a runner offside. When that player touches the ball, the referee flags OFFSIDE, play freeze-frames for about 2 seconds (skippable with any key or click), a cyan-and-gold 3D broadcast line sits on the turf at the second-last defender with a shaded offside zone, and a PS2 OFFSIDE chyron shows the player and margin. The defending team then restarts with an indirect free kick. Throw-ins, corners, and goal kicks stay exempt.
 
-When the ball crosses the end-line off a defender, play stops for a CORNER KICK. The camera drops behind the flag, a gold aiming arrow sits on the turf, and A or D fills the power gauge to whip a curling cross into a packed box. When the ball crosses a touchline, the nearest player takes a THROW-IN with the ball overhead, a teammate shows nearby, S plays a short throw, and A launches a long throw.
+When the ball crosses the end-line off a defender, play stops for a CORNER KICK. The camera drops behind the flag, a gold aiming arrow sits on the turf, a dotted curl-aim arc shows bend and loft as you apply spin, and A or D fills the power gauge to whip a curling cross into a packed box. The same dotted trajectory appears on a human direct free kick and disappears on the strike. When the ball crosses a touchline, the nearest player takes a THROW-IN with the ball overhead, a teammate shows nearby, S plays a short throw, and A launches a long throw.
 
 Each player starts the match with a PES 6 condition arrow: red ↑ Peak, orange ↗ Good, green → Normal, blue ↘ Poor, or purple ↓ Slump. The arrows appear on the pre-match lineup, substitutions screen, and HUD name plate, and they nudge pace, shot power, and stamina recovery by ±6% / ±3%.
 
@@ -122,7 +122,7 @@ Sprint, burst dribbles, and slide tackles drain stamina. Jogging and standing re
 
 Fouls inside the box award a penalty kick with the classic behind-the-taker camera. Hold C and press D for a slow Panenka chip down the middle over a diving keeper. Bicycle kicks and diving headers use one broadcast banner. National kits use distinct patterns, including Argentina stripes, Brazil green trim, and Germany's chest band. Crowd noise swells in the final third and on 1v1 breakaways, woodwork hits clang off the posts and crossbar, and broadcast commentary subtitles mark saves, woodwork, one-twos, lobbed through balls, goals, and red cards. Pause can toggle COMMENTARY ON/OFF.
 
-Goals trigger a celebration before the replay: the scorer sprints toward the nearest corner flag, drops into a knee-slide or airplane celebration, and 2–3 teammates sprint in to huddle under a low-angle PES 6 broadcast camera. Photographer flashes pop in the crowd behind the goal. Corner flags flutter in the wind, and PES-style dugouts with seated substitutes and a standing coach sit on the far touchline. The near touchline stays open.
+Goals trigger a celebration before the replay: the scorer sprints toward the nearest corner flag, drops into a knee-slide or airplane celebration, and 2–3 teammates sprint in to huddle under a low-angle PES 6 broadcast camera. Camera flashbulbs pop across the stands behind the goal and the crowd bounces in a vertical wave, especially crisp in Evening/Night and San Siro matches. Corner flags flutter in the wind, and PES-style dugouts with seated substitutes and a standing coach sit on the far touchline. The near touchline stays open.
 
 Every 30 match minutes (`30'`, `60'`), or after a goal kick or stoppage when no other banner is active, a PS2 blue-and-gold mid-match stats lower-third slides in for about 3.5 seconds with possession and shots on target.
 

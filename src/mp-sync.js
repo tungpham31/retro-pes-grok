@@ -48,6 +48,13 @@ export function packSnapshot(match, extra = {}) {
     commentary: match.commentaryOn ? (match.commentary || '') : '',
     commentaryT: q(match.commentaryT, 20),
     mentality: (match.mentality || [2, 2]).slice(),
+    strategies: (match.strategies || [match.strategy || null, null]).slice(),
+    cameraFlashT: q(match.cameraFlashT, 20),
+    crowdWaveT: q(match.crowdWaveT, 20),
+    fkCurl: q(match.fkCurl, 50),
+    fkDip: q(match.fkDip, 50),
+    cornerCurl: q(match.cornerCurl, 50),
+    offsideTrapT: q(match.offsideTrapT, 20),
     controlled: match.controlled,
     controlledAway: match.controlledAway,
     paused: !!match.paused,
@@ -120,6 +127,16 @@ export function applySnapshot(match, snap, alpha = 1) {
     match.commentaryT = snap.commentaryT || 0.8;
   }
   if (Array.isArray(snap.mentality)) match.mentality = snap.mentality.slice();
+  if (Array.isArray(snap.strategies)) {
+    match.strategies = snap.strategies.slice();
+    match.strategy = match.strategies[0] || null;
+  }
+  if (snap.cameraFlashT != null) match.cameraFlashT = snap.cameraFlashT;
+  if (snap.crowdWaveT != null) match.crowdWaveT = snap.crowdWaveT;
+  if (snap.fkCurl != null) match.fkCurl = snap.fkCurl;
+  if (snap.fkDip != null) match.fkDip = snap.fkDip;
+  if (snap.cornerCurl != null) match.cornerCurl = snap.cornerCurl;
+  if (snap.offsideTrapT != null) match.offsideTrapT = snap.offsideTrapT;
   if (snap.controlled != null) match.controlled = snap.controlled;
   if (snap.controlledAway != null) match.controlledAway = snap.controlledAway;
   match.jumboGoalT = snap.jumboGoalT || 0;
@@ -190,6 +207,8 @@ export class RemotePad {
     this.seq = 0;
     this.consumed = 0;
     this.mentality = 0;
+    this.strategy = null;
+    this.trap = false;
   }
 
   apply(packet = {}) {
@@ -200,6 +219,8 @@ export class RemotePad {
     this.released |= Number(packet.released) || 0;
     this.seq = Number(packet.seq) || this.seq;
     this.mentality = Number(packet.mentality) || 0;
+    if (packet.strategy) this.strategy = packet.strategy;
+    if (packet.trap) this.trap = true;
   }
 
   consumeMatchButtons() {
@@ -241,14 +262,22 @@ export class RemotePad {
       secondManHeld: () => !!(pad.buttons & BTN.shoot),
       superCancel: () => !!(pad.buttons & BTN.cancel),
       gkRushHeld: () => !!(pad.buttons & BTN.rush) || !!(pad.buttons & BTN.through),
-      offsideTrapPressed: () => false,
       consumeMatchButtons: () => pad.consumeMatchButtons(),
       mentalityDelta: () => {
         const d = pad.mentality;
         pad.mentality = 0;
         return d;
       },
-      strategyPressed: () => null,
+      strategyPressed: () => {
+        const s = pad.strategy;
+        pad.strategy = null;
+        return s;
+      },
+      offsideTrapPressed: () => {
+        const t = !!pad.trap;
+        pad.trap = false;
+        return t;
+      },
       closePressed: () => !!(pad.consumed & BTN.close),
       sprintPressed: () => !!(pad.pressed & BTN.sprint),
     };

@@ -263,7 +263,7 @@ export class Input {
   strategyPressed() {
     if (this.just('Digit1')) return 'counter';
     if (this.just('Digit2')) return 'wing';
-    if (this.just('Digit4')) return 'defend';
+    if (this.just('Digit3')) return 'allout';
     return null;
   }
 
@@ -289,7 +289,7 @@ export class Input {
   }
 
   offsideTrapPressed() {
-    return this.just('Digit3');
+    return this.just('Digit4');
   }
 
   primaryPad() {

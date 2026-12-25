@@ -811,29 +811,32 @@ function makeStand(x, z, w, d, rotY, palette = {}) {
   return stand;
 }
 
-export function updateStadiumAtmosphere(world, time, cheer, night) {
+export function updateStadiumAtmosphere(world, time, cheer, night, wave = 0) {
   if (!world) return;
   const pulse = Math.max(0, Math.min(1, cheer || 0));
+  const waveAmt = Math.max(0, Math.min(1, wave || 0));
   updateAdBoards(world, time);
   const evening = world.timeOfDay === 'evening';
   if (world.stands) {
     for (const stand of world.stands) {
-      const bounce = pulse * (0.05 + 0.04 * Math.sin(time * 11.4 + stand.position.x * 0.04));
+      const wavePhase = time * 7.2 + stand.position.x * 0.07 + stand.position.z * 0.05;
+      const bounce = pulse * (0.05 + 0.04 * Math.sin(time * 11.4 + stand.position.x * 0.04))
+        + waveAmt * (0.28 + 0.22 * Math.max(0, Math.sin(wavePhase)));
       for (const face of stand.userData.crowdFaces || []) {
         face.position.y = (face.userData.baseY || face.position.y) + bounce;
         if (face.material?.map) {
-          face.material.map.offset.y = pulse * 0.014 * Math.sin(time * 13.2 + stand.position.z);
+          face.material.map.offset.y = (pulse * 0.014 + waveAmt * 0.03) * Math.sin(time * 13.2 + stand.position.z);
         }
       }
       const bulbs = stand.userData.bulbs;
       if (!bulbs) continue;
-      bulbs.visible = !!night || evening;
+      bulbs.visible = !!night || evening || waveAmt > 0.08;
       for (const bulb of bulbs.children) {
-        const flash = (night || evening) && pulse > 0.12
-          ? Math.max(0, Math.sin(time * 17 + bulb.userData.phase) * Math.sin(time * 9.3 + bulb.userData.phase * 0.6))
+        const flash = ((night || evening || waveAmt > 0.08) && (pulse > 0.12 || waveAmt > 0.08))
+          ? Math.max(0, Math.sin(time * 19 + bulb.userData.phase) * Math.sin(time * 11.1 + bulb.userData.phase * 0.6))
           : 0;
         const idle = evening ? 0.16 : 0;
-        bulb.material.opacity = flash > 0.72 ? 0.55 + pulse * 0.4 : idle;
+        bulb.material.opacity = flash > 0.62 ? 0.62 + pulse * 0.38 + waveAmt * 0.35 : idle;
         bulb.lookAt(0, 8, 0);
       }
     }
@@ -1213,9 +1216,9 @@ function makeCameraFlashes() {
   const g = new THREE.Group();
   g.name = 'cameraFlashes';
   const flashes = [];
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < 28; i++) {
     const flash = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.35, 1.35),
+      new THREE.PlaneGeometry(1.55, 1.55),
       new THREE.MeshBasicMaterial({
         color: 0xffffff,
         transparent: true,
@@ -1234,26 +1237,81 @@ function makeCameraFlashes() {
   return g;
 }
 
-export function updateGoalFlashes(world, time, remain, goalSide = 1) {
+function makeCurlTrajectory() {
+  const g = new THREE.Group();
+  g.name = 'curlTrajectory';
+  const dots = [];
+  const geo = new THREE.SphereGeometry(0.11, 6, 5);
+  for (let i = 0; i < 22; i++) {
+    const dot = new THREE.Mesh(
+      geo,
+      new THREE.MeshBasicMaterial({
+        color: i > 16 ? 0xffe08a : 0xf8fafc,
+        transparent: true,
+        opacity: 0.78,
+        depthWrite: false,
+      }),
+    );
+    g.add(dot);
+    dots.push(dot);
+  }
+  g.userData.dots = dots;
+  g.visible = false;
+  return g;
+}
+
+export function updateCurlTrajectory(world, spec) {
+  const group = world?.curlTrajectory;
+  if (!group) return;
+  if (!spec) {
+    group.visible = false;
+    return;
+  }
+  group.visible = true;
+  const dots = group.userData.dots || [];
+  const n = dots.length || 1;
+  const facing = spec.facing || 0;
+  const curl = spec.curl || 0;
+  const dip = spec.dip || 0;
+  const loft = Math.max(0.18, spec.loft || 0.55);
+  const range = Math.max(8, spec.range || 18);
+  const fx = Math.cos(facing);
+  const fz = Math.sin(facing);
+  const rx = -fz;
+  const rz = fx;
+  for (let i = 0; i < dots.length; i++) {
+    const t = (i + 1) / n;
+    const dist = range * t;
+    const bend = curl * 5.4 * t * t;
+    const height = Math.max(0.08, loft * 4.2 * t * (1 - t) + (dip < 0 ? -dip * 1.5 * t : 0) - (dip > 0 ? dip * 0.9 * t * t : 0));
+    dots[i].position.set((spec.x || 0) + fx * dist + rx * bend, height, (spec.z || 0) + fz * dist + rz * bend);
+    dots[i].material.opacity = 0.34 + 0.52 * (1 - t * 0.4);
+    dots[i].scale.setScalar(0.82 + (1 - t) * 0.42);
+  }
+}
+
+export function updateGoalFlashes(world, time, remain, goalSide = 1, timeOfDay = 'day', stadium = 'sansiro') {
   const group = world?.cameraFlashes;
   if (!group) return;
   const live = remain > 0;
   group.visible = live;
   if (!live) return;
   const side = goalSide >= 0 ? 1 : -1;
+  const nightish = timeOfDay === 'night' || timeOfDay === 'evening';
+  const crisp = nightish || stadium === 'sansiro' ? 1.18 : 1;
   const flashes = group.userData.flashes || [];
   for (let i = 0; i < flashes.length; i++) {
     const flash = flashes[i];
-    const pulse = Math.max(0, Math.sin(time * 18 + flash.userData.phase * 5.4));
-    const burst = 0.28 + pulse * 0.72;
-    flash.material.opacity = burst * Math.min(1, remain * 1.6) * 0.98;
+    const pulse = Math.max(0, Math.sin(time * 22 + flash.userData.phase * 6.1));
+    const burst = 0.34 + pulse * 0.66;
+    flash.material.opacity = burst * Math.min(1, remain * 1.7) * (nightish ? 1 : 0.86);
     flash.position.set(
-      side * (PITCH.halfL + 10.4),
-      2.8 + (i % 6) * 0.95,
-      -18 + (i % 10) * 3.6,
+      side * (PITCH.halfL + 10.6),
+      2.6 + (i % 7) * 0.92,
+      -20 + (i % 12) * 3.4,
     );
-    flash.lookAt(side * 20, 2.4, 0);
-    flash.scale.setScalar(0.95 + burst * 1.45);
+    flash.lookAt(side * 18, 2.2, 0);
+    flash.scale.setScalar((0.95 + burst * 1.55) * crisp);
   }
 }
 
@@ -1631,6 +1689,8 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
   scene.add(jumbotron);
   const aim = makeAimIndicator();
   scene.add(aim);
+  const curlTrajectory = makeCurlTrajectory();
+  scene.add(curlTrajectory);
   const daySky = sky.material.map;
   const nightSky = nightSkyTexture();
   const tropicSky = tropicalSkyTexture();
@@ -1640,7 +1700,7 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
     ball, ballShadow, flags, goals, stands, sun, fill, hemi, sky, ads: adGroup, nearAds,
     nearStand: stands[1],
     surround, track, apron, pitch, roofShadow, extras, floods, scoreboard, jumbotron, aim, daySky, nightSky, tropicSky,
-    stadiumRoot, stadium: 'sansiro', cameraFlashes,
+    stadiumRoot, stadium: 'sansiro', cameraFlashes, curlTrajectory,
     dugouts: extras.filter((item) => item.userData?.dugout),
     eveningSky, adCatalog: ads,
     timeOfDay: 'day',

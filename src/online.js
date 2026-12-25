@@ -191,11 +191,14 @@ export function createOnline(ctx) {
       session.kickoffSeq = room.kickoffSeq;
       scheduleKickoffCountdown();
     }
-    if (room.rematchSeq && room.rematchSeq !== session.rematchSeq && room.phase === 'lobby') {
+    if (room.rematchSeq && room.rematchSeq !== session.rematchSeq) {
       session.rematchSeq = room.rematchSeq;
-      ctx.match.setMenuMode();
-      ctx.show('lobby');
+      if (room.phase === 'lobby') {
+        ctx.match.setMenuMode();
+        ctx.show('lobby');
+      }
     }
+    paintRematchReady();
   }
 
   function paintDisconnect() {
@@ -251,6 +254,22 @@ export function createOnline(ctx) {
     const live = session.active;
     $('lobby-reacts')?.classList.toggle('hidden', !(live && ctx.state.screen === 'lobby'));
     $('full-reacts')?.classList.toggle('hidden', !(live && ctx.state.screen === 'full'));
+    paintRematchReady();
+  }
+
+  function paintRematchReady() {
+    const wrap = $('full-rematch-ready');
+    const hostEl = $('full-host-ready');
+    const guestEl = $('full-guest-ready');
+    const show = !!(session.active && ctx.state.screen === 'full');
+    wrap?.classList.toggle('hidden', !show);
+    if (!show) return;
+    const hostReady = !!(session.room?.rematchReady?.host || session.room?.host?.rematchReady);
+    const guestReady = !!(session.room?.rematchReady?.guest || session.room?.guest?.rematchReady);
+    hostEl?.classList.toggle('on', hostReady);
+    guestEl?.classList.toggle('on', guestReady);
+    if (hostEl) hostEl.textContent = hostReady ? 'HOST READY' : 'HOST WAITING';
+    if (guestEl) guestEl.textContent = guestReady ? 'GUEST READY' : 'GUEST WAITING';
   }
 
   async function sendReact(text) {
@@ -298,7 +317,7 @@ export function createOnline(ctx) {
       if (payload.snapshot) session.lastSnap = payload.snapshot;
       return;
     }
-    if (type === 'lobby' || type === 'rematch' || type === 'continue-cpu') {
+    if (type === 'lobby' || type === 'rematch' || type === 'rematch-ready' || type === 'continue-cpu') {
       applyRoom(payload.room || payload);
       if (type === 'continue-cpu') session.continueCpu = true;
       return;
@@ -541,6 +560,8 @@ export function createOnline(ctx) {
       pressed: edges.pressed,
       released: edges.released,
       mentality: ctx.input.mentalityDelta?.() || 0,
+      strategy: ctx.input.strategyPressed?.() || null,
+      trap: !!ctx.input.offsideTrapPressed?.(),
     };
   }
 
@@ -582,12 +603,21 @@ export function createOnline(ctx) {
 
   async function rematch() {
     try {
-      const result = await roomAction(session.code, { op: 'rematch', token: session.token });
-      applyRoom(result.room);
-      ctx.match.setMenuMode();
-      ctx.show('lobby');
+      let result;
+      if (session.conn) {
+        await session.conn.send({ type: 'rematch-ready' });
+        result = { room: session.room };
+      } else {
+        result = await roomAction(session.code, { op: 'rematch-ready', token: session.token });
+      }
+      if (result?.room) applyRoom(result.room);
+      paintRematchReady();
+      if (result?.config && result.room?.phase === 'match') {
+        session.kickoffSeq = result.room.kickoffSeq || session.kickoffSeq;
+        scheduleKickoffCountdown(result.config);
+      }
     } catch (err) {
-      setError(err.message || 'Could not rematch.');
+      setError(err.message || 'Could not ready rematch.');
     }
   }
 
@@ -595,6 +625,10 @@ export function createOnline(ctx) {
     try {
       const result = await roomAction(session.code, { op: 'swap', token: session.token });
       applyRoom(result.room);
+      if (result.room?.phase === 'fulltime' || ctx.state.screen === 'full') {
+        paintRematchReady();
+        return;
+      }
       ctx.match.setMenuMode();
       ctx.show('lobby');
     } catch (err) {
@@ -700,6 +734,7 @@ export function createOnline(ctx) {
     paintBadges,
     paintLobby,
     paintReacts,
+    paintRematchReady,
     sendReact,
     scheduleKickoffCountdown,
     isGuest() {

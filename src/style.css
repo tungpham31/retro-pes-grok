@@ -1140,6 +1140,21 @@ body.menu-cursor { cursor: auto; }
 .ment-pips.m3 { color: #f59e0b; }
 .ment-pips.m4 { color: #ef4444; }
 
+.strategy-hud-pill {
+  display: inline-block;
+  max-width: 78px;
+  padding: 1px 5px;
+  border: 1px solid #f0c14b;
+  background: rgba(11, 42, 107, 0.88);
+  color: #ffe08a;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .pause-tactics {
   margin: 2px 0 4px;
 }
@@ -2706,6 +2721,28 @@ body.menu-cursor { cursor: auto; }
   height: 8px;
   background: #8d6a10;
   border: 2px solid #f0c14b;
+}
+
+.rematch-ready {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+
+.ready-badge {
+  padding: 4px 10px;
+  border: 2px solid rgba(240, 193, 75, 0.35);
+  color: rgba(255, 224, 138, 0.45);
+  letter-spacing: 0.14em;
+  font-size: 12px;
+  background: rgba(8, 20, 48, 0.72);
+}
+
+.ready-badge.on {
+  border-color: #f0c14b;
+  color: #ffe08a;
+  background: rgba(18, 58, 140, 0.92);
 }
 
 .online-badge {
