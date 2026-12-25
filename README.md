@@ -1,4 +1,4 @@
-# Ubunbun
+# Ubunbun V39
 
 A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 11-a-side match in the browser.
 
@@ -11,13 +11,13 @@ npm run dev
 
 Then open the local URL shown in the terminal. New visitors enter a player name, and the shared playtime leaderboard ranks everyone by minutes spent in the app. The Leaderboard modal also shows a personal local match-record strip (W-D-L, goals for/against, cups and leagues won, and current streak) stored in the browser.
 
-ONLINE MULTIPLAYER: from the Title Screen or Match Setup, choose ONLINE MULTIPLAYER, create a room, and share the invite link (`/?room=CODE`). A friend opens the link, joins as Away, and plays in real time with their own keybindings. Rooms stay in server memory with automatic cleanup; no extra database tables are used.
+ONLINE MULTIPLAYER: from the Title Screen or Match Setup, choose ONLINE MULTIPLAYER, create a room, and share the invite link (`/?room=CODE`). A friend opens the link, joins as Away, and plays in real time with their own keybindings. Rooms stay in server memory with automatic cleanup; no extra database tables are used. When the host kicks off, both screens play a synced 1.8s `3 · 2 · 1 · KICK OFF!` countdown. Lobby and Full Time include Quick-Reaction Pills (`GG!`, `NICE GOAL!`, `CLOSE!`, `REMATCH?`) and keys `1–4` that broadcast a floating toast to both players.
 
 ## Controls
 
 - Move: Arrow keys
 - Short pass / press / standing tackle: S
-- Shoot / clear: D (hold to charge the power gauge)
+- Shoot / clear: D (hold to charge the PES 6 green-gold-orange-red power gauge). Releasing inside the ~65%–82% sweet spot shows `TIMED!` / `SWEET SPOT!` and adds a small accuracy and top-corner curl bonus
 - Lob / cross / slide tackle: A (hold to charge)
 - Driven Cross: double-tap A within 260ms from the flanks for a waist-high bending delivery (`DRIVEN CROSS!`)
 - Low Ground Cutback: triple-tap A within 340ms from the flanks for a fizzing ball along the turf toward the penalty spot (`LOW CUTBACK!`)
@@ -122,6 +122,8 @@ Sprint, burst dribbles, and slide tackles drain stamina. Jogging and standing re
 
 Fouls inside the box award a penalty kick with the classic behind-the-taker camera. Hold C and press D for a slow Panenka chip down the middle over a diving keeper. Bicycle kicks and diving headers use one broadcast banner. National kits use distinct patterns, including Argentina stripes, Brazil green trim, and Germany's chest band. Crowd noise swells in the final third and on 1v1 breakaways, woodwork hits clang off the posts and crossbar, and broadcast commentary subtitles mark saves, woodwork, one-twos, lobbed through balls, goals, and red cards. Pause can toggle COMMENTARY ON/OFF.
 
-Goals trigger a 1.8-second celebration before the replay: a knee slide toward the sideline with turf dust, an airplane-arms sprint to the corner flag, or a jump fist-pump with one or two teammates jogging in. Photographer flashes pop in the crowd behind the goal. Corner flags flutter in the wind, and PES-style dugouts with seated substitutes and a standing coach sit on the far touchline. The near touchline stays open.
+Goals trigger a celebration before the replay: the scorer sprints toward the nearest corner flag, drops into a knee-slide or airplane celebration, and 2–3 teammates sprint in to huddle under a low-angle PES 6 broadcast camera. Photographer flashes pop in the crowd behind the goal. Corner flags flutter in the wind, and PES-style dugouts with seated substitutes and a standing coach sit on the far touchline. The near touchline stays open.
+
+Every 30 match minutes (`30'`, `60'`), or after a goal kick or stoppage when no other banner is active, a PS2 blue-and-gold mid-match stats lower-third slides in for about 3.5 seconds with possession and shots on target.
 
 Bicycle kicks and diving headers keep a rigid local-space leg hierarchy (`hipGroup → thighMesh + kneeGroup → shinMesh + sockMesh + bootMesh`) so both boots stay locked to the ankles through inverted kicks.

@@ -53,6 +53,11 @@ export function packSnapshot(match, extra = {}) {
     paused: !!match.paused,
     jumboGoalT: q(match.jumboGoalT, 20),
     scoreFlashTeam: match.scoreFlashTeam ?? null,
+    statsTicker: match.statsTickerT > 0 ? (match.statsTicker || '') : '',
+    statsTickerT: q(match.statsTickerT, 20),
+    sweetHit: (match.sweetSpotGlowT || 0) > 0,
+    charge: q(match.gaugePower ? match.gaugePower() : 0, 50),
+    charging: !!(match.charging || match.passCharging || match.lobCharging || match.throughCharging),
     ball: [
       q(match.ball.x), q(match.ball.y), q(match.ball.z),
       q(match.ball.vx, 20), q(match.ball.vy, 20), q(match.ball.vz, 20),
@@ -119,6 +124,15 @@ export function applySnapshot(match, snap, alpha = 1) {
   if (snap.controlledAway != null) match.controlledAway = snap.controlledAway;
   match.jumboGoalT = snap.jumboGoalT || 0;
   if (snap.scoreFlashTeam != null) match.scoreFlashTeam = snap.scoreFlashTeam;
+  match.statsTicker = snap.statsTicker || '';
+  match.statsTickerT = snap.statsTickerT || 0;
+  match.sweetSpotGlowT = snap.sweetHit ? Math.max(match.sweetSpotGlowT || 0, 0.2) : 0;
+  if (snap.charging) {
+    match.charging = true;
+    match.charge = snap.charge || 0;
+  } else if (snap.charge != null) {
+    match.charging = false;
+  }
   const ball = snap.ball || [];
   match.ball.x = lerp(match.ball.x, ball[0] || 0, t);
   match.ball.y = lerp(match.ball.y, ball[1] || 0, t);

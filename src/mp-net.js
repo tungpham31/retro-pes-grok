@@ -100,6 +100,7 @@ export function connectTransport({ code, token, onEvent, onStatus }) {
     if (msg.type === 'rematch') return roomAction(code, { op: 'rematch', token });
     if (msg.type === 'swap') return roomAction(code, { op: 'swap', token });
     if (msg.type === 'continue-cpu') return roomAction(code, { op: 'continue-cpu', token });
+    if (msg.type === 'react') return roomAction(code, { op: 'react', token, text: msg.text });
     return null;
   }
 
@@ -146,6 +147,7 @@ export function connectTransport({ code, token, onEvent, onStatus }) {
     es.addEventListener('rejoin', handle('rejoin'));
     es.addEventListener('rematch', handle('rematch'));
     es.addEventListener('continue-cpu', handle('continue-cpu'));
+    es.addEventListener('react', handle('react'));
     es.addEventListener('closed', handle('closed'));
     es.onopen = () => {
       setStatus('sse');

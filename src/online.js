@@ -36,6 +36,8 @@ export function createOnline(ctx) {
     error: '',
     copied: false,
     kickoffSeq: 0,
+    countingDown: false,
+    pendingKickConfig: null,
     rematchSeq: 0,
     snapSeq: 0,
     lastSnap: null,
@@ -161,6 +163,7 @@ export function createOnline(ctx) {
     if (pingHost) pingHost.textContent = host?.ping != null ? `${host.ping} ms` : (session.role === 'host' && session.rtt ? `${Math.round(session.rtt)} ms` : '--');
     if (pingGuest) pingGuest.textContent = guest?.ping != null ? `${guest.ping} ms` : (session.role === 'guest' && session.rtt ? `${Math.round(session.rtt)} ms` : '--');
     paintBadges();
+    paintReacts();
   }
 
   function applyRoom(room) {
@@ -186,7 +189,7 @@ export function createOnline(ctx) {
     paintDisconnect();
     if (room.kickoff && room.kickoffSeq !== session.kickoffSeq && room.phase === 'match') {
       session.kickoffSeq = room.kickoffSeq;
-      beginOnlineMatch();
+      scheduleKickoffCountdown();
     }
     if (room.rematchSeq && room.rematchSeq !== session.rematchSeq && room.phase === 'lobby') {
       session.rematchSeq = room.rematchSeq;
@@ -201,6 +204,66 @@ export function createOnline(ctx) {
     const gone = session.room?.disconnect;
     const show = !!(session.active && gone && ctx.state.screen === 'match' && !session.continueCpu);
     overlay.classList.toggle('hidden', !show);
+  }
+
+  function paintCountdown(label) {
+    const el = $('kickoff-countdown');
+    if (!el) return;
+    if (!label) {
+      el.classList.add('hidden');
+      el.setAttribute('aria-hidden', 'true');
+      return;
+    }
+    el.textContent = label;
+    el.classList.remove('hidden');
+    el.setAttribute('aria-hidden', 'false');
+  }
+
+  function scheduleKickoffCountdown(config) {
+    if (session.countingDown || ctx.state.screen === 'match') return;
+    session.countingDown = true;
+    session.pendingKickConfig = config || session.pendingKickConfig || null;
+    const steps = [[0, '3'], [450, '2'], [900, '1'], [1350, 'KICK OFF!']];
+    steps.forEach(([ms, label]) => {
+      window.setTimeout(() => {
+        if (session.countingDown) paintCountdown(label);
+      }, ms);
+    });
+    window.setTimeout(() => {
+      paintCountdown('');
+      const cfg = session.pendingKickConfig;
+      session.countingDown = false;
+      session.pendingKickConfig = null;
+      beginOnlineMatch(cfg);
+    }, 1800);
+  }
+
+  function showReactToast(payload) {
+    const el = $('react-toast');
+    if (!el || !payload) return;
+    el.textContent = `${payload.username || 'PLAYER'}: ${payload.text || ''}`.trim();
+    el.classList.remove('hidden');
+    window.clearTimeout(session.reactTimer);
+    session.reactTimer = window.setTimeout(() => el.classList.add('hidden'), 1600);
+  }
+
+  function paintReacts() {
+    const live = session.active;
+    $('lobby-reacts')?.classList.toggle('hidden', !(live && ctx.state.screen === 'lobby'));
+    $('full-reacts')?.classList.toggle('hidden', !(live && ctx.state.screen === 'full'));
+  }
+
+  async function sendReact(text) {
+    if (!session.active || !text) return;
+    try {
+      if (session.conn) await session.conn.send({ type: 'react', text });
+      else {
+        const result = await roomAction(session.code, { op: 'react', token: session.token, text });
+        if (result.react) showReactToast(result.react);
+      }
+    } catch (err) {
+      setError(err.message || 'Could not send reaction.');
+    }
   }
 
   function beginOnlineMatch(config) {
@@ -243,7 +306,11 @@ export function createOnline(ctx) {
     if (type === 'kickoff') {
       session.kickoffSeq = payload.room?.kickoffSeq || session.kickoffSeq + 1;
       if (payload.room) session.room = payload.room;
-      beginOnlineMatch(payload.config);
+      scheduleKickoffCountdown(payload.config);
+      return;
+    }
+    if (type === 'react') {
+      showReactToast(payload);
       return;
     }
     if (type === 'state') {
@@ -409,7 +476,7 @@ export function createOnline(ctx) {
       const result = await roomAction(session.code, { op: 'kickoff', token: session.token });
       session.kickoffSeq = result.room?.kickoffSeq || session.kickoffSeq + 1;
       applyRoom(result.room);
-      beginOnlineMatch(result.config);
+      scheduleKickoffCountdown(result.config);
     } catch (err) {
       setError(err.message || 'Could not kick off.');
     }
@@ -481,6 +548,7 @@ export function createOnline(ctx) {
     if (!session.active) return;
     paintBadges();
     paintDisconnect();
+    paintReacts();
     if (ctx.state.screen !== 'match' || ctx.match.mode !== 'match') return;
     if (session.role === 'guest' && !session.continueCpu) {
       session.sendAcc += dt;
@@ -578,6 +646,22 @@ export function createOnline(ctx) {
         cycleSetting(btn.dataset.lobbySetting);
       });
     });
+    document.querySelectorAll('[data-react]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        sendReact(btn.dataset.react);
+      });
+    });
+    window.addEventListener('keydown', (e) => {
+      if (!session.active) return;
+      if (ctx.state.screen !== 'lobby' && ctx.state.screen !== 'full') return;
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      const map = { Digit1: 'GG!', Digit2: 'NICE GOAL!', Digit3: 'CLOSE!', Digit4: 'REMATCH?', Numpad1: 'GG!', Numpad2: 'NICE GOAL!', Numpad3: 'CLOSE!', Numpad4: 'REMATCH?' };
+      const text = map[e.code];
+      if (!text) return;
+      e.preventDefault();
+      sendReact(text);
+    });
   }
 
   bindUi();
@@ -615,6 +699,9 @@ export function createOnline(ctx) {
     continueVsCpu,
     paintBadges,
     paintLobby,
+    paintReacts,
+    sendReact,
+    scheduleKickoffCountdown,
     isGuest() {
       return session.active && session.role === 'guest' && !session.continueCpu && ctx.state.screen === 'match';
     },
@@ -628,7 +715,10 @@ export function createOnline(ctx) {
       if (session.role !== 'host') return false;
       ctx.match.skipToPlay?.();
       const dir = ctx.match.attackDir(0);
-      const scorer = ctx.match.players.find((p) => p.team === 0 && p.role !== 'gk') || ctx.match.userPlayer();
+      const scorer = ctx.match.players.find((p) => p.team === 0 && p.slot === 9) || ctx.match.players.find((p) => p.team === 0 && p.role !== 'gk') || ctx.match.userPlayer();
+      scorer.x = dir * 44.6;
+      scorer.z = -6.4;
+      scorer.facing = dir > 0 ? 0 : Math.PI;
       ctx.match.giveBall(scorer);
       ctx.match.ball.lastPlayer = scorer;
       ctx.match.ball.x = dir * 52.2;
@@ -651,6 +741,9 @@ export function createOnline(ctx) {
         score: ctx.match.score?.slice?.() || [0, 0],
         ball: { x: ctx.match.ball?.x, y: ctx.match.ball?.y, z: ctx.match.ball?.z },
         phase: ctx.match.phase,
+        countdown: !!session.countingDown,
+        statsTicker: ctx.match.statsTicker || '',
+        sweetHit: (ctx.match.sweetSpotGlowT || 0) > 0,
       };
     },
   };

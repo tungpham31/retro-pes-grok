@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Ubunbun V38</title>
+    <title>Ubunbun V39</title>
     <meta property="og:title" content="Ubunbun">
     <meta property="og:image" content="/og.jpg">
     <meta property="og:image:type" content="image/jpeg">
@@ -20,9 +20,11 @@
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
       <div id="champions-banner" class="champions-banner hidden">CHAMPIONS!</div>
       <div id="champions-skip" class="replay-skip hidden">ENTER / SPACE / ESC TO CONTINUE</div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V38</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V39</div>
       <div id="hud-online-badge" class="online-badge hidden">ONLINE · --</div>
       <div id="copy-toast" class="copy-toast hidden">COPIED!</div>
+      <div id="kickoff-countdown" class="kickoff-countdown hidden" aria-hidden="true">3</div>
+      <div id="react-toast" class="react-toast hidden"></div>
       <div id="gamepad-toast" class="gamepad-toast hidden">GAMEPAD CONNECTED</div>
       <div id="lineup-sweep" class="lineup-sweep hidden" aria-hidden="true">
         <div class="lineup-board">
@@ -84,7 +86,7 @@
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V38</p>
+            <p class="title-ver">V39</p>
           </div>
         </section>
 
@@ -162,6 +164,12 @@
               <button class="choice" type="button" data-lobby-setting="extraTime" id="lobby-et">ET OFF</button>
             </div>
             <p id="lobby-error" class="name-error hidden" role="alert"></p>
+            <div id="lobby-reacts" class="react-pills" aria-label="Quick reactions">
+              <button class="react-pill" type="button" data-react="GG!">1 GG!</button>
+              <button class="react-pill" type="button" data-react="NICE GOAL!">2 NICE GOAL!</button>
+              <button class="react-pill" type="button" data-react="CLOSE!">3 CLOSE!</button>
+              <button class="react-pill" type="button" data-react="REMATCH?">4 REMATCH?</button>
+            </div>
             <div class="panel-actions">
               <button class="menu-btn" data-action="online-leave">LEAVE ROOM</button>
               <button id="lobby-kickoff" class="menu-btn" data-action="online-kickoff" disabled>► KICK OFF</button>
@@ -257,7 +265,7 @@
         <section id="screen-setup" class="screen">
           <div class="panel wide">
             <div class="panel-head">
-              <h2>UBUNBUN · MATCH SETUP</h2>
+              <h2>UBUNBUN · MATCH SETUP · V39</h2>
               <span id="setup-fixture">BRA vs ITA</span>
             </div>
             <div class="setup-teams">
@@ -463,6 +471,12 @@
               <div id="full-ratings" class="match-ratings"></div>
             </div>
             <div id="full-stats" class="stats-table stats-bars"></div>
+            <div id="full-reacts" class="react-pills hidden" aria-label="Quick reactions">
+              <button class="react-pill" type="button" data-react="GG!">1 GG!</button>
+              <button class="react-pill" type="button" data-react="NICE GOAL!">2 NICE GOAL!</button>
+              <button class="react-pill" type="button" data-react="CLOSE!">3 CLOSE!</button>
+              <button class="react-pill" type="button" data-react="REMATCH?">4 REMATCH?</button>
+            </div>
             <div class="panel-actions">
               <button class="menu-btn" data-action="quit-teams">TEAM SELECT</button>
               <button class="menu-btn hidden" data-action="shootout" id="full-shootout">PENALTY SHOOTOUT</button>
@@ -646,7 +660,12 @@
           </div>
 
           <button id="mute-btn" class="mute-btn" type="button" aria-label="SFX">SFX ON</button>
-          <div id="carrier-gauge" class="carrier-gauge hidden" aria-hidden="true"><i id="carrier-power"></i></div>
+          <div id="carrier-gauge" class="carrier-gauge hidden" aria-hidden="true"><i id="carrier-power"></i><em class="sweet-tick"></em></div>
+          <div id="timed-pill" class="timed-pill hidden">TIMED!</div>
+          <div id="stats-ticker" class="stats-ticker hidden" aria-hidden="true">
+            <b>MATCH STATS</b>
+            <span id="stats-ticker-text">POSSESSION 50% - 50% · SHOTS (ON TARGET) 0 (0) - 0 (0)</span>
+          </div>
 
           <div id="banner" class="banner hidden"></div>
           <div id="callout" class="callout hidden"></div>
@@ -705,7 +724,7 @@
               <i id="hud-player-form" class="form-arrow normal">→</i>
             </div>
             <div class="stamina-bar"><i id="hud-stamina" class="high"></i></div>
-            <div class="power-bar"><i id="hud-power"></i></div>
+            <div class="power-bar"><i id="hud-power"></i><em class="sweet-tick"></em></div>
           </div>
 
           <div class="nameplate away">
@@ -717,7 +736,7 @@
               <i id="hud-away-chip" class="kit-chip"></i>
             </div>
             <div class="stamina-bar"><i id="hud-opp-stamina" class="high"></i></div>
-            <div class="power-bar p2-power hidden"><i id="hud-p2-power"></i></div>
+            <div class="power-bar p2-power hidden"><i id="hud-p2-power"></i><em class="sweet-tick"></em></div>
           </div>
 
           <canvas id="radar" width="160" height="92"></canvas>

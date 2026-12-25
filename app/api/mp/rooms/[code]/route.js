@@ -6,6 +6,7 @@ import {
   leaveRoom,
   pingRoom,
   publicRoom,
+  reactRoom,
   rematchRoom,
   swapRoom,
   updateLobby,
@@ -42,6 +43,7 @@ export async function POST(request, { params }) {
   else if (op === 'rematch') result = rematchRoom(code, token);
   else if (op === 'swap') result = swapRoom(code, token);
   else if (op === 'continue-cpu') result = continueCpu(code, token);
+  else if (op === 'react') result = reactRoom(code, token, payload.text);
   else return json({ error: 'Unknown room action.' }, 400);
   if (!result.ok) return fail(result);
   return json(result);

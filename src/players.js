@@ -1509,7 +1509,7 @@ function clipName(pose) {
   if (pose.diveT > 0) return 'Man_Jump';
   if ((pose.bicycleT || 0) > 0 || (pose.diveHeaderT || 0) > 0) return 'Man_Jump';
   if ((pose.headerT || 0) > 0) return 'Man_Jump';
-  if (pose.celebrate && pose.celebStyle === 'kneeslide') return 'Man_Standing';
+  if (pose.celebrate && pose.celebStyle === 'kneeslide' && pose.celebSlide) return 'Man_Standing';
   if (pose.celebrate && (pose.speed || 0) > 1.15) return 'Man_Run';
   if (pose.celebrate) return 'Man_Standing';
   if (pose.shield) return 'Man_Idle';
@@ -1977,15 +1977,15 @@ function applyCelebratePose(u, pose) {
     if (u.bones.head) u.bones.head.rotation.x -= 0.18;
     return;
   }
-  if (style === 'kneeslide') {
-    setArm(u, 'L', -0.42, 0.18, 0.72, -0.35);
-    setArm(u, 'R', -0.22, -0.28, -0.95, -0.18);
-    if (u.bones.abdomen) u.bones.abdomen.rotation.x -= 0.22;
-    if (u.bones.upperLegL) u.bones.upperLegL.rotateX(1.15);
-    if (u.bones.upperLegR) u.bones.upperLegR.rotateX(1.22);
-    if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(-1.35);
-    if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(-1.42);
-    if (u.bones.head) u.bones.head.rotation.x -= 0.18;
+  if (style === 'kneeslide' && pose.celebSlide) {
+    setArm(u, 'L', -0.55, 0.22, 0.88, -0.28);
+    setArm(u, 'R', -0.18, -0.32, -1.12, -0.12);
+    if (u.bones.abdomen) u.bones.abdomen.rotation.x -= 0.34;
+    if (u.bones.upperLegL) u.bones.upperLegL.rotateX(1.28);
+    if (u.bones.upperLegR) u.bones.upperLegR.rotateX(1.36);
+    if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(-1.48);
+    if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(-1.55);
+    if (u.bones.head) u.bones.head.rotation.x -= 0.22;
     return;
   }
 
@@ -2356,10 +2356,10 @@ export function animatePlayer(mesh, pose, dt) {
   const aerialPose = (pose.bicycleT || 0) > 0 || (pose.diveHeaderT || 0) > 0;
   if (pose.celebrate) {
     u.celebrateT += dt;
-    if (pose.celebStyle === 'kneeslide') {
-      mesh.rotation.z = -0.08;
-      mesh.rotation.x = 0.42;
-      mesh.position.y = 0.02;
+    if (pose.celebStyle === 'kneeslide' && pose.celebSlide) {
+      mesh.rotation.z = -0.18;
+      mesh.rotation.x = 0.18;
+      mesh.position.y = -0.34;
     } else if (pose.celebStyle === 'airplane') {
       mesh.rotation.x = 0.12;
       mesh.position.y = 0.04 + Math.abs(Math.sin(u.celebrateT * 5.2)) * 0.03;

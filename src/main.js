@@ -1598,7 +1598,10 @@ function updateHud() {
   paintStamina(document.getElementById('hud-stamina'), hud.stamina);
   const powerPct = `${Math.round(hud.power * 100)}%`;
   document.getElementById('hud-power').style.width = powerPct;
-  document.querySelector('.nameplate.home .power-bar')?.classList.toggle('hidden', !(hud.charging && hud.power > 0.02 && (!hud.versus || match.ball.owner?.team === 0)));
+  const homePower = document.querySelector('.nameplate.home .power-bar');
+  homePower?.classList.toggle('hidden', !(hud.charging && hud.power > 0.02 && (!hud.versus || match.ball.owner?.team === 0)));
+  homePower?.classList.toggle('sweet', !!(hud.timed || hud.sweetSpot) && hud.charging);
+  homePower?.classList.toggle('sweet-hit', !!hud.sweetHit);
   document.getElementById('hud-p1-tag')?.classList.toggle('hidden', !hud.versus);
   document.getElementById('hud-p2-tag')?.classList.toggle('hidden', !hud.versus);
   const p2Power = document.querySelector('.nameplate.away .p2-power');
@@ -1607,7 +1610,10 @@ function updateHud() {
     const showP2 = !!(hud.versus && hud.charging && hud.power > 0.02 && match.ball.owner?.team === 1);
     p2Power.classList.toggle('hidden', !showP2);
     p2PowerBar.style.width = powerPct;
+    p2Power.classList.toggle('sweet', !!(showP2 && (hud.timed || hud.sweetSpot)));
+    p2Power.classList.toggle('sweet-hit', !!(showP2 && hud.sweetHit));
   }
+  document.getElementById('timed-pill')?.classList.toggle('hidden', !(hud.timed && state.screen === 'match'));
   const carrierGauge = document.getElementById('carrier-gauge');
   const carrierPower = document.getElementById('carrier-power');
   if (hud.charging && hud.power > 0.02 && match.ball.owner) {
@@ -1618,9 +1624,11 @@ function updateHud() {
     carrierGauge.style.top = `${screen.y}px`;
     carrierPower.style.width = powerPct;
     carrierGauge.classList.toggle('finesse', !!hud.finesse);
+    carrierGauge.classList.toggle('sweet', !!(hud.timed || hud.sweetSpot));
   } else {
     carrierGauge.classList.add('hidden');
     carrierGauge.classList.remove('finesse');
+    carrierGauge.classList.remove('sweet');
   }
   const finesseTag = document.getElementById('finesse-tag');
   if (finesseTag) {
@@ -1820,7 +1828,16 @@ function updateHud() {
       subBar.classList.add('hidden');
     }
   }
-
+  const statsTicker = document.getElementById('stats-ticker');
+  if (statsTicker) {
+    const showTicker = !!(hud.statsTicker && state.screen === 'match' && !match.paused);
+    statsTicker.classList.toggle('hidden', !showTicker);
+    document.getElementById('hud')?.classList.toggle('stats-live', showTicker);
+    if (showTicker) {
+      const text = document.getElementById('stats-ticker-text');
+      if (text) text.textContent = hud.statsTicker;
+    }
+  }
   if (hud.phase === 'halftime' && state.screen === 'match') show('half');
   if (hud.phase === 'fulltime' && state.screen === 'match') {
     if (match.score[0] === match.score[1] && !match.shootout?.done && (state.cup || match.extraTime)) {
