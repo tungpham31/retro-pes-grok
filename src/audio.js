@@ -342,6 +342,11 @@ export class GameAudio {
     this.swellCrowd(0.62);
   }
 
+  bootDrag() {
+    this.noiseBurst(0.07, 0.11, 'bandpass', 620, 1.35);
+    this.tone(148, 0.07, 'triangle', 0.03);
+  }
+
   fingertip() {
     const ctx = this.ensure();
     if (!ctx || this.muted) return;

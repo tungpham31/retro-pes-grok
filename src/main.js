@@ -82,6 +82,7 @@ const titleButtons = [...document.querySelectorAll('#screen-title .menu-btn')];
 const pauseButtons = [...document.querySelectorAll('#screen-pause .menu-btn')];
 const setupFormAnim = createFormationAnimator();
 const pauseFormAnim = createFormationAnimator();
+const halfFormAnim = createFormationAnimator();
 const subsFormAnim = createFormationAnimator();
 const MENU_MUSIC_SCREENS = new Set(['title', 'setup', 'league', 'cup', 'league-select', 'cup-select']);
 
@@ -165,7 +166,10 @@ function show(screen) {
     renderPauseFormation();
     renderSummary('pause');
   }
-  if (screen === 'half') renderSummary('half');
+  if (screen === 'half') {
+    renderSummary('half');
+    paintFormationViews();
+  }
   if (screen === 'full') renderSummary('full');
   if (screen === 'subs') renderSubs();
 }
@@ -283,6 +287,14 @@ function paintFormationViews() {
     );
   }
   const live = match?.players?.length ? match.squadCards(0) : previewFormationPlayers(home, state.formation, 19);
+  if (state.screen === 'half') {
+    tickFormationAnimator(
+      halfFormAnim,
+      document.getElementById('half-formation-pitch'),
+      state.formation,
+      live,
+    );
+  }
   if (state.screen === 'pause') {
     tickFormationAnimator(
       pauseFormAnim,
@@ -586,7 +598,22 @@ function renderSummary(which) {
     const title = document.getElementById('half-title');
     const cont = document.getElementById('half-continue');
     if (title) title.textContent = etBreak ? 'EXTRA TIME' : 'HALF TIME';
-    if (cont) cont.textContent = etBreak ? 'CONTINUE ET 2ND' : 'CONTINUE 2ND HALF';
+    if (cont) cont.textContent = etBreak ? '▶ ET 2ND KICKOFF' : '▶ 2ND HALF KICKOFF';
+    const staminaEl = document.getElementById('half-stamina');
+    if (staminaEl) {
+      const tired = hud.tiredStarters || match.tiredStarters?.() || [];
+      if (tired.length) {
+        staminaEl.classList.remove('ok');
+        staminaEl.textContent = `STAMINA ALERT  ·  ${tired.map((p) => `${p.number} ${p.name} ${Math.round((p.stamina || 0) * 100)}%`).join('   ·   ')}`;
+      } else {
+        staminaEl.classList.add('ok');
+        staminaEl.textContent = 'STAMINA  ·  STARTING XI LOOKING FRESH';
+      }
+    }
+    document.querySelectorAll('#half-form-row .choice').forEach((btn) => {
+      btn.classList.toggle('selected', btn.dataset.halfForm === state.formation);
+    });
+    document.getElementById('half-formation')?.classList.remove('hidden');
   } else {
     document.getElementById('full-score').textContent = score;
     paintScorers('full-scorers', hud.scorers);
@@ -1085,6 +1112,10 @@ function handleAction(action) {
   } else if (action === 'second-half') {
     match.startSecondHalf();
     show('match');
+  } else if (action === 'half-formation') {
+    audio.menu();
+    document.getElementById('half-formation')?.classList.toggle('hidden');
+    paintFormationViews();
   } else if (action === 'toggle-crt') {
     setCrt(!state.crt);
     audio.menu();
@@ -1172,6 +1203,15 @@ document.getElementById('ui').addEventListener('click', (e) => {
     match.setFormation(state.formation);
     audio.menu();
     renderPauseFormation();
+  }
+  if (btn.dataset.halfForm) {
+    state.formation = btn.dataset.halfForm;
+    match.setFormation(state.formation);
+    audio.menu();
+    document.querySelectorAll('#half-form-row .choice').forEach((choice) => {
+      choice.classList.toggle('selected', choice.dataset.halfForm === state.formation);
+    });
+    paintFormationViews();
   }
   if (btn.dataset.camera) {
     state.cameraMode = btn.dataset.camera;
@@ -1544,6 +1584,8 @@ function updateHud() {
     if (showZone) cornerZonePill.textContent = hud.cornerZone;
   }
   document.getElementById('wall-jump-pill')?.classList.toggle('hidden', !(hud.wallJumpPill && state.screen === 'match'));
+  document.getElementById('roulette-pill')?.classList.toggle('hidden', !(hud.roulettePill && state.screen === 'match'));
+  document.getElementById('knockon-pill')?.classList.toggle('hidden', !(hud.knockOnPill && state.screen === 'match'));
   paintRunnerArrow(hud);
   const trainingHint = document.getElementById('training-hint');
   if (trainingHint) trainingHint.classList.toggle('hidden', !(hud.training && state.screen === 'match'));
@@ -1600,7 +1642,7 @@ function updateHud() {
   }
   const callout = document.getElementById('callout');
   if (callout) {
-    if (hud.callout && state.screen === 'match') {
+    if (hud.callout && hud.callout !== hud.banner && state.screen === 'match') {
       callout.textContent = hud.callout;
       callout.classList.remove('hidden');
     } else {

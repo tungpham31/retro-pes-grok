@@ -26,6 +26,8 @@ export class Input {
     this.gamepadConnected = false;
     this.gamepadJustConnected = false;
     this.p2ClosePrev = false;
+    this.p1SprintPrev = false;
+    this.p2SprintPrev = false;
     this._onDown = (e) => {
       if (this.captureBlocked || this.typingTarget(e.target)) return;
       if (this.shouldPrevent(e.code)) e.preventDefault();
@@ -173,6 +175,19 @@ export class Input {
   sprint(slot = 0) {
     if (slot === 1) return this.down('KeyO') || this.padButton(PAD_SPRINT, 1);
     return this.downAction('sprint') || this.down('ShiftLeft') || this.down('ShiftRight') || this.padButton(PAD_SPRINT);
+  }
+
+  sprintPressed(slot = 0) {
+    if (slot === 1) {
+      const pressed = this.padButton(PAD_SPRINT, 1);
+      const just = (this.just('KeyO') || (pressed && !this.p2SprintPrev));
+      this.p2SprintPrev = pressed;
+      return just;
+    }
+    const pressed = this.padButton(PAD_SPRINT);
+    const just = this.justAction('sprint') || this.just('ShiftLeft') || this.just('ShiftRight') || (pressed && !this.p1SprintPrev);
+    this.p1SprintPrev = pressed;
+    return just;
   }
 
   closeControl(slot = 0) {
@@ -376,6 +391,7 @@ export class Input {
       mentalityDelta: () => 0,
       strategyPressed: () => null,
       closePressed: () => input.closePressed(1),
+      sprintPressed: () => input.sprintPressed(1),
     };
   }
 }

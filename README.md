@@ -32,7 +32,8 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Finesse shot: hold C + D for a placed curl toward the far post
 - Chip shot: hold E and press D (`E+D CHIP`) to loft a high-arcing chip over a rushing keeper
 - Second-man press: hold C or Q while defending
-- Marseille Roulette: double-tap E while dribbling
+- Marseille Roulette: hold E and press C while dribbling (`E+C`), or double-tap E. A 360° pirouette with close drag-back control, dust puff, and a `ROULETTE!` pill
+- Sprint Knock-On: double-tap W while sprinting with the ball to knock it about 3.4m ahead and burst forward
 - Step-Over / Scissors Feint: double-tap C while dribbling
 - Switch player / feint: E
 - One-two wall pass: hold E and press S (`E+S ONE-TWO`). The passer sprints into space for about 3 seconds under a gold chevron, with a `1-2 RUN` HUD pill, ready for a Q through ball or S return pass
@@ -64,7 +65,7 @@ A gamepad works too: left stick or D-pad to move, A to pass or press, X to shoot
 
 ## Match flow
 
-Title screen, team select, match setup, a skippable ~3.2s PS2 broadcast stadium intro pan, 3D match, half time, then full-time stats with rematch or team select. Press any key or click to skip the intro. At 45:00 and 90:00 a white-on-green +1/+2/+3 stoppage-time pill appears under the clock, and play continues until added time expires and the ball leaves the attacking danger zone. A draw can go to a penalty shootout, and the title screen or Match Setup can launch a shootout directly.
+Title screen, team select, match setup, a skippable ~3.2s PS2 broadcast stadium intro pan, 3D match, a PS2 HALF TIME broadcast stats screen with 2ND HALF KICKOFF / SUBSTITUTIONS / FORMATION, then full-time stats with rematch or team select. Press any key or click to skip the intro. At 45:00 and 90:00 a white-on-green +1/+2/+3 stoppage-time pill appears under the clock, and play continues until added time expires and the ball leaves the attacking danger zone. A draw can go to a penalty shootout, and the title screen or Match Setup can launch a shootout directly.
 
 Match Setup includes MODE: 1P vs CPU or 2P VS, STADIUM: SAN SIRO, MARACANA, or OLD TRAFFORD, STADIUM TIME: DAY, EVENING, or NIGHT, and EXTRA TIME: ON or OFF. Evening matches use a warm golden-hour sunset sky, longer angled shadows, and gently lit floodlights. Pitch-side ad-boards stay flush to the touchline and crossfade to the next retro advert about every 12 seconds. Each Home and Away card has a compact HOME / AWAY kit toggle with a four-stripe swatch of the active shirt, trim, shorts, and socks. If the two primary kits sit too close in color, the Away side automatically switches to its alternate kit. All three stadiums keep the near touchline open. Extra Time plays ET 1st (90'–105') and ET 2nd (105'–120') when a match is level at 90:00, then a Penalty Shootout if it is still tied after 120'. International Cup knockout matches default Extra Time to ON.
 
@@ -88,7 +89,7 @@ Full Time shows MAN OF THE MATCH with a 5.0–9.5 rating from goals, assists, sh
 
 On-demand Instant Replay keeps the last four seconds of play. Press R, or choose INSTANT REPLAY from Pause, to watch the last action in letterboxed slow motion. Goal Replays and the Full-Time WATCH GOAL REPLAYS reel show a PES 6-style telemetry badge under REPLAY with the shot speed in km/h and distance from goal, plus HEADER, VOLLEY, BICYCLE, or PENALTY when those finishes apply.
 
-A retro 3D Stadium Jumbotron sits above the far-side main stand roof and shows team abbreviations, the live score, and the match clock. When a goal is scored it flashes a gold GOAL! banner during play, corners, and replays. Night matches also light the four corner floodlights and a glowing upper-stand scoreboard. Goals bulge the white net with a damped spring-wave ripple from the impact point that settles in about 0.75s. End-line ad-boards sit farther behind each goal so the billowing net stays cleanly in front. Slide tackles and knee slides leave narrow, translucent olive-brown boot-stud scuffs on the turf.
+A retro 3D Stadium Jumbotron sits above the far-side main stand roof and shows team abbreviations, the live score, and the match clock. When a goal is scored it flashes a gold GOAL! banner during play, corners, and replays. Night and evening matches light the four corner floodlights with subtle volumetric beams toward the pitch, plus a glowing upper-stand scoreboard at night. Two assistant referees patrol the far touchline and raise a yellow-orange flag for offside, corners, and throw-ins. Direct free kicks paint a vanishing white foam arc and a 9.15m wall line that fade over about 8 seconds after the kick. Goals bulge the white net with a damped spring-wave ripple from the impact point that settles in about 0.75s. End-line ad-boards sit farther behind each goal so the billowing net stays cleanly in front. Slide tackles and knee slides leave narrow, translucent olive-brown boot-stud scuffs on the turf.
 
 A forward pass can catch a runner offside. When that player touches the ball, the referee flags OFFSIDE, a blue-and-gold line freezes across the pitch, and the defending team restarts with an indirect free kick. Throw-ins, corners, and goal kicks stay exempt.
 
@@ -106,7 +107,7 @@ A minor foul against an attacking player who still has the ball, or whose teamma
 
 Title, Match Setup, League Table, and Cup Bracket play a warm PS2-style menu groove after the first click or key. The groove fades out at kickoff. MUSIC and SFX toggle separately and stay saved in the browser.
 
-Crosses and corners trigger aerial headers in the box. Keepers dive for corner shots, parry hard efforts, and catch comfortable ones. High corner drives, finesse curlers, and knuckleballs can draw an outstretched one-handed fingertip save that tips the ball over the bar or around the post, with a FINGERTIP SAVE! pill and commentary.
+Crosses and corners trigger aerial headers in the box. Keepers dive for corner shots, parry hard efforts, and catch comfortable ones. High corner drives, finesse curlers, and knuckleballs can draw an outstretched one-handed fingertip save that tips the ball over the bar or around the post, with a FINGERTIP SAVE! banner, a distinct TIPPED OVER! or CORNER KICK sub-caption, a pill, and commentary.
 
 Sprint, burst dribbles, and slide tackles drain stamina. Jogging and standing recover it. Below 25% stamina, top sprint speed drops and full-sprint passes and shots scatter more.
 

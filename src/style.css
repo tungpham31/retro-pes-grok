@@ -2101,6 +2101,18 @@ body.menu-cursor { cursor: auto; }
   letter-spacing: 0.14em;
 }
 
+.tactic-pip.roulette {
+  border-color: #f0c14b;
+  color: #ffe08a;
+  letter-spacing: 0.14em;
+}
+
+.tactic-pip.knockon {
+  border-color: #86efac;
+  color: #dcfce7;
+  letter-spacing: 0.14em;
+}
+
 .exit-highlights {
   pointer-events: auto;
   position: absolute;
@@ -2168,12 +2180,86 @@ body.menu-cursor { cursor: auto; }
 
 #screen-half .panel.wide,
 #screen-full .panel.wide {
-  max-height: 92vh;
+  max-height: 96vh;
   overflow: hidden;
-  padding: 14px 18px 12px;
+  padding: 10px 16px 10px;
 }
 
-#screen-half .big-score,
+#screen-half .half-broadcast {
+  width: min(980px, 96vw);
+  background:
+    linear-gradient(180deg, rgba(18, 48, 102, 0.96), rgba(8, 22, 52, 0.96));
+  border: 2px solid #d7b24a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 138, 0.35),
+    0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+#screen-half .eyebrow {
+  text-align: center;
+  margin-bottom: 2px;
+}
+
+#screen-half h2 {
+  text-align: center;
+  letter-spacing: 0.22em;
+  color: #ffe08a;
+  font-size: 24px;
+  margin: 0 0 2px;
+}
+
+.half-stamina {
+  margin: 4px 0 8px;
+  padding: 6px 10px;
+  background: rgba(6, 18, 40, 0.42);
+  border: 1px solid rgba(215, 178, 74, 0.4);
+  color: #ffe08a;
+  font-family: "Trebuchet MS", sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  min-height: 18px;
+}
+
+.half-stamina.ok { color: #bbf7d0; }
+
+.half-formation {
+  margin: 0 0 6px;
+  padding: 4px 8px 6px;
+  background: rgba(6, 18, 40, 0.35);
+  border: 1px solid rgba(215, 178, 74, 0.45);
+}
+
+#screen-half .formation-pitch.compact {
+  width: 84px;
+  height: 106px;
+}
+
+#screen-half .stat-bar-row {
+  padding: 1px 0 2px;
+}
+
+#screen-half .scorer-timeline {
+  min-height: 0;
+  margin-bottom: 4px;
+}
+
+.half-formation h3 {
+  margin: 0 0 6px;
+  color: var(--gold-2);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+}
+
+.half-formation.hidden { display: none; }
+
+#screen-half .panel-actions { margin-top: 6px; }
+#screen-half .menu-btn { min-height: 32px; padding: 5px 10px; font-size: 13px; }
+
+#screen-half .big-score {
+  font-size: 26px;
+  margin: 0 0 4px;
+}
+
 #screen-full .big-score {
   font-size: 34px;
   margin: 2px 0 6px;

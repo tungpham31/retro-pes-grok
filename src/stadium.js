@@ -830,6 +830,8 @@ export function updateStadiumAtmosphere(world, time, cheer, night) {
       const pulseGlow = (night ? 0.72 : 0.24) + 0.08 * Math.sin(time * 5.4 + flood.position.x * 0.05);
       if (flood.userData.glow) flood.userData.glow.material.opacity = pulseGlow;
       if (flood.userData.halo) flood.userData.halo.material.opacity = (night ? 0.22 : 0.1) + pulse * 0.1;
+      if (flood.userData.beam) flood.userData.beam.material.opacity = (night ? 0.12 : 0.055) + pulse * 0.014;
+      if (flood.userData.innerBeam) flood.userData.innerBeam.material.opacity = (night ? 0.07 : 0.03) + pulse * 0.01;
     }
   }
   if (world.flags) {
@@ -882,7 +884,7 @@ function makeFloodlight(x, z) {
   );
   halo.position.y = 18.3;
   const beam = new THREE.Mesh(
-    new THREE.ConeGeometry(7.4, 22, 18, 1, true),
+    new THREE.ConeGeometry(8.6, 27.5, 22, 1, true),
     new THREE.MeshBasicMaterial({
       color: 0xfff1c4,
       transparent: true,
@@ -892,14 +894,34 @@ function makeFloodlight(x, z) {
       blending: THREE.AdditiveBlending,
     }),
   );
-  beam.position.set(-Math.sign(x) * 8.5, 8.4, -Math.sign(z) * 5.2);
-  beam.lookAt(-Math.sign(x) * 28, 0.2, -Math.sign(z) * 16);
-  beam.rotateX(Math.PI / 2);
+  const innerBeam = new THREE.Mesh(
+    new THREE.ConeGeometry(4.4, 24.5, 16, 1, true),
+    new THREE.MeshBasicMaterial({
+      color: 0xfff7dc,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
+  const from = new THREE.Vector3(0, 18.15, 0);
+  const to = new THREE.Vector3(-Math.sign(x) * 24, 0.35, -Math.sign(z) * 13.5);
+  const aim = from.clone().sub(to).normalize();
+  const mid = from.clone().add(to).multiplyScalar(0.5);
+  beam.position.copy(mid);
+  innerBeam.position.copy(mid);
+  beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), aim);
+  innerBeam.quaternion.copy(beam.quaternion);
+  beam.renderOrder = 1;
+  innerBeam.renderOrder = 1;
+  beam.frustumCulled = false;
+  innerBeam.frustumCulled = false;
   const spot = new THREE.SpotLight(0xfff1c8, 0, 120, Math.PI / 5.2, 0.42, 1.1);
   spot.position.set(0, 18.1, 0);
   const target = new THREE.Object3D();
   target.position.set(-Math.sign(x) * 28, 0, -Math.sign(z) * 16);
-  g.add(pole, head, glow, halo, beam, spot, target);
+  g.add(pole, head, glow, halo, beam, innerBeam, spot, target);
   spot.target = target;
   g.position.set(x, 0, z);
   g.userData.head = head;
@@ -907,6 +929,7 @@ function makeFloodlight(x, z) {
   g.userData.glow = glow;
   g.userData.halo = halo;
   g.userData.beam = beam;
+  g.userData.innerBeam = innerBeam;
   g.userData.spot = spot;
   return g;
 }
@@ -1895,7 +1918,8 @@ export function applyTimeOfDay(world, scene, renderer, time) {
     if (flood.userData.headMat) flood.userData.headMat.emissiveIntensity = on ? 2.85 : dusk ? 0.92 : 0.18;
     if (flood.userData.glow) flood.userData.glow.material.opacity = on ? 0.78 : dusk ? 0.28 : 0;
     if (flood.userData.halo) flood.userData.halo.material.opacity = on ? 0.28 : dusk ? 0.12 : 0;
-    if (flood.userData.beam) flood.userData.beam.material.opacity = on ? 0.11 : dusk ? 0.045 : 0;
+    if (flood.userData.beam) flood.userData.beam.material.opacity = on ? 0.12 : dusk ? 0.055 : 0;
+    if (flood.userData.innerBeam) flood.userData.innerBeam.material.opacity = on ? 0.07 : dusk ? 0.03 : 0;
     if (flood.userData.spot) {
       flood.userData.spot.intensity = on ? 32 : dusk ? 9 : 0;
       flood.userData.spot.color.set(on ? 0xfff4d2 : dusk ? 0xffd8a0 : 0xfff1c8);

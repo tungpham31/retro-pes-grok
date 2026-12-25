@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Ubunbun V34</title>
+    <title>Ubunbun V35</title>
     <meta property="og:title" content="Ubunbun">
     <meta property="og:image" content="/og.jpg">
     <meta property="og:image:type" content="image/jpeg">
@@ -20,7 +20,7 @@
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
       <div id="champions-banner" class="champions-banner hidden">CHAMPIONS!</div>
       <div id="champions-skip" class="replay-skip hidden">ENTER / SPACE / ESC TO CONTINUE</div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V34</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V35</div>
       <div id="gamepad-toast" class="gamepad-toast hidden">GAMEPAD CONNECTED</div>
       <div id="lineup-sweep" class="lineup-sweep hidden" aria-hidden="true">
         <div class="lineup-card home">
@@ -54,7 +54,7 @@
           <div class="title-wrap">
             <div class="eyebrow">CLASSIC ARCADE FOOTBALL</div>
             <h1 class="game-title">UBUNBUN</h1>
-            <p class="tagline">MENTALITY · TACTICAL CORNERS · FINGERTIP SAVES</p>
+            <p class="tagline">MARSEILLE ROULETTE · HALF TIME · FLOODLIGHTS</p>
             <div class="menu-panel">
               <button class="menu-btn selected" data-action="quick-match">QUICK MATCH</button>
               <button class="menu-btn" data-action="versus">2P VERSUS</button>
@@ -71,7 +71,7 @@
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V34</p>
+            <p class="title-ver">V35</p>
           </div>
         </section>
 
@@ -100,7 +100,8 @@
               <div><b>CHIP SHOT</b><span data-howto="chip">E + D · PAD LB + X</span></div>
               <div><b>TEAM PRESS</b><span data-howto="press">HOLD D WHILE DEFENDING · PAD X</span></div>
               <div><b>KNUCKLEBALL</b><span data-howto="knuckle">78–95% POWER FROM 21M+ · NO CHIP / FINESSE</span></div>
-              <div><b>MARSEILLE ROULETTE</b><span data-howto="roulette">DOUBLE-TAP E · PAD LB</span></div>
+              <div><b>MARSEILLE ROULETTE</b><span data-howto="roulette">E + C WHILE DRIBBLING · DOUBLE-TAP E · PAD LB + RT</span></div>
+              <div><b>SPRINT KNOCK-ON</b><span data-howto="knockon">DOUBLE-TAP W WHILE SPRINTING WITH THE BALL</span></div>
               <div><b>SWITCH / FEINT / ONE-TWO</b><span data-howto="skill">E · E+S ONE-TWO · PAD LB</span></div>
               <div><b>FAKE SHOT</b><span data-howto="fake">D THEN S WITHIN 240ms · A THEN S</span></div>
               <div><b>VOLLEY</b><span data-howto="volley">D ON A DROPPING BALL</span></div>
@@ -318,14 +319,29 @@
         </section>
 
         <section id="screen-half" class="screen overlay">
-          <div class="panel wide">
+          <div class="panel wide half-broadcast">
+            <div class="eyebrow" id="half-kicker">UBUNBUN · LIVE</div>
             <h2 id="half-title">HALF TIME</h2>
             <div id="half-score" class="big-score">0 - 0</div>
             <div id="half-scorers" class="scorer-timeline"></div>
             <div id="half-stats" class="stats-table stats-bars"></div>
+            <div id="half-stamina" class="half-stamina"></div>
+            <div id="half-formation" class="half-formation hidden">
+              <h3>FORMATION</h3>
+              <div class="formation-view-row compact">
+                <div id="half-form-row" class="choice-row formation-choices">
+                  <button class="choice selected" data-half-form="4-4-2">4-4-2</button>
+                  <button class="choice" data-half-form="4-3-3">4-3-3</button>
+                  <button class="choice" data-half-form="3-5-2">3-5-2</button>
+                  <button class="choice" data-half-form="4-2-3-1">4-2-3-1</button>
+                </div>
+                <canvas id="half-formation-pitch" class="formation-pitch compact" width="112" height="142" aria-label="Half-time formation"></canvas>
+              </div>
+            </div>
             <div class="panel-actions">
+              <button class="menu-btn selected" data-action="second-half" id="half-continue">▶ 2ND HALF KICKOFF</button>
               <button class="menu-btn" data-action="subs">SUBSTITUTIONS</button>
-              <button class="menu-btn selected" data-action="second-half" id="half-continue">CONTINUE 2ND HALF</button>
+              <button class="menu-btn" data-action="half-formation">FORMATION</button>
             </div>
           </div>
         </section>
@@ -558,12 +574,14 @@
             <div id="fingertip-pill" class="tactic-pip fingertip hidden">FINGERTIP SAVE!</div>
             <div id="corner-zone-pill" class="tactic-pip corner-zone hidden">PENALTY SPOT</div>
             <div id="wall-jump-pill" class="tactic-pip wall-jump hidden">WALL JUMP</div>
+            <div id="roulette-pill" class="tactic-pip roulette hidden">ROULETTE!</div>
+            <div id="knockon-pill" class="tactic-pip knockon hidden">KNOCK-ON!</div>
           </div>
           <div id="runner-arrow" class="runner-arrow hidden" aria-hidden="true">▶ 9 CF</div>
           <button id="exit-highlights" class="exit-highlights hidden" type="button" data-action="exit-highlights">EXIT HIGHLIGHTS</button>
           <div id="yellow-card" class="yellow-card hidden" aria-hidden="true"><i></i><span>YELLOW CARD</span></div>
           <div id="red-card" class="red-card hidden" aria-hidden="true"><i></i><span id="red-card-name">RED CARD</span></div>
-          <div id="training-hint" class="training-hint hidden">D SHOOT · E+D CHIP · C+D FINESSE · E+E ROULETTE · F FREE KICK · T RESET · ESC MENU</div>
+          <div id="training-hint" class="training-hint hidden">D SHOOT · E+D CHIP · C+D FINESSE · E+C ROULETTE · W+W KNOCK-ON · F FREE KICK · T RESET · ESC MENU</div>
           <div id="gk-dist-hint" class="gk-dist-hint hidden">S ROLL · Q THROW · A/D PUNT</div>
           <div id="finesse-tag" class="finesse-tag hidden">FINESSE</div>
           <div id="sub-bar" class="sub-bar hidden" aria-hidden="true">
