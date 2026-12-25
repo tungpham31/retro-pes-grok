@@ -774,13 +774,15 @@ body.menu-cursor { cursor: auto; }
   display: inline-block;
   margin-left: 8px;
   padding: 1px 8px 2px;
-  background: #1f9d4a;
-  color: #ffffff;
+  background: #063816;
+  color: #39ff7a;
   font-style: normal;
   font-size: 16px;
-  letter-spacing: 0.08em;
-  border-radius: 999px;
-  text-shadow: none;
+  letter-spacing: 0.12em;
+  border-radius: 4px;
+  border: 1px solid #39ff7a;
+  text-shadow: 0 0 8px #39ff7a, 0 0 16px rgba(57, 255, 122, 0.65);
+  box-shadow: 0 0 10px rgba(57, 255, 122, 0.55), inset 0 0 8px rgba(57, 255, 122, 0.25);
   vertical-align: middle;
 }
 
@@ -2062,6 +2064,36 @@ body.menu-cursor { cursor: auto; }
   border-color: #f0c14b;
   color: #ffe08a;
 }
+
+.tactic-pip.press {
+  border-color: #4de2ff;
+  color: #f0a12a;
+  letter-spacing: 0.14em;
+}
+
+.tactic-pip.knuckle {
+  border-color: #d7f3ff;
+  color: #e8f7ff;
+  letter-spacing: 0.14em;
+}
+
+.exit-highlights {
+  pointer-events: auto;
+  position: absolute;
+  z-index: 9;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  background: rgba(8, 18, 32, 0.88);
+  border: 2px solid #f0c14b;
+  color: #ffe08a;
+  letter-spacing: 0.16em;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.exit-highlights.hidden { display: none; }
 
 .runner-arrow {
   position: absolute;

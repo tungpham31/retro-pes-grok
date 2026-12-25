@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Ubunbun V32</title>
+    <title>Ubunbun V33</title>
     <meta property="og:title" content="Ubunbun">
     <meta property="og:image" content="/og.jpg">
     <meta property="og:image:type" content="image/jpeg">
@@ -20,7 +20,7 @@
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
       <div id="champions-banner" class="champions-banner hidden">CHAMPIONS!</div>
       <div id="champions-skip" class="replay-skip hidden">ENTER / SPACE / ESC TO CONTINUE</div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V32</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V33</div>
       <div id="gamepad-toast" class="gamepad-toast hidden">GAMEPAD CONNECTED</div>
       <div id="lineup-sweep" class="lineup-sweep hidden" aria-hidden="true">
         <div class="lineup-card home">
@@ -54,7 +54,7 @@
           <div class="title-wrap">
             <div class="eyebrow">CLASSIC ARCADE FOOTBALL</div>
             <h1 class="game-title">UBUNBUN</h1>
-            <p class="tagline">SUPER CANCEL · CHIP & FINESSE · TERRACE CHANTS</p>
+            <p class="tagline">TEAM PRESS · KNUCKLEBALL · STOPPAGE TIME</p>
             <div class="menu-panel">
               <button class="menu-btn selected" data-action="quick-match">QUICK MATCH</button>
               <button class="menu-btn" data-action="versus">2P VERSUS</button>
@@ -71,7 +71,7 @@
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V32</p>
+            <p class="title-ver">V33</p>
           </div>
         </section>
 
@@ -98,7 +98,8 @@
               <div><b>STEP-OVER</b><span data-howto="stepover">DOUBLE-TAP C WHILE DRIBBLING</span></div>
               <div><b>FINESSE SHOT</b><span data-howto="finesse">HOLD C + D · PAD RT + X</span></div>
               <div><b>CHIP SHOT</b><span data-howto="chip">E + D · PAD LB + X</span></div>
-              <div><b>SECOND MAN PRESS</b><span data-howto="press">HOLD C or Q · PAD RT</span></div>
+              <div><b>TEAM PRESS</b><span data-howto="press">HOLD D WHILE DEFENDING · PAD X</span></div>
+              <div><b>KNUCKLEBALL</b><span data-howto="knuckle">78–95% POWER FROM 21M+ · NO CHIP / FINESSE</span></div>
               <div><b>MARSEILLE ROULETTE</b><span data-howto="roulette">DOUBLE-TAP E · PAD LB</span></div>
               <div><b>SWITCH / FEINT / ONE-TWO</b><span data-howto="skill">E · E+S ONE-TWO · PAD LB</span></div>
               <div><b>FAKE SHOT</b><span data-howto="fake">D THEN S WITHIN 240ms · A THEN S</span></div>
@@ -347,7 +348,8 @@
             <div class="panel-actions">
               <button class="menu-btn" data-action="quit-teams">TEAM SELECT</button>
               <button class="menu-btn hidden" data-action="shootout" id="full-shootout">PENALTY SHOOTOUT</button>
-              <button class="menu-btn" data-action="goal-replays" id="full-goal-replays">WATCH GOAL REPLAYS</button>
+              <button class="menu-btn" data-action="goal-replays" id="full-goal-replays">WATCH HIGHLIGHTS</button>
+              <button class="menu-btn" data-action="swap-sides" id="full-swap-sides">SWAP SIDES</button>
               <button class="menu-btn" data-action="leaderboard">LEADERBOARD</button>
               <button class="menu-btn selected" data-action="rematch">REMATCH</button>
             </div>
@@ -550,8 +552,11 @@
             <div id="super-cancel-pill" class="tactic-pip cancel hidden">SUPER CANCEL</div>
             <div id="chip-shot-pill" class="tactic-pip chip hidden">CHIP SHOT!</div>
             <div id="finesse-pill" class="tactic-pip finesse hidden">FINESSE!</div>
+            <div id="team-press-pill" class="tactic-pip press hidden">TEAM PRESS</div>
+            <div id="knuckle-pill" class="tactic-pip knuckle hidden">KNUCKLEBALL!</div>
           </div>
           <div id="runner-arrow" class="runner-arrow hidden" aria-hidden="true">▶ 9 CF</div>
+          <button id="exit-highlights" class="exit-highlights hidden" type="button" data-action="exit-highlights">EXIT HIGHLIGHTS</button>
           <div id="yellow-card" class="yellow-card hidden" aria-hidden="true"><i></i><span>YELLOW CARD</span></div>
           <div id="red-card" class="red-card hidden" aria-hidden="true"><i></i><span id="red-card-name">RED CARD</span></div>
           <div id="training-hint" class="training-hint hidden">D SHOOT · E+D CHIP · C+D FINESSE · E+E ROULETTE · F FREE KICK · T RESET · ESC MENU</div>

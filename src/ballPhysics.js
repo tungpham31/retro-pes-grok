@@ -47,6 +47,9 @@ export function createBallState() {
     attachT: 0,
     released: false,
     bounceCount: 0,
+    knuckle: false,
+    knuckleT: 0,
+    knucklePhase: 0,
   };
 }
 
@@ -71,6 +74,9 @@ export function attachBall(ball, player) {
   ball.wz = 0;
   ball.y = GROUND_Y;
   ball.bounceCount = 0;
+  ball.knuckle = false;
+  ball.knuckleT = 0;
+  ball.knucklePhase = 0;
 }
 
 export function detachBall(ball) {
@@ -111,6 +117,27 @@ function applyAir(ball, dt) {
     ball.vz = Math.sin(next) * horiz;
     ball.curl = sidespin * 0.42;
   }
+  if (ball.knuckle) {
+    ball.knuckleT = (ball.knuckleT || 0) + dt;
+    ball.knucklePhase = (ball.knucklePhase || 0) + dt * 21.5;
+    const speedNow = ballSpeed(ball);
+    if (speedNow > 3.4) {
+      const dir = Math.atan2(ball.vz, ball.vx);
+      const wobble = Math.sin(ball.knucklePhase) * 0.038 + Math.sin(ball.knucklePhase * 1.73 + 0.8) * 0.018;
+      const next = dir + wobble;
+      ball.vx = Math.cos(next) * speedNow;
+      ball.vz = Math.sin(next) * speedNow;
+    }
+    const late = ball.knuckleT > 0.62 && Math.abs(ball.x) > 42;
+    if (late && ball.y > 1.05) {
+      const dip = 4.8 + Math.min(6.4, (ball.knuckleT - 0.58) * 7.2);
+      ball.vy -= dip * dt;
+    }
+    ball.wx *= Math.max(0, 1 - 1.6 * dt);
+    ball.wy *= Math.max(0, 1 - 1.8 * dt);
+    ball.wz *= Math.max(0, 1 - 1.6 * dt);
+    ball.spin *= Math.max(0, 1 - 1.4 * dt);
+  }
   const lift = (ball.spin || 0) * horiz * horiz * 0.00055 + Math.max(0, -(ball.wx * ball.vz - ball.wz * ball.vx)) * 0.00018;
   ball.vy -= (GRAVITY - lift) * dt;
   ball.wx *= Math.max(0, 1 - 0.18 * dt);
@@ -149,6 +176,10 @@ function applyBounce(ball) {
   ball.wx *= 0.72;
   ball.wy *= 0.78;
   ball.wz *= 0.72;
+  if (ball.knuckle) {
+    ball.knuckle = false;
+    ball.knuckleT = 0;
+  }
   if (ball.curl) ball.curl += 0.35;
   const horizAfter = ballSpeed(ball);
   if (horizAfter > 0.4) {
@@ -270,6 +301,9 @@ export function predictTrajectory(ball, steps = 96, dt = 1 / 60) {
     wx: ball.wx || 0,
     wy: ball.wy || 0,
     wz: ball.wz || 0,
+    knuckle: !!ball.knuckle,
+    knuckleT: ball.knuckleT || 0,
+    knucklePhase: ball.knucklePhase || 0,
   };
   const path = [];
   for (let i = 0; i < steps; i++) {

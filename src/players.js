@@ -1742,17 +1742,25 @@ export function createPlayerMesh(kit, index, opts = {}) {
   runCue.position.y = 2.92;
   runCue.visible = false;
 
-  const pressCue = new THREE.Mesh(
-    new THREE.ConeGeometry(0.16, 0.28, 3),
-    new THREE.MeshBasicMaterial({ color: 0x3dff7a }),
-  );
-  pressCue.rotation.x = Math.PI;
-  pressCue.position.y = 2.38;
+  const pressCue = new THREE.Group();
+  const pressAmber = new THREE.MeshBasicMaterial({ color: 0xf0a12a });
+  const pressCyan = new THREE.MeshBasicMaterial({ color: 0x4de2ff });
+  const pressL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 0.05), pressAmber);
+  const pressR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 0.05), pressCyan);
+  pressL.position.set(-0.09, 0.05, 0);
+  pressR.position.set(0.09, 0.05, 0);
+  pressL.rotation.z = 0.72;
+  pressR.rotation.z = -0.72;
+  const pressTip = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.18, 3), pressAmber);
+  pressTip.rotation.x = Math.PI;
+  pressTip.position.y = -0.09;
+  pressCue.add(pressL, pressR, pressTip);
+  pressCue.position.y = 2.52;
   pressCue.visible = false;
 
   const pressRing = new THREE.Mesh(
     new THREE.RingGeometry(0.52, 0.68, 24),
-    new THREE.MeshBasicMaterial({ color: 0x3dff7a, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false }),
+    new THREE.MeshBasicMaterial({ color: 0x4de2ff, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false }),
   );
   pressRing.rotation.x = -Math.PI / 2;
   pressRing.position.y = 0.045;

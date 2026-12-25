@@ -2,6 +2,7 @@ import * as THREE from 'three';
 
 const MAX = 96;
 const WATER = 72;
+const DIVOTS = 40;
 
 function bladeTexture() {
   const c = document.createElement('canvas');
@@ -43,6 +44,58 @@ function splashTexture() {
   return tex;
 }
 
+function divotTexture() {
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 32;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, 64, 32);
+  const grd = g.createLinearGradient(0, 16, 64, 16);
+  grd.addColorStop(0, 'rgba(42, 26, 12, 0)');
+  grd.addColorStop(0.16, 'rgba(92, 58, 28, 0.92)');
+  grd.addColorStop(0.5, 'rgba(58, 36, 16, 0.98)');
+  grd.addColorStop(0.84, 'rgba(104, 66, 30, 0.9)');
+  grd.addColorStop(1, 'rgba(42, 26, 12, 0)');
+  g.fillStyle = grd;
+  g.beginPath();
+  g.ellipse(32, 16, 29, 11, 0, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = 'rgba(28, 18, 8, 0.7)';
+  g.beginPath();
+  g.ellipse(30, 17, 20, 6.4, 0.08, 0, Math.PI * 2);
+  g.fill();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function makeDivotPool(scene) {
+  const geo = new THREE.PlaneGeometry(2.15, 0.62);
+  const mat = new THREE.MeshBasicMaterial({
+    map: divotTexture(),
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.98,
+  });
+  const mesh = new THREE.InstancedMesh(geo, mat, DIVOTS);
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 2;
+  scene.add(mesh);
+  const dummy = new THREE.Object3D();
+  const slots = [];
+  for (let i = 0; i < DIVOTS; i++) {
+    slots.push({ live: false, x: 0, z: 0, yaw: 0, len: 1 });
+    dummy.position.set(0, -8, 0);
+    dummy.scale.setScalar(0.001);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  return { mesh, dummy, slots, next: 0 };
+}
+
 function makePool(scene, map, max, opacity) {
   const geo = new THREE.PlaneGeometry(0.16, 0.22);
   const mat = new THREE.MeshBasicMaterial({
@@ -78,7 +131,43 @@ function makePool(scene, map, max, opacity) {
 export function createTurfFx(scene) {
   const turf = makePool(scene, bladeTexture(), MAX, 0.92);
   const water = makePool(scene, splashTexture(), WATER, 0.9);
+  const divots = makeDivotPool(scene);
   let raining = false;
+
+  function paintDivots() {
+    for (let i = 0; i < DIVOTS; i++) {
+      const d = divots.slots[i];
+      if (d.live) {
+        divots.dummy.position.set(d.x, 0.028, d.z);
+        divots.dummy.rotation.set(-Math.PI / 2, 0, d.yaw);
+        divots.dummy.scale.set(d.len, 1, 1);
+      } else {
+        divots.dummy.position.set(0, -8, 0);
+        divots.dummy.rotation.set(0, 0, 0);
+        divots.dummy.scale.setScalar(0.001);
+      }
+      divots.dummy.updateMatrix();
+      divots.mesh.setMatrixAt(i, divots.dummy.matrix);
+    }
+    divots.mesh.instanceMatrix.needsUpdate = true;
+  }
+
+  function spawnDivot(x, z, yaw = 0, length = 1) {
+    const slot = divots.slots[divots.next];
+    slot.live = true;
+    slot.x = x;
+    slot.z = z;
+    slot.yaw = yaw;
+    slot.len = Math.max(0.55, Math.min(1.85, length));
+    divots.next = (divots.next + 1) % DIVOTS;
+    paintDivots();
+  }
+
+  function clearDivots() {
+    for (const slot of divots.slots) slot.live = false;
+    divots.next = 0;
+    paintDivots();
+  }
 
   function spawnInto(pool, x, z, count, kind) {
     const n = Math.min(count, 18);
@@ -86,7 +175,7 @@ export function createTurfFx(scene) {
       const p = pool.parts.find((item) => !item.live);
       if (!p) break;
       const a = Math.random() * Math.PI * 2;
-      const burst = kind === 'slide' ? 3.4 : kind === 'cut' ? 2.2 : kind === 'splash' ? 2.6 : 2.8;
+      const burst = kind === 'slide' || kind === 'dirt' ? 3.8 : kind === 'cut' ? 2.2 : kind === 'splash' ? 2.6 : 2.8;
       p.live = true;
       p.x = x + (Math.random() - 0.5) * 0.35;
       p.y = 0.04;
@@ -141,6 +230,11 @@ export function createTurfFx(scene) {
   return {
     mesh: turf.mesh,
     spawn,
+    spawnDivot,
+    clearDivots,
+    divotCount() {
+      return divots.slots.filter((slot) => slot.live).length;
+    },
     update,
     setRain(on) {
       raining = !!on;

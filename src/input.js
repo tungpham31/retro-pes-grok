@@ -204,7 +204,7 @@ export class Input {
   }
 
   secondManHeld(slot = 0) {
-    return this.closeControl(slot) || this.padButton(PAD_FINESSE, slot);
+    return this.shootHeld(slot);
   }
 
   superCancel(slot = 0) {

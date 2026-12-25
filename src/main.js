@@ -143,6 +143,9 @@ function show(screen) {
     document.getElementById('super-cancel-pill')?.classList.add('hidden');
     document.getElementById('chip-shot-pill')?.classList.add('hidden');
     document.getElementById('finesse-pill')?.classList.add('hidden');
+    document.getElementById('team-press-pill')?.classList.add('hidden');
+    document.getElementById('knuckle-pill')?.classList.add('hidden');
+    document.getElementById('exit-highlights')?.classList.add('hidden');
     document.getElementById('runner-arrow')?.classList.add('hidden');
     document.getElementById('champions-banner')?.classList.add('hidden');
     document.getElementById('champions-skip')?.classList.add('hidden');
@@ -589,7 +592,10 @@ function renderSummary(which) {
     paintScorers('full-scorers', hud.scorers);
     document.getElementById('full-stats').innerHTML = html;
     const replayBtn = document.getElementById('full-goal-replays');
-    if (replayBtn) replayBtn.disabled = !(hud.goalCount > 0);
+    if (replayBtn) {
+      replayBtn.disabled = !(hud.goalCount > 0);
+      replayBtn.textContent = 'WATCH HIGHLIGHTS';
+    }
     const motm = hud.motm || match.manOfTheMatch();
     const motmEl = document.getElementById('full-motm');
     if (motmEl) {
@@ -1038,12 +1044,25 @@ function handleAction(action) {
       }
       startMatch({ versus: state.versus, extraTime: state.extraTime });
     }
+  } else if (action === 'swap-sides') {
+    audio.confirm();
+    const homeId = state.homeId;
+    state.homeId = state.awayId;
+    state.awayId = homeId;
+    const homeKit = state.homeKitSide;
+    state.homeKitSide = state.awayKitSide;
+    state.awayKitSide = homeKit;
+    startMatch({ versus: state.versus, extraTime: state.extraTime });
   } else if (action === 'resume') {
     match.paused = false;
     show('match');
   } else if (action === 'goal-replays') {
     audio.confirm();
     if (match.startGoalReel()) show('match');
+  } else if (action === 'exit-highlights') {
+    audio.menu();
+    match.finishGoalReel();
+    show('full');
   } else if (action === 'instant-replay') {
     audio.confirm();
     match.paused = false;
@@ -1082,6 +1101,7 @@ function handleAction(action) {
   }
 }
 
+document.getElementById('exit-highlights')?.addEventListener('click', () => handleAction('exit-highlights'));
 document.getElementById('ui').addEventListener('click', (e) => {
   const btn = e.target.closest('[data-action], .team-card, .choice, [data-cycle], [data-kit-side], [data-cup-team], [data-league-team], [data-cup-weather], [data-weather], [data-camera], [data-pause-camera], [data-stadium], [data-mode], [data-et], [data-sub-slot], [data-sub-bench], #setpiece-tab-pill');
   if (!btn) return;
@@ -1508,6 +1528,8 @@ function updateHud() {
   document.getElementById('super-cancel-pill')?.classList.toggle('hidden', !(hud.superCancel && state.screen === 'match'));
   document.getElementById('chip-shot-pill')?.classList.toggle('hidden', !(hud.chipPill && state.screen === 'match'));
   document.getElementById('finesse-pill')?.classList.toggle('hidden', !(hud.finessePill && state.screen === 'match'));
+  document.getElementById('team-press-pill')?.classList.toggle('hidden', !(hud.teamPress && state.screen === 'match'));
+  document.getElementById('knuckle-pill')?.classList.toggle('hidden', !(hud.knucklePill && state.screen === 'match'));
   paintRunnerArrow(hud);
   const trainingHint = document.getElementById('training-hint');
   if (trainingHint) trainingHint.classList.toggle('hidden', !(hud.training && state.screen === 'match'));
@@ -1604,6 +1626,16 @@ function updateHud() {
   if (champSkip) champSkip.classList.toggle('hidden', !(trophy && state.screen === 'match'));
   document.getElementById('replay-label')?.classList.toggle('hidden', !replaying);
   document.getElementById('replay-skip')?.classList.toggle('hidden', !replaying);
+  const exitHighlights = document.getElementById('exit-highlights');
+  if (exitHighlights) {
+    const showExit = !!(hud.goalReel && state.screen === 'match');
+    exitHighlights.classList.toggle('hidden', !showExit);
+    if (showExit) {
+      document.getElementById('replay-skip')?.classList.add('hidden');
+      const replaySkip = document.getElementById('replay-skip');
+      if (replaySkip) replaySkip.textContent = 'EXIT HIGHLIGHTS';
+    }
+  }
   const replayTelemetry = document.getElementById('replay-telemetry');
   if (replayTelemetry) {
     const label = hud.replayTelemetry || '';
