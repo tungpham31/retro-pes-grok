@@ -587,6 +587,11 @@ function handleAction(action) {
   } else if (action === 'resume') {
     match.paused = false;
     show('match');
+  } else if (action === 'instant-replay') {
+    audio.confirm();
+    match.paused = false;
+    show('match');
+    match.startInstantReplay();
   } else if (action === 'subs') {
     audio.menu();
     openSubs(state.screen === 'half' ? 'half' : 'pause');
@@ -1027,7 +1032,7 @@ function frame(now) {
   }
 
   if (state.screen === 'match') {
-    if (input.pausePressed()) {
+    if (match.phase !== 'replay' && input.pausePressed()) {
       match.paused = true;
       state.pauseIndex = 0;
       show('pause');

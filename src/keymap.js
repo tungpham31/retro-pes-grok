@@ -35,6 +35,7 @@ const RESERVED = new Set([
   'Escape',
   'KeyP',
   'KeyM',
+  'KeyR',
   'Enter',
   'Tab',
   'ShiftLeft',
@@ -161,6 +162,7 @@ export function reservedReason(code) {
   if (code === 'Escape') return 'ESC cancels listening and stays Pause.';
   if (code === 'KeyP') return 'P stays Pause.';
   if (code === 'KeyM') return 'M stays Mute.';
+  if (code === 'KeyR') return 'R stays Instant Replay.';
   if (code === 'Enter') return 'ENTER stays menu confirm.';
   if (code === 'ShiftLeft' || code === 'ShiftRight') return 'SHIFT stays the extra Sprint key.';
   if (code === 'ControlLeft' || code === 'ControlRight') return 'CTRL stays the extra Close Control key.';

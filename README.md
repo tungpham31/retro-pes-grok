@@ -27,6 +27,7 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Sprint: W or Shift
 - Fake shot: hold D or A, then S
 - Super Cancel: X (or hold W + C)
+- Instant Replay: R, or Pause → INSTANT REPLAY (skip with Enter / Space / Esc / R)
 - Pause: P or Esc
 - Mute: M
 - Mentality: 1 or [ more defensive, 2 or ] more attacking
@@ -53,6 +54,10 @@ Pause and Half Time open SUBSTITUTIONS. Each nation has a 5-man bench (GK, DF, M
 Hold Shoot or Lob, then press Pass, to cancel into a fake-shot body chop that wrong-foots nearby defenders. Super Cancel (X) breaks a locked pass-chase or auto-run so you can move freely.
 
 Full Time shows MAN OF THE MATCH with a 0.0–10.0 rating from goals, assists, shots on target, saves, and tackles.
+
+On-demand Instant Replay keeps the last four seconds of play. Press R, or choose INSTANT REPLAY from Pause, to watch the last action in letterboxed slow motion.
+
+Night matches light the four corner floodlights and a glowing upper-stand scoreboard with team abbreviations, score, and clock. Goals bulge the white net with a damped ripple from the impact point.
 
 A forward pass can catch a runner offside. When that player touches the ball, the referee flags OFFSIDE, a blue-and-gold line freezes across the pitch, and the defending team restarts with an indirect free kick. Throw-ins, corners, and goal kicks stay exempt.
 

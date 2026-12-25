@@ -394,21 +394,25 @@ function makeGoal(xSign) {
     side: THREE.DoubleSide,
     depthWrite: false,
   });
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(PITCH.goalW, PITCH.goalH, 14, 10), netMat);
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(PITCH.goalW, PITCH.goalH, 22, 16), netMat);
   back.position.set(xSign * 2.02, PITCH.goalH / 2, 0);
   back.rotation.y = Math.PI / 2;
-  const sideGeo = new THREE.PlaneGeometry(2.02, PITCH.goalH, 8, 10);
+  const sideGeo = new THREE.PlaneGeometry(2.02, PITCH.goalH, 12, 16);
   const sideL = new THREE.Mesh(sideGeo, netMat);
   const sideR = new THREE.Mesh(sideGeo, netMat);
   sideL.position.set(xSign * 1.01, PITCH.goalH / 2, -PITCH.goalW / 2);
   sideR.position.set(xSign * 1.01, PITCH.goalH / 2, PITCH.goalW / 2);
-  const roof = new THREE.Mesh(new THREE.PlaneGeometry(2.02, PITCH.goalW, 8, 12), netMat);
+  const roof = new THREE.Mesh(new THREE.PlaneGeometry(2.02, PITCH.goalW, 12, 18), netMat);
   roof.rotation.x = Math.PI / 2;
   roof.position.set(xSign * 1.01, PITCH.goalH, 0);
 
   const nets = [back, sideL, sideR, roof];
   for (const net of nets) {
-    net.userData.rest = net.geometry.attributes.position.array.slice();
+    const rest = net.geometry.attributes.position.array.slice();
+    net.userData.rest = rest;
+    net.userData.disp = new Float32Array(rest.length);
+    net.userData.vel = new Float32Array(rest.length);
+    net.userData.pinned = pinNetVertices(net, rest);
   }
 
   goal.add(left, right, bar, stayL, stayR, rearL, rearR, rearBar, groundBar, back, sideL, sideR, roof);
@@ -416,45 +420,116 @@ function makeGoal(xSign) {
   goal.userData.net = back;
   goal.userData.nets = nets;
   goal.userData.rippleT = 0;
-  goal.userData.rippleDur = 1.25;
+  goal.userData.rippleDur = 1.55;
   goal.userData.hitZ = 0;
   goal.userData.hitY = 1.1;
+  goal.userData.hitPower = 1;
   return goal;
+}
+
+function pinNetVertices(net, rest) {
+  const pinned = new Uint8Array(rest.length / 3);
+  const geo = net.geometry.parameters || {};
+  const w = geo.width || 1;
+  const h = geo.height || 1;
+  for (let i = 0; i < pinned.length; i++) {
+    const rx = rest[i * 3];
+    const ry = rest[i * 3 + 1];
+    const edgeX = Math.abs(Math.abs(rx) - w * 0.5) < 0.045;
+    const edgeY = Math.abs(Math.abs(ry) - h * 0.5) < 0.045;
+    pinned[i] = edgeX || edgeY ? 1 : 0;
+  }
+  return pinned;
+}
+
+function netWorldPoint(net, rx, ry, rz) {
+  const worldY = net.position.y + (net.rotation.x ? rz : ry);
+  const worldZ = net.rotation.y ? rx : net.rotation.x ? ry : rz;
+  const worldX = net.position.x + (net.rotation.y ? rz : net.rotation.x ? rx : rx);
+  return { x: worldX, y: worldY, z: worldZ };
+}
+
+export function impactGoalNet(goal, hitZ, hitY, power = 1) {
+  if (!goal?.userData?.nets) return;
+  goal.userData.hitZ = hitZ;
+  goal.userData.hitY = hitY;
+  goal.userData.hitPower = power;
+  goal.userData.rippleT = goal.userData.rippleDur || 1.55;
+  const xSign = Math.sign(goal.position.x || 1);
+  const impulse = 9.2 * Math.max(0.55, Math.min(1.9, power));
+  for (const net of goal.userData.nets) {
+    const rest = net.userData.rest;
+    const vel = net.userData.vel;
+    const pinned = net.userData.pinned;
+    if (!rest || !vel) continue;
+    for (let i = 0; i < rest.length / 3; i++) {
+      if (pinned?.[i]) continue;
+      const rx = rest[i * 3];
+      const ry = rest[i * 3 + 1];
+      const rz = rest[i * 3 + 2];
+      const world = netWorldPoint(net, rx, ry, rz);
+      const dist = Math.hypot(world.z - hitZ, world.y - hitY);
+      const falloff = Math.max(0, 1 - dist / 2.55);
+      if (falloff <= 0) continue;
+      const kick = impulse * falloff * falloff;
+      if (net === goal.userData.net) {
+        vel[i * 3 + 2] += xSign * kick;
+        net.userData.disp[i * 3 + 2] += xSign * falloff * 0.42 * power;
+      } else if (net.rotation.x) vel[i * 3 + 1] += kick * 0.42;
+      else vel[i * 3] += Math.sign(net.position.z || 1) * kick * 0.55;
+    }
+  }
 }
 
 export function rippleGoalNet(goal, dt) {
   if (!goal?.userData?.nets) return;
-  const dur = goal.userData.rippleDur || 1.25;
-  goal.userData.rippleT = Math.max(0, (goal.userData.rippleT || 0) - dt);
-  const t = goal.userData.rippleT;
+  const step = Math.min(0.033, Math.max(0.001, dt || 0.016));
+  goal.userData.rippleT = Math.max(0, (goal.userData.rippleT || 0) - step);
+  const stiffness = 46;
+  const damping = 7.1;
   const hitZ = goal.userData.hitZ || 0;
   const hitY = goal.userData.hitY || 1.1;
-  const amp = t > 0 ? Math.sin((1 - t / dur) * Math.PI) * Math.min(1, t / 0.12) * 0.78 : 0;
+  const live = (goal.userData.rippleT || 0) > 0;
   const xSign = Math.sign(goal.position.x || 1);
   for (const net of goal.userData.nets) {
     const pos = net.geometry.attributes.position;
     const rest = net.userData.rest;
-    if (!rest) continue;
+    const disp = net.userData.disp;
+    const vel = net.userData.vel;
+    const pinned = net.userData.pinned;
+    if (!rest || !disp || !vel) continue;
+    let moving = false;
     for (let i = 0; i < pos.count; i++) {
       const rx = rest[i * 3];
       const ry = rest[i * 3 + 1];
       const rz = rest[i * 3 + 2];
-      if (amp <= 0.001) {
+      if (pinned?.[i]) {
+        disp[i * 3] = disp[i * 3 + 1] = disp[i * 3 + 2] = 0;
+        vel[i * 3] = vel[i * 3 + 1] = vel[i * 3 + 2] = 0;
         pos.setXYZ(i, rx, ry, rz);
         continue;
       }
-      const worldY = net.position.y + (net.rotation.x ? rz : ry);
-      const worldZ = net.rotation.y ? rx : net.rotation.x ? ry : rz;
-      const dist = Math.hypot(worldZ - hitZ, worldY - hitY);
-      const falloff = Math.max(0, 1 - dist / 2.8);
-      const bulge = falloff * amp * 0.62;
-      const wave = Math.sin(dist * 6.4 - (dur - t) * 18) * falloff * amp;
-      if (net === goal.userData.net) pos.setXYZ(i, rx, ry, rz + wave + xSign * bulge);
-      else if (net.rotation.x) pos.setXYZ(i, rx, ry + wave * 0.28, rz);
-      else pos.setXYZ(i, rx + wave * 0.5, ry, rz);
+      for (let a = 0; a < 3; a++) {
+        const idx = i * 3 + a;
+        vel[idx] += (-stiffness * disp[idx] - damping * vel[idx]) * step;
+        disp[idx] += vel[idx] * step;
+        disp[idx] = Math.max(-0.95, Math.min(0.95, disp[idx]));
+        if (Math.abs(disp[idx]) > 0.0008 || Math.abs(vel[idx]) > 0.01) moving = true;
+      }
+      if (live) {
+        const world = netWorldPoint(net, rx, ry, rz);
+        const dist = Math.hypot(world.z - hitZ, world.y - hitY);
+        const falloff = Math.max(0, 1 - dist / 3.1);
+        const age = (goal.userData.rippleDur || 1.55) - (goal.userData.rippleT || 0);
+        const wave = Math.sin(dist * 7.2 - age * 16.5) * falloff * 0.11 * Math.max(0, goal.userData.rippleT);
+        if (net === goal.userData.net) disp[i * 3 + 2] += wave * xSign * 0.08;
+      }
+      pos.setXYZ(i, rx + disp[i * 3], ry + disp[i * 3 + 1], rz + disp[i * 3 + 2]);
     }
-    pos.needsUpdate = true;
-    net.geometry.computeVertexNormals();
+    if (moving || live) {
+      pos.needsUpdate = true;
+      net.geometry.computeVertexNormals();
+    }
   }
 }
 
@@ -644,6 +719,13 @@ export function updateStadiumAtmosphere(world, time, cheer, night) {
       }
     }
   }
+  if (world.floods && night) {
+    for (const flood of world.floods) {
+      const pulseGlow = 0.72 + 0.08 * Math.sin(time * 5.4 + flood.position.x * 0.05);
+      if (flood.userData.glow) flood.userData.glow.material.opacity = pulseGlow;
+      if (flood.userData.halo) flood.userData.halo.material.opacity = 0.22 + pulse * 0.1;
+    }
+  }
   if (world.flags) {
     for (let f = 0; f < world.flags.length; f++) {
       const flag = world.flags[f].userData.flag;
@@ -675,22 +757,121 @@ function makeFloodlight(x, z) {
   const head = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.2, 0.45), headMat);
   head.position.y = 18.3;
   const glow = new THREE.Mesh(
-    new THREE.SphereGeometry(1.15, 10, 8),
+    new THREE.SphereGeometry(1.55, 12, 10),
     new THREE.MeshBasicMaterial({ color: 0xfff4c8, transparent: true, opacity: 0.0, depthWrite: false }),
   );
   glow.position.y = 18.3;
+  const halo = new THREE.Mesh(
+    new THREE.SphereGeometry(2.55, 12, 10),
+    new THREE.MeshBasicMaterial({
+      color: 0xffe9a8,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
+  halo.position.y = 18.3;
+  const beam = new THREE.Mesh(
+    new THREE.ConeGeometry(7.4, 22, 18, 1, true),
+    new THREE.MeshBasicMaterial({
+      color: 0xfff1c4,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
+  beam.position.set(-Math.sign(x) * 8.5, 8.4, -Math.sign(z) * 5.2);
+  beam.lookAt(-Math.sign(x) * 28, 0.2, -Math.sign(z) * 16);
+  beam.rotateX(Math.PI / 2);
   const spot = new THREE.SpotLight(0xfff1c8, 0, 120, Math.PI / 5.2, 0.42, 1.1);
   spot.position.set(0, 18.1, 0);
   const target = new THREE.Object3D();
   target.position.set(-Math.sign(x) * 28, 0, -Math.sign(z) * 16);
-  g.add(pole, head, glow, spot, target);
+  g.add(pole, head, glow, halo, beam, spot, target);
   spot.target = target;
   g.position.set(x, 0, z);
   g.userData.head = head;
   g.userData.headMat = headMat;
   g.userData.glow = glow;
+  g.userData.halo = halo;
+  g.userData.beam = beam;
   g.userData.spot = spot;
   return g;
+}
+
+function scoreboardTexture(home, away, score, clock) {
+  return canvasTexture((g, w, h) => {
+    g.fillStyle = '#071018';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#102033';
+    g.fillRect(8, 8, w - 16, h - 16);
+    g.strokeStyle = '#f0c14b';
+    g.lineWidth = 6;
+    g.strokeRect(10, 10, w - 20, h - 20);
+    g.fillStyle = '#f8fafc';
+    g.font = 'bold 54px Arial Black, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(`${home}  ${score[0]} - ${score[1]}  ${away}`, w / 2, h * 0.38);
+    g.fillStyle = '#7dffb1';
+    g.font = 'bold 42px Arial Black, sans-serif';
+    g.fillText(clock || '00:00', w / 2, h * 0.72);
+  }, 512, 160);
+}
+
+function makeScoreboard() {
+  const board = new THREE.Group();
+  const frame = new THREE.Mesh(
+    new THREE.BoxGeometry(16.4, 5.1, 0.42),
+    new THREE.MeshLambertMaterial({ color: 0x1a2430 }),
+  );
+  const tex = scoreboardTexture('BRA', 'ITA', [0, 0], '00:00');
+  const faceMat = new THREE.MeshBasicMaterial({ map: tex });
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(15.6, 4.5), faceMat);
+  face.position.z = 0.24;
+  const glow = new THREE.Mesh(
+    new THREE.PlaneGeometry(16.8, 5.5),
+    new THREE.MeshBasicMaterial({
+      color: 0x7dffb1,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
+  glow.position.z = 0.18;
+  board.add(frame, glow, face);
+  board.position.set(-11.5, 10.55, -PITCH.halfW - 6.4);
+  board.scale.set(1.05, 1.05, 1.05);
+  board.userData.face = face;
+  board.userData.faceMat = faceMat;
+  board.userData.glow = glow;
+  board.userData.key = '';
+  return board;
+}
+
+export function updateStadiumScoreboard(world, info = {}) {
+  const board = world?.scoreboard;
+  if (!board) return;
+  const night = !!info.night;
+  board.visible = night;
+  if (board.userData.glow) board.userData.glow.material.opacity = night ? 0.22 : 0;
+  if (!night) return;
+  const home = info.home || 'BRA';
+  const away = info.away || 'ITA';
+  const score = info.score || [0, 0];
+  const clock = info.clock || '00:00';
+  const key = `${home}|${away}|${score[0]}|${score[1]}|${clock}`;
+  if (board.userData.key === key) return;
+  board.userData.key = key;
+  const next = scoreboardTexture(home, away, score, clock);
+  const prev = board.userData.faceMat.map;
+  board.userData.faceMat.map = next;
+  board.userData.faceMat.needsUpdate = true;
+  prev?.dispose?.();
 }
 
 function makeAimIndicator() {
@@ -905,6 +1086,9 @@ export function buildStadium(scene) {
   scene.add(ball, ballShadow);
 
   const floods = extras.filter((item) => item.userData?.spot);
+  const scoreboard = makeScoreboard();
+  scoreboard.visible = false;
+  scene.add(scoreboard);
   const aim = makeAimIndicator();
   scene.add(aim);
   const daySky = sky.material.map;
@@ -913,7 +1097,7 @@ export function buildStadium(scene) {
   return {
     ball, ballShadow, flags, goals, stands, sun, fill, hemi, sky, ads: adGroup, nearAds,
     nearStand: stands[1],
-    surround, track, apron, pitch, roofShadow, extras, floods, aim, daySky, nightSky,
+    surround, track, apron, pitch, roofShadow, extras, floods, scoreboard, aim, daySky, nightSky,
     timeOfDay: 'day',
   };
 }
@@ -982,12 +1166,18 @@ export function applyTimeOfDay(world, scene, renderer, night) {
   if (world.sky) world.sky.material.needsUpdate = true;
   for (const flood of world.floods || []) {
     const on = !!night;
-    if (flood.userData.headMat) flood.userData.headMat.emissiveIntensity = on ? 2.15 : 0.18;
-    if (flood.userData.glow) flood.userData.glow.material.opacity = on ? 0.62 : 0;
+    if (flood.userData.headMat) flood.userData.headMat.emissiveIntensity = on ? 2.85 : 0.18;
+    if (flood.userData.glow) flood.userData.glow.material.opacity = on ? 0.78 : 0;
+    if (flood.userData.halo) flood.userData.halo.material.opacity = on ? 0.28 : 0;
+    if (flood.userData.beam) flood.userData.beam.material.opacity = on ? 0.11 : 0;
     if (flood.userData.spot) {
-      flood.userData.spot.intensity = on ? 26 : 0;
+      flood.userData.spot.intensity = on ? 32 : 0;
       flood.userData.spot.color.set(on ? 0xfff4d2 : 0xfff1c8);
-      flood.userData.spot.angle = on ? Math.PI / 4.4 : Math.PI / 5.2;
+      flood.userData.spot.angle = on ? Math.PI / 4.1 : Math.PI / 5.2;
     }
+  }
+  if (world.scoreboard) {
+    world.scoreboard.visible = !!night;
+    if (world.scoreboard.userData.glow) world.scoreboard.userData.glow.material.opacity = night ? 0.22 : 0;
   }
 }

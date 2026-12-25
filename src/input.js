@@ -55,7 +55,8 @@ export class Input {
       || code === 'Digit1'
       || code === 'Digit2'
       || code === 'BracketLeft'
-      || code === 'BracketRight';
+      || code === 'BracketRight'
+      || code === 'KeyR';
   }
 
   typingTarget(target) {
@@ -184,6 +185,10 @@ export class Input {
 
   pausePressed() {
     return this.just('KeyP') || this.just('Escape') || this.padPause;
+  }
+
+  replayPressed() {
+    return this.just('KeyR');
   }
 
   mutePressed() {
