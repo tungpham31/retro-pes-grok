@@ -127,6 +127,7 @@ function show(screen) {
     document.getElementById('lineup-sweep')?.classList.add('hidden');
     document.getElementById('hud-stoppage')?.classList.add('hidden');
     document.getElementById('advantage-badge')?.classList.add('hidden');
+    document.getElementById('one-two-badge')?.classList.add('hidden');
   }
   audio.setMenuWanted(MENU_MUSIC_SCREENS.has(screen));
   paintFormationViews();
@@ -1275,6 +1276,7 @@ function updateHud() {
   document.getElementById('gk-rush-pip')?.classList.toggle('hidden', !(hud.gkRush && state.screen === 'match'));
   document.getElementById('offside-trap-pip')?.classList.toggle('hidden', !(hud.offsideTrap && state.screen === 'match'));
   document.getElementById('advantage-badge')?.classList.toggle('hidden', !(hud.advantage && state.screen === 'match'));
+  document.getElementById('one-two-badge')?.classList.toggle('hidden', !(hud.oneTwo && state.screen === 'match'));
   const trainingHint = document.getElementById('training-hint');
   if (trainingHint) trainingHint.classList.toggle('hidden', !(hud.training && state.screen === 'match'));
   document.getElementById('hud-opp-name').textContent = hud.opponent ? hud.opponent.charAt(0) + hud.opponent.slice(1).toLowerCase() : '';

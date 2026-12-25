@@ -154,6 +154,7 @@ export function legendText({ mute = false } = {}) {
     `${actionLabel('through')} THROUGH`,
     `${actionLabel('sprint')} SPRINT`,
     `${actionLabel('skill')} SWITCH/FEINT`,
+    `${actionLabel('skill')}+${actionLabel('pass')} ONE-TWO`,
     `${actionLabel('close')} FINESSE`,
     `${actionLabel('cancel')} SUPER CANCEL`,
     `${actionLabel('gkRush')} GK RUSH`,

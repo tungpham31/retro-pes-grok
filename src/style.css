@@ -447,6 +447,19 @@ body.menu-cursor { cursor: auto; }
 
 .advantage-badge.hidden { display: none; }
 
+.one-two-badge {
+  padding: 4px 10px;
+  background: rgba(11, 42, 107, 0.86);
+  border: 2px solid #f0c14b;
+  color: #ffe7a3;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-align: right;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.one-two-badge.hidden { display: none; }
+
 .setup-teams {
   display: grid;
   grid-template-columns: 1fr auto 1fr;

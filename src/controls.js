@@ -54,7 +54,7 @@ export function createControls() {
       } else if (kind === 'roulette') {
         el.textContent = `DOUBLE-TAP ${actionLabel('skill')} · PAD LB`;
       } else if (kind === 'skill') {
-        el.textContent = `${actionLabel('skill')} · ${actionLabel('skill')} + ${actionLabel('pass')} · PAD LB`;
+        el.textContent = `${actionLabel('skill')} · ${actionLabel('skill')}+${actionLabel('pass')} ONE-TWO · PAD LB`;
       } else if (kind === 'fake') {
         el.textContent = `HOLD ${actionLabel('shoot')} or ${actionLabel('lob')}, THEN ${actionLabel('pass')}`;
       } else if (kind === 'cancel') {

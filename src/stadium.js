@@ -786,12 +786,15 @@ export function updateStadiumAtmosphere(world, time, cheer, night) {
         const x = rest[i * 3];
         const y = rest[i * 3 + 1];
         const cloth = Math.max(0, x + 0.36);
-        const wave = Math.sin(time * 8.4 + x * 10 + f * 1.3) * 0.055 * cloth
-          + Math.sin(time * 13.1 + y * 7 + f) * 0.018 * cloth;
-        pos.setXYZ(i, x, y, wave);
+        const wave = Math.sin(time * 7.6 + x * 11.4 + f * 1.3) * 0.11 * cloth
+          + Math.sin(time * 12.8 + y * 8.2 + f) * 0.038 * cloth
+          + Math.sin(time * 4.1 + f) * 0.02 * cloth;
+        const lift = Math.sin(time * 6.4 + x * 7.5 + f) * 0.028 * cloth;
+        pos.setXYZ(i, x, y + lift, wave);
       }
       pos.needsUpdate = true;
-      flag.rotation.y = Math.sin(time * 3.2 + world.flags[f].position.x) * 0.22;
+      flag.rotation.y = Math.sin(time * 2.8 + world.flags[f].position.x) * 0.34;
+      flag.rotation.z = Math.sin(time * 3.6 + f * 0.7) * 0.08;
     }
   }
 }
@@ -959,21 +962,109 @@ function makeAimIndicator() {
   return g;
 }
 
-function makeDugout(x, z) {
+function makeBenchFigure(x, seated, shirt, shorts) {
   const g = new THREE.Group();
+  const skin = new THREE.MeshLambertMaterial({ color: 0xc68642 });
+  const shirtMat = new THREE.MeshLambertMaterial({ color: shirt });
+  const shortMat = new THREE.MeshLambertMaterial({ color: shorts });
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.38, seated ? 0.42 : 0.62, 0.22), shirtMat);
+  torso.position.y = seated ? 0.78 : 1.18;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), skin);
+  head.position.y = seated ? 1.12 : 1.62;
+  const legs = new THREE.Mesh(new THREE.BoxGeometry(0.34, seated ? 0.18 : 0.62, 0.2), shortMat);
+  legs.position.y = seated ? 0.48 : 0.52;
+  if (seated) {
+    legs.scale.set(1, 1, 1.35);
+    legs.position.z = 0.12;
+  }
+  g.add(torso, head, legs);
+  g.position.x = x;
+  return g;
+}
+
+function makeDugout(x, z, kit = {}) {
+  const g = new THREE.Group();
+  const shirt = kit.shirt || 0x1d4f8c;
+  const shorts = kit.shorts || 0xf4f1ea;
   const bench = new THREE.Mesh(
-    new THREE.BoxGeometry(8.5, 1.15, 1.6),
-    new THREE.MeshLambertMaterial({ color: 0xb7c0c8 }),
+    new THREE.BoxGeometry(8.8, 0.18, 1.15),
+    new THREE.MeshLambertMaterial({ color: 0x8d939c }),
   );
-  bench.position.y = 0.58;
+  bench.position.set(0, 0.46, 0.08);
+  const back = new THREE.Mesh(
+    new THREE.BoxGeometry(8.8, 0.72, 0.12),
+    new THREE.MeshLambertMaterial({ color: 0x6d7380 }),
+  );
+  back.position.set(0, 0.86, -0.48);
   const roof = new THREE.Mesh(
-    new THREE.BoxGeometry(9, 0.1, 2),
+    new THREE.BoxGeometry(9.3, 0.1, 2.15),
     new THREE.MeshLambertMaterial({ color: 0xd5dde4 }),
   );
-  roof.position.y = 1.55;
-  g.add(bench, roof);
+  roof.position.set(0, 2.18, -0.05);
+  g.scale.set(1.18, 1.18, 1.18);
+  const postL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.92, 0.1), new THREE.MeshLambertMaterial({ color: 0x9aa3ad }));
+  const postR = postL.clone();
+  postL.position.set(-4.4, 0.96, -0.92);
+  postR.position.set(4.4, 0.96, -0.92);
+  g.add(bench, back, roof, postL, postR);
+  const seats = [-3.2, -2.15, -1.1, -0.05, 1.0, 2.05];
+  for (let i = 0; i < seats.length; i++) {
+    g.add(makeBenchFigure(seats[i], true, shirt, shorts));
+  }
+  const coach = makeBenchFigure(3.35, false, 0x1f2933, 0x111827);
+  coach.position.z = 0.42;
+  g.add(coach);
   g.position.set(x, 0, z);
+  g.userData.dugout = true;
   return g;
+}
+
+function makeCameraFlashes() {
+  const g = new THREE.Group();
+  g.name = 'cameraFlashes';
+  const flashes = [];
+  for (let i = 0; i < 18; i++) {
+    const flash = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.35, 1.35),
+      new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      }),
+    );
+    flash.userData.phase = i * 0.37;
+    flash.userData.lane = i;
+    g.add(flash);
+    flashes.push(flash);
+  }
+  g.userData.flashes = flashes;
+  g.visible = false;
+  return g;
+}
+
+export function updateGoalFlashes(world, time, remain, goalSide = 1) {
+  const group = world?.cameraFlashes;
+  if (!group) return;
+  const live = remain > 0;
+  group.visible = live;
+  if (!live) return;
+  const side = goalSide >= 0 ? 1 : -1;
+  const flashes = group.userData.flashes || [];
+  for (let i = 0; i < flashes.length; i++) {
+    const flash = flashes[i];
+    const pulse = Math.max(0, Math.sin(time * 18 + flash.userData.phase * 5.4));
+    const burst = 0.28 + pulse * 0.72;
+    flash.material.opacity = burst * Math.min(1, remain * 1.6) * 0.98;
+    flash.position.set(
+      side * (PITCH.halfL + 10.4),
+      2.8 + (i % 6) * 0.95,
+      -18 + (i % 10) * 3.6,
+    );
+    flash.lookAt(side * 20, 2.4, 0);
+    flash.scale.setScalar(0.95 + burst * 1.45);
+  }
 }
 
 function addAdRow(group, ads, count, place) {
@@ -1251,10 +1342,12 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
     nearFloodL,
     makeFloodlight(PITCH.halfL + 10, -PITCH.halfW - 10),
     nearFloodR,
-    makeDugout(-12, -PITCH.halfW - 4.1),
-    makeDugout(12, -PITCH.halfW - 4.1),
+    makeDugout(-18.5, -PITCH.halfW - 3.55, { shirt: 0x1d4f8c, shorts: 0xf4f1ea }),
+    makeDugout(18.5, -PITCH.halfW - 3.55, { shirt: 0x9f1239, shorts: 0xf8fafc }),
   ];
   scene.add(...extras);
+  const cameraFlashes = makeCameraFlashes();
+  scene.add(cameraFlashes);
 
   const ball = new THREE.Mesh(
     new THREE.SphereGeometry(0.13, 18, 14),
@@ -1282,7 +1375,8 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
     ball, ballShadow, flags, goals, stands, sun, fill, hemi, sky, ads: adGroup, nearAds,
     nearStand: stands[1],
     surround, track, apron, pitch, roofShadow, extras, floods, scoreboard, aim, daySky, nightSky, tropicSky,
-    stadiumRoot, stadium: 'sansiro',
+    stadiumRoot, stadium: 'sansiro', cameraFlashes,
+    dugouts: extras.filter((item) => item.userData?.dugout),
     timeOfDay: 'day',
   };
   applyStadium(world, scene, stadiumId);

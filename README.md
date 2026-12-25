@@ -29,7 +29,8 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Chip shot: C + D in the final third, or hold Finesse and tap Shoot at low/medium power
 - Second-man press: hold C or Q while defending
 - Marseille Roulette: double-tap E while dribbling
-- Switch player / feint / one-two: E, or E + S
+- Switch player / feint: E
+- One-two wall pass: hold E and press S (`E+S ONE-TWO`). The passer sprints into space for about 3 seconds under a gold chevron, with a `1-2 RUN` HUD pill, ready for a Q through ball or S return pass
 - Sprint: W or Shift
 - Fake shot: hold D or A, then S
 - Super Cancel: X (or hold W + C)
@@ -98,6 +99,8 @@ Crosses and corners trigger aerial headers in the box. Keepers dive for corner s
 
 Sprint, burst dribbles, and slide tackles drain stamina. Jogging and standing recover it. Below 25% stamina, top sprint speed drops and full-sprint passes and shots scatter more.
 
-Fouls inside the box award a penalty kick with the classic behind-the-taker camera. Bicycle kicks and diving headers keep rigid boots locked to the shin, with one broadcast banner. National kits use distinct patterns, including Argentina stripes, Brazil green trim, and Germany's chest band. Crowd noise swells in the final third, woodwork hits clang, and broadcast callouts mark penalties, saves, and strikes.
+Fouls inside the box award a penalty kick with the classic behind-the-taker camera. Bicycle kicks and diving headers use one broadcast banner. National kits use distinct patterns, including Argentina stripes, Brazil green trim, and Germany's chest band. Crowd noise swells in the final third, woodwork hits clang, and broadcast callouts mark penalties, saves, and strikes.
 
-Goal celebrations mix airplane glides, fist-pump runs, and knee-slides for the scorer, while teammates jog in at staggered speeds with different arm heights.
+Goals trigger a 1.8-second celebration before the replay: a knee slide toward the sideline with turf dust, an airplane-arms sprint to the corner flag, or a jump fist-pump with one or two teammates jogging in. Photographer flashes pop in the crowd behind the goal. Corner flags flutter in the wind, and PES-style dugouts with seated substitutes and a standing coach sit on the far touchline. The near touchline stays open.
+
+Bicycle kicks and diving headers keep a rigid local-space leg hierarchy (`hipGroup → thighMesh + kneeGroup → shinMesh + sockMesh + bootMesh`) so both boots stay locked to the ankles through inverted kicks.

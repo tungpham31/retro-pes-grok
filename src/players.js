@@ -164,7 +164,8 @@ function subsetGeometry(geometry, keepTriangle) {
     const ib = vertexAt(t * 3 + 1);
     const ic = vertexAt(t * 3 + 2);
     const cy = (pos.getY(ia) + pos.getY(ib) + pos.getY(ic)) / 3;
-    if (!keepTriangle(cy)) continue;
+    const cx = (pos.getX(ia) + pos.getX(ib) + pos.getX(ic)) / 3;
+    if (!keepTriangle(cy, cx)) continue;
     for (const src of [ia, ib, ic]) {
       if (!used.has(src)) used.set(src, used.size);
       nextIndex.push(used.get(src));
@@ -362,13 +363,145 @@ function rigidifyAthleteBoots(scene) {
   }
 }
 
+function hideSkinnedLowerLegs(geometry) {
+  const next = subsetGeometry(geometry, (cy, cx) => !(cy < 1.72 && Math.abs(cx) < 0.62));
+  return next || geometry;
+}
+
 function clampBootRig(mesh) {
   mesh.traverse((obj) => {
     if (obj.name !== 'BootL' && obj.name !== 'BootR' && obj.name !== 'Boots') return;
     obj.scale.set(1, 1, 1);
+    if (obj.userData?.rigidBoot) {
+      obj.position.copy(obj.userData.ankleOffset);
+      obj.quaternion.identity();
+      return;
+    }
     obj.quaternion.identity();
     if (obj.name === 'Boots') obj.visible = false;
   });
+}
+
+const _legPos = new THREE.Vector3();
+const _legQuat = new THREE.Quaternion();
+const _modelQuat = new THREE.Quaternion();
+const _invModelQuat = new THREE.Quaternion();
+
+function makeBootMesh(side) {
+  const boot = new THREE.Group();
+  boot.name = side === 'L' ? 'BootL' : 'BootR';
+  const mat = bootMaterial();
+  const sole = new THREE.Mesh(new THREE.BoxGeometry(0.155, 0.045, 0.34), mat);
+  sole.position.set(0, -0.055, 0.09);
+  const upper = new THREE.Mesh(new THREE.BoxGeometry(0.148, 0.09, 0.30), mat);
+  upper.position.set(0, 0.005, 0.08);
+  const toe = new THREE.Mesh(new THREE.SphereGeometry(0.078, 8, 6), mat);
+  toe.scale.set(0.98, 0.58, 1.18);
+  toe.position.set(0, -0.012, 0.22);
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.078, 0.11, 10), mat);
+  collar.position.set(0, 0.055, 0.0);
+  for (const part of [sole, upper, toe, collar]) {
+    part.castShadow = true;
+    part.receiveShadow = true;
+    part.frustumCulled = false;
+    boot.add(part);
+  }
+  boot.scale.set(1, 1, 1);
+  boot.userData.rigidBoot = true;
+  boot.userData.ankleOffset = new THREE.Vector3(0, 1.292, 0.02);
+  boot.position.copy(boot.userData.ankleOffset);
+  boot.frustumCulled = false;
+  return boot;
+}
+
+function makeRigidLeg(side, kit, skin) {
+  const hipGroup = new THREE.Group();
+  hipGroup.name = side === 'L' ? 'HipL' : 'HipR';
+  const thighLen = side === 'L' ? 0.828 : 0.833;
+  const shinLen = side === 'L' ? 1.296 : 1.292;
+  const skinMat = new THREE.MeshStandardMaterial({
+    color: skin,
+    roughness: 0.64,
+    metalness: 0,
+  });
+  const sockMat = new THREE.MeshStandardMaterial({
+    color: kit.socks || 0xf4f1ea,
+    roughness: 0.78,
+    metalness: 0.02,
+  });
+  const thighMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.118, 0.102, thighLen * 0.96, 10), skinMat);
+  thighMesh.name = `Thigh${side}`;
+  thighMesh.position.y = thighLen * 0.5;
+  const kneeGroup = new THREE.Group();
+  kneeGroup.name = side === 'L' ? 'KneeL' : 'KneeR';
+  kneeGroup.position.set(0, thighLen, 0);
+  const shinMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.086, 0.068, shinLen * 0.72, 10), skinMat);
+  shinMesh.name = `Shin${side}`;
+  shinMesh.position.y = shinLen * 0.36;
+  const sockMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.072, shinLen * 0.42, 10), sockMat);
+  sockMesh.name = `Sock${side}`;
+  sockMesh.material.name = 'Socks';
+  sockMesh.position.y = shinLen * 0.78;
+  const bootMesh = makeBootMesh(side);
+  bootMesh.userData.ankleOffset.set(0, shinLen, 0.02);
+  bootMesh.position.copy(bootMesh.userData.ankleOffset);
+  for (const part of [thighMesh, shinMesh, sockMesh]) {
+    part.castShadow = true;
+    part.receiveShadow = true;
+    part.frustumCulled = false;
+  }
+  kneeGroup.add(shinMesh, sockMesh, bootMesh);
+  hipGroup.add(thighMesh, kneeGroup);
+  hipGroup.frustumCulled = false;
+  kneeGroup.frustumCulled = false;
+  return { hipGroup, kneeGroup, thighMesh, shinMesh, sockMesh, bootMesh, thighLen, shinLen };
+}
+
+function attachRigidLegs(root, model, kit, index, opts = {}) {
+  const appearance = lookFor(opts, index);
+  const stale = [];
+  model.traverse((obj) => {
+    const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+    const name = mat?.name || obj.name || '';
+    if (name === 'Socks') obj.visible = false;
+    if (obj.name === 'BootL' || obj.name === 'BootR' || obj.name === 'Boots') stale.push(obj);
+  });
+  for (const obj of stale) {
+    obj.visible = false;
+    obj.parent?.remove(obj);
+  }
+  const legs = {
+    L: makeRigidLeg('L', kit, appearance.skin),
+    R: makeRigidLeg('R', kit, appearance.skin),
+  };
+  const upperL = findBone(model, 'UpperLegL');
+  const upperR = findBone(model, 'UpperLegR');
+  if (upperL) upperL.add(legs.L.hipGroup);
+  else model.add(legs.L.hipGroup);
+  if (upperR) upperR.add(legs.R.hipGroup);
+  else model.add(legs.R.hipGroup);
+  root.userData.rigidLegs = legs;
+  return legs;
+}
+
+function syncRigidLegs(mesh) {
+  const u = mesh.userData;
+  const legs = u?.rigidLegs;
+  if (!legs) return;
+  for (const side of ['L', 'R']) {
+    const rig = legs[side];
+    const lower = side === 'L' ? u.bones.lowerLegL : u.bones.lowerLegR;
+    if (!rig || !lower) continue;
+    rig.hipGroup.position.set(0, 0, 0);
+    rig.hipGroup.quaternion.identity();
+    rig.hipGroup.scale.set(1, 1, 1);
+    rig.kneeGroup.quaternion.copy(lower.quaternion);
+    rig.kneeGroup.position.set(0, rig.thighLen, 0);
+    rig.kneeGroup.scale.set(1, 1, 1);
+    rig.bootMesh.position.copy(rig.bootMesh.userData.ankleOffset);
+    rig.bootMesh.quaternion.identity();
+    rig.bootMesh.scale.set(1, 1, 1);
+  }
 }
 
 function sculptAthleteMesh(geometry, kind) {
@@ -824,11 +957,21 @@ function prepareAthlete(gltf) {
     else ensureCylindricalUVs(obj.geometry);
     if (name === 'Eyes') return;
     sculptAthleteMesh(obj.geometry, name);
-    if (name === 'Skin') slimHands(obj.geometry);
+    if (name === 'Skin') {
+      slimHands(obj.geometry);
+      obj.geometry = hideSkinnedLowerLegs(obj.geometry);
+    }
     if (name === 'Hair') hairGeo = obj.geometry;
   });
   revealAthleteBoots(gltf.scene);
   rigidifyAthleteBoots(gltf.scene);
+  gltf.scene.traverse((obj) => {
+    if (!obj.isMesh) return;
+    const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+    if ((mat?.name || '') === 'Socks' || obj.name === 'BootL' || obj.name === 'BootR' || obj.name === 'Boots') {
+      obj.visible = false;
+    }
+  });
   if (hairGeo) seatAuthoredHair(hairGeo);
   gltf.userData.hairShell = null;
   gltf.scene.traverse((obj) => {
@@ -1582,11 +1725,18 @@ export function createPlayerMesh(kit, index, opts = {}) {
   cursorNum.position.y = 2.16;
   cursorNum.visible = false;
 
-  const runCue = new THREE.Mesh(
-    new THREE.ConeGeometry(0.14, 0.34, 3),
-    new THREE.MeshBasicMaterial({ color: 0xf0c14b }),
-  );
-  runCue.rotation.x = Math.PI;
+  const runCue = new THREE.Group();
+  const chevronMat = new THREE.MeshBasicMaterial({ color: 0xf0c14b });
+  const chevronL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.045, 0.045), chevronMat);
+  const chevronR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.045, 0.045), chevronMat);
+  chevronL.position.set(-0.08, 0.04, 0);
+  chevronR.position.set(0.08, 0.04, 0);
+  chevronL.rotation.z = 0.72;
+  chevronR.rotation.z = -0.72;
+  const chevronTip = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.16, 3), chevronMat);
+  chevronTip.rotation.x = Math.PI;
+  chevronTip.position.y = -0.08;
+  runCue.add(chevronL, chevronR, chevronTip);
   runCue.position.y = 2.92;
   runCue.visible = false;
 
@@ -1661,7 +1811,10 @@ export function createPlayerMesh(kit, index, opts = {}) {
     gloves: [],
     armband: null,
     card: null,
+    rigidLegs: null,
   };
+  attachRigidLegs(root, model, kit, index, opts);
+  syncRigidLegs(root);
   if (opts.keeper) addKeeperGloves(root, kit);
   if (opts.captain) addCaptainArmband(root, opts.armband || kit.trim || '#f0c14b');
   if (opts.referee) addRefereeCard(root);
@@ -1801,9 +1954,10 @@ function applyCelebratePose(u, pose) {
   }
   if (style === 'fist') {
     const pump = Math.sin(t * 11.5);
-    setArm(u, 'R', -1.55 - pump * 0.28, -0.12, -0.22, -1.15);
-    setArm(u, 'L', -0.18, 0.22, 0.42, -0.55);
-    if (u.bones.head) u.bones.head.rotation.x -= 0.1;
+    setArm(u, 'R', -1.72 - pump * 0.34, -0.12, -0.22, -1.22);
+    setArm(u, 'L', -0.42, 0.22, 0.55, -0.62);
+    if (u.bones.head) u.bones.head.rotation.x -= 0.12;
+    if (u.bones.abdomen) u.bones.abdomen.rotation.x -= 0.08;
     return;
   }
   if (style === 'kneeslide') {
@@ -2103,6 +2257,9 @@ export function animatePlayer(mesh, pose, dt) {
     } else if (pose.celebStyle === 'airplane') {
       mesh.rotation.x = 0.12;
       mesh.position.y = 0.04 + Math.abs(Math.sin(u.celebrateT * 5.2)) * 0.03;
+    } else if (pose.celebStyle === 'fist') {
+      mesh.rotation.x = 0;
+      mesh.position.y = Math.abs(Math.sin(u.celebrateT * 7.4)) * 0.28;
     } else {
       mesh.rotation.x = 0;
       mesh.position.y = Math.abs(Math.sin(u.celebrateT * (5.2 + (pose.celebArm || 0.5) * 2.4))) * (0.03 + (pose.slotBob || 0.02));
@@ -2112,6 +2269,7 @@ export function animatePlayer(mesh, pose, dt) {
     if (!aerialPose) mesh.rotation.x = 0;
   }
 
+  syncRigidLegs(mesh);
   clampBootRig(mesh);
 
   if (pose.wallJumpT > 0) {
