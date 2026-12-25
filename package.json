@@ -4,8 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite build && next dev --hostname 127.0.0.1 --port 4173",
-    "build": "vite build && next build",
+    "dev": "vite build --config vite.game.config.mjs && next dev --hostname 127.0.0.1 --port 4173",
+    "build": "vite build --config vite.game.config.mjs && next build",
     "start": "next start --hostname 127.0.0.1 --port 4173",
     "preview": "npm run build && npm start"
   },

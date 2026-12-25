@@ -90,6 +90,7 @@ export class MatchEngine {
     this.oneTwoWindow = 0;
     this.lastPasser = null;
     this.pendingOneTwo = false;
+    this.gkRushT = 0;
     this.fkCurl = 0;
     this.wallPlayers = [];
     this.wallJumpT = 0;
@@ -154,6 +155,7 @@ export class MatchEngine {
     this.oneTwoWindow = 0;
     this.lastPasser = null;
     this.pendingOneTwo = false;
+    this.gkRushT = 0;
     this.fkCurl = 0;
     this.wallPlayers = [];
     this.wallJumpT = 0;
@@ -588,6 +590,7 @@ export class MatchEngine {
     this.graceT = Math.max(0, (this.graceT || 0) - dt);
     this.switchLock = Math.max(0, this.switchLock - dt);
     this.oneTwoWindow = Math.max(0, (this.oneTwoWindow || 0) - dt);
+    this.gkRushT = Math.max(0, (this.gkRushT || 0) - dt);
     this.wallJumpT = Math.max(0, (this.wallJumpT || 0) - dt);
     for (const pl of this.players) {
       pl.possessT = Math.max(0, (pl.possessT || 0) - dt);
@@ -670,7 +673,7 @@ export class MatchEngine {
 
     if (homeHasBall) {
       this.controlled = this.ball.owner.id;
-    } else if (buttons.pass) {
+    } else if (buttons.skill && !((this.oneTwoWindow || 0) > 0 && this.lastPasser)) {
       this.switchToNext();
     } else if (this.switchLock <= 0) {
       const nearest = this.nearestHomeToBall();
@@ -713,8 +716,10 @@ export class MatchEngine {
       if (buttons.skill && (this.oneTwoWindow || 0) > 0 && this.lastPasser) {
         this.startOneTwo(this.lastPasser);
       }
+      if (buttons.pass) this.tackle(p, false);
       if (buttons.shootPressed) this.tackle(p, sprint);
       if (buttons.lob) this.tackle(p, true);
+      if (buttons.through) this.rushKeeper();
     }
   }
 
@@ -804,6 +809,10 @@ export class MatchEngine {
       p.vx *= 0.82;
       p.vz *= 0.82;
     }
+  }
+
+  rushKeeper() {
+    this.gkRushT = 0.85;
   }
 
   switchToNext() {
@@ -1174,9 +1183,14 @@ export class MatchEngine {
       return;
     }
 
+    if (gk.team === 0 && (this.gkRushT || 0) > 0) {
+      tx = this.ball.x;
+      tz = this.ball.z;
+    }
+
     const dx = tx - gk.x;
     const dz = tz - gk.z;
-    const rush = gk.diveT > 0 || ballDist < 6.5;
+    const rush = gk.diveT > 0 || ballDist < 6.5 || (gk.team === 0 && (this.gkRushT || 0) > 0);
     this.drivePlayer(gk, dx * (rush ? 1 : 0.78), dz * (rush ? 0.95 : 0.7), rush, dt, false);
 
     const reach = gk.diveT > 0 ? 1.08 : 0.70;
@@ -2311,11 +2325,15 @@ export class MatchEngine {
     const celebX = shot ? shot.x : 0;
     const celebZ = shot ? shot.z : 0;
     const kick = this.phase === 'kickoff';
+    const nearAmt = clamp((focusZ - 6) / 26, 0, 1);
+    const nearEase = nearAmt * nearAmt * (3 - 2 * nearAmt);
     let tx = closeCeleb ? celebX : focusX * 0.98 + leadX;
     let ty = closeCeleb ? 1.58 : kick ? 11.6 : sliding ? 13.8 : nearBox ? 14.0 : 14.2;
-    const rail = kick ? 22.8 : nearBox ? 25.6 : sliding ? 25.2 : 26.4;
+    ty += nearEase * 4.6;
+    const rail = (kick ? 22.8 : nearBox ? 25.6 : sliding ? 25.2 : 26.4) + nearEase * 4.2;
     let rawZ = closeCeleb ? celebZ : focusZ * 0.04 + rail;
-    let tz = closeCeleb ? rawZ : clamp(rawZ, kick ? 21.4 : 23.8, 32.4);
+    if (!closeCeleb) rawZ = Math.max(rawZ, focusZ + 8.2 + nearEase * 3.4);
+    let tz = closeCeleb ? rawZ : clamp(rawZ, kick ? 21.4 : 23.8, 33.6 + nearEase * 12.4);
     if (replaying) {
       tx = this.replayGoal * (PITCH.halfL + 7.6);
       ty = 2.28;
@@ -2327,7 +2345,7 @@ export class MatchEngine {
       tz = taker.z - Math.sin(taker.facing) * 4.6 + 1.4;
     }
     const k = 1 - Math.pow(0.001, dt);
-    this.camera.fov = replaying ? 38.5 : setPiece ? 32.5 : closeCeleb ? 32.8 : kick ? 24.2 : sliding ? 27.2 : looseWide ? 28.8 : nearBox ? 26.8 : 27.2;
+    this.camera.fov = (replaying ? 38.5 : setPiece ? 32.5 : closeCeleb ? 32.8 : kick ? 24.2 : sliding ? 27.2 : looseWide ? 28.8 : nearBox ? 26.8 : 27.2) + (replaying || setPiece || closeCeleb || kick ? 0 : nearEase * 4.6);
     const night = this.timeOfDay === 'night';
     if (this.scene.fog) {
       this.scene.fog.color.set(night ? 0x10243f : 0xc5d4e4);
@@ -2356,7 +2374,9 @@ export class MatchEngine {
     this.camera.updateProjectionMatrix();
     let lookX = closeCeleb ? scorer.x : focusX + leadX * 0.18;
     let lookY = closeCeleb ? 1.42 : nearBox ? 1.12 : 1.08;
+    lookY += nearEase * 0.18;
     let lookZ = closeCeleb ? scorer.z : kick ? focusZ - 0.6 : Math.min(focusZ * 0.14 - 6.2, focusZ - 4.8);
+    if (!kick && !closeCeleb) lookZ = lookZ * (1 - nearEase) + (focusZ - 2.4) * nearEase;
     if (replaying) {
       lookX = this.replayGoal * (PITCH.halfL - 11.2);
       lookY = 1.05;

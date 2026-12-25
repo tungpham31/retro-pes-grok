@@ -13,15 +13,15 @@ Then open the local URL shown in the terminal. The published app asks for the sh
 
 ## Controls
 
-- Move: Arrow keys or WASD (screen directions)
-- Pass / switch player: X or J
-- Shoot / tackle: C or K (hold to charge the power gauge)
-- Lob / cross: Z or L (hold to charge)
-- Through ball: E or I (hold to charge)
-- Close control: hold V or Ctrl
-- Finesse shot: hold V + C
-- Feint / one-two: Q, or Q + X
-- Sprint: Shift
+- Move: Arrow keys
+- Short pass / press / standing tackle: S
+- Shoot / clear: D (hold to charge the power gauge)
+- Lob / cross / slide tackle: A (hold to charge)
+- Through ball / GK rush: W (hold to charge)
+- Close control: hold C or Ctrl
+- Finesse shot: hold C + D
+- Switch player / feint / one-two: Q, or Q + S
+- Sprint: E or Shift
 - Pause: P or Esc
 - Mute: M
 

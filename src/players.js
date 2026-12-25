@@ -151,6 +151,111 @@ function shrinkEyeSpheres(geometry) {
   });
 }
 
+function subsetGeometry(geometry, keepTriangle) {
+  const pos = geometry.attributes.position;
+  if (!pos) return null;
+  const index = geometry.index;
+  const triCount = index ? index.count / 3 : pos.count / 3;
+  const used = new Map();
+  const nextIndex = [];
+  const vertexAt = (i) => (index ? index.getX(i) : i);
+  for (let t = 0; t < triCount; t += 1) {
+    const ia = vertexAt(t * 3);
+    const ib = vertexAt(t * 3 + 1);
+    const ic = vertexAt(t * 3 + 2);
+    const cy = (pos.getY(ia) + pos.getY(ib) + pos.getY(ic)) / 3;
+    if (!keepTriangle(cy)) continue;
+    for (const src of [ia, ib, ic]) {
+      if (!used.has(src)) used.set(src, used.size);
+      nextIndex.push(used.get(src));
+    }
+  }
+  if (!nextIndex.length) return null;
+  const next = new THREE.BufferGeometry();
+  for (const name of Object.keys(geometry.attributes)) {
+    const attr = geometry.attributes[name];
+    const ArrayType = attr.array.constructor;
+    const arr = new ArrayType(used.size * attr.itemSize);
+    for (const [src, dst] of used) {
+      for (let k = 0; k < attr.itemSize; k += 1) {
+        arr[dst * attr.itemSize + k] = attr.getComponent(src, k);
+      }
+    }
+    next.setAttribute(name, new THREE.BufferAttribute(arr, attr.itemSize, attr.normalized));
+  }
+  next.setIndex(nextIndex);
+  next.computeBoundingBox();
+  next.computeBoundingSphere();
+  next.computeVertexNormals();
+  return next;
+}
+
+function bootMaterial() {
+  return new THREE.MeshStandardMaterial({
+    color: 0x171717,
+    roughness: 0.46,
+    metalness: 0.08,
+    side: THREE.DoubleSide,
+  });
+}
+
+function sculptBoots(geometry) {
+  const pos = geometry.attributes.position;
+  if (!pos) return;
+  for (let i = 0; i < pos.count; i += 1) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    let z = pos.getZ(i);
+    const side = x < 0 ? -1 : 1;
+    const cx = side * 0.30;
+    x = cx + (x - cx) * 1.28;
+    z *= 1.24;
+    y = Math.max(0.002, 0.012 + y * 1.22);
+    pos.setXYZ(i, x, y, z);
+  }
+  pos.needsUpdate = true;
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  geometry.computeVertexNormals();
+}
+
+function revealAthleteBoots(scene) {
+  const eyes = [];
+  scene.traverse((obj) => {
+    if (!obj.isMesh) return;
+    const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+    if ((mat?.name || '') === 'Eyes') eyes.push(obj);
+  });
+  for (const mesh of eyes) {
+    const bootGeo = subsetGeometry(mesh.geometry, (cy) => cy < 1.15);
+    const eyeGeo = subsetGeometry(mesh.geometry, (cy) => cy >= 1.15);
+    if (eyeGeo) mesh.geometry = eyeGeo;
+    mesh.visible = false;
+    if (!bootGeo) continue;
+    sculptBoots(bootGeo);
+    const boots = mesh.isSkinnedMesh
+      ? new THREE.SkinnedMesh(bootGeo, bootMaterial())
+      : new THREE.Mesh(bootGeo, bootMaterial());
+    boots.name = 'Boots';
+    boots.material.name = 'Boots';
+    boots.position.copy(mesh.position);
+    boots.quaternion.copy(mesh.quaternion);
+    boots.scale.copy(mesh.scale);
+    boots.castShadow = true;
+    boots.receiveShadow = true;
+    boots.frustumCulled = false;
+    boots.visible = true;
+    if (boots.isSkinnedMesh && mesh.skeleton) {
+      boots.bindMode = mesh.bindMode;
+      boots.bind(mesh.skeleton, mesh.bindMatrix);
+      if (mesh.bindMatrix) boots.bindMatrix.copy(mesh.bindMatrix);
+      if (mesh.bindMatrixInverse) boots.bindMatrixInverse.copy(mesh.bindMatrixInverse);
+      else boots.bindMatrixInverse.copy(boots.bindMatrix).invert();
+    }
+    mesh.parent.add(boots);
+  }
+}
+
 function sculptAthleteMesh(geometry, kind) {
   const pos = geometry.attributes.position;
   if (!pos) return;
@@ -607,6 +712,7 @@ function prepareAthlete(gltf) {
     if (name === 'Skin') slimHands(obj.geometry);
     if (name === 'Hair') hairGeo = obj.geometry;
   });
+  revealAthleteBoots(gltf.scene);
   if (hairGeo) seatAuthoredHair(hairGeo);
   gltf.userData.hairShell = null;
   gltf.scene.traverse((obj) => {
@@ -617,6 +723,10 @@ function prepareAthlete(gltf) {
     else if (name === 'Pants') unwrapShorts(obj.geometry);
     else if (name === 'Skin') unwrapSkin(obj.geometry);
     else if (name === 'Hair') unwrapHair(obj.geometry);
+  });
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse((obj) => {
+    if (obj.isSkinnedMesh && obj.skeleton) obj.skeleton.update();
   });
   const box = new THREE.Box3().setFromObject(gltf.scene);
   athleteHeight = Math.max(0.1, box.max.y - box.min.y);
@@ -1003,6 +1113,8 @@ function applyKit(model, kit, index, number) {
           roughness: 0.78,
           metalness: 0.0,
         });
+      } else if (name === 'Boots') {
+        created = bootMaterial();
       } else created = mat.clone();
       created.name = name;
       return created;
@@ -1185,6 +1297,9 @@ export function createPlayerMesh(kit, index, opts = {}) {
   model.scale.set(scale * girth, scale, scale * girth);
   model.rotation.y = Math.PI / 2;
   model.updateMatrixWorld(true);
+  model.traverse((obj) => {
+    if (obj.isSkinnedMesh && obj.skeleton) obj.skeleton.update();
+  });
   const box = new THREE.Box3().setFromObject(model);
   model.position.y -= box.min.y;
   model.position.x -= (box.min.x + box.max.x) * 0.5;
