@@ -299,6 +299,24 @@ function skyTexture() {
   }, 512, 256);
 }
 
+function nightSkyTexture() {
+  return canvasTexture((g, w, h) => {
+    const grad = g.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#040814');
+    grad.addColorStop(0.38, '#0b1c3a');
+    grad.addColorStop(0.7, '#163056');
+    grad.addColorStop(1, '#1c3348');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 70; i++) {
+      const x = hash(i * 4.1) * w;
+      const y = hash(i * 2.7) * h * 0.55;
+      g.fillStyle = `rgba(230, 238, 255, ${0.35 + hash(i) * 0.55})`;
+      g.fillRect(x, y, 1.4, 1.4);
+    }
+  }, 512, 256);
+}
+
 function makeGoal(xSign) {
   const goal = new THREE.Group();
   const postMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
@@ -557,13 +575,51 @@ function makeFloodlight(x, z) {
     new THREE.MeshLambertMaterial({ color: 0xc5cdd6 }),
   );
   pole.position.y = 9;
-  const head = new THREE.Mesh(
-    new THREE.BoxGeometry(2.8, 1.2, 0.45),
-    new THREE.MeshLambertMaterial({ color: 0xe8eef4, emissive: 0xfef3c7, emissiveIntensity: 0.18 }),
-  );
+  const headMat = new THREE.MeshLambertMaterial({ color: 0xe8eef4, emissive: 0xfef3c7, emissiveIntensity: 0.18 });
+  const head = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.2, 0.45), headMat);
   head.position.y = 18.3;
-  g.add(pole, head);
+  const glow = new THREE.Mesh(
+    new THREE.SphereGeometry(1.15, 10, 8),
+    new THREE.MeshBasicMaterial({ color: 0xfff4c8, transparent: true, opacity: 0.0, depthWrite: false }),
+  );
+  glow.position.y = 18.3;
+  const spot = new THREE.SpotLight(0xfff1c8, 0, 120, Math.PI / 5.2, 0.42, 1.1);
+  spot.position.set(0, 18.1, 0);
+  const target = new THREE.Object3D();
+  target.position.set(-Math.sign(x) * 28, 0, -Math.sign(z) * 16);
+  g.add(pole, head, glow, spot, target);
+  spot.target = target;
   g.position.set(x, 0, z);
+  g.userData.head = head;
+  g.userData.headMat = headMat;
+  g.userData.glow = glow;
+  g.userData.spot = spot;
+  return g;
+}
+
+function makeAimIndicator() {
+  const g = new THREE.Group();
+  const arc = new THREE.Mesh(
+    new THREE.RingGeometry(0.95, 1.18, 28, 1, -0.85, 1.7),
+    new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false }),
+  );
+  arc.rotation.x = -Math.PI / 2;
+  const shaft = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.12, 2.6),
+    new THREE.MeshBasicMaterial({ color: 0xf0c14b, transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false }),
+  );
+  shaft.rotation.x = -Math.PI / 2;
+  shaft.position.z = 1.85;
+  const tip = new THREE.Mesh(
+    new THREE.CircleGeometry(0.2, 3),
+    new THREE.MeshBasicMaterial({ color: 0xf0c14b, transparent: true, opacity: 0.46, side: THREE.DoubleSide, depthWrite: false }),
+  );
+  tip.rotation.x = -Math.PI / 2;
+  tip.rotation.z = Math.PI;
+  tip.position.z = 4.05;
+  g.add(arc, shaft, tip);
+  g.position.y = 0.04;
+  g.visible = false;
   return g;
 }
 
@@ -610,6 +666,15 @@ export function buildStadium(scene) {
   const hemi = new THREE.HemisphereLight(0xf7f4e6, 0x6a7d48, 1.28);
   const sun = new THREE.DirectionalLight(0xfff6dc, 1.18);
   sun.position.set(28, 54, -12);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.near = 8;
+  sun.shadow.camera.far = 160;
+  sun.shadow.camera.left = -70;
+  sun.shadow.camera.right = 70;
+  sun.shadow.camera.top = 70;
+  sun.shadow.camera.bottom = -70;
+  sun.shadow.bias = -0.0008;
   const fill = new THREE.DirectionalLight(0xe4edd4, 0.52);
   fill.position.set(-18, 24, 20);
   scene.add(hemi, sun, fill);
@@ -655,6 +720,7 @@ export function buildStadium(scene) {
   pitch.rotation.x = -Math.PI / 2;
   pitch.position.y = 0.01;
   pitch.name = 'pitch';
+  pitch.receiveShadow = true;
   scene.add(pitch);
 
   const roofShadow = new THREE.Mesh(
@@ -737,5 +803,81 @@ export function buildStadium(scene) {
   ballShadow.scale.set(1.15, 0.72, 1);
   scene.add(ball, ballShadow);
 
-  return { ball, ballShadow, flags, goals, stands, sun, sky, ads: adGroup, surround, track, apron, pitch, roofShadow, extras };
+  const floods = extras.filter((item) => item.userData?.spot);
+  const aim = makeAimIndicator();
+  scene.add(aim);
+  const daySky = sky.material.map;
+  const nightSky = nightSkyTexture();
+
+  return {
+    ball, ballShadow, flags, goals, stands, sun, fill, hemi, sky, ads: adGroup,
+    surround, track, apron, pitch, roofShadow, extras, floods, aim, daySky, nightSky,
+    timeOfDay: 'day',
+  };
+}
+
+export function applyTimeOfDay(world, scene, renderer, night) {
+  if (!world) return;
+  world.timeOfDay = night ? 'night' : 'day';
+  if (night) {
+    scene.background = new THREE.Color(0x0b1a33);
+    if (scene.fog) {
+      scene.fog.color.set(0x10243f);
+      scene.fog.near = 70;
+      scene.fog.far = 210;
+    }
+    if (world.sky) world.sky.material.map = world.nightSky;
+    if (world.hemi) {
+      world.hemi.color.set(0x6d86ad);
+      world.hemi.groundColor.set(0x142028);
+      world.hemi.intensity = 0.62;
+    }
+    if (world.sun) {
+      world.sun.color.set(0xdce8ff);
+      world.sun.intensity = 0.78;
+      world.sun.position.set(18, 46, -22);
+    }
+    if (world.fill) {
+      world.fill.color.set(0xa9c0de);
+      world.fill.intensity = 0.36;
+    }
+    if (world.pitch) world.pitch.material.color.set(0xffffff);
+    if (world.roofShadow) world.roofShadow.material.opacity = 0.18;
+    if (renderer) {
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    }
+  } else {
+    scene.background = new THREE.Color(0x8eb7d8);
+    if (scene.fog) {
+      scene.fog.color.set(0xc5d4e4);
+      scene.fog.near = 120;
+      scene.fog.far = 260;
+    }
+    if (world.sky) world.sky.material.map = world.daySky;
+    if (world.hemi) {
+      world.hemi.color.set(0xf7f4e6);
+      world.hemi.groundColor.set(0x6a7d48);
+      world.hemi.intensity = 1.28;
+    }
+    if (world.sun) {
+      world.sun.color.set(0xfff6dc);
+      world.sun.intensity = 1.18;
+      world.sun.position.set(28, 54, -12);
+    }
+    if (world.fill) {
+      world.fill.color.set(0xe4edd4);
+      world.fill.intensity = 0.52;
+    }
+    if (world.pitch) world.pitch.material.color.set(0xf0f4e4);
+    if (world.roofShadow) world.roofShadow.material.opacity = 0.55;
+    if (renderer) renderer.shadowMap.enabled = false;
+  }
+  if (world.sky) world.sky.material.needsUpdate = true;
+  for (const flood of world.floods || []) {
+    const on = !!night;
+    if (flood.userData.headMat) flood.userData.headMat.emissiveIntensity = on ? 1.35 : 0.18;
+    if (flood.userData.glow) flood.userData.glow.material.opacity = on ? 0.42 : 0;
+    if (flood.userData.spot) flood.userData.spot.intensity = on ? 4.4 : 0;
+  }
 }

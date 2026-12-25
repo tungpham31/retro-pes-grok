@@ -18,23 +18,25 @@
       <canvas id="view"></canvas>
       <div id="crt" class="crt" aria-hidden="true"></div>
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V8</div>
-      <div id="replay-label" class="replay-label hidden">Replay</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V9</div>
+      <div id="replay-label" class="replay-label hidden">REPLAY</div>
+      <div id="replay-skip" class="replay-skip hidden">Press any key to skip</div>
 
       <div id="ui">
         <section id="screen-title" class="screen active">
           <div class="title-wrap">
             <div class="eyebrow">CLASSIC ARCADE FOOTBALL</div>
             <h1 class="game-title">PITCH<br />ELEVEN</h1>
-            <p class="tagline">WIDE CAMERA · POWER GAUGE · 11-A-SIDE</p>
+            <p class="tagline">PES 6 MATCH SETUP · 11-A-SIDE · NIGHT FLOODLIGHTS</p>
             <div class="menu-panel">
-              <button class="menu-btn selected" data-action="start">START MATCH</button>
+              <button class="menu-btn selected" data-action="quick-match">QUICK MATCH</button>
+              <button class="menu-btn" data-action="start">MATCH SETUP</button>
               <button class="menu-btn" data-action="howto">HOW TO PLAY</button>
               <button class="menu-btn" data-action="toggle-crt">CRT SCANLINES: OFF</button>
               <button class="menu-btn" data-action="toggle-mute">SOUND: ON</button>
             </div>
-            <p class="press-start">PRESS ENTER OR CLICK START</p>
-            <p class="title-ver">V8</p>
+            <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
+            <p class="title-ver">V9</p>
           </div>
         </section>
 
@@ -88,17 +90,43 @@
         </section>
 
         <section id="screen-setup" class="screen">
-          <div class="panel">
+          <div class="panel wide">
             <div class="panel-head">
               <h2>MATCH SETUP</h2>
               <span id="setup-fixture">BRA vs ITA</span>
             </div>
+            <div class="setup-teams">
+              <div class="setup-side">
+                <h3>HOME</h3>
+                <div class="team-cycle">
+                  <button class="choice cycle-btn" data-cycle="home" data-dir="-1">◀</button>
+                  <div id="setup-home" class="setup-team-card"></div>
+                  <button class="choice cycle-btn" data-cycle="home" data-dir="1">▶</button>
+                </div>
+              </div>
+              <div class="vs-badge">VS</div>
+              <div class="setup-side">
+                <h3>AWAY</h3>
+                <div class="team-cycle">
+                  <button class="choice cycle-btn" data-cycle="away" data-dir="-1">◀</button>
+                  <div id="setup-away" class="setup-team-card"></div>
+                  <button class="choice cycle-btn" data-cycle="away" data-dir="1">▶</button>
+                </div>
+              </div>
+            </div>
             <div class="setup-block">
-              <h3>AI DIFFICULTY</h3>
+              <h3>STADIUM TIME</h3>
+              <div id="time-row" class="choice-row">
+                <button class="choice selected" data-time="day">DAY</button>
+                <button class="choice" data-time="night">NIGHT</button>
+              </div>
+            </div>
+            <div class="setup-block">
+              <h3>DIFFICULTY</h3>
               <div id="diff-row" class="choice-row">
-                <button class="choice" data-diff="easy">EASY</button>
-                <button class="choice selected" data-diff="normal">NORMAL</button>
-                <button class="choice" data-diff="hard">HARD</button>
+                <button class="choice" data-diff="amateur">AMATEUR</button>
+                <button class="choice selected" data-diff="regular">REGULAR</button>
+                <button class="choice" data-diff="top">TOP PLAYER</button>
               </div>
             </div>
             <div class="setup-block">
@@ -114,7 +142,7 @@
               <span>ARROWS MOVE · X PASS · E THROUGH · Z LOB · C SHOOT · V CLOSE · SHIFT SPRINT · P PAUSE</span>
             </div>
             <div class="panel-actions">
-              <button class="menu-btn" data-action="back-teams">BACK</button>
+              <button class="menu-btn" data-action="back-title">BACK</button>
               <button class="menu-btn selected" data-action="kickoff">KICK OFF</button>
             </div>
           </div>
@@ -141,7 +169,7 @@
             <h2>HALF TIME</h2>
             <div id="half-score" class="big-score">0 - 0</div>
             <div id="half-stats" class="stats-table"></div>
-            <button class="menu-btn selected" data-action="second-half">SECOND HALF</button>
+            <button class="menu-btn selected" data-action="second-half">CONTINUE 2ND HALF</button>
           </div>
         </section>
 

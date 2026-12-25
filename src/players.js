@@ -1010,7 +1010,8 @@ function applyKit(model, kit, index, number) {
     obj.material = Array.isArray(obj.material) ? next : next[0];
     obj.userData.skin = skin;
     obj.userData.hair = hair;
-    obj.castShadow = false;
+    obj.castShadow = true;
+    obj.receiveShadow = true;
     obj.frustumCulled = false;
   });
 }
@@ -1360,6 +1361,38 @@ function dropShoulders(u, amount) {
   if (u.bones.shoulderR) u.bones.shoulderR.rotateZ(-amount);
 }
 
+function applyThrowPose(u, swing = 0) {
+  const t = THREE.MathUtils.clamp(swing, 0, 1);
+  // Local X is the raise axis on this rig. Absolute values keep the two-handed
+  // overhead hold stable after the idle clip, then swing the arms forward.
+  const armX = THREE.MathUtils.lerp(-2.58, -0.42, t);
+  const elbowX = THREE.MathUtils.lerp(-0.28, 0.55, t);
+  if (u.bones.shoulderL) u.bones.shoulderL.rotation.z = -0.18;
+  if (u.bones.shoulderR) u.bones.shoulderR.rotation.z = 0.18;
+  if (u.bones.upperArmL) {
+    u.bones.upperArmL.rotation.x = armX;
+    u.bones.upperArmL.rotation.y = 0.12;
+    u.bones.upperArmL.rotation.z = 0.18;
+  }
+  if (u.bones.upperArmR) {
+    u.bones.upperArmR.rotation.x = armX;
+    u.bones.upperArmR.rotation.y = -0.12;
+    u.bones.upperArmR.rotation.z = -0.18;
+  }
+  if (u.bones.lowerArmL) {
+    u.bones.lowerArmL.rotation.x = elbowX;
+    u.bones.lowerArmL.rotation.z = 0.08;
+  }
+  if (u.bones.lowerArmR) {
+    u.bones.lowerArmR.rotation.x = elbowX;
+    u.bones.lowerArmR.rotation.z = -0.08;
+  }
+  if (u.bones.palmL) u.bones.palmL.rotation.x = -0.22;
+  if (u.bones.palmR) u.bones.palmR.rotation.x = -0.22;
+  if (u.bones.abdomen) u.bones.abdomen.rotation.x = THREE.MathUtils.lerp(-0.06, 0.18, t);
+  if (u.bones.head) u.bones.head.rotation.x = THREE.MathUtils.lerp(0.06, -0.08, t);
+}
+
 function applyIdleArms(u) {
   // Hang the arms beside the hips. A light adduction keeps the elbows off
   // the chicken-wing flare without folding the forearms behind the back.
@@ -1487,7 +1520,9 @@ export function animatePlayer(mesh, pose, dt) {
     if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.52 * kick);
   }
 
-  if ((u.current === 'Man_Walk' || u.current === 'Man_Run') && !pose.celebrate) {
+  if (pose.throwIn) {
+    applyThrowPose(u, pose.throwSwing || 0);
+  } else if ((u.current === 'Man_Walk' || u.current === 'Man_Run') && !pose.celebrate) {
     applyRunPose(u, pose);
   } else if (!pose.celebrate && !pose.slide) {
     applyIdleArms(u);

@@ -17,7 +17,8 @@ const state = {
   homeId: 'bra',
   awayId: 'ita',
   teamFocus: 'home',
-  difficulty: 'normal',
+  difficulty: 'regular',
+  timeOfDay: 'day',
   minutes: 3,
   setupIndex: 0,
   pauseIndex: 0,
@@ -54,6 +55,7 @@ function show(screen) {
     document.getElementById('hud')?.classList.remove('celebrate');
     document.getElementById('hud')?.classList.remove('replay');
     document.getElementById('replay-label')?.classList.add('hidden');
+    document.getElementById('replay-skip')?.classList.add('hidden');
     document.getElementById('carrier-gauge')?.classList.add('hidden');
   }
   if (screen === 'teams') renderTeams();
@@ -107,12 +109,22 @@ function renderTeams() {
   `;
 }
 
+function paintSetupTeam(el, team) {
+  if (!el) return;
+  el.innerHTML = `<i class="kit-swatch" style="background:${team.home.shirt}"></i><b>${team.name.toUpperCase()}</b><span>${team.code}</span>`;
+}
+
 function renderSetup() {
   const home = teamById(state.homeId);
   const away = teamById(state.awayId);
   document.getElementById('setup-fixture').textContent = `${home.code} vs ${away.code}`;
+  paintSetupTeam(document.getElementById('setup-home'), home);
+  paintSetupTeam(document.getElementById('setup-away'), away);
   document.querySelectorAll('#diff-row .choice').forEach((btn) => {
     btn.classList.toggle('selected', btn.dataset.diff === state.difficulty);
+  });
+  document.querySelectorAll('#time-row .choice').forEach((btn) => {
+    btn.classList.toggle('selected', btn.dataset.time === state.timeOfDay);
   });
   document.querySelectorAll('#len-row .choice').forEach((btn) => {
     btn.classList.toggle('selected', Number(btn.dataset.len) === state.minutes);
@@ -129,6 +141,8 @@ function renderSummary(which) {
     ['SHOTS', hud.stats[0].shots, hud.stats[1].shots],
     ['ON TARGET', hud.stats[0].onTarget, hud.stats[1].onTarget],
     ['PASSES', hud.stats[0].passes, hud.stats[1].passes],
+    ['TACKLES', hud.stats[0].tackles || 0, hud.stats[1].tackles || 0],
+    ['CORNERS', hud.stats[0].corners || 0, hud.stats[1].corners || 0],
   ];
   const html = `<div class="row head"><span>${home.code}</span><span></span><span>${away.code}</span></div>`
     + rows.map((r) => `<div class="row"><span>${r[1]}</span><span>${r[0]}</span><span>${r[2]}</span></div>`).join('');
@@ -206,6 +220,7 @@ function startMatch() {
     awayGk: kits.awayGk,
     difficulty: state.difficulty,
     minutes: state.minutes,
+    timeOfDay: state.timeOfDay,
   });
   document.getElementById('hud-home-code').textContent = home.code;
   document.getElementById('hud-away-code').textContent = away.code;
@@ -227,9 +242,12 @@ function cycleTeam(side, dir) {
 
 function handleAction(action) {
   audio.ensure();
-  if (action === 'start') {
+  if (action === 'quick-match') {
     audio.confirm();
-    show('teams');
+    startMatch();
+  } else if (action === 'start') {
+    audio.confirm();
+    show('setup');
   } else if (action === 'howto') {
     audio.menu();
     show('howto');
@@ -251,7 +269,7 @@ function handleAction(action) {
     show('match');
   } else if (action === 'quit-teams') {
     match.setMenuMode();
-    show('teams');
+    show('setup');
   } else if (action === 'second-half') {
     match.startSecondHalf();
     show('match');
@@ -265,7 +283,7 @@ function handleAction(action) {
 }
 
 document.getElementById('ui').addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-action], .team-card, .choice');
+  const btn = e.target.closest('[data-action], .team-card, .choice, [data-cycle]');
   if (!btn) return;
   if (btn.dataset.action) handleAction(btn.dataset.action);
   if (btn.dataset.side) {
@@ -276,6 +294,16 @@ document.getElementById('ui').addEventListener('click', (e) => {
   }
   if (btn.dataset.diff) {
     state.difficulty = btn.dataset.diff;
+    audio.menu();
+    renderSetup();
+  }
+  if (btn.dataset.time) {
+    state.timeOfDay = btn.dataset.time;
+    audio.menu();
+    renderSetup();
+  }
+  if (btn.dataset.cycle) {
+    cycleTeam(btn.dataset.cycle, Number(btn.dataset.dir) || 1);
     audio.menu();
     renderSetup();
   }
@@ -312,19 +340,14 @@ function updateMenus() {
     if (m.back) handleAction('back-title');
   } else if (state.screen === 'setup') {
     if (m.left || m.right) {
-      const diffs = ['easy', 'normal', 'hard'];
-      const i = diffs.indexOf(state.difficulty);
-      state.difficulty = diffs[(i + (m.right ? 1 : -1) + 3) % 3];
+      cycleTeam(state.teamFocus, m.right ? 1 : -1);
       renderSetup();
     }
     if (m.up || m.down) {
-      const lens = [2, 3, 5];
-      const i = lens.indexOf(state.minutes);
-      state.minutes = lens[(i + (m.down ? 1 : -1) + 3) % 3];
-      renderSetup();
+      state.teamFocus = state.teamFocus === 'home' ? 'away' : 'home';
     }
     if (m.confirm) handleAction('kickoff');
-    if (m.back) handleAction('back-teams');
+    if (m.back) handleAction('back-title');
   } else if (state.screen === 'pause') {
     if (m.up) state.pauseIndex = (state.pauseIndex + pauseButtons.length - 1) % pauseButtons.length;
     if (m.down) state.pauseIndex = (state.pauseIndex + 1) % pauseButtons.length;
@@ -429,6 +452,7 @@ function updateHud() {
   document.getElementById('hud').classList.toggle('replay', replaying);
   document.getElementById('letterbox').classList.toggle('on', celebrating || replaying);
   document.getElementById('replay-label')?.classList.toggle('hidden', !replaying);
+  document.getElementById('replay-skip')?.classList.toggle('hidden', !replaying);
 
   if (hud.phase === 'halftime' && state.screen === 'match') show('half');
   if (hud.phase === 'fulltime' && state.screen === 'match') show('full');
