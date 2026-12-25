@@ -537,7 +537,7 @@ export function impactGoalNet(goal, hitZ, hitY, power = 1, vel = null) {
   const dirX = vx / speed;
   const dirY = vy / speed;
   const dirZ = vz / speed;
-  const impulse = 11.4 * Math.max(0.55, Math.min(2.1, power));
+  const impulse = 16.8 * Math.max(0.7, Math.min(2.4, power));
   for (const net of goal.userData.nets) {
     const rest = net.userData.rest;
     const nvel = net.userData.vel;
@@ -554,12 +554,12 @@ export function impactGoalNet(goal, hitZ, hitY, power = 1, vel = null) {
       if (falloff <= 0) continue;
       const kick = impulse * falloff * falloff;
       if (net === goal.userData.net) {
-        nvel[i * 3 + 2] += (Math.abs(dirX) > 0.15 ? Math.sign(dirX) : xSign) * kick;
+        nvel[i * 3 + 2] += xSign * kick;
         nvel[i * 3] += dirZ * kick * 0.42;
         nvel[i * 3 + 1] += dirY * kick * 0.28;
-        net.userData.disp[i * 3 + 2] += xSign * falloff * 0.42 * power;
+        net.userData.disp[i * 3 + 2] += xSign * falloff * 0.78 * power;
         const outward = net.userData.disp[i * 3 + 2] * xSign;
-        if (outward > 0.72) net.userData.disp[i * 3 + 2] = 0.72 * xSign;
+        if (outward > 0.92) net.userData.disp[i * 3 + 2] = 0.92 * xSign;
       } else if (net.rotation.x) {
         nvel[i * 3 + 1] += kick * 0.48;
         nvel[i * 3] += dirZ * kick * 0.22;
@@ -604,7 +604,7 @@ export function rippleGoalNet(goal, dt) {
         const idx = i * 3 + a;
         vel[idx] += (-stiffness * disp[idx] - damping * vel[idx]) * step;
         disp[idx] += vel[idx] * step;
-        disp[idx] = Math.max(-0.74, Math.min(0.74, disp[idx]));
+        disp[idx] = Math.max(-0.96, Math.min(0.96, disp[idx]));
         if (Math.abs(disp[idx]) > 0.0008 || Math.abs(vel[idx]) > 0.01) moving = true;
       }
       if (live) {
@@ -620,8 +620,8 @@ export function rippleGoalNet(goal, dt) {
       }
       if (net === goal.userData.net) {
         const outward = disp[i * 3 + 2] * xSign;
-        if (outward > 0.72) disp[i * 3 + 2] = 0.72 * xSign;
-        if (outward < -0.26) disp[i * 3 + 2] = -0.26 * xSign;
+        if (outward > 0.92) disp[i * 3 + 2] = 0.92 * xSign;
+        if (outward < -0.28) disp[i * 3 + 2] = -0.28 * xSign;
       }
       pos.setXYZ(i, rx + disp[i * 3], ry + disp[i * 3 + 1], rz + disp[i * 3 + 2]);
     }

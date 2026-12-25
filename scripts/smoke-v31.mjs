@@ -115,6 +115,16 @@ async function main() {
         owner.mesh.updateMatrixWorld(true);
         return bones?.head?.getWorldPosition(owner.mesh.position.clone()).y ?? 0;
       })(),
+      palmFwdL: (() => {
+        owner.mesh.updateMatrixWorld(true);
+        const palm = bones?.palmL?.getWorldPosition(owner.mesh.position.clone());
+        return palm ? palm.x - owner.x : -1;
+      })(),
+      palmFwdR: (() => {
+        owner.mesh.updateMatrixWorld(true);
+        const palm = bones?.palmR?.getWorldPosition(owner.mesh.position.clone());
+        return palm ? palm.x - owner.x : -1;
+      })(),
     };
   });
   await page.evaluate(() => {
@@ -240,8 +250,9 @@ async function main() {
   if (intro.phase !== 'lineup' || intro.overlayHidden || !/SAN SIRO/.test(intro.meta) || !/EVENING/.test(intro.meta) || !/CLEAR/.test(intro.meta) || !/PRESS ANY KEY TO SKIP/.test(intro.skip)) process.exitCode = 1;
   if (introSkip.phase === 'lineup' || !introSkip.overlayHidden) process.exitCode = 1;
   if (!shielding.shield || !shielding.ownerShield || shielding.hidden || shielding.pill !== 'SHIELD') process.exitCode = 1;
-  if (!(shielding.palmLY < shielding.headY - 0.04 && shielding.palmLY > 1.15)) process.exitCode = 1;
-  if (!(shielding.elbowL < -0.4 && shielding.elbowR < -0.4)) process.exitCode = 1;
+  if (!(shielding.palmLY < shielding.headY - 0.22 && shielding.palmLY > 1.05)) process.exitCode = 1;
+  if (!(shielding.elbowL < -0.9 && shielding.elbowR < -0.9)) process.exitCode = 1;
+  if (!(shielding.palmFwdL > 0.18 && shielding.palmFwdR > 0.18)) process.exitCode = 1;
   if (!(Math.abs(adsAfter.rot - adsBefore.rot) < 0.02) || !(Math.abs(adsAfter.rotX) < 0.02)) process.exitCode = 1;
   if (!(adsAfter.spin === 1 || adsAfter.index !== adsBefore.index)) process.exitCode = 1;
   if (fake.ownerTeam !== 0 || !(fake.fakeT > 0) || fake.pillHidden || fake.pill !== 'FAKE SHOT' || !(fake.stumble > 0 || fake.recover > 0)) process.exitCode = 1;

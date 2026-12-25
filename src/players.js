@@ -2046,10 +2046,10 @@ function applyShieldPose(u) {
   // palms at chest/waist height with elbows bent out to fend a presser.
   if (u.bones.shoulderL) u.bones.shoulderL.rotation.set(0.04, 0.02, -0.18);
   if (u.bones.shoulderR) u.bones.shoulderR.rotation.set(0.04, -0.02, 0.18);
-  if (u.bones.upperArmL) u.bones.upperArmL.rotation.set(-0.10, 0.20, -1.65);
-  if (u.bones.upperArmR) u.bones.upperArmR.rotation.set(-0.10, -0.20, 1.65);
-  if (u.bones.lowerArmL) u.bones.lowerArmL.rotation.set(-0.85, 0.55, 0.55);
-  if (u.bones.lowerArmR) u.bones.lowerArmR.rotation.set(-0.85, -0.55, -0.55);
+  if (u.bones.upperArmL) u.bones.upperArmL.rotation.set(-0.55, 0.85, -1.65);
+  if (u.bones.upperArmR) u.bones.upperArmR.rotation.set(-0.55, -0.85, 1.65);
+  if (u.bones.lowerArmL) u.bones.lowerArmL.rotation.set(-1.15, 0.12, 0.14);
+  if (u.bones.lowerArmR) u.bones.lowerArmR.rotation.set(-1.15, -0.12, -0.14);
   if (u.bones.palmL) u.bones.palmL.rotation.set(-0.18, 0.12, 0.08);
   if (u.bones.palmR) u.bones.palmR.rotation.set(-0.18, -0.12, -0.08);
   if (u.bones.abdomen) {

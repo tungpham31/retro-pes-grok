@@ -4368,13 +4368,16 @@ export class MatchEngine {
     }
     const hitBack = xSign > 0 ? ball.x >= backX - 0.14 : ball.x <= backX + 0.14;
     if (hitBack) {
+      const hitVx = ball.vx;
+      const hitVy = ball.vy;
+      const hitVz = ball.vz;
       ball.x = backX - xSign * 0.14;
       ball.vx = -xSign * Math.min(3.4, Math.abs(ball.vx) * 0.22);
       ball.vz *= 0.62;
       ball.vy *= 0.4;
       if (!this.goalNetHit) {
-        impactGoalNet(goal, ball.z, ball.y, Math.min(1.8, 0.7 + ballSpeed(ball) / 10), {
-          x: ball.vx, y: ball.vy, z: ball.vz,
+        impactGoalNet(goal, ball.z, ball.y, Math.min(1.8, 0.7 + Math.hypot(hitVx, hitVy, hitVz) / 10), {
+          x: hitVx, y: hitVy, z: hitVz,
         });
         this.goalNetHit = true;
         this.audio.net?.();

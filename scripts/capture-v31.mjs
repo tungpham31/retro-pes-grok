@@ -131,8 +131,8 @@ async function main() {
           carrier.z = 1.1;
         }
         if (presser && carrier) {
-          presser.x = carrier.x + 1.28;
-          presser.z = carrier.z + 0.08;
+          presser.x = carrier.x + 1.55;
+          presser.z = carrier.z + 0.72;
           presser.vx = 0;
           presser.vz = 0;
         }
@@ -140,8 +140,8 @@ async function main() {
         api.step(1 / 60, true);
         if (carrier) {
           carrier.close = true;
-          api.match.camera.position.set(carrier.x + 0.35, 2.15, carrier.z - 4.8);
-          api.match.camera.lookAt(carrier.x, 1.18, carrier.z);
+          api.match.camera.position.set(carrier.x + 3.35, 1.48, carrier.z - 0.95);
+          api.match.camera.lookAt(carrier.x, 1.14, carrier.z);
           api.match.renderer.render(api.match.scene, api.match.camera);
         }
         return;
@@ -180,7 +180,7 @@ async function main() {
         const gk = api.match.players.find((p) => p.team === 0 && p.role === 'gk');
         const carrier = api.match.players.find((p) => p.team === 1 && p.slot === 9);
         if (gk && carrier) {
-          gk.x = carrier.x - 3.4;
+          gk.x = carrier.x - 5.2;
           gk.z = carrier.z - 0.15;
         }
         window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyQ', key: 'q', bubbles: true }));
@@ -195,8 +195,8 @@ async function main() {
         const carrier = api.match.ball.owner || api.match.players.find((p) => p.team === 1 && p.slot === 9);
         const focusX = carrier ? (carrier.x + (gk?.x || carrier.x)) * 0.5 : -30;
         const focusZ = carrier ? (carrier.z + (gk?.z || carrier.z)) * 0.5 : 0.4;
-        api.match.camera.position.set(focusX - 1.6, 3.15, focusZ + 7.4);
-        api.match.camera.lookAt(focusX, 1.05, focusZ);
+        api.match.camera.position.set(focusX - 1.2, 2.35, focusZ + 5.6);
+        api.match.camera.lookAt(focusX, 1.02, focusZ);
         api.match.renderer.render(api.match.scene, api.match.camera);
         return;
       }
@@ -209,18 +209,17 @@ async function main() {
         api.match.ball.x = api.match.oppGoalX(0) + dir * 1.72;
         api.match.ball.y = 1.92;
         api.match.ball.z = 1.55;
-        api.match.ball.vx = dir * 24;
-        api.match.ball.vy = 0.2;
-        api.match.ball.vz = 0.8;
-        const goal = api.match.world.goals[dir > 0 ? 1 : 0];
-        api.match.goalNetHit = false;
+        api.match.ball.vx = dir * 8;
+        api.match.ball.vy = 0.1;
+        api.match.ball.vz = 0.2;
+        api.match.goalNetHit = true;
       }
       if (frame >= 137) {
         api.step(1 / 60, true);
         api.step(1 / 60, true);
         const goalX = api.match.oppGoalX(0);
-        api.match.camera.position.set(goalX - Math.sign(goalX || 1) * 6.4, 2.55, 5.4);
-        api.match.camera.lookAt(goalX + Math.sign(goalX || 1) * 1.7, 1.45, 1.1);
+        api.match.camera.position.set(goalX - Math.sign(goalX || 1) * 3.4, 1.85, 4.8);
+        api.match.camera.lookAt(goalX + Math.sign(goalX || 1) * 1.95, 1.62, 1.35);
         api.match.renderer.render(api.match.scene, api.match.camera);
         return;
       }
@@ -234,7 +233,7 @@ async function main() {
     if (i === 18) stills.intro = file;
     if (i === 62) stills.shield = file;
     if (i === 118) stills.rush = file;
-    if (i === 146) stills.net = file;
+    if (i === 142) stills.net = file;
   }
 
   if (stills.intro) await copyFile(stills.intro, path.join(ARTIFACTS, 'v31_intro_pan.png'));
