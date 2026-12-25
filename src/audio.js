@@ -262,15 +262,17 @@ export class GameAudio {
     const ctx = this.ensure();
     if (!ctx || this.muted) return;
     const now = ctx.currentTime;
-    const shot = kind === 'shot' || kind === 'volley';
-    const loft = kind === 'loft' || kind === 'through';
+    const shot = kind === 'shot' || kind === 'volley' || kind === 'finesse';
+    const loft = kind === 'loft' || kind === 'through' || kind === 'chip';
     const peak = kind === 'volley'
       ? 0.18 + power * 0.1
+      : kind === 'chip' ? 0.09 + power * 0.05
+      : kind === 'finesse' ? 0.13 + power * 0.08
       : shot ? 0.16 + power * 0.12 : loft ? 0.11 + power * 0.06 : 0.08 + power * 0.05;
     const thud = ctx.createOscillator();
     const thudGain = ctx.createGain();
     thud.type = 'sine';
-    const base = kind === 'volley' ? 92 : shot ? 78 : loft ? 96 : 118;
+    const base = kind === 'volley' ? 92 : kind === 'chip' ? 124 : kind === 'finesse' ? 86 : shot ? 78 : loft ? 96 : 118;
     thud.frequency.setValueAtTime(base + power * 28, now);
     thud.frequency.exponentialRampToValueAtTime(kind === 'volley' ? 38 : shot ? 42 : 58, now + (shot ? 0.16 : 0.09));
     thudGain.gain.setValueAtTime(0.0001, now);
@@ -294,6 +296,7 @@ export class GameAudio {
 
     this.noiseBurst(shot ? 0.09 : 0.055, shot ? 0.1 : 0.055, 'lowpass', shot ? 900 : 1400, 0.8);
     if (kind === 'volley') this.noiseBurst(0.05, 0.08, 'highpass', 1600, 1.2);
+    if (kind === 'chip') this.noiseBurst(0.07, 0.045, 'highpass', 2100, 1.4);
     if (shot) this.swellCrowd(0.55 + power * 0.35);
   }
 
@@ -413,12 +416,68 @@ export class GameAudio {
     this.noiseBurst(Math.min(1.4, seconds), 0.08, 'bandpass', 900, 0.5);
   }
 
-  goal() {
+  goal(home = true) {
     this.net();
     this.roar(3.2);
-    this.tone(392, 0.16, 'square', 0.045);
-    setTimeout(() => this.tone(523, 0.16, 'square', 0.045), 110);
-    setTimeout(() => this.tone(659, 0.26, 'square', 0.05), 230);
+    if (home) this.goalHorn();
+    else {
+      this.tone(392, 0.16, 'square', 0.045);
+      setTimeout(() => this.tone(523, 0.16, 'square', 0.045), 110);
+      setTimeout(() => this.tone(659, 0.26, 'square', 0.05), 230);
+    }
+  }
+
+  goalHorn() {
+    const ctx = this.ensure();
+    if (!ctx || this.muted) return;
+    const now = ctx.currentTime;
+    const notes = [196.0, 246.94, 293.66, 392.0, 493.88];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc2.type = 'square';
+      osc.frequency.setValueAtTime(freq, now + i * 0.07);
+      osc2.frequency.setValueAtTime(freq * 2.01, now + i * 0.07);
+      gain.gain.setValueAtTime(0.0001, now + i * 0.07);
+      gain.gain.exponentialRampToValueAtTime(i === notes.length - 1 ? 0.07 : 0.045, now + i * 0.07 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.07 + (i === notes.length - 1 ? 0.72 : 0.28));
+      osc.connect(gain);
+      osc2.connect(gain);
+      gain.connect(this.dest());
+      osc.start(now + i * 0.07);
+      osc2.start(now + i * 0.07);
+      osc.stop(now + i * 0.07 + 0.78);
+      osc2.stop(now + i * 0.07 + 0.78);
+    });
+    this.noiseBurst(0.42, 0.05, 'bandpass', 520, 0.7);
+  }
+
+  terraceChant(intensity = 0.4) {
+    const ctx = this.ensure();
+    if (!ctx || this.muted) return;
+    const heat = Math.max(0.15, Math.min(1, intensity));
+    this.noiseBurst(0.08, 0.035 + heat * 0.03, 'bandpass', 1450, 1.1);
+    this.noiseBurst(0.07, 0.028 + heat * 0.025, 'highpass', 2400, 0.9);
+    this.tone(174 + heat * 18, 0.11, 'triangle', 0.012 + heat * 0.01);
+    setTimeout(() => {
+      if (!this.muted) this.tone(196 + heat * 12, 0.1, 'triangle', 0.01 + heat * 0.01);
+    }, 140);
+    this.swellCrowd(0.08 + heat * 0.12);
+  }
+
+  boxRoar(level = 0.6) {
+    const ctx = this.ensure();
+    if (!ctx || this.muted) return;
+    this.tension(Math.max(0.55, level));
+    if (this.crowdGain) {
+      const now = ctx.currentTime;
+      this.crowdGain.gain.setTargetAtTime(this.sfxOn ? 0.09 + level * 0.05 : 0, now, 0.12);
+    }
+    if (this.crowdFilter) {
+      this.crowdFilter.frequency.setTargetAtTime(980 + level * 420, ctx.currentTime, 0.14);
+    }
   }
 
   startCrowd() {

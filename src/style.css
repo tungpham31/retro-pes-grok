@@ -2051,6 +2051,48 @@ body.menu-cursor { cursor: auto; }
   letter-spacing: 0.18em;
 }
 
+.tactic-pip.cancel {
+  border-color: #7dd3fc;
+  color: #e0f2fe;
+  letter-spacing: 0.14em;
+}
+
+.tactic-pip.chip,
+.tactic-pip.finesse {
+  border-color: #f0c14b;
+  color: #ffe08a;
+}
+
+.runner-arrow {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  color: #ffe08a;
+  text-shadow: 0 2px 0 rgba(4, 16, 31, 0.8);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
+.runner-arrow i {
+  display: block;
+  width: 0;
+  height: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 12px solid #f0c14b;
+}
+
+.runner-arrow b {
+  padding: 2px 7px;
+  background: rgba(8, 16, 28, 0.78);
+  border: 1px solid rgba(240, 193, 75, 0.75);
+}
+
+.runner-arrow.hidden { display: none; }
+
 .champions-banner {
   pointer-events: none;
   position: absolute;

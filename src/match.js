@@ -198,6 +198,11 @@ export class MatchEngine {
     this.scene.add(this.confetti);
     this.finesseShot = false;
     this.chipShotArmed = false;
+    this.superCancelT = 0;
+    this.chipPillT = 0;
+    this.finessePillT = 0;
+    this.attackSpellT = 0;
+    this.terraceT = 0;
     this.secondPresser = null;
     this.forceSecondMan = false;
     this.secondManHoldT = 0;
@@ -388,6 +393,11 @@ export class MatchEngine {
     this.setPieceT = 0;
     this.setPieceTeam = 0;
     this.finesseShot = false;
+    this.superCancelT = 0;
+    this.chipPillT = 0;
+    this.finessePillT = 0;
+    this.attackSpellT = 0;
+    this.terraceT = 0;
     this.oneTwoWindow = 0;
     this.oneTwoRunner = null;
     this.lastPasser = null;
@@ -444,6 +454,11 @@ export class MatchEngine {
     this.manualSwitchT = 0;
     this.message = 'KICK OFF';
     this.chipShotArmed = false;
+    this.superCancelT = 0;
+    this.chipPillT = 0;
+    this.finessePillT = 0;
+    this.attackSpellT = 0;
+    this.terraceT = 0;
     this.secondPresser = null;
     this.forceSecondMan = false;
     this.secondManHoldT = 0;
@@ -1151,6 +1166,8 @@ export class MatchEngine {
     this.cameraToastT = Math.max(0, (this.cameraToastT || 0) - dt);
     if (this.cameraToastT <= 0) this.cameraToast = '';
     this.fakeShotT = Math.max(0, (this.fakeShotT || 0) - dt);
+    this.chipPillT = Math.max(0, (this.chipPillT || 0) - dt);
+    this.finessePillT = Math.max(0, (this.finessePillT || 0) - dt);
     this.tickOneTouch(dt);
 
     if (this.phase === 'halftime' || this.phase === 'fulltime') {
@@ -1426,7 +1443,7 @@ export class MatchEngine {
     this.updateAdvantage(dt);
     this.recordReplay(dt);
     this.checkClock();
-    this.updateCrowdTension();
+    this.updateCrowdTension(dt);
     this.syncMeshes(dt);
   }
 
@@ -1635,7 +1652,7 @@ export class MatchEngine {
     return depth >= -0.2 && depth <= 16.5 && Math.abs(z) <= 20.16;
   }
 
-  updateCrowdTension() {
+  updateCrowdTension(dt = 1 / 60) {
     const owner = this.ball.owner;
     const attackTeam = owner ? owner.team : this.ball.lastTeam;
     const dir = attackTeam === 0 || attackTeam === 1 ? this.attackDir(attackTeam) : 1;
@@ -1652,8 +1669,21 @@ export class MatchEngine {
     const target = Math.min(1, progress * 0.48 + (finalThird ? 0.26 : 0) + (box ? 0.3 : 0) + shotHeat + oneVone);
     this.crowdHeat = (this.crowdHeat || 0) + (target - (this.crowdHeat || 0)) * 0.08;
     this.audio.setCrowdExcitement(this.crowdHeat);
-    if (box) this.audio.tension(0.72);
+    const homeAttack = attackTeam === 0 && progress > 0.52;
+    if (homeAttack && this.phase === 'play') this.attackSpellT = (this.attackSpellT || 0) + dt;
+    else this.attackSpellT = Math.max(0, (this.attackSpellT || 0) - dt * 1.4);
+    this.terraceT = Math.max(0, (this.terraceT || 0) - dt);
+    if (this.attackSpellT > 1.6 && this.terraceT <= 0) {
+      this.audio.terraceChant(Math.min(1, 0.28 + this.attackSpellT * 0.08 + (finalThird ? 0.22 : 0)));
+      this.terraceT = Math.max(0.42, 0.92 - this.attackSpellT * 0.04);
+    }
+    if (box) this.audio.tension(0.78);
     else if (finalThird || oneVone) this.audio.tension(oneVone ? 0.62 : 0.4);
+    this.boxRoarT = Math.max(0, (this.boxRoarT || 0) - dt);
+    if (box && this.boxRoarT <= 0) {
+      this.audio.boxRoar(0.55 + this.crowdHeat * 0.35);
+      this.boxRoarT = 0.55;
+    }
     if (owner && owner.role !== 'gk' && this.throughCallT <= 0 && oneVone) {
       this.showCallout('THROUGH ON GOAL!', 1.15);
       this.showCommentary('He is through on goal!', 1.8);
@@ -1712,13 +1742,13 @@ export class MatchEngine {
 
     if (teamHasBall) {
       this.setControlled(team, this.ball.owner.id);
-    } else if (this.passInFlight === team && this.lastPasser) {
+    } else if (!buttons.superCancel && this.passInFlight === team && this.lastPasser) {
       const receiver = this.passReceiver(team);
       if (receiver) this.setControlled(team, receiver.id);
     } else if (buttons.skill && !((this.oneTwoWindow || 0) > 0 && this.lastPasser && team === 0)) {
       this.switchToNext(team);
       this.manualSwitchT = 0.62;
-    } else if (this.switchLock <= 0 && (this.manualSwitchT || 0) <= 0 && !(team === 0 && this.secondPresser)) {
+    } else if (!buttons.superCancel && this.switchLock <= 0 && (this.manualSwitchT || 0) <= 0 && !(team === 0 && this.secondPresser)) {
       const pick = this.bestInterceptor(team);
       if (pick && pick.id !== this.controlledId(team)) {
         const cur = this.userPlayer(team);
@@ -1739,13 +1769,9 @@ export class MatchEngine {
       this.tryCloseTap(p, axis, team);
     }
     if (buttons.superCancel) {
-      this.clearCharges();
-      p.kickT = 0;
-      p.runT = 0;
-      p.possessT = 0;
-      p.burstT = 0;
-      this.oneTwoWindow = 0;
-      this.pendingOneTwo = false;
+      this.applySuperCancel(p, team);
+    } else if (team === 0) {
+      this.superCancelT = Math.max(0, (this.superCancelT || 0) - dt);
     }
     const defending = !teamHasBall;
     if (defending) this.jockeyPress(p, axis, dt);
@@ -1765,7 +1791,7 @@ export class MatchEngine {
     if (teamHasBall && p === this.ball.owner && p.role === 'gk') {
       this.controlKeeperHold(p, axis, buttons, dt);
     } else if (teamHasBall && p === this.ball.owner) {
-      if (buttons.skill && !buttons.pass && !buttons.passHeld) this.trySkillMove(p, axis);
+      if (buttons.skill && !buttons.pass && !buttons.passHeld && !buttons.shootPressed && !buttons.shootHeld) this.trySkillMove(p, axis);
       this.chargeOnBall(p, axis, buttons, dt, stats);
     } else {
       if (!this.versus || !this.ball.owner || this.ball.owner.team !== (team === 0 ? 1 : 0)) this.clearCharges();
@@ -1774,7 +1800,7 @@ export class MatchEngine {
       }
       const aerialFinish = (buttons.shootPressed || buttons.shootReleased) && (this.tryBicycleKick(p, stats.att) || this.tryDivingHeader(p, stats.att));
       const looseVolley = !this.ball.owner && this.canVolley(p);
-      const queuedTouch = !aerialFinish && this.queueOneTouchIfIncoming(p, axis, buttons, team);
+      const queuedTouch = !aerialFinish && !buttons.superCancel && this.queueOneTouchIfIncoming(p, axis, buttons, team);
       if (aerialFinish) {
         // Special box finishes consume the shoot press.
       } else if (looseVolley && (buttons.shootPressed || buttons.shootReleased || this.oneTouch?.[team]?.action === 'shoot')) {
@@ -1909,6 +1935,23 @@ export class MatchEngine {
     this.lobChargeAge = 0;
   }
 
+  applySuperCancel(p, team) {
+    this.clearCharges();
+    if (p) {
+      p.kickT = 0;
+      p.runT = 0;
+      p.possessT = 0;
+      p.burstT = 0;
+    }
+    this.oneTwoWindow = 0;
+    this.pendingOneTwo = false;
+    this.oneTouch = this.oneTouch || [null, null];
+    this.oneTouch[team] = null;
+    this.superCancelT = 0.55;
+    this.chipPillT = 0;
+    this.finessePillT = 0;
+  }
+
   chargeRate() {
     return 1 / 0.38;
   }
@@ -1920,14 +1963,18 @@ export class MatchEngine {
       this.charging = true;
       this.charge = 0.08;
       this.chargeAge = 0;
-      this.finesseShot = !!p.close;
-      this.chipShotArmed = !!p.close && this.inFinalThird(p);
+      this.chipShotArmed = !!buttons.skillHeld;
+      this.finesseShot = !this.chipShotArmed && !!p.close;
     }
     if (this.charging && buttons.shootHeld) {
       this.chargeAge = (this.chargeAge || 0) + dt;
       this.charge = Math.min(this.finesseShot || p.close ? 0.78 : 1, this.charge + dt * rate);
-      if (p.close) this.finesseShot = true;
-      if (p.close && this.inFinalThird(p) && this.charge <= 0.58) this.chipShotArmed = true;
+      if (buttons.skillHeld) {
+        this.chipShotArmed = true;
+        this.finesseShot = false;
+      } else if (p.close) {
+        this.finesseShot = true;
+      }
     }
     if (this.charging && buttons.pass && (this.chargeAge || 0) <= 0.24) {
       this.shotFake(p, axis);
@@ -1938,8 +1985,7 @@ export class MatchEngine {
       return;
     }
     if (this.charging && buttons.shootReleased && !buttons.superCancel) {
-      const chip = (this.chipShotArmed || ((this.finesseShot || p.close) && this.inFinalThird(p))) && this.charge <= 0.62;
-      if (chip) this.chipShot(p, this.charge, stats.att);
+      if (this.chipShotArmed || buttons.skillHeld) this.chipShot(p, this.charge, stats.att);
       else this.shoot(p, this.charge, stats.att, false, this.finesseShot || !!p.close);
       this.clearCharges();
     }
@@ -3732,13 +3778,13 @@ export class MatchEngine {
     dx /= dist;
     dz /= dist;
     const used = clamp(power, 0.22, 0.62);
-    const speed = (13.6 + used * 6.4 + att * 0.12) * (passer.formMul || 1);
-    const vy = 6.4 + used * 2.4;
+    const speed = (12.8 + used * 5.8 + att * 0.1) * (passer.formMul || 1);
+    const vy = 7.15 + used * 2.55;
     this.lastShotT = 1.45;
     this.noteShot(passer);
     passer.facing = Math.atan2(dz, dx);
-    this._releaseBackspin = 16.5;
-    this._releaseCurl = (passer.z >= 0 ? -1 : 1) * (Math.sign(goalX) || 1) * 1.4;
+    this._releaseBackspin = 18.4;
+    this._releaseCurl = (passer.z >= 0 ? -1 : 1) * (Math.sign(goalX) || 1) * 1.15;
     this.releaseBall(passer, dx * speed, vy, dz * speed);
     this.stampShotTelemetry(passer, this.penaltyLive ? 'penalty' : 'shot');
     passer.kickT = 0.38;
@@ -3746,9 +3792,12 @@ export class MatchEngine {
     passer.perf = passer.perf || emptyPerf();
     this.stats[passer.team].onTarget += 1;
     passer.perf.sot += 1;
-    this.audio.kick(0.34 + used * 0.22, 'loft');
+    this.audio.kick(0.28 + used * 0.18, 'chip');
     this.turf?.spawn(passer.x, passer.z, 7, 'shot');
     this.showBanner('CHIP SHOT', 0.7);
+    this.showCommentary('A delicate chip over the rushing keeper!', 2.05);
+    this.chipPillT = 0.95;
+    this.finessePillT = 0;
     this.clearOffside();
     this.clearCharges();
   }
@@ -3778,17 +3827,17 @@ export class MatchEngine {
     if (err) spread += 0.08 + (this.diffKey() === 'amateur' ? 0.08 : 0);
     if (finesse) spread *= 0.35;
     dz += (Math.random() - 0.5) * spread;
-    const used = finesse ? Math.min(power, 0.74) : power;
-    const speed = ((finesse ? 17.4 : 20) + used * (finesse ? 11.5 : 16) + att * 0.2) * (passer.formMul || 1);
+    const used = finesse ? Math.min(power, 0.68) : power;
+    const speed = ((finesse ? 16.2 : 20) + used * (finesse ? 10.4 : 16) + att * 0.2) * (passer.formMul || 1);
     this.lastShotT = 1.45;
     this.noteShot(passer);
     const overhit = Math.max(0, used - 0.7);
-    const vy = finesse ? 0.82 + used * 1.15 : 1.12 + used * 1.7 + overhit * overhit * 42;
+    const vy = finesse ? 0.74 + used * 1.05 : 1.12 + used * 1.7 + overhit * overhit * 42;
     passer.facing = Math.atan2(dz, dx);
     if (finesse) {
       const attack = Math.sign(goalX) || 1;
-      this._releaseCurl = (aimZ >= 0 ? 1 : -1) * attack * 6.4;
-      this._releaseBackspin = 8.5;
+      this._releaseCurl = (aimZ >= 0 ? 1 : -1) * attack * 8.6;
+      this._releaseBackspin = 9.4;
     } else {
       this._releaseBackspin = 2.2;
     }
@@ -3801,8 +3850,14 @@ export class MatchEngine {
       this.stats[passer.team].onTarget += 1;
       passer.perf.sot += 1;
     }
-    this.audio.kick(0.38 + used * 0.42, 'shot');
+    this.audio.kick(finesse ? 0.32 + used * 0.28 : 0.38 + used * 0.42, finesse ? 'finesse' : 'shot');
     this.turf?.spawn(passer.x, passer.z, used > 0.7 ? 12 : 8, 'shot');
+    if (finesse) {
+      this.showBanner('FINESSE', 0.7);
+      this.showCommentary('A placed finesse curl toward the far corner!', 2.05);
+      this.finessePillT = 0.95;
+      this.chipPillT = 0;
+    }
     this.clearOffside();
     this.clearCharges();
   }
@@ -4195,7 +4250,7 @@ export class MatchEngine {
     else if (ballSpeed(this.ball) > 16 || Math.abs(this.ball.lastPlayer?.x || 0) < 28) this.showCallout('WHAT A STRIKE!', 1.4);
     this.showCommentary(`GOAL! ${scorer} scores!`, 2.4);
     this.resolveShot('goal');
-    this.audio.goal();
+    this.audio.goal(team === 0);
     if (this.shootout?.active) {
       this.recordShootoutKick(true);
       this.phase = 'shootoutWait';
@@ -5623,6 +5678,54 @@ export class MatchEngine {
     return 'CM';
   }
 
+  offscreenRunnerHint() {
+    if (this.phase !== 'play' || !this.ball.owner || this.ball.owner.team !== 0) return null;
+    const owner = this.ball.owner;
+    const dir = this.attackDir(0);
+    let best = null;
+    let bestScore = -Infinity;
+    for (const mate of this.teammates(owner)) {
+      if (mate === owner || mate.role === 'gk') continue;
+      const ahead = (mate.x - owner.x) * dir;
+      if (ahead < 1.2) continue;
+      const marked = this.opponents(mate).some((opp) => opp.role !== 'gk' && len(opp.x - mate.x, opp.z - mate.z) < 3.4);
+      const score = ahead * 1.15 + (mate.role === 'fwd' ? 6 : mate.role === 'mid' ? 2.4 : 0) - (marked ? 8 : 0) - Math.abs(mate.z) * 0.04;
+      if (score > bestScore) {
+        bestScore = score;
+        best = mate;
+      }
+    }
+    if (!best) return null;
+    const screen = this.projectToScreen(best.x, 1.15, best.z);
+    const w = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const h = typeof window !== 'undefined' ? window.innerHeight : 720;
+    const margin = 36;
+    const onScreen = screen.x > margin && screen.x < w - margin && screen.y > margin && screen.y < h - margin;
+    if (onScreen) return null;
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    let dx = screen.x - cx;
+    let dy = screen.y - cy;
+    if (Math.abs(dx) + Math.abs(dy) < 0.001) {
+      dx = dir;
+      dy = 0;
+    }
+    const scale = Math.min(
+      (w * 0.5 - 28) / Math.max(0.001, Math.abs(dx)),
+      (h * 0.5 - 28) / Math.max(0.001, Math.abs(dy)),
+    );
+    const x = cx + dx * scale;
+    const y = cy + dy * scale;
+    const number = best.number ?? (best.slot + 1);
+    return {
+      x,
+      y,
+      angle: Math.atan2(dy, dx),
+      label: `${number} ${this.positionTag(best)}`,
+      id: best.id,
+    };
+  }
+
   opponentFocus() {
     if (this.ball.owner && this.ball.owner.team === 1) return this.ball.owner;
     let best = null;
@@ -5680,6 +5783,10 @@ export class MatchEngine {
       charging: this.gaugePower() > 0.02,
       finesse: !!this.finesseShot && this.charging,
       chip: !!this.chipShotArmed && this.charging,
+      superCancel: (this.superCancelT || 0) > 0 && this.phase === 'play',
+      chipPill: (this.chipPillT || 0) > 0 && this.phase === 'play',
+      finessePill: (this.finessePillT || 0) > 0 && this.phase === 'play',
+      runnerHint: this.offscreenRunnerHint(),
       stoppage: this.stoppage ? this.stoppage.added : 0,
       lineup: this.phase === 'lineup',
       intro: this.phase === 'lineup',

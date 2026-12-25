@@ -2041,17 +2041,19 @@ function applyThrowPose(u, swing = 0) {
 }
 
 function applyShieldPose(u) {
-  // Low wide hold-up. On this athlete rig, positive upper-arm local Z lifts
-  // the hands overhead, so shielding uses a negative Z drop that keeps the
-  // palms at chest/waist height with elbows bent out to fend a presser.
-  if (u.bones.shoulderL) u.bones.shoulderL.rotation.set(0.04, 0.02, -0.18);
-  if (u.bones.shoulderR) u.bones.shoulderR.rotation.set(0.04, -0.02, 0.18);
-  if (u.bones.upperArmL) u.bones.upperArmL.rotation.set(-0.55, 0.85, -1.65);
-  if (u.bones.upperArmR) u.bones.upperArmR.rotation.set(-0.55, -0.85, 1.65);
-  if (u.bones.lowerArmL) u.bones.lowerArmL.rotation.set(-1.15, 0.12, 0.14);
-  if (u.bones.lowerArmR) u.bones.lowerArmR.rotation.set(-1.15, -0.12, -0.14);
-  if (u.bones.palmL) u.bones.palmL.rotation.set(-0.18, 0.12, 0.08);
-  if (u.bones.palmR) u.bones.palmR.rotation.set(-0.18, -0.12, -0.08);
+  // Wide hold-up. Upper-arm local X abducts the arms away from the ribs,
+  // local Z drops the hands from overhead to chest/rib height, and a small
+  // local Y plus a forward elbow bend keeps the palms out to the front-sides
+  // so the carrier can fend a presser without folding the forearms behind
+  // the back or lifting the hands overhead.
+  if (u.bones.shoulderL) u.bones.shoulderL.rotation.set(0.02, 0.04, -0.18);
+  if (u.bones.shoulderR) u.bones.shoulderR.rotation.set(0.02, -0.04, 0.18);
+  if (u.bones.upperArmL) u.bones.upperArmL.rotation.set(0.34, 0.24, -1.86);
+  if (u.bones.upperArmR) u.bones.upperArmR.rotation.set(0.34, -0.24, 1.86);
+  if (u.bones.lowerArmL) u.bones.lowerArmL.rotation.set(-0.92, 0.26, 0.20);
+  if (u.bones.lowerArmR) u.bones.lowerArmR.rotation.set(-0.92, -0.26, -0.20);
+  if (u.bones.palmL) u.bones.palmL.rotation.set(-0.08, 0.10, 0.12);
+  if (u.bones.palmR) u.bones.palmR.rotation.set(-0.08, -0.10, -0.12);
   if (u.bones.abdomen) {
     u.bones.abdomen.rotation.x += 0.18;
     u.bones.abdomen.rotation.y += 0.16;

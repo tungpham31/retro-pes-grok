@@ -140,6 +140,10 @@ function show(screen) {
     document.getElementById('advantage-badge')?.classList.add('hidden');
     document.getElementById('one-two-badge')?.classList.add('hidden');
     document.getElementById('shield-pill')?.classList.add('hidden');
+    document.getElementById('super-cancel-pill')?.classList.add('hidden');
+    document.getElementById('chip-shot-pill')?.classList.add('hidden');
+    document.getElementById('finesse-pill')?.classList.add('hidden');
+    document.getElementById('runner-arrow')?.classList.add('hidden');
     document.getElementById('champions-banner')?.classList.add('hidden');
     document.getElementById('champions-skip')?.classList.add('hidden');
   }
@@ -1324,6 +1328,22 @@ function paintStamina(el, value) {
   el.classList.toggle('low', stam < 0.25);
 }
 
+function paintRunnerArrow(hud) {
+  const el = document.getElementById('runner-arrow');
+  if (!el) return;
+  const hint = hud?.runnerHint;
+  if (!hint || state.screen !== 'match' || hud.intro || hud.penalty || hud.shootout?.active) {
+    el.classList.add('hidden');
+    return;
+  }
+  const deg = (hint.angle || 0) * 180 / Math.PI;
+  el.style.left = `${hint.x}px`;
+  el.style.top = `${hint.y}px`;
+  el.style.transform = `translate(-50%, -50%) rotate(${deg}deg)`;
+  el.innerHTML = `<i></i><b style="transform: rotate(${-deg}deg)">${hint.label}</b>`;
+  el.classList.remove('hidden');
+}
+
 function drawRadar(hud) {
   const c = document.getElementById('radar');
   const g = c.getContext('2d');
@@ -1362,10 +1382,19 @@ function drawRadar(hud) {
   g.strokeRect(w - 11, h * 0.38, 7, h * 0.24);
 
   for (const p of hud.players) {
-    g.fillStyle = p.team === 0 ? 'rgba(47, 111, 224, 0.92)' : 'rgba(210, 59, 59, 0.92)';
+    const active = p.id === match.controlled || (match.versus && p.id === match.controlledAway);
+    if (p.role === 'gk') g.fillStyle = 'rgba(240, 193, 75, 0.96)';
+    else g.fillStyle = p.team === 0 ? 'rgba(47, 111, 224, 0.92)' : 'rgba(210, 59, 59, 0.92)';
     g.beginPath();
-    g.arc(mapX(p.x), mapZ(p.z), (p.id === match.controlled || (match.versus && p.id === match.controlledAway)) ? 3.1 : 2.3, 0, Math.PI * 2);
+    g.arc(mapX(p.x), mapZ(p.z), active ? 3.2 : p.role === 'gk' ? 2.7 : 2.3, 0, Math.PI * 2);
     g.fill();
+    if (active) {
+      g.strokeStyle = 'rgba(255, 236, 160, 0.96)';
+      g.lineWidth = 1.4;
+      g.beginPath();
+      g.arc(mapX(p.x), mapZ(p.z), 5.1, 0, Math.PI * 2);
+      g.stroke();
+    }
   }
   g.fillStyle = '#ffffff';
   g.beginPath();
@@ -1476,6 +1505,10 @@ function updateHud() {
   document.getElementById('one-two-badge')?.classList.toggle('hidden', !(hud.oneTwo && state.screen === 'match'));
   document.getElementById('shield-pill')?.classList.toggle('hidden', !(hud.shield && state.screen === 'match'));
   document.getElementById('fake-shot-pill')?.classList.toggle('hidden', !(hud.fakeShot && state.screen === 'match'));
+  document.getElementById('super-cancel-pill')?.classList.toggle('hidden', !(hud.superCancel && state.screen === 'match'));
+  document.getElementById('chip-shot-pill')?.classList.toggle('hidden', !(hud.chipPill && state.screen === 'match'));
+  document.getElementById('finesse-pill')?.classList.toggle('hidden', !(hud.finessePill && state.screen === 'match'));
+  paintRunnerArrow(hud);
   const trainingHint = document.getElementById('training-hint');
   if (trainingHint) trainingHint.classList.toggle('hidden', !(hud.training && state.screen === 'match'));
   const gkHint = document.getElementById('gk-dist-hint');

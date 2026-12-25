@@ -29,8 +29,8 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Live tactics: 1 Counter Attack, 2 Wing Attack, 4 All-Out Defense (press again to toggle off). 3 remains Offside Trap
 - Close control: hold C or Ctrl
 - Ball shielding: hold C while stationary or jogging with a defender within about 2.2m. The carrier turns their body between the ball and the presser and resists standing tackles from behind
-- Finesse shot: hold C + D
-- Chip shot: C + D in the final third, or hold Finesse and tap Shoot at low/medium power
+- Finesse shot: hold C + D for a placed curl toward the far post
+- Chip shot: hold E and press D (`E+D CHIP`) to loft a high-arcing chip over a rushing keeper
 - Second-man press: hold C or Q while defending
 - Marseille Roulette: double-tap E while dribbling
 - Step-Over / Scissors Feint: double-tap C while dribbling
@@ -38,7 +38,7 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - One-two wall pass: hold E and press S (`E+S ONE-TWO`). The passer sprints into space for about 3 seconds under a gold chevron, with a `1-2 RUN` HUD pill, ready for a Q through ball or S return pass
 - Sprint: W or Shift
 - Fake shot: press D or A, then S within about 240ms. Nearby defenders bite the wrong way for about 0.45s.
-- Super Cancel: X (or hold W + C)
+- Super Cancel: hold W + C (or press X) to cancel a power bar or one-touch pre-input and take free positioning off the pass-reception rails
 - Instant Replay: R, or Pause → INSTANT REPLAY (skip with Enter / Space / Esc / R)
 - Pause: P or Esc
 - Mute SFX: M

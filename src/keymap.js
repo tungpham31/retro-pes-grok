@@ -159,8 +159,9 @@ export function legendText({ mute = false } = {}) {
     `${actionLabel('skill')}+${actionLabel('pass')} ONE-TWO`,
     `${actionLabel('skill')}+${actionLabel('through')} LOB THROUGH`,
     `${actionLabel('skill')}+${actionLabel('lob')} EARLY CROSS`,
-    `${actionLabel('close')} FINESSE`,
-    `${actionLabel('cancel')} SUPER CANCEL`,
+    `${actionLabel('skill')}+${actionLabel('shoot')} CHIP`,
+    `${actionLabel('close')}+${actionLabel('shoot')} FINESSE`,
+    `${actionLabel('sprint')}+${actionLabel('close')} SUPER CANCEL`,
     `${actionLabel('through')} GK RUSH`,
   ];
   if (mute) parts.push('M MUTE');

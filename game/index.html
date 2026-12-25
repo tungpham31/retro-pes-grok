@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Ubunbun V31</title>
+    <title>Ubunbun V32</title>
     <meta property="og:title" content="Ubunbun">
     <meta property="og:image" content="/og.jpg">
     <meta property="og:image:type" content="image/jpeg">
@@ -20,7 +20,7 @@
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
       <div id="champions-banner" class="champions-banner hidden">CHAMPIONS!</div>
       <div id="champions-skip" class="replay-skip hidden">ENTER / SPACE / ESC TO CONTINUE</div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V31</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V32</div>
       <div id="gamepad-toast" class="gamepad-toast hidden">GAMEPAD CONNECTED</div>
       <div id="lineup-sweep" class="lineup-sweep hidden" aria-hidden="true">
         <div class="lineup-card home">
@@ -54,7 +54,7 @@
           <div class="title-wrap">
             <div class="eyebrow">CLASSIC ARCADE FOOTBALL</div>
             <h1 class="game-title">UBUNBUN</h1>
-            <p class="tagline">FAKE SHOT · GK RUSH · STADIUM INTRO</p>
+            <p class="tagline">SUPER CANCEL · CHIP & FINESSE · TERRACE CHANTS</p>
             <div class="menu-panel">
               <button class="menu-btn selected" data-action="quick-match">QUICK MATCH</button>
               <button class="menu-btn" data-action="versus">2P VERSUS</button>
@@ -71,7 +71,7 @@
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V31</p>
+            <p class="title-ver">V32</p>
           </div>
         </section>
 
@@ -97,7 +97,7 @@
               <div><b>BALL SHIELD</b><span data-howto="shield">HOLD C WHILE JOGGING OR STANDING · BODY BETWEEN BALL AND PRESSER</span></div>
               <div><b>STEP-OVER</b><span data-howto="stepover">DOUBLE-TAP C WHILE DRIBBLING</span></div>
               <div><b>FINESSE SHOT</b><span data-howto="finesse">HOLD C + D · PAD RT + X</span></div>
-              <div><b>CHIP SHOT</b><span data-howto="chip">C + D IN FINAL THIRD · FINESSE TAP</span></div>
+              <div><b>CHIP SHOT</b><span data-howto="chip">E + D · PAD LB + X</span></div>
               <div><b>SECOND MAN PRESS</b><span data-howto="press">HOLD C or Q · PAD RT</span></div>
               <div><b>MARSEILLE ROULETTE</b><span data-howto="roulette">DOUBLE-TAP E · PAD LB</span></div>
               <div><b>SWITCH / FEINT / ONE-TWO</b><span data-howto="skill">E · E+S ONE-TWO · PAD LB</span></div>
@@ -111,7 +111,7 @@
               <div><b>THROW-IN</b><span>ARROWS AIM · S SHORT · A LONG</span></div>
               <div><b>DIRECT FREE KICK</b><span>ARROWS AIM · D SHOOT · LEFT/RIGHT CURL · TAB SWITCH TAKER · S QUICK FK BEYOND 35M</span></div>
               <div><b>ADVANTAGE</b><span>PLAY ON AFTER A MINOR ATTACKING FOUL · PULL BACK IF POSSESSION IS LOST</span></div>
-              <div><b>FREE TRAINING</b><span>D SHOOT · C+D CHIP · F WALL · T / SPACE RESET</span></div>
+              <div><b>FREE TRAINING</b><span>D SHOOT · E+D CHIP · C+D FINESSE · F WALL · T / SPACE RESET</span></div>
               <div><b>2P VERSUS</b><span>P1 ARROWS · P2 IJKL · N PASS · M SHOOT · , LOB · U THROUGH · O SPRINT · H SWITCH</span></div>
               <div><b>EXTRA TIME</b><span>LEVEL AT 90' · ET 1st / ET 2nd · THEN PENALTIES IF STILL TIED</span></div>
               <div><b>SUPER CANCEL</b><span data-howto="cancel">X · W + C · PAD RB + LT</span></div>
@@ -258,7 +258,7 @@
             </div>
             <div class="legend">
               <b>CONTROLS</b>
-              <span data-controls-legend="setup">ARROWS MOVE · S PASS · D SHOOT · A LOB · Q THROUGH · E+Q LOB THROUGH · E+A EARLY CROSS · W SPRINT · E SWITCH/FEINT · E+S ONE-TWO · C FINESSE · X SUPER CANCEL</span>
+              <span data-controls-legend="setup">ARROWS MOVE · S PASS · D SHOOT · A LOB · Q THROUGH · E+Q LOB THROUGH · E+A EARLY CROSS · E+D CHIP · W SPRINT · E SWITCH/FEINT · E+S ONE-TWO · C+D FINESSE · W+C SUPER CANCEL</span>
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <div class="panel-actions">
@@ -276,7 +276,7 @@
             <h2>UBUNBUN · PAUSED</h2>
             <div class="legend pause-legend">
               <b>CONTROLS</b>
-              <span data-controls-legend="pause">ARROWS MOVE · S PASS · D SHOOT · A LOB · Q THROUGH · W SPRINT · E SWITCH/FEINT · C FINESSE · X SUPER CANCEL · M MUTE</span>
+              <span data-controls-legend="pause">ARROWS MOVE · S PASS · D SHOOT · A LOB · Q THROUGH · W SPRINT · E SWITCH/FEINT · E+D CHIP · C+D FINESSE · W+C SUPER CANCEL · M MUTE</span>
             </div>
             <div class="pause-grid">
               <div class="setup-block pause-tactics">
@@ -547,10 +547,14 @@
             <div id="strategy-pip" class="tactic-pip strategy hidden">COUNTER</div>
             <div id="shield-pill" class="tactic-pip shield hidden">SHIELD</div>
             <div id="fake-shot-pill" class="tactic-pip fake hidden">FAKE SHOT</div>
+            <div id="super-cancel-pill" class="tactic-pip cancel hidden">SUPER CANCEL</div>
+            <div id="chip-shot-pill" class="tactic-pip chip hidden">CHIP SHOT!</div>
+            <div id="finesse-pill" class="tactic-pip finesse hidden">FINESSE!</div>
           </div>
+          <div id="runner-arrow" class="runner-arrow hidden" aria-hidden="true">▶ 9 CF</div>
           <div id="yellow-card" class="yellow-card hidden" aria-hidden="true"><i></i><span>YELLOW CARD</span></div>
           <div id="red-card" class="red-card hidden" aria-hidden="true"><i></i><span id="red-card-name">RED CARD</span></div>
-          <div id="training-hint" class="training-hint hidden">D SHOOT · C+D CHIP · C+D CURL · E+E ROULETTE · F FREE KICK · T RESET · ESC MENU</div>
+          <div id="training-hint" class="training-hint hidden">D SHOOT · E+D CHIP · C+D FINESSE · E+E ROULETTE · F FREE KICK · T RESET · ESC MENU</div>
           <div id="gk-dist-hint" class="gk-dist-hint hidden">S ROLL · Q THROW · A/D PUNT</div>
           <div id="finesse-tag" class="finesse-tag hidden">FINESSE</div>
           <div id="sub-bar" class="sub-bar hidden" aria-hidden="true">
