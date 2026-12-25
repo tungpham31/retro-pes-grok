@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Then open the local URL shown in the terminal. The published app asks for the share password before the match loads.
+Then open the local URL shown in the terminal. New visitors enter a player name, and the shared playtime leaderboard ranks everyone by minutes spent in the app.
 
 ## Controls
 

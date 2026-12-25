@@ -2,6 +2,7 @@ node_modules
 dist
 protected
 .next
+.pglite
 .DS_Store
 *.log
 docs/pes6-references/frames/

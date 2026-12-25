@@ -3,7 +3,9 @@ import { GameAudio } from './audio.js';
 import { Input } from './input.js';
 import { MatchEngine } from './match.js';
 import { preloadAthletes } from './players.js';
+import { createSocial } from './social.js';
 
+const social = createSocial();
 await preloadAthletes();
 
 const canvas = document.getElementById('view');
@@ -22,6 +24,7 @@ const state = {
   minutes: 3,
   setupIndex: 0,
   pauseIndex: 0,
+  leaderboardFrom: 'title',
   crt: false,
   last: performance.now(),
 };
@@ -47,8 +50,13 @@ function show(screen) {
   } else {
     hud.classList.add('hidden');
   }
-  if (screen !== 'match' && screen !== 'pause' && screen !== 'half' && screen !== 'full') {
+  if (screen !== 'match' && screen !== 'pause' && screen !== 'half' && screen !== 'full' && screen !== 'leaderboard') {
     document.getElementById(`screen-${screen}`).classList.add('active');
+  }
+  if (screen === 'leaderboard') {
+    hud.classList.toggle('hidden', state.leaderboardFrom === 'title' || state.leaderboardFrom === 'setup');
+    document.getElementById('screen-leaderboard').classList.add('active');
+    social.refreshLeaderboard();
   }
   if (screen !== 'match') {
     document.getElementById('letterbox')?.classList.remove('on');
@@ -253,6 +261,24 @@ function handleAction(action) {
   } else if (action === 'howto') {
     audio.menu();
     show('howto');
+  } else if (action === 'leaderboard') {
+    audio.menu();
+    state.leaderboardFrom = state.screen === 'leaderboard' ? state.leaderboardFrom : state.screen;
+    show('leaderboard');
+  } else if (action === 'back-leaderboard') {
+    audio.menu();
+    const back = state.leaderboardFrom || 'title';
+    if (back === 'pause') {
+      match.paused = true;
+      show('pause');
+    } else if (back === 'full') {
+      show('full');
+    } else if (back === 'setup') {
+      show('setup');
+    } else {
+      match.setMenuMode();
+      show('title');
+    }
   } else if (action === 'back-title') {
     audio.menu();
     match.setMenuMode();
@@ -326,6 +352,7 @@ window.addEventListener('pointerdown', unlockAudio, { once: false });
 window.addEventListener('keydown', unlockAudio, { once: false });
 
 function updateMenus() {
+  if (social.locked) return;
   const m = input.menu;
   if (state.screen === 'title') {
     if (m.up) state.titleIndex = (state.titleIndex + titleButtons.length - 1) % titleButtons.length;
@@ -361,6 +388,8 @@ function updateMenus() {
   } else if (state.screen === 'full') {
     if (m.confirm) handleAction('rematch');
     if (m.back) handleAction('quit-teams');
+  } else if (state.screen === 'leaderboard') {
+    if (m.confirm || m.back) handleAction('back-leaderboard');
   }
 }
 
@@ -487,6 +516,14 @@ function frame(now) {
     return;
   }
 
+  if (social.locked) {
+    match.render(rawDt);
+    updateHud();
+    input.endFrame();
+    requestAnimationFrame(frame);
+    return;
+  }
+
   if (state.screen === 'match') {
     if (input.pausePressed()) {
       match.paused = true;
@@ -522,6 +559,7 @@ window.__pitchEleven = {
   state,
   match,
   input,
+  social,
   startMatch,
   show,
   hold(on) {

@@ -1,6 +1,5 @@
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { requestUnlocked } from '../../../lib/auth.js';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -43,15 +42,7 @@ async function existingFile(filePath) {
   return null;
 }
 
-export async function GET(request, { params }) {
-  if (!(await requestUnlocked(request))) {
-    const accept = request.headers.get('accept') || '';
-    if (accept.includes('text/html')) {
-      return Response.redirect(new URL('/', request.url), 302);
-    }
-    return new Response('Locked', { status: 401, headers: { 'cache-control': 'private, no-store' } });
-  }
-
+export async function GET(_request, { params }) {
   const resolvedParams = await params;
   const parts = Array.isArray(resolvedParams?.path) ? resolvedParams.path : [];
   const candidate = safeFile(parts);

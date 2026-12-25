@@ -14,6 +14,7 @@ export class Input {
     this.padPause = false;
     this.padPrevPause = false;
     this._onDown = (e) => {
+      if (this.typingTarget(e.target)) return;
       if (PREVENT.has(e.code)) e.preventDefault();
       if (!this.keys.has(e.code)) this.pressed.add(e.code);
       this.keys.add(e.code);
@@ -24,6 +25,13 @@ export class Input {
     };
     window.addEventListener('keydown', this._onDown);
     window.addEventListener('keyup', this._onUp);
+  }
+
+  typingTarget(target) {
+    const el = target || document.activeElement;
+    if (!el) return false;
+    const tag = el.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || el.isContentEditable;
   }
 
   beginFrame() {
@@ -138,6 +146,15 @@ export class Input {
   }
 
   pollGamepadMenu() {
+    if (this.typingTarget()) {
+      this.menu.up = false;
+      this.menu.down = false;
+      this.menu.left = false;
+      this.menu.right = false;
+      this.menu.confirm = false;
+      this.menu.back = false;
+      return;
+    }
     const pad = this.primaryPad();
     const buttons = pad ? pad.buttons.map((b) => !!b.pressed) : [];
     const ax = pad ? pad.axes[0] || 0 : 0;

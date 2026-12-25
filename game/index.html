@@ -18,7 +18,7 @@
       <canvas id="view"></canvas>
       <div id="crt" class="crt" aria-hidden="true"></div>
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V10</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V11</div>
       <div id="replay-label" class="replay-label hidden">REPLAY</div>
       <div id="replay-skip" class="replay-skip hidden">Press any key to skip</div>
 
@@ -31,12 +31,14 @@
             <div class="menu-panel">
               <button class="menu-btn selected" data-action="quick-match">QUICK MATCH</button>
               <button class="menu-btn" data-action="start">MATCH SETUP</button>
+              <button class="menu-btn" data-action="leaderboard">LEADERBOARD</button>
               <button class="menu-btn" data-action="howto">HOW TO PLAY</button>
               <button class="menu-btn" data-action="toggle-crt">CRT SCANLINES: OFF</button>
               <button class="menu-btn" data-action="toggle-mute">SOUND: ON</button>
             </div>
+            <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V10</p>
+            <p class="title-ver">V11</p>
           </div>
         </section>
 
@@ -143,8 +145,10 @@
               <b>CONTROLS</b>
               <span>ARROWS MOVE · S PASS · D SHOOT · A LOB · W THROUGH · E SPRINT · Q SWITCH/FEINT · C FINESSE</span>
             </div>
+            <button class="player-pill hidden" type="button" data-player-pill></button>
             <div class="panel-actions">
               <button class="menu-btn" data-action="back-title">BACK</button>
+              <button class="menu-btn" data-action="leaderboard">LEADERBOARD</button>
               <button class="menu-btn selected" data-action="kickoff">KICK OFF</button>
             </div>
           </div>
@@ -159,6 +163,7 @@
             </div>
             <div class="menu-stack">
               <button class="menu-btn selected" data-action="resume">RESUME</button>
+              <button class="menu-btn" data-action="leaderboard">LEADERBOARD</button>
               <button class="menu-btn" data-action="toggle-mute">SOUND</button>
               <button class="menu-btn" data-action="toggle-crt">CRT SCANLINES</button>
               <button class="menu-btn" data-action="quit-teams">TEAM SELECT</button>
@@ -183,8 +188,21 @@
             <div id="full-stats" class="stats-table"></div>
             <div class="panel-actions">
               <button class="menu-btn" data-action="quit-teams">TEAM SELECT</button>
+              <button class="menu-btn" data-action="leaderboard">LEADERBOARD</button>
               <button class="menu-btn selected" data-action="rematch">REMATCH</button>
             </div>
+          </div>
+        </section>
+
+        <section id="screen-leaderboard" class="screen overlay">
+          <div class="panel wide leaderboard-panel">
+            <div class="panel-head">
+              <h2>LEADERBOARD</h2>
+              <span id="leaderboard-status">TOP 20 · MOST MINUTES PLAYED</span>
+            </div>
+            <div id="leaderboard-you" class="leaderboard-you hidden"></div>
+            <div id="leaderboard-list" class="leaderboard-list"></div>
+            <button class="menu-btn selected" data-action="back-leaderboard">BACK</button>
           </div>
         </section>
 
@@ -232,6 +250,16 @@
 
           <canvas id="radar" width="160" height="92"></canvas>
         </div>
+      </div>
+      <div id="name-modal" class="name-modal hidden" aria-hidden="true">
+        <form id="name-form" class="name-panel" autocomplete="off">
+          <p class="name-eyebrow">CLASSIC ARCADE FOOTBALL</p>
+          <h2>ENTER PLAYER NAME</h2>
+          <label class="name-label" for="player-name">PLAYER NAME</label>
+          <input id="player-name" class="name-input" name="player-name" maxlength="20" spellcheck="false" />
+          <button class="menu-btn selected" type="submit">PLAY</button>
+          <p id="name-error" class="name-error" role="alert"></p>
+        </form>
       </div>
     </div>
     <script type="module" src="../src/main.js"></script>
