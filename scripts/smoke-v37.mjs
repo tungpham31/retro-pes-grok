@@ -269,6 +269,8 @@ async function main() {
     vcrHidden: document.getElementById('replay-vcr')?.classList.contains('hidden'),
     camY: window.__pitchEleven.match.camera.position.y,
     poseY: window.__pitchEleven.match.replayCamPose().ty,
+    lookX: window.__pitchEleven.match.replayCamPose().lookX,
+    lookY: window.__pitchEleven.match.replayCamPose().lookY,
     netOpacity: window.__pitchEleven.match.world.goals?.[0]?.userData?.netMat?.opacity ?? 1,
   }));
 
@@ -322,6 +324,7 @@ async function main() {
   if (sub.barHidden || !/OUT/.test(sub.out) || !/IN/.test(sub.inn)) process.exitCode = 1;
   if (replay.phase !== 'replay' || replay.cam !== 2 || !replay.slow || replay.vcrHidden || !/BEHIND GOAL/.test(replay.vcr)) process.exitCode = 1;
   if (!(replay.poseY >= 3.4 && replay.poseY <= 4.25) || !(replay.camY >= 3.3) || !(replay.netOpacity < 0.7)) process.exitCode = 1;
+  if (!(Math.abs(replay.lookX) >= 47) || !(replay.lookY <= 1.05)) process.exitCode = 1;
   if (half.screen !== 'half' || half.title !== 'HALF TIME') process.exitCode = 1;
   if (mom.screen !== 'full' || !/MAN OF THE MATCH: #/.test(mom.banner) || mom.badge !== '★ MOM' || !mom.motmRow) process.exitCode = 1;
   if (!apiLeaderboard.ok) process.exitCode = 1;

@@ -5176,13 +5176,13 @@ export class MatchEngine {
     const ball = this.ball;
     if (cam === 2) {
       return {
-        tx: g * (PITCH.halfL + 5.8),
-        ty: 4.05,
-        tz: clamp((ball.z || 0) * 0.14, -0.9, 0.9),
-        lookX: g * (PITCH.halfL - 6.2),
-        lookY: 0.78,
-        lookZ: (ball.z || 0) * 0.24,
-        fov: 37.4,
+        tx: g * (PITCH.halfL + 5.15),
+        ty: 4.18,
+        tz: clamp((ball.z || 0) * 0.16, -0.85, 0.85),
+        lookX: g * (PITCH.halfL - 2.15),
+        lookY: 0.48,
+        lookZ: (ball.z || 0) * 0.28,
+        fov: 35.6,
       };
     }
     if (cam === 3) {
