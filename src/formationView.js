@@ -120,6 +120,40 @@ export function drawFormationPitch(canvas, formationId, players, anim = 1, fromD
   return dots;
 }
 
+export function drawStartingXiPitch(canvas, formationId, players = [], kit = {}) {
+  if (!canvas) return [];
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  const pad = Math.max(8, Math.round(w * 0.06));
+  ctx.clearRect(0, 0, w, h);
+  drawPitch(ctx, w, h, pad);
+
+  const dots = formationDots(formationId, players);
+  const fill = kit.fill || '#0b2a6b';
+  const ring = kit.ring || '#f0c14b';
+  dots.forEach((dot) => {
+    const card = players.find((p) => p.slot === dot.slot) || {};
+    const p = pitchPoint(dot.x, dot.z, w, h, pad);
+    const r = Math.max(8, w * 0.058);
+
+    ctx.beginPath();
+    ctx.fillStyle = fill;
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = ring;
+    ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = `bold ${Math.max(9, Math.round(w * 0.07))}px Arial Black, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(card.number ?? (dot.slot + 1)), p.x, p.y + 0.4);
+  });
+  return dots;
+}
+
 export function createFormationAnimator() {
   return {
     formationId: '4-4-2',

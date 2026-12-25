@@ -487,6 +487,7 @@ function makeGoal(xSign) {
   goal.position.x = xSign * PITCH.halfL;
   goal.userData.net = back;
   goal.userData.nets = nets;
+  goal.userData.netMat = netMat;
   goal.userData.rippleT = 0;
   goal.userData.rippleDur = 0.75;
   goal.userData.hitZ = 0;
@@ -568,6 +569,18 @@ export function impactGoalNet(goal, hitZ, hitY, power = 1, vel = null) {
         nvel[i * 3 + 2] += dirX * kick * 0.22;
       }
     }
+  }
+}
+
+export function setGoalNetOpacity(world, opacity = 1) {
+  if (!world?.goals) return;
+  const next = Math.max(0.18, Math.min(1, opacity));
+  for (const goal of world.goals) {
+    const mat = goal.userData?.netMat;
+    if (!mat) continue;
+    mat.opacity = next;
+    mat.transparent = true;
+    mat.needsUpdate = true;
   }
 }
 

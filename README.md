@@ -17,7 +17,9 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Short pass / press / standing tackle: S
 - Shoot / clear: D (hold to charge the power gauge)
 - Lob / cross / slide tackle: A (hold to charge)
-- Driven low cross: double-tap A within 320ms, or C + A, from the flanks
+- Driven Cross: double-tap A within 260ms from the flanks for a waist-high bending delivery (`DRIVEN CROSS!`)
+- Low Ground Cutback: triple-tap A within 340ms from the flanks for a fizzing ball along the turf toward the penalty spot (`LOW CUTBACK!`)
+- Driven cross shortcut: C + A from the flanks
 - Directional first-touch trap: hold a movement direction as you receive; hold W Sprint for a knock-on
 - Diving header: D on a waist-to-chest cross inside the box
 - Overhead bicycle kick: D on a high cross near or behind the shoulder inside the box
@@ -68,7 +70,7 @@ A gamepad works too: left stick or D-pad to move, A to pass or press, X to shoot
 
 ## Match flow
 
-Title screen, team select, match setup, a skippable ~3.2s PS2 broadcast stadium intro pan, 3D match, a PS2 HALF TIME broadcast stats screen with 2ND HALF KICKOFF / SUBSTITUTIONS / FORMATION, then full-time stats with rematch or team select. Press any key or click to skip the intro. At 45:00 and 90:00 a white-on-green +1/+2/+3 stoppage-time pill appears under the clock, and play continues until added time expires and the ball leaves the attacking danger zone. A draw can go to a penalty shootout, and the title screen or Match Setup can launch a shootout directly.
+Title screen, team select, match setup, a skippable ~3.2s PS2 broadcast stadium intro pan with a Starting XI formation card, 3D match, a PS2 HALF TIME broadcast stats screen with 2ND HALF KICKOFF / SUBSTITUTIONS / FORMATION, then full-time stats with rematch or team select. Press any key or click to skip the intro. At 45:00 and 90:00 a white-on-green +1/+2/+3 stoppage-time pill appears under the clock, and play continues until added time expires and the ball leaves the attacking danger zone. A draw can go to a penalty shootout, and the title screen or Match Setup can launch a shootout directly.
 
 Match Setup includes MODE: 1P vs CPU or 2P VS, STADIUM: SAN SIRO, MARACANA, or OLD TRAFFORD, STADIUM TIME: DAY, EVENING, or NIGHT, EXTRA TIME: ON or OFF, and a 5-star PES 6 DIFFICULTY selector from BEGINNER ★☆☆☆☆ through TOP PLAYER ★★★★★ (saved in the browser, default REGULAR ★★★☆☆). Higher tiers pass faster, play more one-touch balls, press and intercept sooner, dive quicker in goal, and shoot more accurately. Evening matches use a warm golden-hour sunset sky, longer angled shadows, and gently lit floodlights. Pitch-side ad-boards stay flush to the touchline and crossfade to the next retro advert about every 12 seconds. Each Home and Away card has a compact HOME / AWAY kit toggle with a four-stripe swatch of the active shirt, trim, shorts, and socks. If the two primary kits sit too close in color, the Away side automatically switches to its alternate kit. All three stadiums keep the near touchline open. Extra Time plays ET 1st (90'–105') and ET 2nd (105'–120') when a match is level at 90:00, then a Penalty Shootout if it is still tied after 120'. International Cup knockout matches default Extra Time to ON.
 
@@ -88,13 +90,13 @@ Press Shoot or Lob, then Pass within about 240ms, to cancel into a fake-shot cut
 
 Half Time and Full Time list each team's goal scorers under the scoreline, with penalty `(P)` and stoppage-time minutes such as `90+2'`. Full Time adds WATCH GOAL REPLAYS when at least one goal was scored; Enter, Space, or Esc skips the reel.
 
-Full Time shows MAN OF THE MATCH with a 5.0–9.5 rating from goals, assists, shots on target, completed passes, saves, and tackles, plus a 2D shot map and top player match ratings.
+Full Time shows MAN OF THE MATCH with a 5.0–9.5 rating from goals, assists, shots on target, completed passes, saves, and tackles, plus a gold ★ MOM badge on the ratings row, a MAN OF THE MATCH: #10 NAME (8.5) callout, a 2D shot map, and top player match ratings.
 
-On-demand Instant Replay keeps the last four seconds of play. Press R, or choose INSTANT REPLAY from Pause, to watch the last action in letterboxed slow motion. Goal Replays and the Full-Time WATCH HIGHLIGHTS reel let you switch 1 BROADCAST, 2 BEHIND GOAL, and 3 PITCHSIDE cameras, toggle 0.35× slow-motion with Space, and show a PS2 VCR corner badge plus a PES 6-style telemetry badge under REPLAY with the shot speed in km/h and distance from goal, plus HEADER, VOLLEY, BICYCLE, or PENALTY when those finishes apply.
+On-demand Instant Replay keeps the last four seconds of play. Press R, or choose INSTANT REPLAY from Pause, to watch the last action in letterboxed slow motion. Goal Replays and the Full-Time WATCH HIGHLIGHTS reel let you switch 1 BROADCAST, 2 BEHIND GOAL, and 3 PITCHSIDE cameras, toggle 0.35× slow-motion with Space, and show a PS2 VCR corner badge plus a PES 6-style telemetry badge under REPLAY with the shot speed in km/h and distance from goal, plus HEADER, VOLLEY, BICYCLE, or PENALTY when those finishes apply. CAM 2 BEHIND GOAL sits on a high crane just above the crossbar and looks down into the six-yard box, with a slightly more transparent net so the strike, keeper, and ripple stay clear.
 
 A retro 3D Stadium Jumbotron sits above the far-side main stand roof and shows team abbreviations, the live score, and the match clock. When a goal is scored it flashes a gold GOAL! banner during play, corners, and replays. Night and evening matches light the four corner floodlights with subtle volumetric beams toward the pitch, plus a glowing upper-stand scoreboard at night. Two assistant referees patrol the far touchline and raise a yellow-orange flag for offside, corners, and throw-ins. Direct free kicks paint a vanishing white foam arc and a 9.15m wall line that fade over about 8 seconds after the kick. Goals bulge the white net with a damped spring-wave ripple from the impact point that settles in about 0.75s. End-line ad-boards sit farther behind each goal so the billowing net stays cleanly in front. Slide tackles and knee slides leave narrow, translucent olive-brown boot-stud scuffs on the turf.
 
-A forward pass can catch a runner offside. When that player touches the ball, the referee flags OFFSIDE, a blue-and-gold line freezes across the pitch, and the defending team restarts with an indirect free kick. Throw-ins, corners, and goal kicks stay exempt.
+A forward pass can catch a runner offside. When that player touches the ball, the referee flags OFFSIDE, play freeze-frames for about 2 seconds (skippable with any key or click), a cyan-and-gold 3D broadcast line sits on the turf at the second-last defender with a shaded offside zone, and a PS2 OFFSIDE chyron shows the player and margin. The defending team then restarts with an indirect free kick. Throw-ins, corners, and goal kicks stay exempt.
 
 When the ball crosses the end-line off a defender, play stops for a CORNER KICK. The camera drops behind the flag, a gold aiming arrow sits on the turf, and A or D fills the power gauge to whip a curling cross into a packed box. When the ball crosses a touchline, the nearest player takes a THROW-IN with the ball overhead, a teammate shows nearby, S plays a short throw, and A launches a long throw.
 

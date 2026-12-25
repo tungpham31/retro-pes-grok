@@ -155,6 +155,7 @@ export function legendText({ mute = false } = {}) {
     `${actionLabel('pass')} PASS`,
     `${actionLabel('shoot')} SHOOT`,
     `${actionLabel('lob')} LOB`,
+    `${actionLabel('lob')}×2 DRIVEN / ${actionLabel('lob')}×3 CUTBACK`,
     `${actionLabel('through')} THROUGH`,
     `${actionLabel('sprint')} SPRINT`,
     `${actionLabel('skill')} SWITCH/FEINT`,

@@ -29,6 +29,7 @@ import { recordLocalMatch } from './record.js';
 import { createControls } from './controls.js';
 import {
   createFormationAnimator,
+  drawStartingXiPitch,
   previewFormationPlayers,
   tickFormationAnimator,
 } from './formationView.js';
@@ -158,6 +159,7 @@ function show(screen) {
     document.getElementById('sub-bar')?.classList.add('hidden');
     document.getElementById('lineup-sweep')?.classList.add('hidden');
     document.getElementById('stadium-intro')?.classList.add('hidden');
+    document.getElementById('offside-chyron')?.classList.add('hidden');
     document.getElementById('hud-stoppage')?.classList.add('hidden');
     document.getElementById('advantage-badge')?.classList.add('hidden');
     document.getElementById('one-two-badge')?.classList.add('hidden');
@@ -293,7 +295,7 @@ function paintRatings(hud) {
   el.innerHTML = `<div class="rating-head">PLAYER MATCH RATINGS</div>`
     + rows.map((row) => {
       const mine = motm && row.name === motm.name && row.team === motm.team;
-      return `<div class="rating-row${mine ? ' motm' : ''}"><span>${row.number} ${row.name}${mine ? ' · MOTM' : ''}</span><b>${row.rating.toFixed(1)}</b></div>`;
+      return `<div class="rating-row${mine ? ' motm' : ''}"><span>${row.number} ${row.name}${mine ? ' <i class="mom-badge">★ MOM</i>' : ''}</span><b>${row.rating.toFixed(1)}</b></div>`;
     }).join('');
 }
 
@@ -648,7 +650,7 @@ function renderSummary(which) {
     const motmEl = document.getElementById('full-motm');
     if (motmEl) {
       motmEl.textContent = motm
-        ? `MAN OF THE MATCH   ·   MOTM · ${motm.number} ${motm.name} · ${motm.rating.toFixed(1)}`
+        ? `MAN OF THE MATCH: #${motm.number} ${motm.name} (${motm.rating.toFixed(1)})`
         : 'MAN OF THE MATCH';
     }
     paintShotMap(hud.shotLog || match.shotLog);
@@ -1286,6 +1288,9 @@ window.addEventListener('pointerdown', () => {
   if (state.screen === 'match' && match.phase === 'lineup' && (match.lineupSkipLock || 0) <= 0) {
     match.finishLineup();
   }
+  if (state.screen === 'match' && match.phase === 'offside' && (match.offsideSkipLock || 0) <= 0) {
+    match.finishOffsideFreeze();
+  }
 });
 
 function updateMenus() {
@@ -1487,16 +1492,30 @@ function drawRadar(hud) {
 function paintLineup(hud) {
   const intro = document.getElementById('stadium-intro');
   const el = document.getElementById('lineup-sweep');
-  if (intro) {
-    if (!hud?.intro || state.screen !== 'match') {
-      intro.classList.add('hidden');
-    } else {
-      document.getElementById('intro-title').textContent = hud.introTitle || 'UBUNBUN';
-      document.getElementById('intro-meta').textContent = hud.introMeta || 'SAN SIRO · DAY · CLEAR';
-      intro.classList.remove('hidden');
-    }
+  const show = !!(hud?.intro && state.screen === 'match');
+  if (intro) intro.classList.add('hidden');
+  if (!el) return;
+  if (!show) {
+    el.classList.add('hidden');
+    return;
   }
-  if (el) el.classList.add('hidden');
+  const cards = hud.lineupCards || match.lineupCards();
+  const home = teamById(state.homeId);
+  const away = teamById(state.awayId);
+  document.getElementById('lineup-home-name').textContent = (home?.name || 'HOME').toUpperCase();
+  document.getElementById('lineup-away-name').textContent = (away?.name || 'AWAY').toUpperCase();
+  document.getElementById('lineup-home-form').textContent = cards.homeForm || state.formation || '4-4-2';
+  document.getElementById('lineup-away-form').textContent = cards.awayForm || '4-4-2';
+  drawStartingXiPitch(document.getElementById('lineup-home-pitch'), cards.homeForm, cards.home, { fill: '#0b2a6b', ring: '#8cbcff' });
+  drawStartingXiPitch(document.getElementById('lineup-away-pitch'), cards.awayForm, cards.away, { fill: '#7a5a10', ring: '#f0c14b' });
+  const paintXi = (id, rows) => {
+    const list = document.getElementById(id);
+    if (!list) return;
+    list.innerHTML = (rows || []).map((row) => `<li><b>${row.number}</b> ${row.name}</li>`).join('');
+  };
+  paintXi('lineup-home-list', cards.home);
+  paintXi('lineup-away-list', cards.away);
+  el.classList.remove('hidden');
 }
 
 let gamepadToastT = 0;
@@ -1610,6 +1629,15 @@ function updateHud() {
   document.getElementById('knockon-pill')?.classList.toggle('hidden', !(hud.knockOnPill && state.screen === 'match'));
   document.getElementById('backheel-pill')?.classList.toggle('hidden', !(hud.backheelPill && state.screen === 'match'));
   document.getElementById('rabona-pill')?.classList.toggle('hidden', !(hud.rabonaPill && state.screen === 'match'));
+  document.getElementById('driven-cross-pill')?.classList.toggle('hidden', !(hud.drivenCrossPill && state.screen === 'match'));
+  document.getElementById('cutback-pill')?.classList.toggle('hidden', !(hud.cutbackPill && state.screen === 'match'));
+  const offsideChyron = document.getElementById('offside-chyron');
+  if (offsideChyron) {
+    const showOff = !!(hud.offside && state.screen === 'match');
+    offsideChyron.classList.toggle('hidden', !showOff);
+    const meta = document.getElementById('offside-chyron-meta');
+    if (meta && hud.offsideMeta) meta.textContent = hud.offsideMeta;
+  }
   paintRunnerArrow(hud);
   const trainingHint = document.getElementById('training-hint');
   if (trainingHint) trainingHint.classList.toggle('hidden', !(hud.training && state.screen === 'match'));
@@ -1675,7 +1703,7 @@ function updateHud() {
   }
   const commentary = document.getElementById('commentary');
   if (commentary) {
-    if (hud.commentary && hud.commentaryOn && state.screen === 'match') {
+    if (hud.commentary && hud.commentaryOn && state.screen === 'match' && !hud.offside) {
       commentary.textContent = hud.commentary;
       commentary.classList.remove('hidden');
     } else {

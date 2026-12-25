@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Ubunbun V36</title>
+    <title>Ubunbun V37</title>
     <meta property="og:title" content="Ubunbun">
     <meta property="og:image" content="/og.jpg">
     <meta property="og:image:type" content="image/jpeg">
@@ -20,21 +20,30 @@
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
       <div id="champions-banner" class="champions-banner hidden">CHAMPIONS!</div>
       <div id="champions-skip" class="replay-skip hidden">ENTER / SPACE / ESC TO CONTINUE</div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V36</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V37</div>
       <div id="gamepad-toast" class="gamepad-toast hidden">GAMEPAD CONNECTED</div>
       <div id="lineup-sweep" class="lineup-sweep hidden" aria-hidden="true">
-        <div class="lineup-card home">
-          <b id="lineup-home-name">BRAZIL</b>
-          <span id="lineup-home-form">4-4-2</span>
-          <ol id="lineup-home-list"></ol>
-        </div>
-        <div class="lineup-vs">VS</div>
-        <div class="lineup-card away">
-          <b id="lineup-away-name">ITALY</b>
-          <span id="lineup-away-form">4-4-2</span>
-          <ol id="lineup-away-list"></ol>
+        <div class="lineup-board">
+          <div class="lineup-card home">
+            <b id="lineup-home-name">BRAZIL</b>
+            <span id="lineup-home-form">4-4-2</span>
+            <canvas id="lineup-home-pitch" class="lineup-pitch" width="188" height="196" aria-label="Home starting XI"></canvas>
+            <ol id="lineup-home-list"></ol>
+          </div>
+          <div class="lineup-vs">VS</div>
+          <div class="lineup-card away">
+            <b id="lineup-away-name">ITALY</b>
+            <span id="lineup-away-form">4-4-2</span>
+            <canvas id="lineup-away-pitch" class="lineup-pitch" width="188" height="196" aria-label="Away starting XI"></canvas>
+            <ol id="lineup-away-list"></ol>
+          </div>
         </div>
         <p class="lineup-skip">PRESS ANY KEY TO SKIP</p>
+      </div>
+      <div id="offside-chyron" class="offside-chyron hidden" aria-hidden="true">
+        <b>OFFSIDE</b>
+        <span id="offside-chyron-meta">#10 ALVES · 0.6m</span>
+        <i>PRESS ANY KEY TO SKIP</i>
       </div>
       <div id="stadium-intro" class="stadium-intro hidden" aria-hidden="true">
         <div class="intro-lower">
@@ -55,7 +64,7 @@
           <div class="title-wrap">
             <div class="eyebrow">CLASSIC ARCADE FOOTBALL</div>
             <h1 class="game-title">UBUNBUN</h1>
-            <p class="tagline">5-STAR DIFFICULTY · BACKHEEL · RABONA · MULTI-CAM REPLAY</p>
+            <p class="tagline">DRIVEN CROSS · CUTBACK · OFFSIDE LINE · STARTING XI</p>
             <div class="menu-panel">
               <button class="menu-btn selected" data-action="quick-match">QUICK MATCH</button>
               <button class="menu-btn" data-action="versus">2P VERSUS</button>
@@ -72,7 +81,7 @@
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V36</p>
+            <p class="title-ver">V37</p>
           </div>
         </section>
 
@@ -84,7 +93,7 @@
               <div><b>PASS / TACKLE</b><span data-howto="pass">S · PAD A</span></div>
               <div><b>SHOOT / CLEAR</b><span data-howto="shoot">D · PAD X · HOLD TO CHARGE</span></div>
               <div><b>LOB / SLIDE</b><span data-howto="lob">A · PAD B</span></div>
-              <div><b>DRIVEN LOW CROSS</b><span data-howto="lowcross">DOUBLE-TAP A · C + A FROM THE FLANKS</span></div>
+              <div><b>DRIVEN / CUTBACK</b><span data-howto="lowcross">A×2 DRIVEN CROSS · A×3 LOW CUTBACK · C + A FROM THE FLANKS</span></div>
               <div><b>FIRST-TOUCH TRAP</b><span data-howto="trapreceive">HOLD A DIRECTION ON RECEIVE · W SPRINT KNOCK-ON</span></div>
               <div><b>DIVING HEADER</b><span data-howto="diveheader">D ON A WAIST-TO-CHEST CROSS IN THE BOX</span></div>
               <div><b>BICYCLE KICK</b><span data-howto="bicycle">D ON A HIGH CROSS BEHIND THE SHOULDER</span></div>
@@ -245,14 +254,14 @@
                   <button class="choice" data-camera="dynamic">DYNAMIC</button>
                 </div>
               </div>
-              <div class="setup-block">
+              <div class="setup-block setup-diff">
                 <h3>DIFFICULTY</h3>
                 <div id="diff-row" class="choice-row">
-                  <button class="choice" data-diff="beginner">★☆☆☆☆ BEGINNER</button>
-                  <button class="choice" data-diff="amateur">★★☆☆☆ AMATEUR</button>
-                  <button class="choice selected" data-diff="regular">★★★☆☆ REGULAR</button>
-                  <button class="choice" data-diff="professional">★★★★☆ PROFESSIONAL</button>
-                  <button class="choice" data-diff="top">★★★★★ TOP PLAYER</button>
+                  <button class="choice" data-diff="beginner">★ BEG</button>
+                  <button class="choice" data-diff="amateur">★★ AMA</button>
+                  <button class="choice selected" data-diff="regular">★★★ REG</button>
+                  <button class="choice" data-diff="professional">★★★★ PRO</button>
+                  <button class="choice" data-diff="top">★★★★★ TOP</button>
                 </div>
               </div>
               <div class="setup-block">
@@ -266,7 +275,7 @@
             </div>
             <div class="legend">
               <b>CONTROLS</b>
-              <span data-controls-legend="setup">ARROWS MOVE · S PASS · D SHOOT · A LOB · Q THROUGH · E+Q LOB THROUGH · E+A EARLY CROSS · E+D CHIP · W SPRINT · E SWITCH/FEINT · E+S ONE-TWO · C+D FINESSE · W+C SUPER CANCEL</span>
+              <span data-controls-legend="setup">ARROWS MOVE · S PASS · D SHOOT · A LOB · A×2 DRIVEN / A×3 CUTBACK · Q THROUGH · E+Q LOB THROUGH · E+A EARLY CROSS · E+D CHIP · W SPRINT · E SWITCH/FEINT · E+S ONE-TWO · C+D FINESSE · W+C SUPER CANCEL</span>
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <div class="panel-actions">
@@ -584,6 +593,8 @@
             <div id="knockon-pill" class="tactic-pip knockon hidden">KNOCK-ON!</div>
             <div id="backheel-pill" class="tactic-pip backheel hidden">BACKHEEL!</div>
             <div id="rabona-pill" class="tactic-pip rabona hidden">RABONA!</div>
+            <div id="driven-cross-pill" class="tactic-pip driven hidden">DRIVEN CROSS!</div>
+            <div id="cutback-pill" class="tactic-pip cutback hidden">LOW CUTBACK!</div>
           </div>
           <div id="runner-arrow" class="runner-arrow hidden" aria-hidden="true">▶ 9 CF</div>
           <button id="exit-highlights" class="exit-highlights hidden" type="button" data-action="exit-highlights">EXIT HIGHLIGHTS</button>

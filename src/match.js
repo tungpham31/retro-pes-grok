@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { PITCH, buildStadium, rippleGoalNet, impactGoalNet, applyTimeOfDay, applyStadium, updateStadiumAtmosphere, updateStadiumScoreboard, updateStadiumJumbotron, updateGoalFlashes, STADIUM_IDS } from './stadium.js';
+import { PITCH, buildStadium, rippleGoalNet, impactGoalNet, setGoalNetOpacity, applyTimeOfDay, applyStadium, updateStadiumAtmosphere, updateStadiumScoreboard, updateStadiumJumbotron, updateGoalFlashes, STADIUM_IDS } from './stadium.js';
 
 function normalizeTimeOfDay(value) {
   return value === 'night' || value === 'evening' ? value : 'day';
@@ -392,6 +392,9 @@ export class MatchEngine {
     this.knockOnPillT = 0;
     this.backheelPillT = 0;
     this.rabonaPillT = 0;
+    this.drivenCrossPillT = 0;
+    this.cutbackPillT = 0;
+    this.offsideSkipLock = 0;
     this.replayCam = 1;
     this.replaySlow = false;
     this.pendingRunOns = [];
@@ -672,6 +675,9 @@ export class MatchEngine {
     this.knockOnPillT = 0;
     this.backheelPillT = 0;
     this.rabonaPillT = 0;
+    this.drivenCrossPillT = 0;
+    this.cutbackPillT = 0;
+    this.offsideSkipLock = 0;
     this.replayCam = 1;
     this.replaySlow = false;
     this.pendingRunOns = [];
@@ -1155,22 +1161,44 @@ export class MatchEngine {
 
   makeOffsideLine() {
     const group = new THREE.Group();
-    const blue = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.34, PITCH.width + 0.4),
-      new THREE.MeshBasicMaterial({ color: 0x2f6fe0, transparent: true, opacity: 0.88, depthWrite: false, side: THREE.DoubleSide }),
+    const cyan = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.42, PITCH.width + 1.2),
+      new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.92, depthWrite: false, side: THREE.DoubleSide }),
     );
     const gold = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.12, PITCH.width + 0.4),
-      new THREE.MeshBasicMaterial({ color: 0xf0c14b, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide }),
+      new THREE.PlaneGeometry(0.14, PITCH.width + 1.2),
+      new THREE.MeshBasicMaterial({ color: 0xf0c14b, transparent: true, opacity: 0.98, depthWrite: false, side: THREE.DoubleSide }),
     );
-    blue.rotation.x = -Math.PI / 2;
+    const glow = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.92, PITCH.width + 1.2),
+      new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide }),
+    );
+    const zone = new THREE.Mesh(
+      new THREE.PlaneGeometry(18, PITCH.width + 1.2),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }),
+    );
+    cyan.rotation.x = -Math.PI / 2;
     gold.rotation.x = -Math.PI / 2;
-    gold.position.y = 0.004;
-    group.add(blue, gold);
-    group.position.y = 0.045;
+    glow.rotation.x = -Math.PI / 2;
+    zone.rotation.x = -Math.PI / 2;
+    gold.position.y = 0.006;
+    glow.position.y = -0.002;
+    zone.position.y = -0.01;
+    group.add(zone, glow, cyan, gold);
+    group.userData.zone = zone;
+    group.position.y = 0.048;
     group.visible = false;
     group.renderOrder = 4;
     return group;
+  }
+
+  placeOffsideLine(lineX, attackDir = 1) {
+    if (!this.offsideLine) return;
+    const dir = attackDir >= 0 ? 1 : -1;
+    this.offsideLine.position.x = lineX;
+    const zone = this.offsideLine.userData.zone;
+    if (zone) zone.position.x = dir * 9.1;
+    this.offsideLine.visible = true;
   }
 
   applyWeather() {
@@ -1222,18 +1250,45 @@ export class MatchEngine {
     this.ball.y = 0.13;
     this.ball.vx = this.ball.vy = this.ball.vz = 0;
     const defend = player.team === 0 ? 1 : 0;
-    this.pendingOffside = { team: defend, x: player.x, z: player.z, lineX: this.offside?.lineX ?? player.x };
+    const lineX = this.offside?.lineX ?? player.x;
+    const margin = Math.abs((player.x - lineX));
+    this.pendingOffside = {
+      team: defend,
+      x: player.x,
+      z: player.z,
+      lineX,
+      name: player.name,
+      number: player.number ?? (player.slot + 1),
+      margin,
+      attackDir: this.attackDir(player.team),
+    };
     this.stats[player.team].offsides = (this.stats[player.team].offsides || 0) + 1;
     this.phase = 'offside';
-    this.phaseT = 1.2;
+    this.phaseT = 2.0;
+    this.offsideSkipLock = 0.08;
     this.message = 'OFFSIDE';
-    this.showBanner('OFFSIDE', 1.2);
-    this.showCallout('OFFSIDE', 1.15);
+    this.showBanner('', 0);
+    this.showCallout('', 0);
+    this.commentary = '';
+    this.commentaryT = 0;
+    this.showCommentary(`Offside. ${player.name} is caught beyond the last line.`, 1.9);
     this.audio.whistle(true);
-    if (this.offsideLine) {
-      this.offsideLine.position.x = this.pendingOffside.lineX;
-      this.offsideLine.visible = true;
-    }
+    this.placeOffsideLine(lineX, this.pendingOffside.attackDir);
+  }
+
+  wantsOffsideSkip(input) {
+    if (!input) return false;
+    if ((this.offsideSkipLock || 0) > 0) return false;
+    if (input.anySkipPressed?.() || input.lineupSkipPressed?.()) return true;
+    return false;
+  }
+
+  finishOffsideFreeze() {
+    if (this.phase !== 'offside' || !this.pendingOffside) return;
+    const call = this.pendingOffside;
+    this.pendingOffside = null;
+    this.clearOffside();
+    this.awardIndirectFreeKick(call.team, call.x, call.z);
   }
 
   awardIndirectFreeKick(team, x, z) {
@@ -1350,19 +1405,27 @@ export class MatchEngine {
       this.pendingLob = null;
       return;
     }
+    pending.age = (pending.age || 0) + dt;
     this.pendingLobT = Math.max(0, (this.pendingLobT || 0) - dt);
     if (this.pendingLobT > 0) return;
     this.pendingLob = null;
-    this.lobPass(pending.player, pending.axis, false, pending.power);
+    const taps = pending.taps || 1;
+    if (taps >= 3) this.lowCutback(pending.player, pending.axis, false);
+    else if (taps >= 2) this.drivenCross(pending.player, pending.axis, false);
+    else this.lobPass(pending.player, pending.axis, false, pending.power);
   }
 
   drivenLowCross(passer, axis, err = false) {
+    this.drivenCross(passer, axis, err);
+  }
+
+  drivenCross(passer, axis, err = false) {
     this.lastPasser = passer;
     this.passInFlight = passer.team;
     const dir = this.attackDir(passer.team);
     const goalX = this.oppGoalX(passer.team);
-    let tx = goalX - dir * 5.2;
-    let tz = clamp(-Math.sign(passer.z || 1) * 1.4 + (axis?.mag > 0.2 ? axis.z * 2.4 : 0), -4.6, 4.6);
+    let tx = goalX - dir * 6.4;
+    let tz = clamp(-Math.sign(passer.z || 1) * 1.1 + (axis?.mag > 0.2 ? axis.z * 2.2 : 0), -4.8, 4.8);
     if (err) {
       tx += (Math.random() - 0.5) * 2.4;
       tz += (Math.random() - 0.5) * 2.4;
@@ -1370,17 +1433,53 @@ export class MatchEngine {
     const dx = tx - passer.x;
     const dz = tz - passer.z;
     const dist = len(dx, dz) || 1;
-    const speed = clamp(22 + dist * 0.18, 24, 29);
+    const speed = clamp(26 + dist * 0.16, 27, 32);
     passer.facing = Math.atan2(dz, dx);
-    this._releaseCurl = -Math.sign(passer.z || 1) * (Math.sign(goalX) || 1) * 3.4;
-    this._releaseBackspin = 1.1;
-    this.releaseBall(passer, (dx / dist) * speed, 2.35, (dz / dist) * speed);
+    this._releaseCurl = -Math.sign(passer.z || 1) * (Math.sign(goalX) || 1) * 4.6;
+    this._releaseBackspin = 0.55;
+    this.releaseBall(passer, (dx / dist) * speed, 4.55, (dz / dist) * speed);
     this.markOffsideFromPass(passer, tx, tz);
     this.stats[passer.team].passes += 1;
-    this.audio.kick(0.52, 'loft');
-    this.showBanner('DRIVEN LOW CROSS', 0.85);
+    this.audio.kick(0.62, 'loft');
+    this.showBanner('DRIVEN CROSS!', 0.9);
+    this.showCallout('DRIVEN CROSS!', 0.85);
+    this.showCommentary('A whipped driven cross, waist-high and bending into the box!', 1.9);
+    this.drivenCrossPillT = 1.15;
     this.lobTapT[passer.team] = 0;
     this.maybeRabona(passer, 'cross');
+  }
+
+  lowCutback(passer, axis, err = false) {
+    this.lastPasser = passer;
+    this.passInFlight = passer.team;
+    const dir = this.attackDir(passer.team);
+    const goalX = this.oppGoalX(passer.team);
+    const trailer = this.players
+      .filter((p) => p.team === passer.team && p !== passer && p.role !== 'gk' && this.isOnPitch(p))
+      .sort((a, b) => Math.abs(a.x - (goalX - dir * 11)) - Math.abs(b.x - (goalX - dir * 11)))[0];
+    let tx = goalX - dir * 11.0;
+    let tz = trailer ? clamp(trailer.z * 0.35, -3.4, 3.4) : clamp(axis?.mag > 0.2 ? axis.z * 1.6 : 0, -3.2, 3.2);
+    if (err) {
+      tx += (Math.random() - 0.5) * 1.8;
+      tz += (Math.random() - 0.5) * 1.8;
+    }
+    const dx = tx - passer.x;
+    const dz = tz - passer.z;
+    const dist = len(dx, dz) || 1;
+    const speed = clamp(24 + dist * 0.2, 25, 31);
+    passer.facing = Math.atan2(dz, dx);
+    this._releaseCurl = -Math.sign(passer.z || 1) * (Math.sign(goalX) || 1) * 1.4;
+    this._releaseBackspin = 0.15;
+    this.releaseBall(passer, (dx / dist) * speed, 0.42, (dz / dist) * speed);
+    this.ball.y = 0.16;
+    this.markOffsideFromPass(passer, tx, tz);
+    this.stats[passer.team].passes += 1;
+    this.audio.kick(0.58, 'pass');
+    this.showBanner('LOW CUTBACK!', 0.9);
+    this.showCallout('LOW CUTBACK!', 0.85);
+    this.showCommentary('Low cutback drilled across the turf toward the penalty spot!', 1.9);
+    this.cutbackPillT = 1.15;
+    this.lobTapT[passer.team] = 0;
   }
 
   releaseBall(player, vx, vy, vz) {
@@ -1439,6 +1538,8 @@ export class MatchEngine {
     }
     this.backheelPillT = Math.max(0, (this.backheelPillT || 0) - dt);
     this.rabonaPillT = Math.max(0, (this.rabonaPillT || 0) - dt);
+    this.drivenCrossPillT = Math.max(0, (this.drivenCrossPillT || 0) - dt);
+    this.cutbackPillT = Math.max(0, (this.cutbackPillT || 0) - dt);
     this.armPendingRunOns();
     this.tickSubRunOn(dt);
     if (this.calloutT > 0) {
@@ -1526,17 +1627,16 @@ export class MatchEngine {
 
     if (this.phase === 'offside') {
       this.phaseT -= dt;
+      this.offsideSkipLock = Math.max(0, (this.offsideSkipLock || 0) - dt);
       this.elapsed += dt;
       for (const p of this.players) {
         p.vx = 0;
         p.vz = 0;
       }
       this.syncMeshes(dt);
-      if (this.phaseT <= 0 && this.pendingOffside) {
-        const call = this.pendingOffside;
-        this.pendingOffside = null;
-        this.clearOffside();
-        this.awardIndirectFreeKick(call.team, call.x, call.z);
+      this.updateCamera(dt);
+      if ((this.wantsOffsideSkip(input) || this.phaseT <= 0) && this.pendingOffside) {
+        this.finishOffsideFreeze();
       }
       this.checkClock();
       return;
@@ -2478,14 +2578,28 @@ export class MatchEngine {
       this.throughCharge = 0;
     }
     if (!this.charging && !this.lobCharging && buttons.lob) {
-      if (this.onFlank(p) && (!!p.close || (this.lobTapT[p.team] || 0) > 0)) {
+      if (this.pendingLob && this.pendingLob.player === p && this.onFlank(p)) {
+        this.pendingLob.taps = (this.pendingLob.taps || 1) + 1;
+        this.pendingLob.axis = { x: axis.x, z: axis.z, mag: axis.mag };
+        if (this.pendingLob.taps >= 3) {
+          const pending = this.pendingLob;
+          this.pendingLob = null;
+          this.lowCutback(p, pending.axis, false);
+          this.clearCharges();
+          return;
+        }
+        this.pendingLobT = Math.max(0.06, 0.34 - (this.pendingLob.age || 0));
+        this.lobTapT[p.team] = 0;
+        return;
+      }
+      if (this.onFlank(p) && !!p.close) {
         this.pendingLob = null;
         this.lobTapT[p.team] = 0;
-        this.drivenLowCross(p, axis, false);
+        this.drivenCross(p, axis, false);
         this.clearCharges();
         return;
       }
-      this.lobTapT[p.team] = 0.32;
+      this.lobTapT[p.team] = 0.26;
       this.lobCharging = true;
       this.lobCharge = 0.16;
       this.lobChargeAge = 0;
@@ -2498,8 +2612,15 @@ export class MatchEngine {
       if (buttons.skillHeld && this.onDeepFlank(p)) {
         this.earlyCross(p, axis, false, this.lobCharge);
       } else if (this.onFlank(p) && this.lobCharge < 0.34) {
-        this.pendingLob = { player: p, axis: { x: axis.x, z: axis.z, mag: axis.mag }, power: this.lobCharge, team: p.team };
-        this.pendingLobT = Math.max(0.05, this.lobTapT[p.team] || 0.12);
+        this.pendingLob = {
+          player: p,
+          axis: { x: axis.x, z: axis.z, mag: axis.mag },
+          power: this.lobCharge,
+          team: p.team,
+          taps: 1,
+          age: 0,
+        };
+        this.pendingLobT = 0.26;
       } else {
         this.lobPass(p, axis, false, this.lobCharge);
       }
@@ -5055,13 +5176,13 @@ export class MatchEngine {
     const ball = this.ball;
     if (cam === 2) {
       return {
-        tx: g * (PITCH.halfL + 5.4),
-        ty: 1.72,
-        tz: clamp((ball.z || 0) * 0.22, -1.55, 1.55),
-        lookX: ball.x,
-        lookY: Math.max(0.55, (ball.y || 0) + 0.12),
-        lookZ: ball.z || 0,
-        fov: 38.5,
+        tx: g * (PITCH.halfL + 5.8),
+        ty: 4.05,
+        tz: clamp((ball.z || 0) * 0.14, -0.9, 0.9),
+        lookX: g * (PITCH.halfL - 6.2),
+        lookY: 0.78,
+        lookZ: (ball.z || 0) * 0.24,
+        fov: 37.4,
       };
     }
     if (cam === 3) {
@@ -6270,6 +6391,7 @@ export class MatchEngine {
     updateGoalFlashes(this.world, this.time, this.cameraFlashT || 0, this.replayGoal || 1);
     this.rain?.update(dt, this.camPos.x, this.camPos.z);
     if (this.offsideLine) this.offsideLine.visible = this.phase === 'offside';
+    setGoalNetOpacity(this.world, this.phase === 'replay' && (this.replayCam || 1) === 2 ? 0.2 : 1);
     if (this.world.goals) {
       for (const goal of this.world.goals) rippleGoalNet(goal, dt);
     }
@@ -6379,6 +6501,7 @@ export class MatchEngine {
     const sliding = this.players.some((p) => p.slide && p.tackleT > 0);
     const closeCeleb = celebrating && scorer;
     const replaying = this.phase === 'replay';
+    const offsideCam = this.phase === 'offside';
     const penaltyCam = (this.phase === 'restart' && this.message === 'PENALTY KICK') || this.penaltyLive || this.phase === 'shootoutWait';
     const cornerCam = this.phase === 'restart' && this.message === 'CORNER KICK';
     const throwCam = this.phase === 'restart' && this.message === 'THROW IN';
@@ -6412,6 +6535,11 @@ export class MatchEngine {
       tx = pose.tx;
       ty = pose.ty;
       tz = pose.tz;
+    } else if (offsideCam) {
+      const lineX = this.pendingOffside?.lineX ?? this.ball.x;
+      tx = lineX - Math.sign(lineX || 1) * 7.4;
+      ty = 17.6;
+      tz = 23.8;
     } else if (penaltyCam) {
       const taker = this.ball.owner
         || (this.ball.lastPlayer && this.ball.lastPlayer.team === this.penaltyTeam ? this.ball.lastPlayer : null)
@@ -6473,7 +6601,7 @@ export class MatchEngine {
       }
       void ease;
     }
-    this.camera.fov = (trophyCam ? 32.8 : replaying ? this.replayCamPose().fov : penaltyCam ? 34.8 : directFkCam ? 33.4 : cornerCam ? 36.8 : throwCam ? 34.2 : setPiece ? 32.5 : closeCeleb ? 36.4 : lineup ? 28.4 : kick ? 24.2 : sliding ? 27.2 : looseWide ? 28.8 : nearBox ? 26.8 : 27.2) + (replaying || setPiece || closeCeleb || kick || penaltyCam || lineup || trophyCam ? 0 : nearEase * 5.4) + (longCam && !replaying && !setPiece && !closeCeleb && !kick && !penaltyCam && !lineup && !trophyCam ? -1.35 : 0);
+    this.camera.fov = (trophyCam ? 32.8 : replaying ? this.replayCamPose().fov : offsideCam ? 34.2 : penaltyCam ? 34.8 : directFkCam ? 33.4 : cornerCam ? 36.8 : throwCam ? 34.2 : setPiece ? 32.5 : closeCeleb ? 36.4 : lineup ? 28.4 : kick ? 24.2 : sliding ? 27.2 : looseWide ? 28.8 : nearBox ? 26.8 : 27.2) + (replaying || offsideCam || setPiece || closeCeleb || kick || penaltyCam || lineup || trophyCam ? 0 : nearEase * 5.4) + (longCam && !replaying && !offsideCam && !setPiece && !closeCeleb && !kick && !penaltyCam && !lineup && !trophyCam ? -1.35 : 0);
     const night = this.timeOfDay === 'night';
     const evening = this.timeOfDay === 'evening';
     if (this.scene.fog) {
@@ -6522,6 +6650,11 @@ export class MatchEngine {
       lookY = 1.05;
       lookZ = -0.4;
     }
+    if (offsideCam) {
+      lookX = this.pendingOffside?.lineX ?? this.ball.x;
+      lookY = 0.18;
+      lookZ = 0;
+    }
     if (replaying) {
       const pose = this.replayCamPose();
       lookX = pose.lookX;
@@ -6550,7 +6683,7 @@ export class MatchEngine {
       lookY = 1.15;
       lookZ = this.ball.owner.z + Math.sin(this.ball.owner.facing) * 8;
     }
-    if (replaying || setPiece || penaltyCam || trophyCam) {
+    if (replaying || offsideCam || setPiece || penaltyCam || trophyCam) {
       this.camPos.set(tx, ty, tz);
       this.look.set(lookX, lookY, lookZ);
       this._celebSnap = false;
@@ -6783,6 +6916,15 @@ export class MatchEngine {
       knockOnPill: (this.knockOnPillT || 0) > 0,
       backheelPill: (this.backheelPillT || 0) > 0,
       rabonaPill: (this.rabonaPillT || 0) > 0,
+      drivenCrossPill: (this.drivenCrossPillT || 0) > 0,
+      cutbackPill: (this.cutbackPillT || 0) > 0,
+      offsideChyron: this.phase === 'offside' && this.pendingOffside
+        ? `OFFSIDE · ${Number(this.pendingOffside.margin || 0).toFixed(1)}m`
+        : '',
+      offsideMeta: this.phase === 'offside' && this.pendingOffside
+        ? `#${this.pendingOffside.number} ${this.pendingOffside.name} · ${Number(this.pendingOffside.margin || 0).toFixed(1)}m`
+        : '',
+      lineupCards: this.phase === 'lineup' ? this.lineupCards() : null,
       replayCam: this.replayCam || 1,
       replaySlow: !!this.replaySlow,
       replayVcr: this.phase === 'replay' ? this.replayVcrLabel() : '',
@@ -7428,6 +7570,8 @@ export class MatchEngine {
     this.commentaryT = 0;
     this.backheelPillT = 0;
     this.rabonaPillT = 0;
+    this.drivenCrossPillT = 0;
+    this.cutbackPillT = 0;
     this.roulettePillT = 0;
     this.knockOnPillT = 0;
     this.subGraphic = null;
@@ -7454,10 +7598,13 @@ export class MatchEngine {
     this.knockOnPillT = 0;
     this.backheelPillT = 0;
     this.rabonaPillT = 0;
+    this.drivenCrossPillT = 0;
+    this.cutbackPillT = 0;
     this.rouletteT = 0;
     this.roulettePlayer = null;
     this.sprintTapT = [0, 0];
     this.cornerZone = 'spot';
+    this.clearOffside();
     this.shortCornerMate = null;
     if (this.cornerRing) this.cornerRing.visible = false;
     if (this.fkFoam) {
@@ -7813,15 +7960,58 @@ export class MatchEngine {
   stageLinesmanOffside() {
     this.skipToPlay();
     const runner = this.players.find((p) => p.team === 0 && p.slot === 9) || this.userPlayer();
-    runner.x = this.attackDir(0) * 28;
+    const dir = this.attackDir(0);
+    runner.x = dir * 28;
     runner.z = -6;
-    this.pendingOffside = { team: 1, x: runner.x, z: runner.z, lineX: runner.x - this.attackDir(0) * 2.4 };
+    const lineX = runner.x - dir * 0.6;
+    this.pendingOffside = {
+      team: 1,
+      x: runner.x,
+      z: runner.z,
+      lineX,
+      name: runner.name,
+      number: runner.number ?? (runner.slot + 1),
+      margin: 0.6,
+      attackDir: dir,
+    };
     this.phase = 'offside';
-    this.phaseT = 2.4;
+    this.phaseT = 2.0;
+    this.offsideSkipLock = 0.08;
     this.message = 'OFFSIDE';
-    this.showBanner('OFFSIDE', 1.4);
-    this.showCallout('OFFSIDE', 1.2);
+    this.showBanner('', 0);
+    this.showCallout('', 0);
+    this.commentary = '';
+    this.commentaryT = 0;
+    this.placeOffsideLine(lineX, dir);
     this.updateLinesmen(1 / 60);
+    this.updateCamera(1 / 60);
+  }
+
+  stageDrivenCross() {
+    this.stageLowCross();
+    const dir = this.attackDir(0);
+    const crosser = this.ball.lastPlayer || this.userPlayer();
+    this.drivenCross(crosser, { x: dir * 0.35, z: -Math.sign(crosser.z || 1), mag: 1 }, false);
+  }
+
+  stageLowCutback() {
+    this.skipToPlay();
+    const dir = this.attackDir(0);
+    const crosser = this.players.find((p) => p.team === 0 && (p.pos === 'RM' || p.pos === 'RW' || p.slot === 7))
+      || this.players.find((p) => p.team === 0 && p.role !== 'gk');
+    const striker = this.players.find((p) => p.team === 0 && p.slot === 9) || this.userPlayer();
+    if (!crosser) return;
+    crosser.x = this.oppGoalX(0) - dir * 8.4;
+    crosser.z = 18.8;
+    crosser.facing = dir > 0 ? -1.35 : Math.PI + 1.35;
+    this.giveBall(crosser);
+    this.controlled = crosser.id;
+    if (striker) {
+      striker.x = this.oppGoalX(0) - dir * 11.2;
+      striker.z = 0.4;
+      striker.facing = dir > 0 ? 0 : Math.PI;
+    }
+    this.lowCutback(crosser, { x: dir * 0.2, z: -Math.sign(crosser.z), mag: 1 }, false);
   }
 
   stageLowCross() {
@@ -8211,6 +8401,7 @@ export class MatchEngine {
       .filter((p) => p.team === team)
       .sort((a, b) => a.slot - b.slot)
       .map((p) => ({
+        slot: p.slot,
         number: p.number ?? (p.slot + 1),
         name: p.name,
         pos: this.positionTag(p),
