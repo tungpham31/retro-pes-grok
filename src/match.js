@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PITCH, buildStadium, rippleGoalNet, impactGoalNet, applyTimeOfDay, applyStadium, updateStadiumAtmosphere, updateStadiumScoreboard, STADIUM_IDS } from './stadium.js';
-import { createPlayerMesh, animatePlayer, restylePlayer } from './players.js';
+import { createPlayerMesh, animatePlayer, restylePlayer, setRefereeCard } from './players.js';
 import { FORMATION_IDS, formationById, mentalityByLevel, tenManSlot } from './formations.js';
 import { createTurfFx } from './turfFx.js';
 import {
@@ -116,6 +116,10 @@ export class MatchEngine {
     this.passInFlight = null;
     this.pendingOneTwo = false;
     this.gkRushT = 0;
+    this.gkRushHold = false;
+    this.gkRushAwayHold = false;
+    this.offsideTrapT = 0;
+    this.offsideTrapTeam = 0;
     this.fkCurl = 0;
     this.fkDip = 0;
     this.wallPlayers = [];
@@ -245,6 +249,10 @@ export class MatchEngine {
     this.passInFlight = null;
     this.pendingOneTwo = false;
     this.gkRushT = 0;
+    this.gkRushHold = false;
+    this.gkRushAwayHold = false;
+    this.offsideTrapT = 0;
+    this.offsideTrapTeam = 0;
     this.fkCurl = 0;
     this.fkDip = 0;
     this.wallPlayers = [];
@@ -416,6 +424,8 @@ export class MatchEngine {
         const mesh = createPlayerMesh(kit, team * SQUAD + slot, {
           number: slot + 1,
           keeper: role.role === 'gk',
+          captain: slot === 9,
+          armband: kit.trim || '#f0c14b',
           look: teams[team].look,
           slot,
         });
@@ -471,7 +481,7 @@ export class MatchEngine {
         });
       }
     }
-    const refMesh = createPlayerMesh(REF_KIT, 22, { number: 0, keeper: false });
+    const refMesh = createPlayerMesh(REF_KIT, 22, { number: 0, keeper: false, referee: true });
     refMesh.userData.arrow.visible = false;
     refMesh.userData.ring.visible = false;
     if (refMesh.userData.cursor) refMesh.userData.cursor.visible = false;
@@ -1040,8 +1050,11 @@ export class MatchEngine {
     this.switchLock = Math.max(0, this.switchLock - dt);
     this.manualSwitchT = Math.max(0, (this.manualSwitchT || 0) - dt);
     this.oneTwoWindow = Math.max(0, (this.oneTwoWindow || 0) - dt);
-    this.gkRushT = Math.max(0, (this.gkRushT || 0) - dt);
-    this.gkRushAwayT = Math.max(0, (this.gkRushAwayT || 0) - dt);
+    if (this.gkRushHold) this.gkRushT = Math.max(this.gkRushT || 0, 0.18);
+    else this.gkRushT = Math.max(0, (this.gkRushT || 0) - dt);
+    if (this.gkRushAwayHold) this.gkRushAwayT = Math.max(this.gkRushAwayT || 0, 0.18);
+    else this.gkRushAwayT = Math.max(0, (this.gkRushAwayT || 0) - dt);
+    this.offsideTrapT = Math.max(0, (this.offsideTrapT || 0) - dt);
     this.wallJumpT = Math.max(0, (this.wallJumpT || 0) - dt);
     for (const pl of this.players) {
       pl.possessT = Math.max(0, (pl.possessT || 0) - dt);
@@ -1060,6 +1073,7 @@ export class MatchEngine {
     this.skillTapT = Math.max(0, (this.skillTapT || 0) - dt);
     const ment = input.mentalityDelta?.() || 0;
     if (ment) this.nudgeMentality(ment, 0);
+    if (input.offsideTrapPressed?.()) this.triggerOffsideTrap(0);
     this.updateControl(dt, input);
     this.applyRoulette(dt);
     this.updateAI(dt);
@@ -1339,6 +1353,24 @@ export class MatchEngine {
         if (team === 1 && buttons.through) this.rushKeeperAway();
       }
     }
+    if (defending) {
+      const rushHeld = !!input.gkRushHeld?.(team === 1 ? 1 : 0);
+      if (team === 0) {
+        if (!rushHeld && this.gkRushHold) this.gkRushT = Math.max(this.gkRushT || 0, 0.55);
+        this.gkRushHold = rushHeld;
+        if (rushHeld) this.gkRushT = Math.max(this.gkRushT || 0, 0.22);
+      } else {
+        if (!rushHeld && this.gkRushAwayHold) this.gkRushAwayT = Math.max(this.gkRushAwayT || 0, 0.55);
+        this.gkRushAwayHold = rushHeld;
+        if (rushHeld) this.gkRushAwayT = Math.max(this.gkRushAwayT || 0, 0.22);
+      }
+    } else if (team === 0) {
+      if (this.gkRushHold) this.gkRushT = Math.max(this.gkRushT || 0, 0.55);
+      this.gkRushHold = false;
+    } else {
+      if (this.gkRushAwayHold) this.gkRushAwayT = Math.max(this.gkRushAwayT || 0, 0.55);
+      this.gkRushAwayHold = false;
+    }
     void user;
   }
 
@@ -1526,6 +1558,25 @@ export class MatchEngine {
 
   rushKeeperAway() {
     this.gkRushAwayT = 0.85;
+  }
+
+  triggerOffsideTrap(team = 0) {
+    if (this.phase !== 'play' || this.training) return;
+    if (this.ball.owner && this.ball.owner.team === team) return;
+    this.offsideTrapT = 1.8;
+    this.offsideTrapTeam = team;
+    this.showBanner('OFFSIDE TRAP', 1.15);
+    this.showCallout('OFFSIDE TRAP', 1.25);
+  }
+
+  applyOffsideTrap(p, target) {
+    if (!target || (this.offsideTrapT || 0) <= 0 || p.team !== this.offsideTrapTeam) return target;
+    if (p.role === 'gk' || p.role === 'fwd') return target;
+    const dir = this.attackDir(p.team);
+    return {
+      x: clamp(target.x + dir * 7.6, -PITCH.halfL + 2, PITCH.halfL - 2),
+      z: target.z,
+    };
   }
 
   switchToNext(team = 0) {
@@ -1723,7 +1774,7 @@ export class MatchEngine {
         }
       }
 
-      const target = this.aiTarget(p);
+      const target = this.applyOffsideTrap(p, this.aiTarget(p));
       const dx = target.x - p.x;
       const dz = target.z - p.z;
       const dist = len(dx, dz);
@@ -2054,8 +2105,14 @@ export class MatchEngine {
     gk.holdAge = 0;
 
     if ((gk.team === 0 && (this.gkRushT || 0) > 0) || (gk.team === 1 && (this.gkRushAwayT || 0) > 0)) {
-      tx = this.ball.x;
-      tz = this.ball.z;
+      const carrier = this.ball.owner;
+      if (carrier && carrier.team !== gk.team) {
+        tx = carrier.x;
+        tz = carrier.z;
+      } else {
+        tx = this.ball.x;
+        tz = this.ball.z;
+      }
     }
 
     const dx = tx - gk.x;
@@ -3776,7 +3833,9 @@ export class MatchEngine {
         this.ref.mesh.userData.shadow.rotation.y = -this.ref.mesh.rotation.y;
         this.ref.mesh.userData.shadow.rotation.z = 0.22;
       }
-      animatePlayer(this.ref.mesh, { speed: len(this.ref.vx, this.ref.vz) }, dt);
+      const raising = this.phase === 'foul' && !!(this.yellowCard || this.redCard);
+      setRefereeCard(this.ref.mesh, raising ? (this.redCard ? '#ef4444' : '#facc15') : null);
+      animatePlayer(this.ref.mesh, { speed: raising ? 0 : len(this.ref.vx, this.ref.vz), cardRaise: raising }, dt);
     }
     updateStadiumAtmosphere(this.world, this.time, this.crowdPulse || 0, this.timeOfDay === 'night');
     this.rain?.update(dt, this.camPos.x, this.camPos.z);
@@ -4178,6 +4237,8 @@ export class MatchEngine {
       yellowCard: this.yellowCard,
       redCard: this.redCard,
       redCards: this.redCards || [0, 0],
+      gkRush: !!(this.gkRushHold || this.gkRushAwayHold),
+      offsideTrap: (this.offsideTrapT || 0) > 0,
       training: !!this.training,
       trainingWall: !!this.trainingWall,
       directFk: this.phase === 'restart' && this.message === 'FREE KICK' && !!this.directFkCam,
@@ -5069,6 +5130,65 @@ export class MatchEngine {
     this.setPieceT = 0.2;
     this.phaseT = 8;
     this.controlled = this.ball.owner ? this.ball.owner.id : this.controlled;
+  }
+
+  stageYellowCard(team = 1, slot = 2) {
+    this.skipToPlay();
+    const offender = this.players.find((p) => p.team === team && p.slot === slot && this.isOnPitch(p))
+      || this.players.find((p) => p.team === team && p.role === 'def' && this.isOnPitch(p));
+    const victim = this.players.find((p) => p.team !== team && p.slot === 9 && this.isOnPitch(p))
+      || this.userPlayer();
+    if (!offender || !victim) return;
+    offender.slide = true;
+    victim.x = this.attackDir(victim.team) * 18;
+    victim.z = 1.4;
+    this.giveBall(victim);
+    this.callFoul(victim, offender, true, false);
+    if (this.ref) {
+      this.ref.x = victim.x - 1.6;
+      this.ref.z = victim.z + 2.4;
+      this.ref.facing = Math.atan2(victim.z - this.ref.z, victim.x - this.ref.x);
+    }
+    this.camPos.set(victim.x, 9.6, 24.8);
+    this.look.set(victim.x, 1.1, victim.z);
+    this.camera.position.copy(this.camPos);
+    this.camera.lookAt(this.look);
+  }
+
+  stageGkRush() {
+    this.skipToPlay();
+    const carrier = this.players.find((p) => p.team === 1 && p.slot === 9 && this.isOnPitch(p))
+      || this.players.find((p) => p.team === 1 && p.role === 'fwd');
+    const gk = this.players.find((p) => p.team === 0 && p.role === 'gk');
+    if (carrier) {
+      carrier.x = this.ownGoalX(0) + this.attackDir(0) * 16.5;
+      carrier.z = 1.1;
+      this.giveBall(carrier);
+    }
+    if (gk) {
+      gk.x = this.ownGoalX(0) + this.attackDir(0) * 2.2;
+      gk.z = 0.2;
+    }
+    this.gkRushHold = true;
+    this.gkRushT = 1.4;
+    this.setControlled(0, this.players.find((p) => p.team === 0 && p.role === 'def')?.id || this.controlled);
+    const focusX = carrier ? carrier.x : -28;
+    this.camPos.set(focusX, 10.4, 28.4);
+    this.look.set(focusX, 0.94, 0.4);
+    this.camera.position.copy(this.camPos);
+    this.camera.lookAt(this.look);
+    this.showBanner('GK RUSH', 1.1);
+  }
+
+  stageOffsideTrap() {
+    this.skipToPlay();
+    const carrier = this.players.find((p) => p.team === 1 && p.slot === 9) || this.userPlayer(1);
+    if (carrier) {
+      carrier.x = 6;
+      carrier.z = 0.4;
+      this.giveBall(carrier);
+    }
+    this.triggerOffsideTrap(0);
   }
 
   stageRedCard(team = 1, slot = 2) {

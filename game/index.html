@@ -18,7 +18,7 @@
       <canvas id="view"></canvas>
       <div id="crt" class="crt" aria-hidden="true"></div>
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V21</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V22</div>
       <div id="gamepad-toast" class="gamepad-toast hidden">GAMEPAD CONNECTED</div>
       <div id="lineup-sweep" class="lineup-sweep hidden" aria-hidden="true">
         <div class="lineup-card home">
@@ -42,11 +42,12 @@
           <div class="title-wrap">
             <div class="eyebrow">CLASSIC ARCADE FOOTBALL</div>
             <h1 class="game-title">UBUNBUN</h1>
-            <p class="tagline">STADIUMS · EXTRA TIME · 2P VERSUS</p>
+            <p class="tagline">LEAGUE · 12 NATIONS · GK RUSH</p>
             <div class="menu-panel">
               <button class="menu-btn selected" data-action="quick-match">QUICK MATCH</button>
               <button class="menu-btn" data-action="versus">2P VERSUS</button>
               <button class="menu-btn" data-action="cup">INTERNATIONAL CUP</button>
+              <button class="menu-btn" data-action="league">LEAGUE</button>
               <button class="menu-btn" data-action="shootout">PENALTY SHOOTOUT</button>
               <button class="menu-btn" data-action="training">FREE TRAINING</button>
               <button class="menu-btn" data-action="start">MATCH SETUP</button>
@@ -57,7 +58,7 @@
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V21</p>
+            <p class="title-ver">V22</p>
           </div>
         </section>
 
@@ -70,6 +71,8 @@
               <div><b>SHOOT / CLEAR</b><span data-howto="shoot">D · PAD X · HOLD TO CHARGE</span></div>
               <div><b>LOB / SLIDE</b><span data-howto="lob">A · PAD B</span></div>
               <div><b>THROUGH / GK RUSH</b><span data-howto="through">Q · PAD Y</span></div>
+              <div><b>MANUAL GK RUSH</b><span data-howto="gkrush">HOLD G · PAD Y WHILE DEFENDING</span></div>
+              <div><b>OFFSIDE TRAP</b><span data-howto="trap">3 WHILE DEFENDING · 1.8s BACKLINE STEP-UP</span></div>
               <div><b>CLOSE CONTROL</b><span data-howto="close">HOLD C or CTRL · PAD RT</span></div>
               <div><b>FINESSE SHOT</b><span data-howto="finesse">HOLD C + D · PAD RT + X</span></div>
               <div><b>CHIP SHOT</b><span data-howto="chip">C + D IN FINAL THIRD · FINESSE TAP</span></div>
@@ -311,7 +314,7 @@
               <h2>UBUNBUN · INTERNATIONAL CUP</h2>
               <span id="cup-trophy-count">TROPHIES  0</span>
             </div>
-            <p class="hint">CHOOSE YOUR NATION FOR THE 8-TEAM KNOCKOUT</p>
+            <p class="hint">CHOOSE YOUR NATION FOR THE 8-TEAM KNOCKOUT · 12 NATIONS</p>
             <div id="cup-team-list" class="cup-team-grid"></div>
             <div class="setup-block">
               <h3>WEATHER</h3>
@@ -365,6 +368,52 @@
             <p class="hint" id="cup-out-copy">YOUR RUN ENDS HERE</p>
             <div id="cup-out-bracket"></div>
             <button class="menu-btn selected" data-action="cup-quit">TITLE</button>
+          </div>
+        </section>
+
+        <section id="screen-league-select" class="screen">
+          <div class="panel wide">
+            <div class="panel-head">
+              <h2>UBUNBUN · LEAGUE</h2>
+              <span id="league-trophy-count">TROPHIES  0</span>
+            </div>
+            <p class="hint">CHOOSE YOUR NATION FOR THE 4-TEAM ROUND-ROBIN</p>
+            <div id="league-team-list" class="cup-team-grid"></div>
+            <div class="panel-actions">
+              <button class="menu-btn" data-action="back-title">BACK</button>
+              <button class="menu-btn selected" data-action="league-start">ENTER LEAGUE</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="screen-league" class="screen">
+          <div class="panel wide league-panel">
+            <div class="panel-head">
+              <h2>UBUNBUN · LEAGUE TABLE</h2>
+              <span id="league-matchday">MATCHDAY 1</span>
+            </div>
+            <div id="league-table"></div>
+            <p class="hint" id="league-next-fixture">NEXT  BRA vs ITA</p>
+            <div class="panel-actions">
+              <button class="menu-btn" data-action="league-quit">TITLE</button>
+              <button class="menu-btn" data-action="league-new">NEW LEAGUE</button>
+              <button class="menu-btn selected" data-action="league-play">PLAY NEXT MATCH</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="screen-league-champion" class="screen overlay">
+          <div class="panel wide cup-champion">
+            <div class="eyebrow">UBUNBUN LEAGUE</div>
+            <div class="trophy-lift" aria-hidden="true">
+              <i class="trophy-cup"></i>
+              <i class="trophy-stem"></i>
+              <i class="trophy-base"></i>
+            </div>
+            <h2>LEAGUE CHAMPION!</h2>
+            <p id="league-champion-team" class="cup-champion-team">BRAZIL</p>
+            <div id="league-champion-table"></div>
+            <button class="menu-btn selected" data-action="league-quit">TITLE</button>
           </div>
         </section>
 
@@ -433,6 +482,8 @@
           <div id="penalty-hud" class="penalty-hud hidden">ARROWS AIM · HOLD D POWER</div>
           <div id="setpiece-hud" class="penalty-hud hidden">ARROWS AIM</div>
           <div id="shootout-strip" class="shootout-strip hidden" aria-hidden="true"></div>
+          <div id="gk-rush-pip" class="tactic-pip hidden">GK RUSH</div>
+          <div id="offside-trap-pip" class="tactic-pip trap hidden">OFFSIDE TRAP</div>
           <div id="yellow-card" class="yellow-card hidden" aria-hidden="true"><i></i><span>YELLOW CARD</span></div>
           <div id="red-card" class="red-card hidden" aria-hidden="true"><i></i><span id="red-card-name">RED CARD</span></div>
           <div id="training-hint" class="training-hint hidden">D SHOOT · C+D CHIP · C+D CURL · E+E ROULETTE · F FREE KICK · T RESET · ESC MENU</div>

@@ -54,6 +54,7 @@ export class Input {
       || code.startsWith('Arrow')
       || code === 'Digit1'
       || code === 'Digit2'
+      || code === 'Digit3'
       || code === 'BracketLeft'
       || code === 'BracketRight'
       || code === 'KeyR'
@@ -234,6 +235,15 @@ export class Input {
     return 0;
   }
 
+  gkRushHeld(slot = 0) {
+    if (slot === 1) return this.down('KeyB') || this.padButton(PAD_THROUGH, 1);
+    return this.downAction('gkRush') || this.padButton(PAD_THROUGH);
+  }
+
+  offsideTrapPressed() {
+    return this.just('Digit3');
+  }
+
   primaryPad() {
     return this.padAt(0);
   }
@@ -327,6 +337,8 @@ export class Input {
       throughHeld: () => input.throughHeld(1),
       secondManHeld: () => input.secondManHeld(1),
       superCancel: () => input.superCancel(1),
+      gkRushHeld: () => input.gkRushHeld(1),
+      offsideTrapPressed: () => false,
       consumeMatchButtons: () => input.consumeMatchButtons(1),
       mentalityDelta: () => 0,
     };

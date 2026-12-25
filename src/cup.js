@@ -1,4 +1,4 @@
-export const CUP_TEAM_IDS = ['bra', 'ita', 'arg', 'fra', 'eng', 'esp', 'ger', 'ned'];
+export const CUP_TEAM_IDS = ['bra', 'ita', 'arg', 'fra', 'eng', 'esp', 'ger', 'ned', 'por', 'jpn', 'cro', 'cmr'];
 const TROPHY_KEY = 'ubunbun-cup-trophies';
 
 export function readCupTrophies() {
@@ -48,7 +48,8 @@ export function pickCupWeather(pref) {
 }
 
 export function createCup(playerTeamId, weatherPref = 'random') {
-  const others = shuffle(CUP_TEAM_IDS.filter((id) => id !== playerTeamId));
+  const pool = CUP_TEAM_IDS.includes(playerTeamId) ? CUP_TEAM_IDS : [...CUP_TEAM_IDS, playerTeamId];
+  const others = shuffle(pool.filter((id) => id !== playerTeamId)).slice(0, 7);
   const qf = [
     { ...emptyTie('qf1'), home: playerTeamId, away: others[0] },
     { ...emptyTie('qf2'), home: others[1], away: others[2] },

@@ -18,6 +18,8 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Shoot / clear: D (hold to charge the power gauge)
 - Lob / cross / slide tackle: A (hold to charge)
 - Through ball / GK rush: Q (hold to charge)
+- Manual GK Rush: hold G while defending (Gamepad Y / Triangle)
+- Offside Trap: 3 while defending
 - Close control: hold C or Ctrl
 - Finesse shot: hold C + D
 - Chip shot: C + D in the final third, or hold Finesse and tap Shoot at low/medium power
@@ -41,7 +43,7 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 
 Match Setup and Pause include a CONTROLS screen. Click an action, press a key to rebind it, and use Reset Defaults to restore this layout. Custom keys are saved in the browser.
 
-A gamepad works too: left stick or D-pad to move, A to pass or press, X to shoot, B to lob/cross/slide, Y for a through ball, RB to sprint, LB to switch/feint/one-two, RT for finesse or second-man press, Start to pause. A GAMEPAD CONNECTED toast appears when a controller is detected.
+A gamepad works too: left stick or D-pad to move, A to pass or press, X to shoot, B to lob/cross/slide, Y for a through ball or, while defending, hold Y to rush the keeper, RB to sprint, LB to switch/feint/one-two, RT for finesse or second-man press, Start to pause. A GAMEPAD CONNECTED toast appears when a controller is detected.
 
 2P VERSUS: Player 1 uses the standard keyboard or Gamepad 0 on the Home side. Player 2 uses Gamepad 1 or I/J/K/L move, N pass, M shoot, comma lob, U through, O sprint, and H switch/feint.
 
@@ -51,7 +53,9 @@ Title screen, team select, match setup, a skippable pre-match lineup sweep, 3D m
 
 Match Setup includes MODE: 1P vs CPU or 2P VS, STADIUM: SAN SIRO, MARACANA, or OLD TRAFFORD, and EXTRA TIME: ON or OFF. All three stadiums keep the near touchline open. Extra Time plays ET 1st (90'–105') and ET 2nd (105'–120') when a match is level at 90:00, then a Penalty Shootout if it is still tied after 120'. International Cup knockout matches default Extra Time to ON.
 
-INTERNATIONAL CUP is an 8-team knockout: pick a nation, play the quarter-final, semi-final, and final, with the other ties simulated between rounds. A drawn cup match goes to Extra Time when Extra Time is on, then penalties if still level. Winning the final lifts the trophy, and cups won are saved in the browser.
+INTERNATIONAL CUP is an 8-team knockout drawn from 12 nations: pick a side, play the quarter-final, semi-final, and final, with the other ties simulated between rounds.
+
+LEAGUE is a 4-team round-robin mini-league. Pick a nation, play three matchdays, and watch the PES 6 blue-and-gold table update after each round. CPU vs CPU fixtures simulate automatically. In-progress leagues save in the browser. A drawn cup match goes to Extra Time when Extra Time is on, then penalties if still level. Winning the final lifts the trophy, and cups won are saved in the browser.
 
 Match Setup includes WEATHER: CLEAR or RAIN. Rain darkens the turf, adds fine PS2 rain streaks and pitch splash rings, lets ground passes skid farther, and throws splash on slides and hard shots.
 

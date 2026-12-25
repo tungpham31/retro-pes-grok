@@ -53,11 +53,15 @@ export function createControls() {
         el.textContent = `${actionLabel('cancel')} · ${actionLabel('sprint')} + ${actionLabel('close')} · PAD RB + RT`;
       } else if (kind === 'sprint') {
         el.textContent = `${actionLabel('sprint')} or SHIFT · PAD RB`;
+      } else if (kind === 'gkrush') {
+        el.textContent = `HOLD ${actionLabel('gkRush')} · PAD Y WHILE DEFENDING`;
+      } else if (kind === 'trap') {
+        el.textContent = '3 WHILE DEFENDING · 1.8s BACKLINE STEP-UP';
       }
     });
     const hint = document.getElementById('howto-hint');
     if (hint) {
-      hint.textContent = `On the ball: ${actionLabel('pass')} passes, ${actionLabel('through')} plays a through ball, ${actionLabel('lob')} lofts, hold ${actionLabel('shoot')} or ${actionLabel('lob')} then ${actionLabel('pass')} for a fake-shot chop. Hold ${actionLabel('close')} + tap ${actionLabel('shoot')} in the final third for a chip. Double-tap ${actionLabel('skill')} for a Marseille Roulette. A dropping ball at waist-to-knee height can be volleyed with ${actionLabel('shoot')}. Keeper in hand: ${actionLabel('pass')} rolls, ${actionLabel('lob')} or ${actionLabel('shoot')} punts. Off the ball: ${actionLabel('skill')} switches player, ${actionLabel('pass')} tackles, ${actionLabel('lob')} slides, hold ${actionLabel('close')} or ${actionLabel('through')} for second-man press, tap ${actionLabel('through')} rushes the keeper. Press ${actionLabel('cancel')} to Super Cancel. Mentality: 1/[ defend, 2/] attack.`;
+      hint.textContent = `On the ball: ${actionLabel('pass')} passes, ${actionLabel('through')} plays a through ball, ${actionLabel('lob')} lofts, hold ${actionLabel('shoot')} or ${actionLabel('lob')} then ${actionLabel('pass')} for a fake-shot chop. Hold ${actionLabel('close')} + tap ${actionLabel('shoot')} in the final third for a chip. Double-tap ${actionLabel('skill')} for a Marseille Roulette. A dropping ball at waist-to-knee height can be volleyed with ${actionLabel('shoot')}. Keeper in hand: ${actionLabel('pass')} rolls, ${actionLabel('lob')} or ${actionLabel('shoot')} punts. Off the ball: ${actionLabel('skill')} switches player, ${actionLabel('pass')} tackles, ${actionLabel('lob')} slides, hold ${actionLabel('close')} or ${actionLabel('through')} for second-man press, tap ${actionLabel('through')} rushes the keeper, hold ${actionLabel('gkRush')} or PAD Y to rush the keeper, press 3 for an offside trap. Press ${actionLabel('cancel')} to Super Cancel. Mentality: 1/[ defend, 2/] attack.`;
     }
   }
 

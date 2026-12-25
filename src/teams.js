@@ -223,6 +223,118 @@ export const TEAMS = [
       styles: [1, 0, 2, 3, 1, 0, 2, 1, 3, 0, 2],
     },
   },
+  {
+    id: 'por',
+    name: 'Portugal',
+    code: 'POR',
+    home: {
+      shirt: '#9b1b30', shorts: '#046a38', socks: '#9b1b30', trim: '#046a38',
+      pattern: 'solid', collar: '#d4af37', sleeve: '#046a38', cuff: '#d4af37', accent: '#d4af37',
+    },
+    away: {
+      shirt: '#f8fafc', shorts: '#9b1b30', socks: '#f8fafc', trim: '#046a38',
+      pattern: 'solid', collar: '#9b1b30', sleeve: '#d4af37',
+    },
+    gk: { shirt: '#111827', shorts: '#046a38', socks: '#111827', trim: '#d4af37', pattern: 'solid', collar: '#d4af37', sleeve: '#046a38' },
+    stats: { att: 9, mid: 8, def: 8, spd: 8 },
+    names: ['ALMEIDA', 'CORREIA', 'FIGUEIREDO', 'BAPTISTA', 'LOPES', 'PINHEIRO', 'AZEVEDO', 'MACHADO', 'FONSECA', 'CUNHA', 'PIRES'],
+    bench: [
+      { name: 'HENRIQUES', number: 12, pos: 'GK', role: 'gk' },
+      { name: 'ANTUNES', number: 13, pos: 'DF', role: 'def' },
+      { name: 'PEIXOTO', number: 16, pos: 'MF', role: 'mid' },
+      { name: 'VALENTE', number: 17, pos: 'WF', role: 'fwd' },
+      { name: 'QUEIROS', number: 19, pos: 'CF', role: 'fwd' },
+    ],
+    look: {
+      skins: [0xe0ac69, 0xc68642, 0xd4a574, 0xf1c7a1, 0xa86b3c, 0x8d5524, 0xffdbac, 0xd4a574],
+      hairs: [0x1a1410, 0x2c1c14, 0x111111, 0x3b2718, 0x4a2e1c, 0x241c18, 0x1f140e, 0x2c1c14],
+      styles: [0, 2, 1, 3, 0, 1, 2, 0, 3, 1, 2],
+    },
+  },
+  {
+    id: 'jpn',
+    name: 'Japan',
+    code: 'JPN',
+    home: {
+      shirt: '#1d4ed8', shorts: '#f8fafc', socks: '#1d4ed8', trim: '#f8fafc',
+      pattern: 'panels', patternColor: '#f8fafc', collar: '#f8fafc', sleeve: '#f8fafc', cuff: '#1d4ed8',
+    },
+    away: {
+      shirt: '#f8fafc', shorts: '#1d4ed8', socks: '#f8fafc', trim: '#1d4ed8',
+      pattern: 'solid', collar: '#1d4ed8', sleeve: '#c81e3a',
+    },
+    gk: { shirt: '#111827', shorts: '#1d4ed8', socks: '#111827', trim: '#f8fafc', pattern: 'solid', collar: '#f8fafc', sleeve: '#1e3a8a' },
+    stats: { att: 7, mid: 8, def: 8, spd: 8 },
+    names: ['SATO', 'SUZUKI', 'TAKAHASHI', 'TANAKA', 'WATANABE', 'ITO', 'YAMAMOTO', 'NAKAMURA', 'KOBAYASHI', 'KATO', 'YOSHIDA'],
+    bench: [
+      { name: 'YAMADA', number: 12, pos: 'GK', role: 'gk' },
+      { name: 'SASAKI', number: 13, pos: 'DF', role: 'def' },
+      { name: 'MATSUMOTO', number: 16, pos: 'MF', role: 'mid' },
+      { name: 'INOUE', number: 17, pos: 'WF', role: 'fwd' },
+      { name: 'KIMURA', number: 19, pos: 'CF', role: 'fwd' },
+    ],
+    look: {
+      skins: [0xf1c7a1, 0xe0ac69, 0xffdbac, 0xd4a574, 0xf1c7a1, 0xe0ac69, 0xc68642, 0xffdbac],
+      hairs: [0x1a1410, 0x111111, 0x2c1c14, 0x1f140e, 0x0d0d0d, 0x241c18, 0x1a1410, 0x111111],
+      styles: [0, 1, 0, 2, 1, 0, 3, 1, 0, 2, 1],
+    },
+  },
+  {
+    id: 'cro',
+    name: 'Croatia',
+    code: 'CRO',
+    home: {
+      shirt: '#d0121a', shorts: '#f8fafc', socks: '#d0121a', trim: '#f8fafc',
+      pattern: 'chequered', patternColor: '#f8fafc', collar: '#f8fafc', sleeve: '#e31c23', cuff: '#f8fafc',
+    },
+    away: {
+      shirt: '#1e3a8a', shorts: '#f8fafc', socks: '#1e3a8a', trim: '#f8fafc',
+      pattern: 'solid', collar: '#f8fafc', sleeve: '#e31c23',
+    },
+    gk: { shirt: '#111827', shorts: '#e31c23', socks: '#111827', trim: '#f8fafc', pattern: 'solid', collar: '#f8fafc', sleeve: '#1f2937' },
+    stats: { att: 8, mid: 9, def: 8, spd: 7 },
+    names: ['KOVAC', 'HORVAT', 'BABIC', 'MARIC', 'JURIC', 'KNEZEVIC', 'PAVIC', 'TOMIC', 'VIDOVIC', 'BLAZEVIC', 'PERKOVIC'],
+    bench: [
+      { name: 'NOVAK', number: 12, pos: 'GK', role: 'gk' },
+      { name: 'BOZIC', number: 13, pos: 'DF', role: 'def' },
+      { name: 'FILIPOVIC', number: 16, pos: 'MF', role: 'mid' },
+      { name: 'MATIC', number: 17, pos: 'WF', role: 'fwd' },
+      { name: 'LOVRIC', number: 19, pos: 'CF', role: 'fwd' },
+    ],
+    look: {
+      skins: [0xffdbac, 0xf1c7a1, 0xe0ac69, 0xd4a574, 0xffdbac, 0xc68642, 0xf1c7a1, 0xe0ac69],
+      hairs: [0x3b2718, 0x1a1410, 0x6a4a28, 0x2c1c14, 0x111111, 0x4a2e1c, 0x1f2933, 0x2c1c14],
+      styles: [1, 0, 2, 1, 0, 3, 1, 2, 0, 1, 3],
+    },
+  },
+  {
+    id: 'cmr',
+    name: 'Cameroon',
+    code: 'CMR',
+    home: {
+      shirt: '#009639', shorts: '#c81e3a', socks: '#009639', trim: '#d4af37',
+      pattern: 'solid', collar: '#d4af37', sleeve: '#c81e3a', cuff: '#d4af37', accent: '#c81e3a',
+    },
+    away: {
+      shirt: '#f8fafc', shorts: '#009639', socks: '#c81e3a', trim: '#009639',
+      pattern: 'solid', collar: '#c81e3a', sleeve: '#d4af37',
+    },
+    gk: { shirt: '#f5d000', shorts: '#14532d', socks: '#f5d000', trim: '#c81e3a', pattern: 'solid', collar: '#c81e3a', sleeve: '#14532d' },
+    stats: { att: 8, mid: 7, def: 8, spd: 9 },
+    names: ['NKOMO', 'MBARGA', 'FOTSO', 'ETAME', 'NGONO', 'ABENA', 'TCHOUA', 'EYENGA', 'OWONA', 'BELLA', 'MANGA'],
+    bench: [
+      { name: 'ESSOMBA', number: 12, pos: 'GK', role: 'gk' },
+      { name: 'NJOYA', number: 13, pos: 'DF', role: 'def' },
+      { name: 'BIYA', number: 16, pos: 'MF', role: 'mid' },
+      { name: 'ATANGANA', number: 17, pos: 'WF', role: 'fwd' },
+      { name: 'FONYUY', number: 19, pos: 'CF', role: 'fwd' },
+    ],
+    look: {
+      skins: [0x5c3317, 0x6b4226, 0x8d5524, 0x4a2c17, 0x7a4a28, 0x3d2314, 0x6b4226, 0x8d5524],
+      hairs: [0x0d0d0d, 0x111111, 0x1a1410, 0x1f140e, 0x0d0d0d, 0x241c18, 0x111111, 0x1a1410],
+      styles: [2, 1, 3, 0, 2, 1, 3, 0, 2, 1, 3],
+    },
+  },
 ];
 
 export const MATCH_TEAMS = TEAMS;

@@ -13,6 +13,7 @@ export const DEFAULT_KEYS = {
   skill: 'KeyE',
   close: 'KeyC',
   cancel: 'KeyX',
+  gkRush: 'KeyG',
 };
 
 export const ACTIONS = [
@@ -24,6 +25,7 @@ export const ACTIONS = [
   { id: 'skill', label: 'SWITCH / FEINT / ONE-TWO' },
   { id: 'close', label: 'CLOSE CONTROL / FINESSE' },
   { id: 'cancel', label: 'SUPER CANCEL' },
+  { id: 'gkRush', label: 'GK RUSH' },
   { id: 'moveUp', label: 'MOVE UP' },
   { id: 'moveDown', label: 'MOVE DOWN' },
   { id: 'moveLeft', label: 'MOVE LEFT' },
@@ -48,6 +50,7 @@ const RESERVED = new Set([
   'AltRight',
   'Digit1',
   'Digit2',
+  'Digit3',
   'BracketLeft',
   'BracketRight',
 ]);
@@ -153,6 +156,7 @@ export function legendText({ mute = false } = {}) {
     `${actionLabel('skill')} SWITCH/FEINT`,
     `${actionLabel('close')} FINESSE`,
     `${actionLabel('cancel')} SUPER CANCEL`,
+    `${actionLabel('gkRush')} GK RUSH`,
   ];
   if (mute) parts.push('M MUTE');
   return parts.join(' · ');
@@ -168,6 +172,7 @@ export function reservedReason(code) {
   if (code === 'ControlLeft' || code === 'ControlRight') return 'CTRL stays the extra Close Control key.';
   if (code === 'Digit1' || code === 'BracketLeft') return '1 and [ stay Mentality Down.';
   if (code === 'Digit2' || code === 'BracketRight') return '2 and ] stay Mentality Up.';
+  if (code === 'Digit3') return '3 stays Offside Trap.';
   if (RESERVED.has(code)) return 'That key is reserved.';
   return '';
 }

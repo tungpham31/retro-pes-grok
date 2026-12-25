@@ -9,6 +9,17 @@ import {
   roundLabel,
   simulateIdleTies,
 } from './cup.js';
+import {
+  clearLeague,
+  createLeague,
+  currentLeagueFixture,
+  loadLeague,
+  matchdayLabel,
+  opponentOfLeague,
+  readLeagueTrophies,
+  recordPlayerLeagueResult,
+  renderLeagueTable,
+} from './league.js';
 import { GameAudio } from './audio.js';
 import { Input } from './input.js';
 import { MatchEngine } from './match.js';
@@ -41,6 +52,9 @@ const state = {
   cupWeather: 'random',
   cupTeamId: 'bra',
   cup: null,
+  leagueTeamId: 'bra',
+  league: loadLeague(),
+  leagueMatch: false,
   formation: '4-4-2',
   minutes: 3,
   setupIndex: 0,
@@ -93,6 +107,8 @@ function show(screen) {
     document.getElementById('finesse-tag')?.classList.add('hidden');
     document.getElementById('yellow-card')?.classList.add('hidden');
     document.getElementById('red-card')?.classList.add('hidden');
+    document.getElementById('gk-rush-pip')?.classList.add('hidden');
+    document.getElementById('offside-trap-pip')?.classList.add('hidden');
     document.getElementById('training-hint')?.classList.add('hidden');
     document.getElementById('callout')?.classList.add('hidden');
     document.getElementById('penalty-hud')?.classList.add('hidden');
@@ -108,6 +124,9 @@ function show(screen) {
   if (screen === 'cup') renderCup();
   if (screen === 'cup-champion') renderCupChampion();
   if (screen === 'cup-out') renderCupOut();
+  if (screen === 'league-select') renderLeagueSelect();
+  if (screen === 'league') renderLeague();
+  if (screen === 'league-champion') renderLeagueChampion();
   if (screen === 'pause') {
     renderPauseFormation();
     renderSummary('pause');
@@ -453,7 +472,7 @@ function startMatch(opts = {}) {
     formation: state.formation,
     stadium: state.stadium,
     versus: !!(opts.versus ?? state.versus) && !opts.training && !opts.shootout,
-    extraTime: !!(opts.extraTime ?? (state.cup ? true : state.extraTime)) && !opts.training && !opts.shootout,
+    extraTime: !!(opts.extraTime ?? (state.cup ? true : state.extraTime)) && !opts.training && !opts.shootout && !state.leagueMatch,
     shootout: !!opts.shootout,
     training: !!opts.training,
     cup: !!state.cup,
@@ -541,6 +560,84 @@ function renderCupOut() {
   if (bracket && cup) bracket.innerHTML = renderCupBracket(cup, teamById);
 }
 
+function renderLeagueSelect() {
+  const list = document.getElementById('league-team-list');
+  if (!list) return;
+  list.innerHTML = TEAMS.map((team) => {
+    const selected = state.leagueTeamId === team.id;
+    return `<button class="team-card ${selected ? 'selected' : ''}" data-league-team="${team.id}">
+      <span class="kit-dot" style="background:${team.home.shirt}"></span>
+      <span>${team.name}</span>
+      <span class="code">${team.code}</span>
+    </button>`;
+  }).join('');
+  const trophies = document.getElementById('league-trophy-count');
+  if (trophies) trophies.textContent = `TROPHIES  ${readLeagueTrophies()}`;
+}
+
+function renderLeague() {
+  const league = state.league;
+  if (!league) return;
+  const label = document.getElementById('league-matchday');
+  if (label) label.textContent = matchdayLabel(league);
+  const table = document.getElementById('league-table');
+  if (table) table.innerHTML = renderLeagueTable(league, teamById);
+  const fixture = currentLeagueFixture(league);
+  const next = document.getElementById('league-next-fixture');
+  const playBtn = document.querySelector('#screen-league [data-action="league-play"]');
+  if (fixture) {
+    const opp = teamById(opponentOfLeague(fixture, league.playerTeamId));
+    const you = teamById(league.playerTeamId);
+    const last = league.lastResult;
+    const lastCopy = last
+      ? `LAST  ${teamById(last.home).code} ${last.homeGoals}-${last.awayGoals} ${teamById(last.away).code}   ·   `
+      : '';
+    if (next) next.textContent = `${lastCopy}NEXT  ${you.code} vs ${opp.code}`;
+    playBtn?.classList.remove('hidden');
+  } else {
+    if (next) next.textContent = league.complete ? 'LEAGUE COMPLETE' : 'NO FIXTURE';
+    playBtn?.classList.add('hidden');
+  }
+}
+
+function renderLeagueChampion() {
+  const league = state.league;
+  const team = teamById(league?.champion || league?.playerTeamId || 'bra');
+  const name = document.getElementById('league-champion-team');
+  if (name) name.textContent = team.name.toUpperCase();
+  const table = document.getElementById('league-champion-table');
+  if (table && league) table.innerHTML = renderLeagueTable(league, teamById);
+}
+
+function startLeagueMatch() {
+  const league = state.league;
+  const fixture = currentLeagueFixture(league);
+  if (!fixture) return;
+  const oppId = opponentOfLeague(fixture, league.playerTeamId);
+  const playerHome = fixture.home === league.playerTeamId;
+  state.homeId = playerHome ? league.playerTeamId : oppId;
+  state.awayId = playerHome ? oppId : league.playerTeamId;
+  state.leagueMatch = true;
+  startMatch({ versus: false, extraTime: false });
+}
+
+function finishLeagueMatch() {
+  const league = state.league;
+  if (!league) {
+    show('full');
+    return;
+  }
+  const playerHome = state.homeId === league.playerTeamId;
+  recordPlayerLeagueResult(league, {
+    playerGoals: playerHome ? match.score[0] : match.score[1],
+    oppGoals: playerHome ? match.score[1] : match.score[0],
+  }, teamById);
+  state.leagueMatch = false;
+  match.setMenuMode();
+  if (league.complete) show('league-champion');
+  else show('league');
+}
+
 function startCupMatch() {
   const cup = state.cup;
   const tie = currentPlayerTie(cup);
@@ -581,16 +678,48 @@ function handleAction(action) {
   if (action === 'quick-match') {
     audio.confirm();
     state.cup = null;
+    state.leagueMatch = false;
     state.versus = false;
     startMatch({ versus: false });
   } else if (action === 'versus') {
     audio.confirm();
     state.cup = null;
+    state.leagueMatch = false;
     state.versus = true;
     startMatch({ versus: true });
   } else if (action === 'cup') {
     audio.confirm();
+    state.leagueMatch = false;
     show('cup-select');
+  } else if (action === 'league') {
+    audio.confirm();
+    state.cup = null;
+    const saved = state.league && !state.league.complete ? state.league : loadLeague();
+    if (saved && !saved.complete) {
+      state.league = saved;
+      show('league');
+    } else {
+      state.league = saved?.complete ? saved : null;
+      show('league-select');
+    }
+  } else if (action === 'league-start') {
+    audio.confirm();
+    state.league = createLeague(state.leagueTeamId, TEAMS.map((t) => t.id));
+    show('league');
+  } else if (action === 'league-play') {
+    audio.confirm();
+    startLeagueMatch();
+  } else if (action === 'league-new') {
+    audio.menu();
+    clearLeague();
+    state.league = null;
+    state.leagueMatch = false;
+    show('league-select');
+  } else if (action === 'league-quit') {
+    audio.menu();
+    state.leagueMatch = false;
+    match.setMenuMode();
+    show('title');
   } else if (action === 'cup-start') {
     audio.confirm();
     state.cup = createCup(state.cupTeamId, state.cupWeather);
@@ -607,6 +736,7 @@ function handleAction(action) {
   } else if (action === 'training') {
     audio.confirm();
     state.cup = null;
+    state.leagueMatch = false;
     startMatch({ training: true });
   } else if (action === 'shootout') {
     audio.confirm();
@@ -658,7 +788,10 @@ function handleAction(action) {
     audio.confirm();
     if (state.cup && action === 'rematch') startCupMatch();
     else {
-      if (action === 'kickoff') state.cup = null;
+      if (action === 'kickoff') {
+        state.cup = null;
+        state.leagueMatch = false;
+      }
       startMatch({ versus: state.versus, extraTime: state.extraTime });
     }
   } else if (action === 'resume') {
@@ -680,6 +813,7 @@ function handleAction(action) {
   } else if (action === 'quit-teams') {
     match.setMenuMode();
     if (state.cup) show('cup');
+    else if (state.leagueMatch && state.league) show('league');
     else if (state.screen === 'pause' || match.training) show('title');
     else show('setup');
   } else if (action === 'second-half') {
@@ -695,7 +829,7 @@ function handleAction(action) {
 }
 
 document.getElementById('ui').addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-action], .team-card, .choice, [data-cycle], [data-cup-team], [data-cup-weather], [data-weather], [data-camera], [data-pause-camera], [data-stadium], [data-mode], [data-et], [data-sub-slot], [data-sub-bench]');
+  const btn = e.target.closest('[data-action], .team-card, .choice, [data-cycle], [data-cup-team], [data-league-team], [data-cup-weather], [data-weather], [data-camera], [data-pause-camera], [data-stadium], [data-mode], [data-et], [data-sub-slot], [data-sub-bench]');
   if (!btn) return;
   if (btn.dataset.action) handleAction(btn.dataset.action);
   if (btn.dataset.side) {
@@ -728,6 +862,11 @@ document.getElementById('ui').addEventListener('click', (e) => {
     state.cupTeamId = btn.dataset.cupTeam;
     audio.menu();
     renderCupSelect();
+  }
+  if (btn.dataset.leagueTeam) {
+    state.leagueTeamId = btn.dataset.leagueTeam;
+    audio.menu();
+    renderLeagueSelect();
   }
   if (btn.dataset.cycle) {
     cycleTeam(btn.dataset.cycle, Number(btn.dataset.dir) || 1);
@@ -868,6 +1007,19 @@ function updateMenus() {
     if (m.back) handleAction('cup-quit');
   } else if (state.screen === 'cup-champion' || state.screen === 'cup-out') {
     if (m.confirm || m.back) handleAction('cup-quit');
+  } else if (state.screen === 'league-select') {
+    const ids = TEAMS.map((t) => t.id);
+    const idx = Math.max(0, ids.indexOf(state.leagueTeamId));
+    if (m.left || m.up) state.leagueTeamId = ids[(idx + ids.length - 1) % ids.length];
+    if (m.right || m.down) state.leagueTeamId = ids[(idx + 1) % ids.length];
+    if (m.left || m.right || m.up || m.down) renderLeagueSelect();
+    if (m.confirm) handleAction('league-start');
+    if (m.back) handleAction('back-title');
+  } else if (state.screen === 'league') {
+    if (m.confirm) handleAction(state.league?.complete ? 'league-quit' : 'league-play');
+    if (m.back) handleAction('league-quit');
+  } else if (state.screen === 'league-champion') {
+    if (m.confirm || m.back) handleAction('league-quit');
   }
 }
 
@@ -1048,6 +1200,8 @@ function updateHud() {
   }
   document.getElementById('hud-home-red')?.classList.toggle('hidden', !(hud.redCards?.[0] > 0));
   document.getElementById('hud-away-red')?.classList.toggle('hidden', !(hud.redCards?.[1] > 0));
+  document.getElementById('gk-rush-pip')?.classList.toggle('hidden', !(hud.gkRush && state.screen === 'match'));
+  document.getElementById('offside-trap-pip')?.classList.toggle('hidden', !(hud.offsideTrap && state.screen === 'match'));
   const trainingHint = document.getElementById('training-hint');
   if (trainingHint) trainingHint.classList.toggle('hidden', !(hud.training && state.screen === 'match'));
   document.getElementById('hud-opp-name').textContent = hud.opponent ? hud.opponent.charAt(0) + hud.opponent.slice(1).toLowerCase() : '';
@@ -1116,6 +1270,7 @@ function updateHud() {
       return;
     }
     if (state.cup) finishCupMatch();
+    else if (state.leagueMatch) finishLeagueMatch();
     else show('full');
   }
 }
@@ -1220,6 +1375,20 @@ window.__pitchEleven = {
   },
   playCupMatch() {
     startCupMatch();
+  },
+  startLeague(teamId = 'bra') {
+    state.leagueTeamId = teamId;
+    state.league = createLeague(teamId, TEAMS.map((t) => t.id));
+    state.cup = null;
+    show('league');
+  },
+  playLeagueMatch() {
+    startLeagueMatch();
+  },
+  finishLeagueMatch,
+  showLeagueTable() {
+    if (!state.league) state.league = loadLeague();
+    show('league');
   },
   show,
   setFormation(id) {

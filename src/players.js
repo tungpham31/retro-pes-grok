@@ -785,6 +785,24 @@ function shirtTexture(kit, number) {
         g.fillStyle = cssColor(color);
         g.fillRect(0, top + i * bandH, w, bandH + 0.4);
       });
+    } else if (kit.pattern === 'chequered') {
+      const cols = 6;
+      const rows = 6;
+      const cw = w / cols;
+      const ch = h / rows;
+      for (let iy = 0; iy < rows; iy++) {
+        for (let ix = 0; ix < cols; ix++) {
+          g.fillStyle = (ix + iy) % 2 === 0 ? shirt : pattern;
+          g.fillRect(ix * cw, iy * ch, cw + 0.8, ch + 0.8);
+        }
+      }
+    } else if (kit.pattern === 'panels') {
+      g.fillStyle = pattern;
+      g.fillRect(0, 0, w * 0.16, h);
+      g.fillRect(w * 0.84, 0, w * 0.16, h);
+      g.fillStyle = 'rgba(255,255,255,0.18)';
+      g.fillRect(w * 0.155, 0, 3, h);
+      g.fillRect(w * 0.84, 0, 3, h);
     }
     const panels = [
       [w * 0.08, h * 0.08, w * 0.4, h * 0.84],
@@ -842,7 +860,7 @@ function shirtTexture(kit, number) {
     g.beginPath();
     g.arc(w * 0.18, h * 0.28, 6, 0, Math.PI * 2);
     g.fill();
-    const ink = luminance(shirt) > 0.55 || kit.pattern === 'stripes' ? '#1f2937' : '#f8fafc';
+    const ink = luminance(shirt) > 0.55 || kit.pattern === 'stripes' || kit.pattern === 'chequered' ? '#1f2937' : '#f8fafc';
     g.lineJoin = 'round';
     g.miterLimit = 2;
     g.font = 'bold 132px Arial Black, sans-serif';
@@ -853,8 +871,8 @@ function shirtTexture(kit, number) {
     g.strokeText(String(number), w * 0.72, h * 0.52);
     g.fillStyle = ink;
     g.fillText(String(number), w * 0.72, h * 0.52);
-    if (kit.pattern === 'stripes') {
-      g.fillStyle = 'rgba(248,250,252,0.88)';
+    if (kit.pattern === 'stripes' || kit.pattern === 'chequered') {
+      g.fillStyle = 'rgba(248,250,252,0.9)';
       g.fillRect(w * 0.62, h * 0.34, w * 0.2, h * 0.36);
       g.strokeStyle = 'rgba(15,23,42,0.9)';
       g.strokeText(String(number), w * 0.72, h * 0.52);
@@ -1521,8 +1539,81 @@ export function createPlayerMesh(kit, index, opts = {}) {
       this.nameLabel = label;
     },
     celebrateT: 0,
+    gloves: [],
+    armband: null,
+    card: null,
   };
+  if (opts.keeper) addKeeperGloves(root, kit);
+  if (opts.captain) addCaptainArmband(root, opts.armband || kit.trim || '#f0c14b');
+  if (opts.referee) addRefereeCard(root);
   return root;
+}
+
+function addKeeperGloves(mesh, kit) {
+  const color = cssColor(kit.trim || kit.sleeve || '#f8fafc');
+  const mat = new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.42,
+    metalness: 0.04,
+  });
+  const gloves = [];
+  for (const bone of [mesh.userData.bones.palmL, mesh.userData.bones.palmR]) {
+    if (!bone) continue;
+    const glove = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), mat);
+    glove.scale.set(1.28, 0.86, 1.5);
+    glove.position.set(0.01, 0.015, 0.03);
+    glove.castShadow = true;
+    bone.add(glove);
+    gloves.push(glove);
+  }
+  mesh.userData.gloves = gloves;
+}
+
+function addCaptainArmband(mesh, color) {
+  const bone = mesh.userData.bones.upperArmL;
+  if (!bone) return;
+  const band = new THREE.Mesh(
+    new THREE.TorusGeometry(0.09, 0.024, 8, 18),
+    new THREE.MeshStandardMaterial({
+      color: cssColor(color || '#f0c14b'),
+      roughness: 0.38,
+      metalness: 0.08,
+    }),
+  );
+  band.rotation.y = Math.PI / 2;
+  band.position.set(0, 0.02, 0);
+  bone.add(band);
+  mesh.userData.armband = band;
+}
+
+function addRefereeCard(mesh) {
+  const card = new THREE.Mesh(
+    new THREE.BoxGeometry(0.28, 0.4, 0.03),
+    new THREE.MeshStandardMaterial({
+      color: 0xfacc15,
+      roughness: 0.28,
+      metalness: 0.04,
+      emissive: 0xfacc15,
+      emissiveIntensity: 0.35,
+    }),
+  );
+  card.position.set(0.42, 2.28, 0.08);
+  card.visible = false;
+  mesh.add(card);
+  mesh.userData.card = card;
+}
+
+export function setRefereeCard(mesh, color) {
+  const card = mesh?.userData?.card;
+  if (!card) return;
+  if (!color) {
+    card.visible = false;
+    return;
+  }
+  card.visible = true;
+  card.material.color.set(color);
+  card.material.emissive.set(color);
+  card.material.emissiveIntensity = 0.28;
 }
 
 function setArm(u, side, x, y, z, elbow = -0.22) {
@@ -1807,6 +1898,12 @@ export function animatePlayer(mesh, pose, dt) {
 
   if (pose.celebrate) {
     applyCelebratePose(u, pose);
+  }
+
+  if (pose.cardRaise) {
+    setArm(u, 'R', -2.42, -0.08, -0.18, -0.12);
+    setArm(u, 'L', -0.18, 0.16, 0.38, -0.42);
+    if (u.bones.head) u.bones.head.rotation.x -= 0.08;
   }
 
   if (pose.slide && pose.tackleT > 0) {
