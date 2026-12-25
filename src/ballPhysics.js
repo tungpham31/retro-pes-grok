@@ -3,6 +3,8 @@ const ROLL_KEEP = 0.9827;
 const ROLL_KEEP_WET = 0.9914;
 const AIR_DRAG = 0.0048;
 const GROUND_Y = 0.13;
+const BALL_R = 0.13;
+const POST_R = 0.06;
 
 let wetPitch = false;
 
@@ -140,9 +142,63 @@ function applyBounce(ball) {
   ball.wy *= 0.78;
   ball.wz *= 0.72;
   if (ball.curl) ball.curl += 0.35;
+  const horizAfter = ballSpeed(ball);
+  if (horizAfter > 0.4) {
+    const backspin = Math.max(0, -(ball.wx * ball.vz - ball.wz * ball.vx) / horizAfter);
+    const check = Math.min(0.26, (ball.spin || 0) * 1.8 + backspin * 0.011);
+    if (check > 0.02) {
+      ball.vx *= 1 - check;
+      ball.vz *= 1 - check;
+    }
+  }
   if (ball.vy < 1.15) {
     ball.vy = 0;
   }
+}
+
+export function collideBallCylinder(ball, ax, ay, az, bx, by, bz, cylR = POST_R, restitution = 0.72) {
+  const abx = bx - ax;
+  const aby = by - ay;
+  const abz = bz - az;
+  const apx = ball.x - ax;
+  const apy = ball.y - ay;
+  const apz = ball.z - az;
+  const abLen2 = abx * abx + aby * aby + abz * abz || 1;
+  let t = (apx * abx + apy * aby + apz * abz) / abLen2;
+  t = Math.max(0, Math.min(1, t));
+  const cx = ax + abx * t;
+  const cy = ay + aby * t;
+  const cz = az + abz * t;
+  let dx = ball.x - cx;
+  let dy = ball.y - cy;
+  let dz = ball.z - cz;
+  let dist = Math.hypot(dx, dy, dz);
+  const hitR = BALL_R + cylR;
+  if (dist >= hitR) return null;
+  if (dist < 1e-5) {
+    dx = Math.abs(abx) < 0.5 ? 1 : 0;
+    dy = Math.abs(aby) < 0.5 ? 1 : 0;
+    dz = 0;
+    dist = Math.hypot(dx, dy, dz) || 1;
+  }
+  const nx = dx / dist;
+  const ny = dy / dist;
+  const nz = dz / dist;
+  ball.x = cx + nx * hitR;
+  ball.y = Math.max(GROUND_Y, cy + ny * hitR);
+  ball.z = cz + nz * hitR;
+  const vn = ball.vx * nx + ball.vy * ny + ball.vz * nz;
+  const approaching = vn < 0;
+  if (approaching) {
+    ball.vx -= (1 + restitution) * vn * nx;
+    ball.vy -= (1 + restitution) * vn * ny;
+    ball.vz -= (1 + restitution) * vn * nz;
+    ball.wx *= 0.62;
+    ball.wy *= 0.7;
+    ball.wz *= 0.62;
+    ball.spin *= 0.55;
+  }
+  return { nx, ny, nz, t, approaching, speed: Math.hypot(ball.vx, ball.vy, ball.vz) };
 }
 
 function applyRoll(ball, dt) {
@@ -230,4 +286,4 @@ export function interceptPoint(path, fromX, fromZ, speed) {
   return best;
 }
 
-export { GRAVITY, GROUND_Y, ROLL_KEEP };
+export { GRAVITY, GROUND_Y, ROLL_KEEP, BALL_R, POST_R };

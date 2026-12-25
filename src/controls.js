@@ -43,6 +43,10 @@ export function createControls() {
         el.textContent = `${actionLabel('shoot')} ON A HIGH CROSS BEHIND THE SHOULDER`;
       } else if (kind === 'through') {
         el.textContent = `${actionLabel('through')} · PAD Y`;
+      } else if (kind === 'lobthrough') {
+        el.textContent = `${actionLabel('skill')}+${actionLabel('through')} LOB THROUGH · PAD LB + Y`;
+      } else if (kind === 'earlycross') {
+        el.textContent = `${actionLabel('skill')}+${actionLabel('lob')} EARLY CROSS FROM DEEPER FLANKS`;
       } else if (kind === 'close') {
         el.textContent = `HOLD ${actionLabel('close')} or CTRL · PAD RT`;
       } else if (kind === 'finesse') {
@@ -80,7 +84,9 @@ export function createControls() {
         <span>${action.label}</span>
         <b>${waiting ? 'PRESS ANY KEY...' : actionLabel(action.id)}</b>
       </button>`;
-    }).join('');
+    }).join('')
+      + `<div class="controls-row combo"><span>LOB THROUGH</span><b>${actionLabel('skill')}+${actionLabel('through')}</b></div>`
+      + `<div class="controls-row combo"><span>EARLY CROSS</span><b>${actionLabel('skill')}+${actionLabel('lob')}</b></div>`;
   }
 
   function setStatus(text) {

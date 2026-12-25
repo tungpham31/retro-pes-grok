@@ -22,6 +22,8 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Diving header: D on a waist-to-chest cross inside the box
 - Overhead bicycle kick: D on a high cross near or behind the shoulder inside the box
 - Through ball / GK rush: Q (hold to charge)
+- Lobbed through ball: hold E and press Q (`E+Q LOB THROUGH`)
+- Early cross: hold E and press A from the deeper flanks (`E+A EARLY CROSS`)
 - Manual GK Rush: hold G while defending (Gamepad Y / Triangle)
 - Offside Trap: 3 while defending
 - Close control: hold C or Ctrl
@@ -73,7 +75,7 @@ Hold Shoot or Lob, then press Pass, to cancel into a fake-shot body chop that wr
 
 Half Time and Full Time list each team's goal scorers under the scoreline, with penalty `(P)` and stoppage-time minutes such as `90+2'`. Full Time adds WATCH GOAL REPLAYS when at least one goal was scored; Enter, Space, or Esc skips the reel.
 
-Full Time shows MAN OF THE MATCH with a 0.0–10.0 rating from goals, assists, shots on target, saves, and tackles.
+Full Time shows MAN OF THE MATCH with a 5.0–9.5 rating from goals, assists, shots on target, completed passes, saves, and tackles, plus a 2D shot map and top player match ratings.
 
 On-demand Instant Replay keeps the last four seconds of play. Press R, or choose INSTANT REPLAY from Pause, to watch the last action in letterboxed slow motion.
 
@@ -99,7 +101,7 @@ Crosses and corners trigger aerial headers in the box. Keepers dive for corner s
 
 Sprint, burst dribbles, and slide tackles drain stamina. Jogging and standing recover it. Below 25% stamina, top sprint speed drops and full-sprint passes and shots scatter more.
 
-Fouls inside the box award a penalty kick with the classic behind-the-taker camera. Bicycle kicks and diving headers use one broadcast banner. National kits use distinct patterns, including Argentina stripes, Brazil green trim, and Germany's chest band. Crowd noise swells in the final third, woodwork hits clang, and broadcast callouts mark penalties, saves, and strikes.
+Fouls inside the box award a penalty kick with the classic behind-the-taker camera. Bicycle kicks and diving headers use one broadcast banner. National kits use distinct patterns, including Argentina stripes, Brazil green trim, and Germany's chest band. Crowd noise swells in the final third and on 1v1 breakaways, woodwork hits clang off the posts and crossbar, and broadcast commentary subtitles mark saves, woodwork, one-twos, lobbed through balls, goals, and red cards. Pause can toggle COMMENTARY ON/OFF.
 
 Goals trigger a 1.8-second celebration before the replay: a knee slide toward the sideline with turf dust, an airplane-arms sprint to the corner flag, or a jump fist-pump with one or two teammates jogging in. Photographer flashes pop in the crowd behind the goal. Corner flags flutter in the wind, and PES-style dugouts with seated substitutes and a standing coach sit on the far touchline. The near touchline stays open.
 

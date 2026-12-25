@@ -18,7 +18,7 @@
       <canvas id="view"></canvas>
       <div id="crt" class="crt" aria-hidden="true"></div>
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V25</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V26</div>
       <div id="gamepad-toast" class="gamepad-toast hidden">GAMEPAD CONNECTED</div>
       <div id="lineup-sweep" class="lineup-sweep hidden" aria-hidden="true">
         <div class="lineup-card home">
@@ -42,7 +42,7 @@
           <div class="title-wrap">
             <div class="eyebrow">CLASSIC ARCADE FOOTBALL</div>
             <h1 class="game-title">UBUNBUN</h1>
-            <p class="tagline">ONE-TWO · GOAL CELEBRATIONS · STADIUM POLISH</p>
+            <p class="tagline">WOODWORK · LOB THROUGH · SHOT MAP</p>
             <div class="menu-panel">
               <button class="menu-btn selected" data-action="quick-match">QUICK MATCH</button>
               <button class="menu-btn" data-action="versus">2P VERSUS</button>
@@ -59,7 +59,7 @@
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V25</p>
+            <p class="title-ver">V26</p>
           </div>
         </section>
 
@@ -76,6 +76,8 @@
               <div><b>DIVING HEADER</b><span data-howto="diveheader">D ON A WAIST-TO-CHEST CROSS IN THE BOX</span></div>
               <div><b>BICYCLE KICK</b><span data-howto="bicycle">D ON A HIGH CROSS BEHIND THE SHOULDER</span></div>
               <div><b>THROUGH / GK RUSH</b><span data-howto="through">Q · PAD Y</span></div>
+              <div><b>LOB THROUGH</b><span data-howto="lobthrough">E+Q LOB THROUGH · PAD LB + Y</span></div>
+              <div><b>EARLY CROSS</b><span data-howto="earlycross">E+A EARLY CROSS FROM DEEPER FLANKS</span></div>
               <div><b>MANUAL GK RUSH</b><span data-howto="gkrush">HOLD G · PAD Y WHILE DEFENDING</span></div>
               <div><b>OFFSIDE TRAP</b><span data-howto="trap">3 WHILE DEFENDING · 1.8s BACKLINE STEP-UP</span></div>
               <div><b>CLOSE CONTROL</b><span data-howto="close">HOLD C or CTRL · PAD RT</span></div>
@@ -236,7 +238,7 @@
             </div>
             <div class="legend">
               <b>CONTROLS</b>
-              <span data-controls-legend="setup">ARROWS MOVE · S PASS · D SHOOT · A LOB · Q THROUGH · W SPRINT · E SWITCH/FEINT · E+S ONE-TWO · C FINESSE · X SUPER CANCEL</span>
+              <span data-controls-legend="setup">ARROWS MOVE · S PASS · D SHOOT · A LOB · Q THROUGH · E+Q LOB THROUGH · E+A EARLY CROSS · W SPRINT · E SWITCH/FEINT · E+S ONE-TWO · C FINESSE · X SUPER CANCEL</span>
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <div class="panel-actions">
@@ -287,6 +289,7 @@
               <button class="menu-btn" data-action="leaderboard">LEADERBOARD</button>
               <button class="menu-btn" data-action="toggle-music">MUSIC</button>
               <button class="menu-btn" data-action="toggle-sfx">SFX</button>
+              <button class="menu-btn" data-action="toggle-commentary">COMMENTARY: ON</button>
               <button class="menu-btn" data-action="toggle-crt">CRT SCANLINES</button>
               <button class="menu-btn" data-action="quit-teams">QUIT TO TITLE</button>
             </div>
@@ -313,6 +316,13 @@
             <div id="full-score" class="big-score">0 - 0</div>
             <div id="full-scorers" class="scorer-timeline"></div>
             <div id="full-motm" class="motm-badge">MAN OF THE MATCH</div>
+            <div class="full-analysis">
+              <div class="shot-map-wrap">
+                <b>SHOT MAP</b>
+                <canvas id="full-shot-map" width="280" height="168" aria-label="Shot map"></canvas>
+              </div>
+              <div id="full-ratings" class="match-ratings"></div>
+            </div>
             <div id="full-stats" class="stats-table stats-bars"></div>
             <div class="panel-actions">
               <button class="menu-btn" data-action="quit-teams">TEAM SELECT</button>
@@ -499,6 +509,7 @@
 
           <div id="banner" class="banner hidden"></div>
           <div id="callout" class="callout hidden"></div>
+          <div id="commentary" class="commentary hidden"></div>
           <div id="penalty-hud" class="penalty-hud hidden">ARROWS AIM · HOLD D POWER</div>
           <div id="setpiece-hud" class="penalty-hud hidden">ARROWS AIM</div>
           <div id="shootout-strip" class="shootout-strip hidden" aria-hidden="true"></div>

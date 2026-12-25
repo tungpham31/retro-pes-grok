@@ -161,6 +161,7 @@ function setCrt(on) {
 function setMuteLabel() {
   const sfx = audio.sfxOn;
   const music = audio.musicOn;
+  const commentary = match.commentaryOn !== false;
   document.getElementById('mute-btn').textContent = sfx ? 'SFX ON' : 'SFX OFF';
   document.querySelectorAll('[data-action="toggle-sfx"], [data-action="toggle-mute"]').forEach((btn) => {
     if (btn.closest('#screen-title')) btn.textContent = sfx ? 'SFX: ON' : 'SFX: OFF';
@@ -170,6 +171,84 @@ function setMuteLabel() {
     if (btn.closest('#screen-title')) btn.textContent = music ? 'MUSIC: ON' : 'MUSIC: OFF';
     else btn.textContent = music ? 'MUSIC: ON' : 'MUSIC: OFF';
   });
+  document.querySelectorAll('[data-action="toggle-commentary"]').forEach((btn) => {
+    btn.textContent = commentary ? 'COMMENTARY: ON' : 'COMMENTARY: OFF';
+  });
+}
+
+function paintShotMap(shots) {
+  const canvas = document.getElementById('full-shot-map');
+  if (!canvas) return;
+  const g = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  g.fillStyle = '#1f5a28';
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = '#246b30';
+  for (let i = 0; i < 8; i++) {
+    if (i % 2 === 0) g.fillRect((i * w) / 8, 0, w / 8, h);
+  }
+  g.strokeStyle = 'rgba(244, 247, 239, 0.82)';
+  g.lineWidth = 1.4;
+  g.strokeRect(8, 8, w - 16, h - 16);
+  g.beginPath();
+  g.moveTo(w / 2, 8);
+  g.lineTo(w / 2, h - 8);
+  g.stroke();
+  g.beginPath();
+  g.arc(w / 2, h / 2, 18, 0, Math.PI * 2);
+  g.stroke();
+  g.strokeRect(8, h * 0.22, 34, h * 0.56);
+  g.strokeRect(w - 42, h * 0.22, 34, h * 0.56);
+  g.strokeRect(8, h * 0.36, 14, h * 0.28);
+  g.strokeRect(w - 22, h * 0.36, 14, h * 0.28);
+  const plot = (shot) => {
+    const px = 8 + ((shot.x + 52.5) / 105) * (w - 16);
+    const py = 8 + ((shot.z + 34) / 68) * (h - 16);
+    if (shot.outcome === 'goal') {
+      g.fillStyle = '#f0c14b';
+      g.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        const r = i % 2 === 0 ? 5.4 : 2.3;
+        const x = px + Math.cos(a) * r;
+        const y = py + Math.sin(a) * r;
+        if (i === 0) g.moveTo(x, y);
+        else g.lineTo(x, y);
+      }
+      g.closePath();
+      g.fill();
+    } else if (shot.outcome === 'woodwork') {
+      g.strokeStyle = '#f8fafc';
+      g.lineWidth = 2;
+      g.strokeRect(px - 3.4, py - 3.4, 6.8, 6.8);
+      g.strokeStyle = 'rgba(244, 247, 239, 0.82)';
+      g.lineWidth = 1.4;
+    } else {
+      g.beginPath();
+      g.fillStyle = shot.team === 0 ? '#7dd3fc' : '#fda4af';
+      g.arc(px, py, shot.outcome === 'save' ? 3.6 : 3.1, 0, Math.PI * 2);
+      g.fill();
+      if (shot.outcome === 'save') {
+        g.strokeStyle = '#fff';
+        g.lineWidth = 1.2;
+        g.stroke();
+      }
+    }
+  };
+  (shots || []).forEach(plot);
+}
+
+function paintRatings(hud) {
+  const el = document.getElementById('full-ratings');
+  if (!el) return;
+  const motm = hud.motm;
+  const rows = (hud.ratings || []).slice(0, 6);
+  el.innerHTML = `<div class="rating-head">PLAYER MATCH RATINGS</div>`
+    + rows.map((row) => {
+      const mine = motm && row.name === motm.name && row.team === motm.team;
+      return `<div class="rating-row${mine ? ' motm' : ''}"><span>${row.number} ${row.name}${mine ? ' · MOTM' : ''}</span><b>${row.rating.toFixed(1)}</b></div>`;
+    }).join('');
 }
 
 function paintFormationViews() {
@@ -451,6 +530,8 @@ function renderSummary(which) {
         ? `MAN OF THE MATCH   ·   MOTM · ${motm.number} ${motm.name} · ${motm.rating.toFixed(1)}`
         : 'MAN OF THE MATCH';
     }
+    paintShotMap(hud.shotLog || match.shotLog);
+    paintRatings({ ...hud, motm });
     const [hs, as] = hud.score;
     const shootout = match.shootout;
     const shootBtn = document.getElementById('full-shootout');
@@ -895,6 +976,10 @@ function handleAction(action) {
   } else if (action === 'toggle-music') {
     audio.toggleMusic();
     setMuteLabel();
+  } else if (action === 'toggle-commentary') {
+    match.toggleCommentary();
+    setMuteLabel();
+    audio.menu();
   }
 }
 
@@ -1312,6 +1397,15 @@ function updateHud() {
       callout.classList.remove('hidden');
     } else {
       callout.classList.add('hidden');
+    }
+  }
+  const commentary = document.getElementById('commentary');
+  if (commentary) {
+    if (hud.commentary && hud.commentaryOn && state.screen === 'match') {
+      commentary.textContent = hud.commentary;
+      commentary.classList.remove('hidden');
+    } else {
+      commentary.classList.add('hidden');
     }
   }
   document.getElementById('penalty-hud')?.classList.toggle('hidden', !(hud.penalty && state.screen === 'match' && match.phase === 'restart'));

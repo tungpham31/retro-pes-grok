@@ -309,35 +309,41 @@ export class GameAudio {
     const ctx = this.ensure();
     if (!ctx || this.muted) return;
     const now = ctx.currentTime;
-    const freqs = [1860, 2470, 3120, 980];
+    const freqs = [2140, 2860, 3410, 1280, 760];
     freqs.forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = i === 0 || i === 3 ? 'square' : 'sine';
+      osc.type = i === 0 || i === 3 ? 'square' : i === 4 ? 'triangle' : 'sine';
       osc.frequency.setValueAtTime(freq, now);
-      osc.frequency.exponentialRampToValueAtTime(freq * 0.68, now + 0.28);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.61, now + 0.32);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(i === 0 ? 0.09 : i === 3 ? 0.05 : 0.04, now + 0.004);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+      gain.gain.exponentialRampToValueAtTime(i === 0 ? 0.11 : i === 4 ? 0.06 : 0.045, now + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
       osc.connect(gain);
       gain.connect(this.dest());
       osc.start(now);
-      osc.stop(now + 0.36);
+      osc.stop(now + 0.4);
     });
-    this.noiseBurst(0.1, 0.08, 'highpass', 1800, 1.1);
-    this.gasp();
-    this.swellCrowd(0.82);
+    this.noiseBurst(0.08, 0.11, 'highpass', 2400, 1.4);
+    this.noiseBurst(0.16, 0.06, 'bandpass', 980, 2.2);
+    this.ooh();
+    this.swellCrowd(0.88);
   }
 
   gasp() {
+    this.ooh(0.42);
+  }
+
+  ooh(seconds = 0.58) {
     const ctx = this.ensure();
     if (!ctx || this.muted) return;
-    this.noiseBurst(0.42, 0.07, 'bandpass', 720, 0.7);
-    this.noiseBurst(0.28, 0.045, 'highpass', 1400, 0.8);
+    this.noiseBurst(seconds, 0.08, 'bandpass', 640, 0.62);
+    this.noiseBurst(seconds * 0.7, 0.05, 'highpass', 1280, 0.75);
+    this.tone(196, seconds * 0.55, 'sine', 0.018);
     if (this.crowdGain) {
       const now = ctx.currentTime;
-      this.crowdGain.gain.setTargetAtTime(this.sfxOn ? 0.11 : 0, now, 0.05);
-      this.crowdGain.gain.setTargetAtTime(this.sfxOn ? 0.04 : 0, now + 0.38, 0.22);
+      this.crowdGain.gain.setTargetAtTime(this.sfxOn ? 0.125 : 0, now, 0.06);
+      this.crowdGain.gain.setTargetAtTime(this.sfxOn ? 0.042 : 0, now + seconds * 0.72, 0.28);
     }
   }
 
@@ -416,15 +422,16 @@ export class GameAudio {
   setCrowdExcitement(level) {
     if (!this.crowdGain || !this.ctx) return;
     const now = this.ctx.currentTime;
-    this.swell = Math.max(0, this.swell - 0.012);
+    this.swell = Math.max(0, this.swell - 0.008);
     const roaring = now < this.roarUntil;
+    const heat = Math.max(0, Math.min(1, level));
     const target = roaring
-      ? 0.12 + Math.min(0.05, level * 0.04)
-      : 0.032 + Math.min(0.07, level * 0.055) + this.swell * 0.05;
-    this.crowdGain.gain.setTargetAtTime(this.sfxOn ? target : 0, now, 0.18);
+      ? 0.12 + Math.min(0.05, heat * 0.04)
+      : 0.03 + Math.min(0.085, heat * 0.07) + this.swell * 0.055;
+    this.crowdGain.gain.setTargetAtTime(this.sfxOn ? target : 0, now, 0.28);
     if (this.crowdFilter) {
-      const freq = roaring ? 1250 : 640 + level * 420 + this.swell * 280;
-      this.crowdFilter.frequency.setTargetAtTime(freq, now, 0.22);
+      const freq = roaring ? 1250 : 620 + heat * 480 + this.swell * 300;
+      this.crowdFilter.frequency.setTargetAtTime(freq, now, 0.32);
     }
   }
 

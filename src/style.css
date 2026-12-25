@@ -1135,6 +1135,35 @@ body.menu-cursor { cursor: auto; }
 
 .callout.hidden { display: none; }
 
+.commentary {
+  pointer-events: none;
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 108px;
+  transform: translateX(-50%);
+  max-width: min(520px, 72vw);
+  padding: 4px 14px 5px;
+  background: rgba(6, 12, 22, 0.72);
+  color: #f4f7ef;
+  border: 1px solid rgba(215, 230, 255, 0.28);
+  font-family: "Trebuchet MS", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.commentary.hidden { display: none; }
+
+.hud.replay .commentary { opacity: 0; }
+
+.hud.celebrate .commentary {
+  bottom: 78px;
+  z-index: 5;
+}
+
 @keyframes callout-in {
   from { opacity: 0; transform: translateX(-50%) translateY(-8px); }
   to { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -1472,6 +1501,11 @@ body.menu-cursor { cursor: auto; }
 
 .controls-row.listening b { color: #fff; }
 
+.controls-row.combo {
+  cursor: default;
+  opacity: 0.94;
+}
+
 .leaderboard-panel { width: min(640px, 94vw); }
 
 .leaderboard-you {
@@ -1782,9 +1816,90 @@ body.menu-cursor { cursor: auto; }
 }
 
 #screen-full .motm-badge {
-  margin: 4px 0 8px;
-  padding: 5px 10px;
+  margin: 4px 0 6px;
+  padding: 4px 10px;
+  font-size: 13px;
 }
+
+#screen-full .panel.wide {
+  width: min(1040px, 98vw);
+  max-height: 96vh;
+  padding: 10px 16px 10px;
+}
+
+#screen-full .eyebrow { margin-bottom: 2px; }
+#screen-full h2 { font-size: 22px; }
+#screen-full .big-score { font-size: 28px; margin: 0 0 4px; }
+#screen-full .scorer-timeline {
+  margin-bottom: 6px;
+  min-height: 16px;
+  max-height: 34px;
+  overflow: hidden;
+}
+#screen-full .scorer-col {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+#screen-full .panel-actions { margin-top: 6px; }
+#screen-full .menu-btn { min-height: 32px; padding: 5px 10px; font-size: 13px; }
+
+.full-analysis {
+  display: grid;
+  grid-template-columns: 292px 1fr;
+  gap: 10px;
+  align-items: stretch;
+  margin: 0 0 6px;
+}
+
+.shot-map-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.shot-map-wrap b {
+  color: var(--gold-2);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+}
+
+#full-shot-map {
+  width: 280px;
+  height: 168px;
+  background: #1d4a22;
+  border: 2px solid #d7b24a;
+}
+
+.match-ratings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 14px;
+  align-content: start;
+  padding: 6px 8px;
+  background: rgba(6, 18, 40, 0.35);
+  border: 1px solid rgba(215, 178, 74, 0.45);
+}
+
+.match-ratings .rating-head {
+  grid-column: 1 / -1;
+  color: var(--gold-2);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+}
+
+.rating-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: "Trebuchet MS", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.rating-row b { color: var(--gold-2); }
+.rating-row.motm { color: #ffe08a; }
 
 .scorer-timeline {
   display: grid;
