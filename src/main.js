@@ -1539,29 +1539,17 @@ function paintLineup(hud) {
   const intro = document.getElementById('stadium-intro');
   const el = document.getElementById('lineup-sweep');
   const show = !!(hud?.intro && state.screen === 'match');
-  if (intro) intro.classList.add('hidden');
-  if (!el) return;
+  if (el) el.classList.add('hidden');
+  if (!intro) return;
   if (!show) {
-    el.classList.add('hidden');
+    intro.classList.add('hidden');
     return;
   }
-  const cards = hud.lineupCards || match.lineupCards();
-  const home = teamById(state.homeId);
-  const away = teamById(state.awayId);
-  document.getElementById('lineup-home-name').textContent = (home?.name || 'HOME').toUpperCase();
-  document.getElementById('lineup-away-name').textContent = (away?.name || 'AWAY').toUpperCase();
-  document.getElementById('lineup-home-form').textContent = cards.homeForm || state.formation || '4-4-2';
-  document.getElementById('lineup-away-form').textContent = cards.awayForm || '4-4-2';
-  drawStartingXiPitch(document.getElementById('lineup-home-pitch'), cards.homeForm, cards.home, { fill: '#0b2a6b', ring: '#8cbcff' });
-  drawStartingXiPitch(document.getElementById('lineup-away-pitch'), cards.awayForm, cards.away, { fill: '#7a5a10', ring: '#f0c14b' });
-  const paintXi = (id, rows) => {
-    const list = document.getElementById(id);
-    if (!list) return;
-    list.innerHTML = (rows || []).map((row) => `<li><b>${row.number}</b> ${row.name}</li>`).join('');
-  };
-  paintXi('lineup-home-list', cards.home);
-  paintXi('lineup-away-list', cards.away);
-  el.classList.remove('hidden');
+  const title = document.getElementById('intro-title');
+  const meta = document.getElementById('intro-meta');
+  if (title) title.textContent = hud.introTitle || '';
+  if (meta) meta.textContent = hud.introMeta || '';
+  intro.classList.remove('hidden');
 }
 
 let gamepadToastT = 0;
@@ -1583,13 +1571,13 @@ function updateHud() {
   paintMentality(document.getElementById('hud-away-ment'), hud.awayMentality);
   const homeStrat = document.getElementById('hud-home-strategy');
   if (homeStrat) {
-    const showHome = !!(hud.homeStrategy && state.screen === 'match');
+    const showHome = !!(hud.homeStrategy && state.screen === 'match' && match.isHumanTeam(0));
     homeStrat.classList.toggle('hidden', !showHome);
     if (showHome) homeStrat.textContent = hud.homeStrategy;
   }
   const awayStrat = document.getElementById('hud-away-strategy');
   if (awayStrat) {
-    const showAway = !!(hud.awayStrategy && state.screen === 'match');
+    const showAway = !!(hud.awayStrategy && state.screen === 'match' && match.isHumanTeam(1));
     awayStrat.classList.toggle('hidden', !showAway);
     if (showAway) awayStrat.textContent = hud.awayStrategy;
   }
@@ -1610,6 +1598,8 @@ function updateHud() {
   document.getElementById('hud-player-pos').textContent = hud.playerPos;
   paintFormArrow(document.getElementById('hud-player-form'), hud.playerForm);
   paintStamina(document.getElementById('hud-stamina'), hud.stamina);
+  const subPulse = document.getElementById('hud-sub-pulse');
+  if (subPulse) subPulse.classList.toggle('hidden', !(hud.subPulse && state.screen === 'match'));
   const powerPct = `${Math.round(hud.power * 100)}%`;
   document.getElementById('hud-power').style.width = powerPct;
   const homePower = document.querySelector('.nameplate.home .power-bar');
@@ -1662,12 +1652,7 @@ function updateHud() {
   document.getElementById('hud-away-red')?.classList.toggle('hidden', !(hud.redCards?.[1] > 0));
   document.getElementById('gk-rush-pip')?.classList.toggle('hidden', !(hud.gkRush && state.screen === 'match'));
   document.getElementById('offside-trap-pip')?.classList.toggle('hidden', !(hud.offsideTrap && state.screen === 'match'));
-  const strategyPip = document.getElementById('strategy-pip');
-  if (strategyPip) {
-    const showStrategy = !!(hud.strategy && state.screen === 'match');
-    strategyPip.classList.toggle('hidden', !showStrategy);
-    if (showStrategy) strategyPip.textContent = hud.strategy;
-  }
+  document.getElementById('strategy-pip')?.classList.add('hidden');
   document.getElementById('advantage-badge')?.classList.toggle('hidden', !(hud.advantage && state.screen === 'match'));
   document.getElementById('one-two-badge')?.classList.toggle('hidden', !(hud.oneTwo && state.screen === 'match'));
   document.getElementById('shield-pill')?.classList.toggle('hidden', !(hud.shield && state.screen === 'match'));

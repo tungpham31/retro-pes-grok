@@ -1,4 +1,4 @@
-# Ubunbun V40
+# Ubunbun V41
 
 A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 11-a-side match in the browser.
 
@@ -74,7 +74,7 @@ ONLINE MULTIPLAYER: each player uses their own normal single-player keys on thei
 
 ## Match flow
 
-Title screen, team select, match setup, a skippable ~3.2s PS2 broadcast stadium intro pan with a Starting XI formation card, 3D match, a PS2 HALF TIME broadcast stats screen with 2ND HALF KICKOFF / SUBSTITUTIONS / FORMATION, then full-time stats with rematch or team select. Press any key or click to skip the intro. At 45:00 and 90:00 a white-on-green +1/+2/+3 stoppage-time pill appears under the clock, and play continues until added time expires and the ball leaves the attacking danger zone. A draw can go to a penalty shootout, and the title screen or Match Setup can launch a shootout directly.
+Title screen, team select, match setup, a skippable 2.5s PS2 broadcast stadium sweep over both XIs lined up on the pitch with a lower-third chyron for stadium, time of day, and weather, 3D match, a PS2 HALF TIME broadcast stats screen with 2ND HALF KICKOFF / SUBSTITUTIONS / FORMATION, then full-time stats with rematch or team select. Press any key or click to skip the intro. At 45:00 and 90:00 a white-on-green +1/+2/+3 stoppage-time pill appears under the clock, and play continues until added time expires and the ball leaves the attacking danger zone. A draw can go to a penalty shootout, and the title screen or Match Setup can launch a shootout directly.
 
 Match Setup includes MODE: 1P vs CPU, 2P VS, or ONLINE, STADIUM: SAN SIRO, MARACANA, or OLD TRAFFORD, STADIUM TIME: DAY, EVENING, or NIGHT, EXTRA TIME: ON or OFF, and a 5-star PES 6 DIFFICULTY selector from BEGINNER ★☆☆☆☆ through TOP PLAYER ★★★★★ (saved in the browser, default REGULAR ★★★☆☆). Higher tiers pass faster, play more one-touch balls, press and intercept sooner, dive quicker in goal, and shoot more accurately. Evening matches use a warm golden-hour sunset sky, longer angled shadows, and gently lit floodlights. Pitch-side ad-boards stay flush to the touchline and crossfade to the next retro advert about every 12 seconds. Each Home and Away card has a compact HOME / AWAY kit toggle with a four-stripe swatch of the active shirt, trim, shorts, and socks. If the two primary kits sit too close in color, the Away side automatically switches to its alternate kit. All three stadiums keep the near touchline open. Extra Time plays ET 1st (90'–105') and ET 2nd (105'–120') when a match is level at 90:00, then a Penalty Shootout if it is still tied after 120'. International Cup knockout matches default Extra Time to ON.
 
@@ -118,7 +118,13 @@ Title, Match Setup, League Table, and Cup Bracket play a warm PS2-style menu gro
 
 Crosses and corners trigger aerial headers in the box. Keepers dive for corner shots, parry hard efforts, and catch comfortable ones. High corner drives, finesse curlers, and knuckleballs can draw an outstretched one-handed fingertip save that tips the ball over the bar or around the post, with a FINGERTIP SAVE! banner, a distinct TIPPED OVER! or CORNER KICK sub-caption, a pill, and commentary.
 
-Sprint, burst dribbles, and slide tackles drain stamina. Jogging and standing recover it. Below 25% stamina, top sprint speed drops and full-sprint passes and shots scatter more.
+Sprint, burst dribbles, and slide tackles drain stamina. Jogging and standing recover it. Below 25% stamina, top sprint speed drops, stride and recovery feel heavier, full-sprint passes and shots scatter more, and after 65' the bottom player plate shows a pulsing amber SUB badge.
+
+When a side is trailing by one goal at 88' or in stoppage time and wins an attacking corner, their goalkeeper sprints into the opponent box to contest the header, with a KEEPER COMES UP! chyron, then sprints back if the ball is cleared.
+
+While charging a lobbed through ball (E+Q) or an early cross (E+A from the deep flanks), a translucent ground target ring marks the intended runner's projected landing spot and disappears on release.
+
+Live tactics show a single compact strategy pill beside the user's mentality pips. ONLINE · WS shows a 3-bar connection-quality indicator next to the live ping, and copying the lobby invite link shows a LINK COPIED! toast.
 
 Fouls inside the box award a penalty kick with the classic behind-the-taker camera. Hold C and press D for a slow Panenka chip down the middle over a diving keeper. Bicycle kicks and diving headers use one broadcast banner. National kits use distinct patterns, including Argentina stripes, Brazil green trim, and Germany's chest band. Crowd noise swells in the final third and on 1v1 breakaways, woodwork hits clang off the posts and crossbar, and broadcast commentary subtitles mark saves, woodwork, one-twos, lobbed through balls, goals, and red cards. Pause can toggle COMMENTARY ON/OFF.
 

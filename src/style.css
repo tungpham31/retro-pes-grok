@@ -1155,6 +1155,52 @@ body.menu-cursor { cursor: auto; }
   text-overflow: ellipsis;
 }
 
+.strategy-hud-pill.hidden,
+#strategy-pip { display: none !important; }
+
+.sub-pulse {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 1px solid #f0a12a;
+  background: rgba(120, 62, 8, 0.88);
+  color: #ffd089;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  animation: sub-pulse 0.9s ease-in-out infinite;
+}
+
+.sub-pulse.hidden { display: none; }
+
+@keyframes sub-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+.sig-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.sig-bars i {
+  display: block;
+  width: 3px;
+  background: rgba(244, 247, 239, 0.22);
+}
+
+.sig-bars i:nth-child(1) { height: 4px; }
+.sig-bars i:nth-child(2) { height: 7px; }
+.sig-bars i:nth-child(3) { height: 11px; }
+
+.sig-bars.good i.on { background: #4ade80; }
+.sig-bars.fair i.on { background: #f0c14b; }
+.sig-bars.poor i.on { background: #ef4444; }
+
 .pause-tactics {
   margin: 2px 0 4px;
 }

@@ -49,6 +49,7 @@ export function packSnapshot(match, extra = {}) {
     commentaryT: q(match.commentaryT, 20),
     mentality: (match.mentality || [2, 2]).slice(),
     strategies: (match.strategies || [match.strategy || null, null]).slice(),
+    keeperUp: match.keeperUp ? { team: match.keeperUp.team, returning: !!match.keeperUp.returning } : null,
     cameraFlashT: q(match.cameraFlashT, 20),
     crowdWaveT: q(match.crowdWaveT, 20),
     fkCurl: q(match.fkCurl, 50),
@@ -131,6 +132,7 @@ export function applySnapshot(match, snap, alpha = 1) {
     match.strategies = snap.strategies.slice();
     match.strategy = match.strategies[0] || null;
   }
+  if ('keeperUp' in snap) match.keeperUp = snap.keeperUp ? { team: snap.keeperUp.team, returning: !!snap.keeperUp.returning } : null;
   if (snap.cameraFlashT != null) match.cameraFlashT = snap.cameraFlashT;
   if (snap.crowdWaveT != null) match.crowdWaveT = snap.crowdWaveT;
   if (snap.fkCurl != null) match.fkCurl = snap.fkCurl;

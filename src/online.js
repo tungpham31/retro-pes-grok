@@ -51,6 +51,14 @@ export function createOnline(ctx) {
     joining: pendingRoom,
   };
 
+  function signalMeta() {
+    const rtt = Number(session.rtt) || 0;
+    if (!rtt) return { bars: 1, tone: 'poor' };
+    if (rtt < 80) return { bars: 3, tone: 'good' };
+    if (rtt < 160) return { bars: 2, tone: 'fair' };
+    return { bars: 1, tone: 'poor' };
+  }
+
   function badgeText() {
     if (!session.active) return '';
     const ping = session.rtt ? `${Math.round(session.rtt)}ms` : '--';
@@ -58,12 +66,19 @@ export function createOnline(ctx) {
     return `ONLINE · ${mode} · ${ping}`;
   }
 
+  function paintSignal(el, text) {
+    if (!el) return;
+    const { bars, tone } = signalMeta();
+    const pips = [1, 2, 3].map((n) => `<i class="${n <= bars ? 'on' : ''}"></i>`).join('');
+    el.innerHTML = `${text || 'ONLINE'}<span class="sig-bars ${tone}" aria-hidden="true">${pips}</span>`;
+  }
+
   function paintBadges() {
     const text = badgeText();
     ['online-badge', 'lobby-badge', 'hud-online-badge'].forEach((id) => {
       const el = $(id);
       if (!el) return;
-      el.textContent = text || 'ONLINE';
+      paintSignal(el, text || 'ONLINE');
       el.classList.toggle('hidden', !session.active && id === 'hud-online-badge');
     });
     const hud = $('hud-online-badge');
@@ -514,7 +529,7 @@ export function createOnline(ctx) {
       area.remove();
     }
     session.copied = true;
-    showToast('COPIED!');
+    showToast('LINK COPIED!');
     const btn = $('lobby-copy');
     if (btn) btn.textContent = 'COPIED!';
     window.setTimeout(() => {
