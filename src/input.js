@@ -1,7 +1,7 @@
 const PREVENT = new Set([
   'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space',
   'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyX', 'KeyC', 'KeyZ', 'KeyE', 'KeyI',
-  'KeyJ', 'KeyK', 'KeyL', 'KeyV', 'ShiftLeft', 'ShiftRight',
+  'KeyJ', 'KeyK', 'KeyL', 'KeyV', 'KeyQ', 'ShiftLeft', 'ShiftRight',
 ]);
 
 export class Input {
@@ -91,6 +91,11 @@ export class Input {
     return this.down('KeyV') || this.down('ControlLeft') || !!(pad && (pad.buttons[7]?.pressed || (pad.buttons[7]?.value || 0) > 0.4));
   }
 
+  skillHeld() {
+    const pad = this.primaryPad();
+    return this.down('KeyQ') || !!(pad && pad.buttons[4]?.pressed);
+  }
+
   passHeld() {
     const pad = this.primaryPad();
     return this.down('KeyX') || this.down('KeyJ') || !!(pad && pad.buttons[0]?.pressed);
@@ -178,10 +183,13 @@ export class Input {
     const lobHeld = this.lobHeld();
     const throughHeld = this.throughHeld();
     const superCancel = this.superCancel();
+    const skill = this.just('KeyQ') || (buttons[4] && !this.matchPadPrev?.[4]);
+    const skillHeld = this.skillHeld();
     this.matchPadPrev = buttons;
     return {
       pass, passReleased, passHeld, shootPressed, shootReleased, shootHeld,
       lob, lobReleased, lobHeld, through, throughReleased, throughHeld, superCancel,
+      skill, skillHeld,
     };
   }
 }

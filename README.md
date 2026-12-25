@@ -18,6 +18,9 @@ Then open the local URL shown in the terminal. The published app asks for the sh
 - Shoot / tackle: C or K (hold to charge the power gauge)
 - Lob / cross: Z or L (hold to charge)
 - Through ball: E or I (hold to charge)
+- Close control: hold V or Ctrl
+- Finesse shot: hold V + C
+- Feint / one-two: Q, or Q + X
 - Sprint: Shift
 - Pause: P or Esc
 - Mute: M

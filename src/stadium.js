@@ -823,29 +823,30 @@ export function applyTimeOfDay(world, scene, renderer, night) {
     scene.background = new THREE.Color(0x0b1a33);
     if (scene.fog) {
       scene.fog.color.set(0x10243f);
-      scene.fog.near = 70;
-      scene.fog.far = 210;
+      scene.fog.near = 98;
+      scene.fog.far = 245;
     }
     if (world.sky) world.sky.material.map = world.nightSky;
     if (world.hemi) {
-      world.hemi.color.set(0x6d86ad);
-      world.hemi.groundColor.set(0x142028);
-      world.hemi.intensity = 0.62;
+      world.hemi.color.set(0xe8f1ff);
+      world.hemi.groundColor.set(0x4a5c3c);
+      world.hemi.intensity = 1.22;
     }
     if (world.sun) {
-      world.sun.color.set(0xdce8ff);
-      world.sun.intensity = 0.78;
-      world.sun.position.set(18, 46, -22);
+      world.sun.color.set(0xfff6e4);
+      world.sun.intensity = 1.52;
+      world.sun.position.set(16, 52, -18);
     }
     if (world.fill) {
-      world.fill.color.set(0xa9c0de);
-      world.fill.intensity = 0.36;
+      world.fill.color.set(0xf3f7ff);
+      world.fill.intensity = 0.82;
     }
     if (world.pitch) world.pitch.material.color.set(0xffffff);
-    if (world.roofShadow) world.roofShadow.material.opacity = 0.18;
+    if (world.roofShadow) world.roofShadow.material.opacity = 0.16;
     if (renderer) {
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMappingExposure = 1.16;
     }
   } else {
     scene.background = new THREE.Color(0x8eb7d8);
@@ -871,13 +872,20 @@ export function applyTimeOfDay(world, scene, renderer, night) {
     }
     if (world.pitch) world.pitch.material.color.set(0xf0f4e4);
     if (world.roofShadow) world.roofShadow.material.opacity = 0.55;
-    if (renderer) renderer.shadowMap.enabled = false;
+    if (renderer) {
+      renderer.shadowMap.enabled = false;
+      renderer.toneMappingExposure = 1;
+    }
   }
   if (world.sky) world.sky.material.needsUpdate = true;
   for (const flood of world.floods || []) {
     const on = !!night;
-    if (flood.userData.headMat) flood.userData.headMat.emissiveIntensity = on ? 1.35 : 0.18;
-    if (flood.userData.glow) flood.userData.glow.material.opacity = on ? 0.42 : 0;
-    if (flood.userData.spot) flood.userData.spot.intensity = on ? 4.4 : 0;
+    if (flood.userData.headMat) flood.userData.headMat.emissiveIntensity = on ? 2.15 : 0.18;
+    if (flood.userData.glow) flood.userData.glow.material.opacity = on ? 0.62 : 0;
+    if (flood.userData.spot) {
+      flood.userData.spot.intensity = on ? 26 : 0;
+      flood.userData.spot.color.set(on ? 0xfff4d2 : 0xfff1c8);
+      flood.userData.spot.angle = on ? Math.PI / 4.4 : Math.PI / 5.2;
+    }
   }
 }

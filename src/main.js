@@ -57,6 +57,8 @@ function show(screen) {
     document.getElementById('replay-label')?.classList.add('hidden');
     document.getElementById('replay-skip')?.classList.add('hidden');
     document.getElementById('carrier-gauge')?.classList.add('hidden');
+    document.getElementById('finesse-tag')?.classList.add('hidden');
+    document.getElementById('yellow-card')?.classList.add('hidden');
   }
   if (screen === 'teams') renderTeams();
   if (screen === 'setup') renderSetup();
@@ -432,9 +434,14 @@ function updateHud() {
     carrierGauge.style.left = `${screen.x}px`;
     carrierGauge.style.top = `${screen.y}px`;
     carrierPower.style.width = powerPct;
+    carrierGauge.classList.toggle('finesse', !!hud.finesse);
   } else {
     carrierGauge.classList.add('hidden');
+    carrierGauge.classList.remove('finesse');
   }
+  document.getElementById('finesse-tag')?.classList.toggle('hidden', !(hud.finesse && hud.charging));
+  const yellow = document.getElementById('yellow-card');
+  if (yellow) yellow.classList.toggle('hidden', !(hud.yellowCard && state.screen === 'match'));
   document.getElementById('hud-opp-name').textContent = hud.opponent ? hud.opponent.charAt(0) + hud.opponent.slice(1).toLowerCase() : '';
   document.getElementById('hud-opp-pos').textContent = hud.opponentPos;
   document.getElementById('hud-opp-stamina').style.width = `${Math.round(hud.opponentStamina * 100)}%`;

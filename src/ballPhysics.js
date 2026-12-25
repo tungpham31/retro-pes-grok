@@ -64,7 +64,7 @@ function applyAir(ball, dt) {
   const horiz = ballSpeed(ball);
   if (ball.curl) {
     const dir = Math.atan2(ball.vz, ball.vx);
-    const bend = (horiz * dt) / Math.max(8, ball.curl);
+    const bend = (horiz * dt) / Math.max(3.4, Math.abs(ball.curl));
     const next = dir + Math.sign(ball.curl) * bend;
     ball.vx = Math.cos(next) * horiz;
     ball.vz = Math.sin(next) * horiz;

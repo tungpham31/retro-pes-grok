@@ -1220,16 +1220,17 @@ export function createPlayerMesh(kit, index, opts = {}) {
   const indicator = new THREE.Sprite(
     new THREE.SpriteMaterial({ map: nameTexture('PLAYER'), transparent: true, depthTest: false }),
   );
-  indicator.scale.set(1.42, 0.38, 1);
-  indicator.position.y = 2.28;
+  indicator.scale.set(1.18, 0.3, 1);
+  indicator.position.y = 2.64;
   indicator.visible = false;
+  indicator.material.sizeAttenuation = true;
 
   const cursor = new THREE.Mesh(
     new THREE.ConeGeometry(0.13, 0.22, 3),
     new THREE.MeshBasicMaterial({ color: 0x2f6fe0 }),
   );
   cursor.rotation.x = Math.PI;
-  cursor.position.y = 2.08;
+  cursor.position.y = 2.02;
   cursor.visible = false;
 
   const cursorNum = new THREE.Sprite(
@@ -1239,11 +1240,19 @@ export function createPlayerMesh(kit, index, opts = {}) {
       depthTest: false,
     }),
   );
-  cursorNum.scale.set(0.3, 0.3, 1);
-  cursorNum.position.y = 2.2;
+  cursorNum.scale.set(0.26, 0.26, 1);
+  cursorNum.position.y = 2.16;
   cursorNum.visible = false;
 
-  root.add(shadow, cursor, cursorNum, model, indicator);
+  const runCue = new THREE.Mesh(
+    new THREE.ConeGeometry(0.14, 0.34, 3),
+    new THREE.MeshBasicMaterial({ color: 0xf0c14b }),
+  );
+  runCue.rotation.x = Math.PI;
+  runCue.position.y = 2.92;
+  runCue.visible = false;
+
+  root.add(shadow, cursor, cursorNum, model, indicator, runCue);
   root.userData = {
     shadow,
     model,
@@ -1280,6 +1289,7 @@ export function createPlayerMesh(kit, index, opts = {}) {
     cursorNum,
     indicator,
     nameSprite: indicator,
+    runCue,
     nameLabel: '',
     setName(label) {
       const next = nameTexture(label || 'PLAYER');
@@ -1550,6 +1560,11 @@ export function animatePlayer(mesh, pose, dt) {
     mesh.position.y = Math.abs(Math.sin(u.celebrateT * 6.4)) * 0.05;
   } else {
     u.celebrateT = 0;
+  }
+
+  if (pose.wallJumpT > 0) {
+    const t = 1 - Math.min(1, pose.wallJumpT / 0.58);
+    mesh.position.y = Math.sin(Math.min(1, t) * Math.PI) * 0.46;
   }
 }
 
