@@ -36,6 +36,8 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Penalty kick: Arrows aim, hold D to fill the green-yellow-red power gauge
 - Corner kick: Arrows aim, A or D to whip the cross, hold and steer for in-swing / out-swing curl
 - Throw-in: Arrows aim, S short throw, A long throw
+- Direct free kick: Arrows aim, D shoot, Left/Right curl, Up dip / Down loft
+- Free Training: Title screen FREE TRAINING. T or Space resets the ball, F toggles a dummy wall for free-kick practice
 
 Match Setup and Pause include a CONTROLS screen. Click an action, press a key to rebind it, and use Reset Defaults to restore this layout. Custom keys are saved in the browser.
 
@@ -67,7 +69,9 @@ When the ball crosses the end-line off a defender, play stops for a CORNER KICK.
 
 Each player starts the match with a PES 6 condition arrow: red ↑ Peak, orange ↗ Good, green → Normal, blue ↘ Poor, or purple ↓ Slump. The arrows appear on the pre-match lineup, substitutions screen, and HUD name plate, and they nudge pace, shot power, and stamina recovery by ±6% / ±3%.
 
-Pause, Half Time, and Full Time show comparison bars for Possession %, Shots (On Target), Pass Completion %, Tackles, Corners, and Offsides. The referee uses a sharp single whistle for kickoff and fouls, a double whistle at half time, and a triple whistle at full time. Broadcast callouts mark CORNER KICK, THROW-IN, GOAL KICK, CLOSE!, and HAT-TRICK!.
+Pause, Half Time, and Full Time show comparison bars for Possession %, Shots (On Target), Pass Completion %, Tackles, Corners, and Offsides. The referee uses a sharp single whistle for kickoff and fouls, a double whistle at half time, and a triple whistle at full time. A direct free kick in shooting range uses the PES 6 behind-the-taker camera, a jumping 3–4 man wall, and Magnus curl/dip. A second yellow card, or a reckless slide from behind on a clear breakaway, is a RED CARD: the player leaves the pitch and the remaining ten rebalance. FREE TRAINING puts your attackers against a live diving keeper.
+
+Broadcast banners mark CORNER KICK, THROW-IN, GOAL KICK, CLOSE!, and HAT-TRICK!.
 
 Match Setup and Pause let you pick a formation: 4-4-2, 4-3-3, 3-5-2, or 4-2-3-1. Attack/Defense mentality has five levels, shown as pips beside the team badge.
 

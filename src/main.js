@@ -89,6 +89,8 @@ function show(screen) {
     document.getElementById('carrier-gauge')?.classList.add('hidden');
     document.getElementById('finesse-tag')?.classList.add('hidden');
     document.getElementById('yellow-card')?.classList.add('hidden');
+    document.getElementById('red-card')?.classList.add('hidden');
+    document.getElementById('training-hint')?.classList.add('hidden');
     document.getElementById('callout')?.classList.add('hidden');
     document.getElementById('penalty-hud')?.classList.add('hidden');
     document.getElementById('setpiece-hud')?.classList.add('hidden');
@@ -433,6 +435,7 @@ function startMatch(opts = {}) {
     cameraMode: state.cameraMode,
     formation: state.formation,
     shootout: !!opts.shootout,
+    training: !!opts.training,
     cup: !!state.cup,
   });
   document.getElementById('hud-home-code').textContent = home.code;
@@ -575,6 +578,10 @@ function handleAction(action) {
     state.cup = null;
     match.setMenuMode();
     show('title');
+  } else if (action === 'training') {
+    audio.confirm();
+    state.cup = null;
+    startMatch({ training: true });
   } else if (action === 'shootout') {
     audio.confirm();
     if (state.screen === 'full' && match.mode === 'match' && match.score[0] === match.score[1] && !match.shootout?.done) {
@@ -647,6 +654,7 @@ function handleAction(action) {
   } else if (action === 'quit-teams') {
     match.setMenuMode();
     if (state.cup) show('cup');
+    else if (state.screen === 'pause' || match.training) show('title');
     else show('setup');
   } else if (action === 'second-half') {
     match.startSecondHalf();
@@ -940,7 +948,7 @@ function updateHud() {
   document.getElementById('hud-away-score').textContent = String(hud.score[1]);
   paintMentality(document.getElementById('hud-home-ment'), hud.mentality);
   paintMentality(document.getElementById('hud-away-ment'), hud.awayMentality);
-  document.getElementById('hud-half').textContent = hud.half === 1 ? '1st' : '2nd';
+  document.getElementById('hud-half').textContent = hud.training ? 'TRN' : hud.half === 1 ? '1st' : '2nd';
   document.getElementById('hud-clock').textContent = hud.clock;
   const stoppageEl = document.getElementById('hud-stoppage');
   if (stoppageEl) {
@@ -980,6 +988,17 @@ function updateHud() {
   }
   const yellow = document.getElementById('yellow-card');
   if (yellow) yellow.classList.toggle('hidden', !(hud.yellowCard && state.screen === 'match'));
+  const red = document.getElementById('red-card');
+  const redName = document.getElementById('red-card-name');
+  if (red) {
+    const showRed = !!(hud.redCard && state.screen === 'match');
+    red.classList.toggle('hidden', !showRed);
+    if (redName && hud.redCard) redName.textContent = `RED CARD  ${hud.redCard.name}`;
+  }
+  document.getElementById('hud-home-red')?.classList.toggle('hidden', !(hud.redCards?.[0] > 0));
+  document.getElementById('hud-away-red')?.classList.toggle('hidden', !(hud.redCards?.[1] > 0));
+  const trainingHint = document.getElementById('training-hint');
+  if (trainingHint) trainingHint.classList.toggle('hidden', !(hud.training && state.screen === 'match'));
   document.getElementById('hud-opp-name').textContent = hud.opponent ? hud.opponent.charAt(0) + hud.opponent.slice(1).toLowerCase() : '';
   document.getElementById('hud-opp-pos').textContent = hud.opponentPos;
   paintFormArrow(document.getElementById('hud-opp-form'), hud.opponentForm);
@@ -990,6 +1009,9 @@ function updateHud() {
       setHud.classList.remove('hidden');
     } else if (hud.setPiece === 'THROW IN') {
       setHud.textContent = 'ARROWS AIM · S SHORT THROW · A LONG THROW';
+      setHud.classList.remove('hidden');
+    } else if (hud.directFk || hud.setPiece === 'FREE KICK') {
+      setHud.textContent = 'ARROWS AIM · D SHOOT · LEFT/RIGHT CURL · UP DIP / DOWN LOFT';
       setHud.classList.remove('hidden');
     } else {
       setHud.classList.add('hidden');
@@ -1130,6 +1152,9 @@ window.__pitchEleven = {
   startMatch,
   startShootout() {
     startMatch({ shootout: true });
+  },
+  startTraining() {
+    startMatch({ training: true });
   },
   startCup(teamId = 'bra', weatherPref = 'random') {
     state.cupTeamId = teamId;

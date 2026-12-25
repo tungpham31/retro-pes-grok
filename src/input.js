@@ -56,7 +56,9 @@ export class Input {
       || code === 'Digit2'
       || code === 'BracketLeft'
       || code === 'BracketRight'
-      || code === 'KeyR';
+      || code === 'KeyR'
+      || code === 'KeyF'
+      || code === 'KeyT';
   }
 
   typingTarget(target) {

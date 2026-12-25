@@ -1868,7 +1868,7 @@ export function animatePlayer(mesh, pose, dt) {
 
   if (pose.wallJumpT > 0) {
     const t = 1 - Math.min(1, pose.wallJumpT / 0.58);
-    mesh.position.y = Math.sin(Math.min(1, t) * Math.PI) * 0.46;
+    mesh.position.y = Math.sin(Math.min(1, t) * Math.PI) * 0.64;
   }
 
   if (pose.diveT > 0 && !pose.keeperDive) {

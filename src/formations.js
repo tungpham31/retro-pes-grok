@@ -67,6 +67,28 @@ export function formationById(id) {
   return FORMATIONS[id] || FORMATIONS['4-4-2'];
 }
 
+export function tenManSlot(formationId, slot, sentSlot) {
+  const form = formationById(formationId);
+  const base = form[slot] || FORMATIONS['4-4-2'][slot];
+  if (slot === sentSlot || !base) return base;
+  const sent = form[sentSlot];
+  if (!sent || base.role === 'gk') return { ...base };
+  const mates = form.filter((s) => s.slot !== sentSlot && s.role !== 'gk');
+  const sameLine = mates.filter((s) => s.role === base.role);
+  let z = base.z;
+  if (sameLine.length) {
+    const zs = sameLine.map((s) => s.z).sort((a, b) => a - b);
+    const idx = sameLine.slice().sort((a, b) => a.z - b.z).findIndex((s) => s.slot === slot);
+    const span = Math.max(8.4, (zs[zs.length - 1] - zs[0]) || 8.4);
+    const start = -span / 2;
+    z = sameLine.length === 1 ? 0 : start + (span * idx) / (sameLine.length - 1);
+  } else {
+    z = base.z + (sent.z - base.z) * 0.22;
+  }
+  const x = base.x + (sent.role === base.role ? 0.6 : 0);
+  return { ...base, x, z };
+}
+
 export function mentalityByLevel(level) {
   const idx = Math.max(0, Math.min(MENTALITY.length - 1, Number(level) || 0));
   return MENTALITY[idx];
