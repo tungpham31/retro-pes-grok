@@ -27,6 +27,7 @@ import { preloadAthletes } from './players.js';
 import { createSocial } from './social.js';
 import { recordLocalMatch } from './record.js';
 import { createControls } from './controls.js';
+import { createOnline } from './online.js';
 import {
   createFormationAnimator,
   drawStartingXiPitch,
@@ -57,6 +58,7 @@ const state = {
   cameraMode: 'wide',
   stadium: 'sansiro',
   versus: false,
+  online: false,
   extraTime: false,
   cupWeather: 'random',
   cupTeamId: 'bra',
@@ -85,7 +87,7 @@ const setupFormAnim = createFormationAnimator();
 const pauseFormAnim = createFormationAnimator();
 const halfFormAnim = createFormationAnimator();
 const subsFormAnim = createFormationAnimator();
-const MENU_MUSIC_SCREENS = new Set(['title', 'setup', 'league', 'cup', 'league-select', 'cup-select']);
+const MENU_MUSIC_SCREENS = new Set(['title', 'setup', 'league', 'cup', 'league-select', 'cup-select', 'online', 'lobby']);
 const DIFF_KEY = 'ubunbun-difficulty';
 const DIFF_IDS = ['beginner', 'amateur', 'regular', 'professional', 'top'];
 
@@ -445,7 +447,7 @@ function renderSetup() {
     btn.classList.toggle('selected', btn.dataset.stadium === state.stadium);
   });
   document.querySelectorAll('#mode-row .choice').forEach((btn) => {
-    btn.classList.toggle('selected', btn.dataset.mode === (state.versus ? 'versus' : 'cpu'));
+    btn.classList.toggle('selected', btn.dataset.mode === (state.online ? 'online' : state.versus ? 'versus' : 'cpu'));
   });
   document.querySelectorAll('#et-row .choice').forEach((btn) => {
     btn.classList.toggle('selected', btn.dataset.et === (state.extraTime ? 'on' : 'off'));
@@ -739,8 +741,10 @@ function startMatch(opts = {}) {
     weather: opts.weather || state.weather,
     cameraMode: state.cameraMode,
     formation: state.formation,
+    awayFormation: opts.awayFormation || state.awayFormation || '4-4-2',
     stadium: state.stadium,
     versus: !!(opts.versus ?? state.versus) && !opts.training && !opts.shootout,
+    onlineRole: opts.onlineRole || '',
     extraTime: !!(opts.extraTime ?? (state.cup ? true : state.extraTime)) && !opts.training && !opts.shootout && !state.leagueMatch,
     shootout: !!opts.shootout,
     training: !!opts.training,
@@ -986,7 +990,27 @@ function handleAction(action) {
     state.cup = null;
     state.leagueMatch = false;
     state.versus = true;
+    state.online = false;
     startMatch({ versus: true });
+  } else if (action === 'online') {
+    audio.confirm();
+    show('online');
+  } else if (action === 'online-create') {
+    audio.confirm();
+    online.create();
+  } else if (action === 'online-join') {
+    audio.confirm();
+    online.join(document.getElementById('online-code-input')?.value || '');
+  } else if (action === 'online-kickoff') {
+    audio.confirm();
+    online.kickoff();
+  } else if (action === 'online-leave') {
+    audio.menu();
+    online.leave();
+  } else if (action === 'online-wait') {
+    online.waitReconnect();
+  } else if (action === 'online-cpu') {
+    online.continueVsCpu();
   } else if (action === 'cup') {
     audio.confirm();
     state.leagueMatch = false;
@@ -1086,9 +1110,15 @@ function handleAction(action) {
     show('teams');
   } else if (action === 'kickoff' || action === 'rematch') {
     audio.confirm();
-    if (state.cup && action === 'rematch') startCupMatch();
+    if (state.online && action === 'rematch') {
+      online.rematch();
+    } else if (state.cup && action === 'rematch') startCupMatch();
     else {
       if (action === 'kickoff') {
+        if (state.online) {
+          show('online');
+          return;
+        }
         state.cup = null;
         state.leagueMatch = false;
       }
@@ -1096,6 +1126,10 @@ function handleAction(action) {
     }
   } else if (action === 'swap-sides') {
     audio.confirm();
+    if (state.online) {
+      online.swapSides();
+      return;
+    }
     const homeId = state.homeId;
     state.homeId = state.awayId;
     state.awayId = homeId;
@@ -1249,6 +1283,12 @@ document.getElementById('ui').addEventListener('click', (e) => {
     renderSetup();
   }
   if (btn.dataset.mode) {
+    if (btn.dataset.mode === 'online') {
+      audio.confirm();
+      show('online');
+      return;
+    }
+    state.online = false;
     state.versus = btn.dataset.mode === 'versus';
     audio.menu();
     renderSetup();
@@ -1309,6 +1349,10 @@ function updateMenus() {
     if (m.down) cycleTeam(state.teamFocus, 1);
     if (m.confirm) handleAction('to-setup');
     if (m.back) handleAction('back-title');
+  } else if (state.screen === 'online' || state.screen === 'lobby') {
+    if (m.back) handleAction(state.screen === 'lobby' ? 'online-leave' : 'back-title');
+    if (m.confirm && state.screen === 'lobby') handleAction('online-kickoff');
+    if (m.confirm && state.screen === 'online') handleAction('online-create');
   } else if (state.screen === 'setup') {
     if (m.left || m.right) {
       cycleTeam(state.teamFocus, m.right ? 1 : -1);
@@ -1810,6 +1854,15 @@ function updateHud() {
 let holdSim = false;
 let captureMode = false;
 
+const online = createOnline({
+  state,
+  match,
+  input,
+  social,
+  show,
+  startMatch,
+});
+
 function frame(now) {
   const rawDt = Math.min(0.1, (now - state.last) / 1000 || 0.016);
   state.last = now;
@@ -1849,17 +1902,23 @@ function frame(now) {
     return;
   }
 
+  if (online.pendingRoom && !online.isOnline()) {
+    online.maybeAutoJoin();
+  }
+
   if (state.screen === 'match') {
-    if (match.phase !== 'replay' && match.phase !== 'trophy' && input.pausePressed()) {
+    if (match.phase !== 'replay' && match.phase !== 'trophy' && input.pausePressed() && !online.isOnline()) {
       match.paused = true;
       state.pauseIndex = 0;
       show('pause');
     } else {
       let remaining = rawDt;
       let first = true;
+      const pad = online.isHost() ? online.hostInput() : input;
       while (remaining > 0.0001) {
         const step = Math.min(1 / 60, remaining);
-        match.update(step, input);
+        match.update(step, pad);
+        online.tick(step);
         if (first) {
           input.pressed.clear();
           input.released.clear();
@@ -1870,10 +1929,12 @@ function frame(now) {
     }
   } else {
     updateMenus();
+    online.tick(rawDt);
   }
 
   match.render(rawDt);
   updateHud();
+  online.paintBadges();
   paintFormationViews();
   paintGamepadToast(rawDt);
   input.endFrame();
@@ -1888,6 +1949,7 @@ window.__pitchEleven = {
   input,
   social,
   controls,
+  online,
   startMatch,
   startVersus() {
     state.versus = true;
@@ -1954,11 +2016,14 @@ window.__pitchEleven = {
   },
   step(dt = 1 / 60, renderNow = true) {
     input.beginFrame();
-    match.update(dt, input);
+    const pad = online.isHost() ? online.hostInput() : input;
+    match.update(dt, pad);
+    online.tick(dt);
     match.updateCamera(dt);
     if (renderNow) {
       match.renderer.render(match.scene, match.camera);
       updateHud();
+      online.paintBadges();
       paintFormationViews();
     }
     input.pressed.clear();

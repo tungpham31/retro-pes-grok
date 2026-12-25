@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Ubunbun V37</title>
+    <title>Ubunbun V38</title>
     <meta property="og:title" content="Ubunbun">
     <meta property="og:image" content="/og.jpg">
     <meta property="og:image:type" content="image/jpeg">
@@ -20,7 +20,9 @@
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
       <div id="champions-banner" class="champions-banner hidden">CHAMPIONS!</div>
       <div id="champions-skip" class="replay-skip hidden">ENTER / SPACE / ESC TO CONTINUE</div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V37</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V38</div>
+      <div id="hud-online-badge" class="online-badge hidden">ONLINE · --</div>
+      <div id="copy-toast" class="copy-toast hidden">COPIED!</div>
       <div id="gamepad-toast" class="gamepad-toast hidden">GAMEPAD CONNECTED</div>
       <div id="lineup-sweep" class="lineup-sweep hidden" aria-hidden="true">
         <div class="lineup-board">
@@ -64,10 +66,11 @@
           <div class="title-wrap">
             <div class="eyebrow">CLASSIC ARCADE FOOTBALL</div>
             <h1 class="game-title">UBUNBUN</h1>
-            <p class="tagline">DRIVEN CROSS · CUTBACK · OFFSIDE LINE · STARTING XI</p>
+            <p class="tagline">ONLINE MULTIPLAYER · DRIVEN CROSS · CUTBACK · OFFSIDE LINE</p>
             <div class="menu-panel">
               <button class="menu-btn selected" data-action="quick-match">QUICK MATCH</button>
               <button class="menu-btn" data-action="versus">2P VERSUS</button>
+              <button class="menu-btn" data-action="online">ONLINE MULTIPLAYER</button>
               <button class="menu-btn" data-action="cup">INTERNATIONAL CUP</button>
               <button class="menu-btn" data-action="league">LEAGUE</button>
               <button class="menu-btn" data-action="shootout">PENALTY SHOOTOUT</button>
@@ -81,7 +84,88 @@
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V37</p>
+            <p class="title-ver">V38</p>
+          </div>
+        </section>
+
+        <section id="screen-online" class="screen">
+          <div class="panel wide online-panel">
+            <div class="panel-head">
+              <h2>ONLINE MULTIPLAYER</h2>
+              <span id="online-badge" class="online-badge">CREATE A ROOM OR JOIN BY CODE</span>
+            </div>
+            <p class="hint">Host a match, copy the invite link, and a friend can join from any browser.</p>
+            <div class="online-actions">
+              <button class="menu-btn selected" data-action="online-create">CREATE ONLINE ROOM</button>
+              <div class="online-join-row">
+                <input id="online-code-input" class="name-input online-code" maxlength="6" spellcheck="false" placeholder="ROOM CODE" />
+                <button id="online-join-btn" class="menu-btn" type="button" data-action="online-join">JOIN BY CODE</button>
+              </div>
+            </div>
+            <p id="online-error" class="name-error hidden" role="alert"></p>
+            <div class="panel-actions">
+              <button class="menu-btn" data-action="back-title">BACK TO MENU</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="screen-lobby" class="screen">
+          <div class="panel lobby-panel">
+            <div class="panel-head">
+              <h2>ONLINE LOBBY</h2>
+              <span id="lobby-badge" class="online-badge">ONLINE · --</span>
+            </div>
+            <div class="lobby-invite">
+              <div>
+                <b>ROOM <span id="lobby-code">------</span></b>
+                <span id="lobby-url" class="lobby-url">https://retro-pes.apps.grok.bot/?room=------</span>
+              </div>
+              <button id="lobby-copy" class="menu-btn selected" type="button">COPY INVITE LINK</button>
+            </div>
+            <div class="lobby-slots">
+              <div class="lobby-slot home">
+                <h3>HOME (HOST)</h3>
+                <b id="lobby-host-name">HOST</b>
+                <span id="lobby-host-ping" class="lobby-ping">--</span>
+                <div class="lobby-pick">
+                  <button class="choice cycle-btn" type="button" data-lobby="host-prev" data-lobby-edit="lobby-host">◀</button>
+                  <b id="lobby-host-team">BRAZIL</b>
+                  <button class="choice cycle-btn" type="button" data-lobby="host-next" data-lobby-edit="lobby-host">▶</button>
+                </div>
+                <button class="choice" type="button" data-lobby="host-kit" data-lobby-edit="lobby-host" id="lobby-host-kit">HOME KIT</button>
+                <button class="choice" type="button" data-lobby="host-form" data-lobby-edit="lobby-host" id="lobby-host-form">4-4-2</button>
+                <button class="choice" type="button" data-lobby="host-ready" data-lobby-edit="lobby-host" id="lobby-host-ready">NOT READY</button>
+              </div>
+              <div class="vs-badge">VS</div>
+              <div class="lobby-slot away">
+                <h3>AWAY (FRIEND)</h3>
+                <b id="lobby-guest-name">WAITING</b>
+                <span id="lobby-guest-ping" class="lobby-ping">--</span>
+                <p id="lobby-waiting" class="lobby-waiting">WAITING FOR FRIEND TO JOIN...</p>
+                <div id="lobby-guest-controls" class="hidden">
+                  <div class="lobby-pick">
+                    <button class="choice cycle-btn" type="button" data-lobby="guest-prev" data-lobby-edit="lobby-guest">◀</button>
+                    <b id="lobby-guest-team">ITALY</b>
+                    <button class="choice cycle-btn" type="button" data-lobby="guest-next" data-lobby-edit="lobby-guest">▶</button>
+                  </div>
+                  <button class="choice" type="button" data-lobby="guest-kit" data-lobby-edit="lobby-guest" id="lobby-guest-kit">AWAY KIT</button>
+                  <button class="choice" type="button" data-lobby="guest-form" data-lobby-edit="lobby-guest" id="lobby-guest-form">4-4-2</button>
+                  <button class="choice" type="button" data-lobby="guest-ready" data-lobby-edit="lobby-guest" id="lobby-guest-ready">NOT READY</button>
+                </div>
+              </div>
+            </div>
+            <div class="lobby-settings">
+              <button class="choice" type="button" data-lobby-setting="stadium" id="lobby-stadium">SANSIRO</button>
+              <button class="choice" type="button" data-lobby-setting="timeOfDay" id="lobby-time">NIGHT</button>
+              <button class="choice" type="button" data-lobby-setting="weather" id="lobby-weather">CLEAR</button>
+              <button class="choice" type="button" data-lobby-setting="minutes" id="lobby-length">3 MIN</button>
+              <button class="choice" type="button" data-lobby-setting="extraTime" id="lobby-et">ET OFF</button>
+            </div>
+            <p id="lobby-error" class="name-error hidden" role="alert"></p>
+            <div class="panel-actions">
+              <button class="menu-btn" data-action="online-leave">LEAVE ROOM</button>
+              <button id="lobby-kickoff" class="menu-btn" data-action="online-kickoff" disabled>► KICK OFF</button>
+            </div>
           </div>
         </section>
 
@@ -127,6 +211,7 @@
               <div><b>ADVANTAGE</b><span>PLAY ON AFTER A MINOR ATTACKING FOUL · PULL BACK IF POSSESSION IS LOST</span></div>
               <div><b>FREE TRAINING</b><span>D SHOOT · E+D CHIP · C+D FINESSE · F WALL · T / SPACE RESET</span></div>
               <div><b>2P VERSUS</b><span>P1 ARROWS · P2 IJKL · N PASS · M SHOOT · , LOB · U THROUGH · O SPRINT · H SWITCH</span></div>
+              <div><b>ONLINE MULTIPLAYER</b><span>CREATE A ROOM · SHARE THE INVITE LINK · FRIEND JOINS AND PLAYS WITH THEIR OWN KEYS</span></div>
               <div><b>EXTRA TIME</b><span>LEVEL AT 90' · ET 1st / ET 2nd · THEN PENALTIES IF STILL TIED</span></div>
               <div><b>SUPER CANCEL</b><span data-howto="cancel">X · W + C · PAD RB + LT</span></div>
               <div><b>SPRINT</b><span data-howto="sprint">W or SHIFT · PAD RB</span></div>
@@ -214,6 +299,7 @@
                 <div id="mode-row" class="choice-row">
                   <button class="choice selected" data-mode="cpu">1P vs CPU</button>
                   <button class="choice" data-mode="versus">2P VS</button>
+                  <button class="choice" data-mode="online">ONLINE</button>
                 </div>
               </div>
               <div class="setup-block">
@@ -283,6 +369,7 @@
               <button class="menu-btn" data-action="controls">CONTROLS</button>
               <button class="menu-btn" data-action="leaderboard">LEADERBOARD</button>
               <button class="menu-btn" data-action="shootout">PENALTY SHOOTOUT</button>
+              <button class="menu-btn" data-action="online">ONLINE MULTIPLAYER</button>
               <button class="menu-btn selected" data-action="kickoff">KICK OFF</button>
             </div>
           </div>
@@ -648,9 +735,22 @@
           </div>
         </div>
       </div>
+      <div id="online-disconnect" class="name-modal hidden" aria-hidden="true">
+        <div class="name-panel">
+          <p class="name-eyebrow">ONLINE MATCH</p>
+          <h2>OPPONENT DISCONNECTED</h2>
+          <p class="hint">Wait for reconnect, continue versus CPU, or leave the room.</p>
+          <div class="panel-actions">
+            <button class="menu-btn selected" data-action="online-wait">WAIT FOR RECONNECT</button>
+            <button class="menu-btn" data-action="online-cpu">CONTINUE VS CPU</button>
+            <button class="menu-btn" data-action="online-leave">LEAVE ROOM</button>
+          </div>
+        </div>
+      </div>
       <div id="name-modal" class="name-modal hidden" aria-hidden="true">
         <form id="name-form" class="name-panel" autocomplete="off">
           <p class="name-eyebrow">UBUNBUN</p>
+          <p id="name-join-banner" class="name-join-banner hidden">Joining Room ------...</p>
           <h2>ENTER PLAYER NAME</h2>
           <label class="name-label" for="player-name">PLAYER NAME</label>
           <input id="player-name" class="name-input" name="player-name" maxlength="20" spellcheck="false" />

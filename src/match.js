@@ -457,6 +457,7 @@ export class MatchEngine {
     this.cameraMode = 'wide';
     this.stadium = 'sansiro';
     this.versus = false;
+    this.onlineRole = '';
     this.extraTime = false;
     this.etHalf = 30;
     this.controlledAway = 20;
@@ -522,6 +523,7 @@ export class MatchEngine {
     this.cameraMode = CAMERA_MODES.includes(config.cameraMode) ? config.cameraMode : 'wide';
     this.stadium = STADIUM_IDS.includes(config.stadium) ? config.stadium : 'sansiro';
     this.versus = !!config.versus && !config.training && !config.shootout;
+    this.onlineRole = config.onlineRole || '';
     this.extraTime = !!config.extraTime && !config.training && !config.shootout;
     this.etHalf = 30;
     this.controlledAway = 20;
@@ -1522,6 +1524,11 @@ export class MatchEngine {
   update(dt, input) {
     if (this.mode !== 'match') return;
     if (this.paused) return;
+    if (this.onlineRole === 'guest') {
+      this.time += dt;
+      this.syncMeshes(dt);
+      return;
+    }
     this.time += dt;
     if (this.phase !== 'goal') this.cameraFlashT = Math.max(0, (this.cameraFlashT || 0) - dt);
     if (this.phase !== 'trophy') this.updateReferee(dt);
@@ -5176,8 +5183,8 @@ export class MatchEngine {
     const ball = this.ball;
     if (cam === 2) {
       return {
-        tx: g * (PITCH.halfL + 5.15),
-        ty: 4.18,
+        tx: g * (PITCH.halfL + 7.15),
+        ty: 5.4,
         tz: clamp((ball.z || 0) * 0.16, -0.85, 0.85),
         lookX: g * (PITCH.halfL - 2.15),
         lookY: 0.48,
@@ -6321,7 +6328,11 @@ export class MatchEngine {
         mesh.userData.cursor.scale.setScalar(plate);
         mesh.userData.cursor.position.y = 2.02;
         if (mesh.userData.cursor.material?.color) {
-          mesh.userData.cursor.material.color.set(p.team === 1 ? 0xd23b32 : 0x2f6fe0);
+          mesh.userData.cursor.material.color.set(
+            this.versus
+              ? (p.team === 1 ? 0xff9f1a : 0xf0c14b)
+              : (p.team === 1 ? 0xd23b32 : 0x2f6fe0),
+          );
         }
       }
       if (mesh.userData.cursorNum) {
@@ -7231,6 +7242,7 @@ export class MatchEngine {
     this.clearTrophyCeremony();
     this.cameraMode = 'wide';
     this.versus = false;
+    this.onlineRole = '';
     this.extraTime = false;
     this.subGraphic = null;
     this.subGraphicT = 0;
