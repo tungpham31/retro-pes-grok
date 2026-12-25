@@ -399,6 +399,15 @@ function updateMenus() {
   }
 }
 
+function paintStamina(el, value) {
+  if (!el) return;
+  const stam = Math.max(0, Math.min(1, Number(value) || 0));
+  el.style.width = `${Math.round(stam * 100)}%`;
+  el.classList.toggle('high', stam >= 0.55);
+  el.classList.toggle('mid', stam >= 0.25 && stam < 0.55);
+  el.classList.toggle('low', stam < 0.25);
+}
+
 function drawRadar(hud) {
   const c = document.getElementById('radar');
   const g = c.getContext('2d');
@@ -457,9 +466,10 @@ function updateHud() {
   document.getElementById('hud-clock').textContent = hud.clock;
   document.getElementById('hud-player-name').textContent = hud.player ? hud.player.charAt(0) + hud.player.slice(1).toLowerCase() : '';
   document.getElementById('hud-player-pos').textContent = hud.playerPos;
-  document.getElementById('hud-stamina').style.width = `${Math.round(hud.stamina * 100)}%`;
+  paintStamina(document.getElementById('hud-stamina'), hud.stamina);
   const powerPct = `${Math.round(hud.power * 100)}%`;
   document.getElementById('hud-power').style.width = powerPct;
+  document.querySelector('.nameplate.home .power-bar')?.classList.toggle('hidden', !(hud.charging && hud.power > 0.02));
   const carrierGauge = document.getElementById('carrier-gauge');
   const carrierPower = document.getElementById('carrier-power');
   if (hud.charging && hud.power > 0.02 && match.ball.owner) {
@@ -479,7 +489,7 @@ function updateHud() {
   if (yellow) yellow.classList.toggle('hidden', !(hud.yellowCard && state.screen === 'match'));
   document.getElementById('hud-opp-name').textContent = hud.opponent ? hud.opponent.charAt(0) + hud.opponent.slice(1).toLowerCase() : '';
   document.getElementById('hud-opp-pos').textContent = hud.opponentPos;
-  document.getElementById('hud-opp-stamina').style.width = `${Math.round(hud.opponentStamina * 100)}%`;
+  paintStamina(document.getElementById('hud-opp-stamina'), hud.opponentStamina);
   const banner = document.getElementById('banner');
   if (hud.banner && state.screen === 'match') {
     banner.textContent = hud.banner;
@@ -488,7 +498,7 @@ function updateHud() {
     banner.classList.add('hidden');
   }
   drawRadar(hud);
-  const celebrating = hud.phase === 'goal' && hud.phaseT <= 1.85;
+  const celebrating = hud.phase === 'goal';
   const replaying = hud.phase === 'replay' || !!hud.replay;
   document.getElementById('hud').classList.toggle('celebrate', celebrating);
   document.getElementById('hud').classList.toggle('replay', replaying);

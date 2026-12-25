@@ -197,12 +197,43 @@ function crowdMaterial(worldW, worldH) {
 function roofShadowTexture() {
   return canvasTexture((g, w, h) => {
     g.clearRect(0, 0, w, h);
-    const edge = g.createLinearGradient(0, 0, 0, h * 0.22);
-    edge.addColorStop(0, 'rgba(28, 42, 22, 0.28)');
-    edge.addColorStop(0.55, 'rgba(28, 42, 22, 0.10)');
-    edge.addColorStop(1, 'rgba(28, 42, 22, 0)');
+    const edge = g.createLinearGradient(0, 0, 0, h * 0.26);
+    edge.addColorStop(0, 'rgba(22, 36, 18, 0.34)');
+    edge.addColorStop(0.55, 'rgba(22, 36, 18, 0.12)');
+    edge.addColorStop(1, 'rgba(22, 36, 18, 0)');
     g.fillStyle = edge;
-    g.fillRect(0, 0, w, h * 0.22);
+    g.fillRect(0, 0, w, h * 0.26);
+
+    // Soft PS2-style roof truss lattice: diagonal members plus cross ties.
+    g.save();
+    g.translate(w * 0.08, -h * 0.08);
+    g.rotate(-0.46);
+    for (let i = -6; i < 22; i++) {
+      const x = i * 72;
+      const band = g.createLinearGradient(x, 0, x + 38, 0);
+      band.addColorStop(0, 'rgba(16, 30, 14, 0)');
+      band.addColorStop(0.32, 'rgba(16, 30, 14, 0.48)');
+      band.addColorStop(0.68, 'rgba(16, 30, 14, 0.48)');
+      band.addColorStop(1, 'rgba(16, 30, 14, 0)');
+      g.fillStyle = band;
+      g.fillRect(x, -h * 0.4, 38, h * 2.4);
+    }
+    g.restore();
+
+    g.save();
+    g.translate(w * 0.12, h * 0.04);
+    g.rotate(0.38);
+    for (let i = -8; i < 20; i++) {
+      const x = i * 86;
+      const band = g.createLinearGradient(x, 0, x + 22, 0);
+      band.addColorStop(0, 'rgba(18, 32, 16, 0)');
+      band.addColorStop(0.4, 'rgba(18, 32, 16, 0.22)');
+      band.addColorStop(0.6, 'rgba(18, 32, 16, 0.22)');
+      band.addColorStop(1, 'rgba(18, 32, 16, 0)');
+      g.fillStyle = band;
+      g.fillRect(x, -h * 0.3, 22, h * 2.2);
+    }
+    g.restore();
   }, 1024, 664);
 }
 
@@ -435,10 +466,14 @@ function makeFlag(x, z) {
   );
   pole.position.y = 0.85;
   const flag = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.72, 0.42, 6, 2),
+    new THREE.PlaneGeometry(0.72, 0.42, 10, 4),
     new THREE.MeshLambertMaterial({ color: 0xf0c14b, side: THREE.DoubleSide }),
   );
   flag.position.set(0.38, 1.42, 0);
+  const rest = [];
+  const pos = flag.geometry.attributes.position;
+  for (let i = 0; i < pos.count; i++) rest.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+  flag.userData.rest = rest;
   g.add(pole, flag);
   g.position.set(x, 0, z);
   g.userData.flag = flag;
@@ -476,6 +511,7 @@ function makeStand(x, z, w, d, rotY) {
     crowdMaterial(w * 0.985, lowerH),
   );
   lowerFace.position.set(0, 1.42 + lowerH * 0.5, d * 0.495);
+  lowerFace.userData.baseY = lowerFace.position.y;
   stand.add(lowerFace);
 
   for (let tier = 0; tier < 5; tier++) {
@@ -509,6 +545,7 @@ function makeStand(x, z, w, d, rotY) {
     crowdMaterial(w * 0.985, upperH),
   );
   upperFace.position.set(0, 7.12 + upperH * 0.5, -d * 0.06);
+  upperFace.userData.baseY = upperFace.position.y;
   stand.add(upperFace);
 
   for (let tier = 0; tier < 5; tier++) {
@@ -563,9 +600,68 @@ function makeStand(x, z, w, d, rotY) {
   lip.position.set(0, 11.62, d * 0.46);
   stand.add(lip);
 
+  const bulbs = new THREE.Group();
+  const bulbCount = Math.max(8, Math.round(w / 12));
+  for (let i = 0; i < bulbCount; i++) {
+    const bulb = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.22, 0.22),
+      new THREE.MeshBasicMaterial({ color: 0xfff6d8, transparent: true, opacity: 0, depthWrite: false }),
+    );
+    bulb.position.set(-w * 0.42 + (i / Math.max(1, bulbCount - 1)) * w * 0.84, 3.4 + (i % 3) * 2.1, d * 0.52);
+    bulb.userData.phase = i * 1.7 + x * 0.03;
+    bulbs.add(bulb);
+  }
+  stand.add(bulbs);
+
+  stand.userData.crowdFaces = [lowerFace, upperFace];
+  stand.userData.bulbs = bulbs;
   stand.position.set(x, 0, z);
   stand.rotation.y = rotY;
   return stand;
+}
+
+export function updateStadiumAtmosphere(world, time, cheer, night) {
+  if (!world) return;
+  const pulse = Math.max(0, Math.min(1, cheer || 0));
+  if (world.stands) {
+    for (const stand of world.stands) {
+      const bounce = pulse * (0.05 + 0.04 * Math.sin(time * 11.4 + stand.position.x * 0.04));
+      for (const face of stand.userData.crowdFaces || []) {
+        face.position.y = (face.userData.baseY || face.position.y) + bounce;
+        if (face.material?.map) {
+          face.material.map.offset.y = pulse * 0.014 * Math.sin(time * 13.2 + stand.position.z);
+        }
+      }
+      const bulbs = stand.userData.bulbs;
+      if (!bulbs) continue;
+      bulbs.visible = !!night;
+      for (const bulb of bulbs.children) {
+        const flash = night && pulse > 0.12
+          ? Math.max(0, Math.sin(time * 17 + bulb.userData.phase) * Math.sin(time * 9.3 + bulb.userData.phase * 0.6))
+          : 0;
+        bulb.material.opacity = flash > 0.72 ? 0.55 + pulse * 0.4 : 0;
+        bulb.lookAt(0, 8, 0);
+      }
+    }
+  }
+  if (world.flags) {
+    for (let f = 0; f < world.flags.length; f++) {
+      const flag = world.flags[f].userData.flag;
+      if (!flag?.geometry || !flag.userData.rest) continue;
+      const pos = flag.geometry.attributes.position;
+      const rest = flag.userData.rest;
+      for (let i = 0; i < pos.count; i++) {
+        const x = rest[i * 3];
+        const y = rest[i * 3 + 1];
+        const cloth = Math.max(0, x + 0.36);
+        const wave = Math.sin(time * 8.4 + x * 10 + f * 1.3) * 0.055 * cloth
+          + Math.sin(time * 13.1 + y * 7 + f) * 0.018 * cloth;
+        pos.setXYZ(i, x, y, wave);
+      }
+      pos.needsUpdate = true;
+      flag.rotation.y = Math.sin(time * 3.2 + world.flags[f].position.x) * 0.22;
+    }
+  }
 }
 
 function makeFloodlight(x, z) {
@@ -728,7 +824,7 @@ export function buildStadium(scene) {
     new THREE.MeshBasicMaterial({
       map: roofShadowTexture(),
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.68,
       depthWrite: false,
     }),
   );
@@ -848,7 +944,7 @@ export function applyTimeOfDay(world, scene, renderer, night) {
       world.fill.intensity = 0.82;
     }
     if (world.pitch) world.pitch.material.color.set(0xffffff);
-    if (world.roofShadow) world.roofShadow.material.opacity = 0.16;
+    if (world.roofShadow) world.roofShadow.material.opacity = 0.12;
     if (renderer) {
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -877,7 +973,7 @@ export function applyTimeOfDay(world, scene, renderer, night) {
       world.fill.intensity = 0.52;
     }
     if (world.pitch) world.pitch.material.color.set(0xf0f4e4);
-    if (world.roofShadow) world.roofShadow.material.opacity = 0.55;
+    if (world.roofShadow) world.roofShadow.material.opacity = 0.68;
     if (renderer) {
       renderer.shadowMap.enabled = false;
       renderer.toneMappingExposure = 1;

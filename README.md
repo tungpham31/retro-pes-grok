@@ -32,3 +32,5 @@ A gamepad works too: left stick to move, A to pass or switch, B to shoot or tack
 ## Match flow
 
 Title screen, team select, match setup, 3D match, half time, then full-time stats with rematch or team select.
+
+Sprint, burst dribbles, and slide tackles drain stamina. Jogging and standing recover it. Below 25% stamina, top sprint speed drops and full-sprint passes and shots scatter more.

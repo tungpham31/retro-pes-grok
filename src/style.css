@@ -587,8 +587,10 @@ body.menu-cursor { cursor: auto; }
   position: absolute;
   bottom: 18px;
   width: 268px;
-  padding: 0;
+  padding: 0 0 5px;
   color: #f4f7ef;
+  background: rgba(10, 12, 12, 0.62);
+  border: 1px solid rgba(220, 228, 236, 0.18);
 }
 
 .nameplate.home { left: 16px; }
@@ -598,8 +600,8 @@ body.menu-cursor { cursor: auto; }
   display: flex;
   align-items: stretch;
   min-height: 26px;
-  background: rgba(10, 12, 12, 0.62);
-  border: 1px solid rgba(220, 228, 236, 0.18);
+  background: transparent;
+  border: 0;
   color: #f4f7ef;
 }
 
@@ -636,10 +638,11 @@ body.menu-cursor { cursor: auto; }
 
 .stamina-bar,
 .power-bar {
-  height: 5px;
-  margin-top: 2px;
-  background: rgba(20, 24, 30, 0.28);
-  border: 1px solid rgba(244, 247, 251, 0.45);
+  height: 6px;
+  margin: 3px 8px 0;
+  background: rgba(8, 10, 12, 0.55);
+  border: 1px solid rgba(244, 247, 251, 0.42);
+  overflow: hidden;
 }
 
 .stamina-bar > i,
@@ -647,17 +650,24 @@ body.menu-cursor { cursor: auto; }
   display: block;
   height: 100%;
   width: 100%;
-  background: repeating-linear-gradient(
-    90deg,
-    #f0d24a 0 7px,
-    #7dbe3a 7px 12px,
-    #1d2a16 12px 13px
-  );
+}
+
+.stamina-bar > i,
+.stamina-bar > i.high {
+  background: linear-gradient(90deg, #2fbf4a, #8fd43a);
+}
+
+.stamina-bar > i.mid {
+  background: linear-gradient(90deg, #d6c43a, #f0c14b);
+}
+
+.stamina-bar > i.low {
+  background: linear-gradient(90deg, #e24b3b, #f0a03a);
 }
 
 .power-bar {
   height: 8px;
-  margin-top: 3px;
+  margin-top: 4px;
   background: rgba(8, 10, 12, 0.72);
   border-color: rgba(244, 247, 251, 0.7);
 }

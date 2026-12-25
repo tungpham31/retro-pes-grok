@@ -1167,6 +1167,7 @@ function findBone(model, name) {
 function clipName(pose) {
   if (pose.slide && pose.tackleT > 0) return 'Man_Roll';
   if (pose.diveT > 0) return 'Man_Jump';
+  if (pose.celebrate && (pose.speed || 0) > 1.15) return 'Man_Run';
   if (pose.celebrate) return 'Man_Standing';
   if (pose.concede) return 'Man_Standing';
   const speed = pose.speed || 0;
@@ -1456,23 +1457,33 @@ function applyCelebratePose(u, pose) {
     }
     return;
   }
-  if (u.bones.shoulderL) u.bones.shoulderL.rotation.z -= 0.16;
-  if (u.bones.shoulderR) u.bones.shoulderR.rotation.z += 0.16;
+  // Run-clip shoulders fold the arms down, so the celebration sets the
+  // shoulder and arm chain absolutely and lifts both hands above the head.
+  if (u.bones.shoulderL) u.bones.shoulderL.rotation.set(0, 0, -0.18);
+  if (u.bones.shoulderR) u.bones.shoulderR.rotation.set(0, 0, 0.18);
   if (u.bones.upperArmL) {
-    u.bones.upperArmL.rotation.z -= 2.28;
-    u.bones.upperArmL.rotation.x -= 0.06;
+    u.bones.upperArmL.rotation.x = -0.28;
+    u.bones.upperArmL.rotation.y = 0.16;
+    u.bones.upperArmL.rotation.z = 0.38;
   }
   if (u.bones.upperArmR) {
-    u.bones.upperArmR.rotation.z += 2.28;
-    u.bones.upperArmR.rotation.x -= 0.06;
+    u.bones.upperArmR.rotation.x = -0.28;
+    u.bones.upperArmR.rotation.y = -0.16;
+    u.bones.upperArmR.rotation.z = -0.38;
   }
-  if (u.bones.lowerArmL) u.bones.lowerArmL.rotation.x -= 0.22;
-  if (u.bones.lowerArmR) u.bones.lowerArmR.rotation.x -= 0.22;
-  if (u.bones.palmL) u.bones.palmL.rotation.x -= 0.12;
-  if (u.bones.palmR) u.bones.palmR.rotation.x -= 0.12;
-  if (u.bones.fingersL) u.bones.fingersL.rotation.x -= 0.18;
-  if (u.bones.fingersR) u.bones.fingersR.rotation.x -= 0.18;
-  if (u.bones.head) u.bones.head.rotation.x -= 0.16;
+  if (u.bones.lowerArmL) {
+    u.bones.lowerArmL.rotation.x = -0.22;
+    u.bones.lowerArmL.rotation.y = 0;
+    u.bones.lowerArmL.rotation.z = 0.04;
+  }
+  if (u.bones.lowerArmR) {
+    u.bones.lowerArmR.rotation.x = -0.22;
+    u.bones.lowerArmR.rotation.y = 0;
+    u.bones.lowerArmR.rotation.z = -0.04;
+  }
+  if (u.bones.palmL) u.bones.palmL.rotation.x -= 0.08;
+  if (u.bones.palmR) u.bones.palmR.rotation.x -= 0.08;
+  if (u.bones.head) u.bones.head.rotation.x -= 0.12;
 }
 
 function tuckArms(u, amount) {
