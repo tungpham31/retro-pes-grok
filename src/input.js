@@ -166,13 +166,15 @@ export class Input {
     const pad = this.primaryPad();
     const buttons = pad ? pad.buttons.map((b) => !!b.pressed) : [];
     const pass = this.just('KeyX') || this.just('KeyJ') || (buttons[0] && !this.matchPadPrev?.[0]);
+    const passReleased = this.released.has('KeyX') || this.released.has('KeyJ') || (!buttons[0] && this.matchPadPrev?.[0]);
     const shootPressed = this.just('KeyC') || this.just('KeyK') || (buttons[1] && !this.matchPadPrev?.[1]);
     const shootReleased = this.released.has('KeyC') || this.released.has('KeyK') || (!buttons[1] && this.matchPadPrev?.[1]);
     const lob = this.just('KeyZ') || this.just('KeyL') || (buttons[2] && !this.matchPadPrev?.[2]);
     const through = this.just('KeyE') || this.just('KeyI') || (buttons[3] && !this.matchPadPrev?.[3]);
     const shootHeld = this.shootHeld();
+    const passHeld = this.passHeld();
     const superCancel = this.superCancel();
     this.matchPadPrev = buttons;
-    return { pass, shootPressed, shootReleased, lob, through, shootHeld, superCancel };
+    return { pass, passReleased, passHeld, shootPressed, shootReleased, lob, through, shootHeld, superCancel };
   }
 }
