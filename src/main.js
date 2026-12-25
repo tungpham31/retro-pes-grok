@@ -27,6 +27,7 @@ const state = {
   minutes: 3,
   setupIndex: 0,
   pauseIndex: 0,
+  fullIndex: 0,
   leaderboardFrom: 'title',
   crt: false,
   last: performance.now(),
@@ -70,6 +71,9 @@ function show(screen) {
     document.getElementById('carrier-gauge')?.classList.add('hidden');
     document.getElementById('finesse-tag')?.classList.add('hidden');
     document.getElementById('yellow-card')?.classList.add('hidden');
+    document.getElementById('callout')?.classList.add('hidden');
+    document.getElementById('penalty-hud')?.classList.add('hidden');
+    document.getElementById('shootout-strip')?.classList.add('hidden');
   }
   if (screen === 'teams') renderTeams();
   if (screen === 'setup') renderSetup();
@@ -186,7 +190,17 @@ function renderSummary(which) {
     document.getElementById('full-score').textContent = score;
     document.getElementById('full-stats').innerHTML = html;
     const [hs, as] = hud.score;
-    document.getElementById('full-result').textContent = hs === as ? 'DRAW' : hs > as ? `${home.name.toUpperCase()} WIN` : `${away.name.toUpperCase()} WIN`;
+    const shootout = match.shootout;
+    const shootBtn = document.getElementById('full-shootout');
+    if (shootout?.done) {
+      const winner = shootout.winner === 0 ? home : away;
+      document.getElementById('full-result').textContent = `${winner.name.toUpperCase()} WIN ON PENALTIES`;
+      document.getElementById('full-score').textContent = `${home.code}  ${match.shootoutScore(0)} - ${match.shootoutScore(1)}  ${away.code}`;
+      shootBtn?.classList.add('hidden');
+    } else {
+      document.getElementById('full-result').textContent = hs === as ? 'DRAW' : hs > as ? `${home.name.toUpperCase()} WIN` : `${away.name.toUpperCase()} WIN`;
+      shootBtn?.classList.toggle('hidden', hs !== as);
+    }
   }
 }
 
@@ -240,7 +254,7 @@ function paintCrest(el, kit, code) {
   el.style.background = `center / cover no-repeat url(${c.toDataURL()})`;
 }
 
-function startMatch() {
+function startMatch(opts = {}) {
   const home = teamById(state.homeId);
   const away = teamById(state.awayId);
   const kits = resolveKits(home, away);
@@ -255,6 +269,7 @@ function startMatch() {
     minutes: state.minutes,
     timeOfDay: state.timeOfDay,
     formation: state.formation,
+    shootout: !!opts.shootout,
   });
   document.getElementById('hud-home-code').textContent = home.code;
   document.getElementById('hud-away-code').textContent = away.code;
@@ -280,6 +295,14 @@ function handleAction(action) {
   if (action === 'quick-match') {
     audio.confirm();
     startMatch();
+  } else if (action === 'shootout') {
+    audio.confirm();
+    if (state.screen === 'full' && match.mode === 'match' && match.score[0] === match.score[1] && !match.shootout?.done) {
+      match.startShootout();
+      show('match');
+    } else {
+      startMatch({ shootout: true });
+    }
   } else if (action === 'start') {
     audio.confirm();
     show('setup');
@@ -426,11 +449,44 @@ function updateMenus() {
   } else if (state.screen === 'half') {
     if (m.confirm) handleAction('second-half');
   } else if (state.screen === 'full') {
-    if (m.confirm) handleAction('rematch');
+    const shootBtn = document.getElementById('full-shootout');
+    const canShootout = shootBtn && !shootBtn.classList.contains('hidden');
+    if (m.left || m.right || m.up || m.down) {
+      state.fullIndex = ((state.fullIndex || 0) + (m.left || m.up ? -1 : 1) + 3) % 3;
+    }
+    if (m.confirm) {
+      if (canShootout && (state.fullIndex || 0) === 1) handleAction('shootout');
+      else if ((state.fullIndex || 0) === 2) handleAction('quit-teams');
+      else handleAction('rematch');
+    }
     if (m.back) handleAction('quit-teams');
   } else if (state.screen === 'leaderboard') {
     if (m.confirm || m.back) handleAction('back-leaderboard');
   }
+}
+
+function paintShootoutStrip(shootout) {
+  const el = document.getElementById('shootout-strip');
+  if (!el) return;
+  if (!shootout || (!shootout.active && !shootout.done) || state.screen !== 'match' && state.screen !== 'full') {
+    el.classList.add('hidden');
+    return;
+  }
+  const marks = (kicks) => {
+    const cells = [];
+    const n = Math.max(5, kicks.length);
+    for (let i = 0; i < n; i++) {
+      if (i >= kicks.length) cells.push('<i class="pk-mark"></i>');
+      else if (kicks[i]) cells.push('<i class="pk-mark goal">●</i>');
+      else cells.push('<i class="pk-mark miss">✕</i>');
+    }
+    return cells.join('');
+  };
+  const home = teamById(state.homeId);
+  const away = teamById(state.awayId);
+  el.innerHTML = `<div class="shootout-side"><b>${home.code}</b>${marks(shootout.kicks[0] || [])}</div>
+    <div class="shootout-side"><b>${away.code}</b>${marks(shootout.kicks[1] || [])}</div>`;
+  el.classList.remove('hidden');
 }
 
 function paintStamina(el, value) {
@@ -533,6 +589,19 @@ function updateHud() {
   } else {
     banner.classList.add('hidden');
   }
+  const callout = document.getElementById('callout');
+  if (callout) {
+    if (hud.callout && state.screen === 'match') {
+      callout.textContent = hud.callout;
+      callout.classList.remove('hidden');
+    } else {
+      callout.classList.add('hidden');
+    }
+  }
+  document.getElementById('penalty-hud')?.classList.toggle('hidden', !(hud.penalty && state.screen === 'match' && match.phase === 'restart'));
+  paintShootoutStrip(hud.shootout);
+  const radar = document.getElementById('radar');
+  if (radar) radar.style.visibility = (hud.penalty || hud.shootout?.active) ? 'hidden' : '';
   drawRadar(hud);
   const celebrating = hud.phase === 'goal';
   const replaying = hud.phase === 'replay' || !!hud.replay;
@@ -626,6 +695,9 @@ window.__pitchEleven = {
   social,
   controls,
   startMatch,
+  startShootout() {
+    startMatch({ shootout: true });
+  },
   show,
   setFormation(id) {
     state.formation = id;

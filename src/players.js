@@ -759,25 +759,38 @@ function shirtTexture(kit, number) {
   const shirt = cssColor(kit.shirt);
   const trim = cssColor(kit.trim || '#f8fafc');
   const pattern = cssColor(kit.patternColor || kit.trim || '#f8fafc');
+  const collar = cssColor(kit.collar || kit.trim || '#f8fafc');
+  const sleeve = cssColor(kit.sleeve || kit.trim || '#f8fafc');
+  const cuff = cssColor(kit.cuff || kit.sleeve || kit.trim || '#f8fafc');
+  const shoulder = cssColor(kit.shoulder || '');
   return canvasTexture((g, w, h) => {
     g.fillStyle = shirt;
     g.fillRect(0, 0, w, h);
+    if (kit.pattern === 'stripes') {
+      const stripe = w / 10;
+      for (let i = 0; i < 10; i++) {
+        g.fillStyle = i % 2 === 0 ? shirt : pattern;
+        g.fillRect(i * stripe, 0, stripe + 0.5, h);
+      }
+    } else if (kit.pattern === 'hoops') {
+      const band = h / 10;
+      for (let i = 0; i < 10; i++) {
+        g.fillStyle = i % 2 === 0 ? shirt : pattern;
+        g.fillRect(0, i * band, w, band + 0.5);
+      }
+    } else if (kit.pattern === 'band' && Array.isArray(kit.band)) {
+      const top = h * 0.34;
+      const bandH = h * 0.055;
+      kit.band.forEach((color, i) => {
+        g.fillStyle = cssColor(color);
+        g.fillRect(0, top + i * bandH, w, bandH + 0.4);
+      });
+    }
     const panels = [
       [w * 0.08, h * 0.08, w * 0.4, h * 0.84],
       [w * 0.52, h * 0.08, w * 0.4, h * 0.84],
     ];
     for (const [x, y, pw, ph] of panels) {
-      g.fillStyle = shirt;
-      g.fillRect(x, y, pw, ph);
-      if (kit.pattern === 'stripes') {
-        g.fillStyle = pattern;
-        const stripe = pw / 8;
-        for (let i = 0; i < 8; i += 2) g.fillRect(x + i * stripe, y, stripe, ph);
-      } else if (kit.pattern === 'hoops') {
-        g.fillStyle = pattern;
-        const band = ph / 8;
-        for (let i = 0; i < 8; i += 2) g.fillRect(x, y + i * band, pw, band);
-      }
       fabricGrain(g, w, h, 0.05);
       const shade = g.createLinearGradient(x, 0, x + pw, 0);
       shade.addColorStop(0, 'rgba(0,0,0,0.22)');
@@ -785,15 +798,20 @@ function shirtTexture(kit, number) {
       shade.addColorStop(1, 'rgba(0,0,0,0.22)');
       g.fillStyle = shade;
       g.fillRect(x, y, pw, ph);
-      g.fillStyle = trim;
+      g.fillStyle = collar;
       g.fillRect(x, y, pw, ph * 0.07);
+      g.fillStyle = trim;
       g.fillRect(x, y + ph * 0.90, pw, ph * 0.10);
       g.fillStyle = 'rgba(0,0,0,0.22)';
       g.fillRect(x, y + ph * 0.07, pw, 4);
       g.fillStyle = 'rgba(255,255,255,0.08)';
       g.fillRect(x + pw * 0.18, y + ph * 0.16, pw * 0.10, ph * 0.62);
+      if (kit.shoulder) {
+        g.fillStyle = shoulder;
+        g.fillRect(x, y + ph * 0.07, pw, ph * 0.08);
+      }
     }
-    g.fillStyle = trim;
+    g.fillStyle = collar;
     g.beginPath();
     g.moveTo(w * 0.22, h * 0.08);
     g.lineTo(w * 0.28, h * 0.2);
@@ -807,13 +825,16 @@ function shirtTexture(kit, number) {
     g.lineTo(w * 0.315, h * 0.08);
     g.closePath();
     g.fill();
-    g.fillStyle = trim;
+    g.fillStyle = sleeve;
     g.fillRect(w * 0.04, h * 0.22, w * 0.16, h * 0.07);
     g.fillRect(w * 0.8, h * 0.22, w * 0.16, h * 0.07);
+    g.fillStyle = cuff;
+    g.fillRect(w * 0.04, h * 0.275, w * 0.16, h * 0.028);
+    g.fillRect(w * 0.8, h * 0.275, w * 0.16, h * 0.028);
     g.fillStyle = 'rgba(0,0,0,0.16)';
-    g.fillRect(w * 0.04, h * 0.29, w * 0.16, 3);
-    g.fillRect(w * 0.8, h * 0.29, w * 0.16, 3);
-    g.fillStyle = trim;
+    g.fillRect(w * 0.04, h * 0.30, w * 0.16, 3);
+    g.fillRect(w * 0.8, h * 0.30, w * 0.16, 3);
+    g.fillStyle = collar;
     g.beginPath();
     g.arc(w * 0.18, h * 0.28, 11, 0, Math.PI * 2);
     g.fill();
@@ -821,12 +842,25 @@ function shirtTexture(kit, number) {
     g.beginPath();
     g.arc(w * 0.18, h * 0.28, 6, 0, Math.PI * 2);
     g.fill();
-    const ink = luminance(shirt) > 0.62 ? '#1f2937' : '#f8fafc';
-    g.fillStyle = ink;
+    const ink = luminance(shirt) > 0.55 || kit.pattern === 'stripes' ? '#1f2937' : '#f8fafc';
+    g.lineJoin = 'round';
+    g.miterLimit = 2;
     g.font = 'bold 132px Arial Black, sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.fillText(String(number), w * 0.72, h * 0.5);
+    g.lineWidth = 16;
+    g.strokeStyle = luminance(ink) > 0.5 ? 'rgba(15,23,42,0.92)' : 'rgba(248,250,252,0.95)';
+    g.strokeText(String(number), w * 0.72, h * 0.52);
+    g.fillStyle = ink;
+    g.fillText(String(number), w * 0.72, h * 0.52);
+    if (kit.pattern === 'stripes') {
+      g.fillStyle = 'rgba(248,250,252,0.88)';
+      g.fillRect(w * 0.62, h * 0.34, w * 0.2, h * 0.36);
+      g.strokeStyle = 'rgba(15,23,42,0.9)';
+      g.strokeText(String(number), w * 0.72, h * 0.52);
+      g.fillStyle = '#1f2937';
+      g.fillText(String(number), w * 0.72, h * 0.52);
+    }
   }, 512, 512);
 }
 
@@ -1083,9 +1117,37 @@ function clothMaterial(map, color) {
   });
 }
 
-function applyKit(model, kit, index, number) {
-  const skin = SKINS[index % SKINS.length];
-  const hair = HAIRS[(index * 3) % HAIRS.length];
+function lookFor(opts, index) {
+  const look = opts.look || {};
+  const skins = look.skins?.length ? look.skins : SKINS;
+  const hairs = look.hairs?.length ? look.hairs : HAIRS;
+  const styles = look.styles?.length ? look.styles : [0, 1, 2, 3];
+  const slot = opts.slot ?? index;
+  return {
+    skin: skins[slot % skins.length],
+    hair: hairs[(slot * 3 + 1) % hairs.length],
+    style: styles[slot % styles.length] || 0,
+  };
+}
+
+function applyHairStyle(model, style) {
+  model.traverse((obj) => {
+    if (!obj.isMesh) return;
+    const name = obj.material?.name || obj.name || '';
+    if (name !== 'Hair' && obj.name !== 'Hair') return;
+    if (style === 1) obj.scale.set(1.04, 1.12, 1.05);
+    else if (style === 2) obj.scale.set(1.1, 0.92, 1.08);
+    else if (style === 3) {
+      obj.scale.set(0.96, 1.06, 1.02);
+      obj.position.y -= 0.012;
+    }
+  });
+}
+
+function applyKit(model, kit, index, number, opts = {}) {
+  const appearance = lookFor(opts, index);
+  const skin = appearance.skin;
+  const hair = appearance.hair;
   const shirtMap = shirtTexture(kit, number);
   const shortMap = shortsTexture(kit);
   const sockMap = socksTexture(kit);
@@ -1126,6 +1188,7 @@ function applyKit(model, kit, index, number) {
     obj.receiveShadow = true;
     obj.frustumCulled = false;
   });
+  applyHairStyle(model, appearance.style);
 }
 
 function nameTexture(label) {
@@ -1290,7 +1353,7 @@ export function createPlayerMesh(kit, index, opts = {}) {
   const root = new THREE.Group();
   const model = cloneSkinned(athleteGltf.scene);
   const number = opts.number ?? ((index % 11) + 1);
-  applyKit(model, kit, index, number);
+  applyKit(model, kit, index, number, opts);
 
   const build = index % 3;
   const height = build === 0 ? 1.82 : build === 2 ? 1.94 : 1.88;

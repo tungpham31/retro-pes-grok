@@ -27,6 +27,7 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Mentality: 1 or [ more defensive, 2 or ] more attacking
 - Volley: D on a dropping ball at waist-to-knee height
 - Keeper with the ball: S rolls to a defender, A or D punts upfield
+- Penalty kick: Arrows aim, hold D to fill the green-yellow-red power gauge
 
 Match Setup and Pause include a CONTROLS screen. Click an action, press a key to rebind it, and use Reset Defaults to restore this layout. Custom keys are saved in the browser.
 
@@ -34,10 +35,12 @@ A gamepad works too: left stick to move, A to pass or switch, B to shoot or tack
 
 ## Match flow
 
-Title screen, team select, match setup, 3D match, half time, then full-time stats with rematch or team select.
+Title screen, team select, match setup, 3D match, half time, then full-time stats with rematch or team select. A draw can go to a penalty shootout, and the title screen or Match Setup can launch a shootout directly.
 
 Match Setup and Pause let you pick a formation: 4-4-2, 4-3-3, 3-5-2, or 4-2-3-1. Attack/Defense mentality has five levels, shown as pips beside the team badge.
 
 Crosses and corners trigger aerial headers in the box. Keepers dive for corner shots, parry hard efforts, and catch comfortable ones.
 
 Sprint, burst dribbles, and slide tackles drain stamina. Jogging and standing recover it. Below 25% stamina, top sprint speed drops and full-sprint passes and shots scatter more.
+
+Fouls inside the box award a penalty kick with the classic behind-the-taker camera. National kits use distinct patterns, including Argentina stripes, Brazil green trim, and Germany's chest band. Crowd noise swells in the final third, woodwork hits clang, and broadcast callouts mark penalties, saves, and strikes.

@@ -225,23 +225,43 @@ export class GameAudio {
     const ctx = this.ensure();
     if (!ctx || this.muted) return;
     const now = ctx.currentTime;
-    const freqs = [1860, 2470, 3120];
+    const freqs = [1860, 2470, 3120, 980];
     freqs.forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = i === 0 ? 'square' : 'sine';
+      osc.type = i === 0 || i === 3 ? 'square' : 'sine';
       osc.frequency.setValueAtTime(freq, now);
-      osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + 0.22);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.68, now + 0.28);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(i === 0 ? 0.07 : 0.035, now + 0.006);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+      gain.gain.exponentialRampToValueAtTime(i === 0 ? 0.09 : i === 3 ? 0.05 : 0.04, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
       osc.connect(gain);
       gain.connect(this.dest());
       osc.start(now);
-      osc.stop(now + 0.3);
+      osc.stop(now + 0.36);
     });
-    this.noiseBurst(0.08, 0.06, 'highpass', 1800, 1.1);
-    this.swellCrowd(0.7);
+    this.noiseBurst(0.1, 0.08, 'highpass', 1800, 1.1);
+    this.gasp();
+    this.swellCrowd(0.82);
+  }
+
+  gasp() {
+    const ctx = this.ensure();
+    if (!ctx || this.muted) return;
+    this.noiseBurst(0.42, 0.07, 'bandpass', 720, 0.7);
+    this.noiseBurst(0.28, 0.045, 'highpass', 1400, 0.8);
+    if (this.crowdGain) {
+      const now = ctx.currentTime;
+      this.crowdGain.gain.setTargetAtTime(this.muted ? 0 : 0.11, now, 0.05);
+      this.crowdGain.gain.setTargetAtTime(this.muted ? 0 : 0.04, now + 0.38, 0.22);
+    }
+  }
+
+  tension(level = 0.4) {
+    this.swellCrowd(0.08 + level * 0.18);
+    if (this.crowdFilter && this.ctx) {
+      this.crowdFilter.frequency.setTargetAtTime(720 + level * 520, this.ctx.currentTime, 0.16);
+    }
   }
 
   net() {

@@ -87,6 +87,14 @@ export class MatchEngine {
     this.yellowCard = null;
     this.pendingFoul = null;
     this.crowdPulse = 0;
+    this.callout = '';
+    this.calloutT = 0;
+    this.penaltyAim = 0;
+    this.penaltyLive = false;
+    this.penaltyTeam = 0;
+    this.shootout = null;
+    this.throughCallT = 0;
+    this.woodworkLock = 0;
     this.formationId = '4-4-2';
     this.awayFormationId = '4-4-2';
     this.mentality = [2, 2];
@@ -161,6 +169,14 @@ export class MatchEngine {
     this.yellowCard = null;
     this.pendingFoul = null;
     this.crowdPulse = 0;
+    this.callout = '';
+    this.calloutT = 0;
+    this.penaltyAim = 0;
+    this.penaltyLive = false;
+    this.penaltyTeam = 0;
+    this.shootout = config.shootout ? { active: true, kicks: [[], []], order: 0, sudden: false, done: false } : null;
+    this.throughCallT = 0;
+    this.woodworkLock = 0;
     this.phase = 'kickoff';
     this.phaseT = 0;
     this.kickoffTeam = 0;
@@ -171,6 +187,7 @@ export class MatchEngine {
     this.setupKickoff(0);
     this.audio.startCrowd();
     this.audio.whistle(false);
+    if (config.shootout) this.startShootout(true);
     this.badges = [];
     this.camera.fov = 22.6;
     this.camera.updateProjectionMatrix();
@@ -291,6 +308,8 @@ export class MatchEngine {
         const mesh = createPlayerMesh(kit, team * SQUAD + slot, {
           number: slot + 1,
           keeper: role.role === 'gk',
+          look: teams[team].look,
+          slot,
         });
         mesh.rotation.y = team === 0 ? 0 : Math.PI;
         this.scene.add(mesh);
@@ -539,9 +558,26 @@ export class MatchEngine {
       this.bannerT -= dt;
       if (this.bannerT <= 0) this.banner = '';
     }
+    if (this.calloutT > 0) {
+      this.calloutT -= dt;
+      if (this.calloutT <= 0) this.callout = '';
+    }
+    this.throughCallT = Math.max(0, (this.throughCallT || 0) - dt);
+    this.woodworkLock = Math.max(0, (this.woodworkLock || 0) - dt);
 
     if (this.phase === 'halftime' || this.phase === 'fulltime') {
       this.syncMeshes(dt);
+      return;
+    }
+
+    if (this.phase === 'shootoutWait') {
+      this.phaseT -= dt;
+      for (const p of this.players) {
+        p.vx = 0;
+        p.vz = 0;
+      }
+      this.syncMeshes(dt);
+      if (this.phaseT <= 0) this.advanceShootout();
       return;
     }
 
@@ -557,7 +593,8 @@ export class MatchEngine {
         const foul = this.pendingFoul;
         this.pendingFoul = null;
         this.yellowCard = null;
-        this.awardFreeKick(foul.team, foul.x, foul.z);
+        if (foul.penalty) this.awardPenalty(foul.team);
+        else this.awardFreeKick(foul.team, foul.x, foul.z);
       }
       this.checkClock();
       return;
@@ -615,7 +652,7 @@ export class MatchEngine {
 
     if (this.phase === 'kickoff' || this.phase === 'restart') {
       this.phaseT -= dt;
-      this.elapsed += dt;
+      if (!this.shootout?.active) this.elapsed += dt;
       this.setPieceT = (this.setPieceT || 0) + dt;
       this.holdSetPiece(dt);
       const buttons = input.consumeMatchButtons();
@@ -630,7 +667,7 @@ export class MatchEngine {
       return;
     }
 
-    this.elapsed += dt;
+    if (!this.shootout?.active) this.elapsed += dt;
     this.crowdPulse = Math.max(0, (this.crowdPulse || 0) - dt * 0.48);
     this.graceT = Math.max(0, (this.graceT || 0) - dt);
     this.switchLock = Math.max(0, this.switchLock - dt);
@@ -660,12 +697,11 @@ export class MatchEngine {
     this.updateAerial(dt);
     this.prediction = predictTrajectory(this.ball, 224, 1 / 60);
     this.checkBounds();
+    this.updatePenaltyLive(dt);
     this.updatePossessionStats();
     this.recordReplay(dt);
     this.checkClock();
-    const attack = Math.abs(this.ball.x) / PITCH.halfL;
-    const shotHeat = !this.ball.owner && ballSpeed(this.ball) > 18 ? 0.35 : 0;
-    this.audio.setCrowdExcitement(Math.min(1, attack * 0.85 + shotHeat + (Math.abs(this.ball.x) > 34 ? 0.18 : 0)));
+    this.updateCrowdTension();
     this.syncMeshes(dt);
   }
 
@@ -682,6 +718,13 @@ export class MatchEngine {
       this.ball.vx = this.ball.vy = this.ball.vz = 0;
       return;
     }
+    if (this.message === 'PENALTY KICK') {
+      this.ball.x = p.x + Math.cos(p.facing) * 0.62;
+      this.ball.z = p.z + Math.sin(p.facing) * 0.62;
+      this.ball.y = 0.13;
+      this.ball.vx = this.ball.vy = this.ball.vz = 0;
+      return;
+    }
     if (this.message === 'CORNER KICK' && this.cornerBall) {
       this.ball.x = this.cornerBall.x;
       this.ball.z = this.cornerBall.z;
@@ -695,6 +738,7 @@ export class MatchEngine {
   }
 
   checkClock() {
+    if (this.shootout?.active) return;
     const live = this.phase === 'play' || this.phase === 'restart' || this.phase === 'kickoff';
     if (this.half === 1 && this.elapsed >= this.duration / 2 && live) {
       this.phase = 'halftime';
@@ -704,6 +748,42 @@ export class MatchEngine {
       this.phase = 'fulltime';
       this.audio.whistle(true);
       this.showBanner('FULL TIME', 2);
+    }
+  }
+
+  showCallout(text, t = 1.35) {
+    this.callout = text;
+    this.calloutT = t;
+  }
+
+  inPenaltyBox(defendingTeam, x, z) {
+    const gx = this.ownGoalX(defendingTeam);
+    const sign = Math.sign(gx) || 1;
+    const depth = (gx - x) * sign;
+    return depth >= -0.2 && depth <= 16.5 && Math.abs(z) <= 20.16;
+  }
+
+  updateCrowdTension() {
+    const owner = this.ball.owner;
+    const attackTeam = owner ? owner.team : this.ball.lastTeam;
+    const dir = attackTeam === 0 || attackTeam === 1 ? this.attackDir(attackTeam) : 1;
+    const progress = (this.ball.x * dir + PITCH.halfL) / (PITCH.halfL * 2);
+    const finalThird = progress > 0.66;
+    const box = Math.abs(this.ball.x) > 36 && Math.abs(this.ball.z) < 22;
+    const shotHeat = !this.ball.owner && ballSpeed(this.ball) > 18 ? 0.35 : 0;
+    const tension = Math.min(1, progress * 0.55 + (finalThird ? 0.22 : 0) + (box ? 0.28 : 0) + shotHeat);
+    this.audio.setCrowdExcitement(tension);
+    if (box) this.audio.tension(0.72);
+    else if (finalThird) this.audio.tension(0.4);
+    if (owner && owner.role !== 'gk' && this.throughCallT <= 0) {
+      const goalX = this.oppGoalX(owner.team);
+      const distGoal = Math.abs(goalX - owner.x);
+      const ahead = this.opponents(owner).filter((o) => o.role !== 'gk' && (o.x - owner.x) * this.attackDir(owner.team) > 0.4);
+      if (distGoal < 28 && distGoal > 8 && ahead.length === 0 && Math.abs(owner.z) < 16) {
+        this.showCallout('THROUGH ON GOAL!', 1.15);
+        this.throughCallT = 4.2;
+        this.audio.swellCrowd(0.45);
+      }
     }
   }
 
@@ -1247,6 +1327,15 @@ export class MatchEngine {
   }
 
   updateGK(gk, dt) {
+    if ((this.phase === 'restart' && this.message === 'PENALTY KICK') || this.phase === 'shootoutWait') {
+      const goalX = this.ownGoalX(gk.team);
+      if (gk.team !== this.penaltyTeam) {
+        gk.x = goalX + this.attackDir(gk.team) * 0.55;
+        gk.z *= 0.82;
+      }
+      this.drivePlayer(gk, 0, 0, false, dt, false);
+      return;
+    }
     const goalX = this.ownGoalX(gk.team);
     const dir = this.attackDir(gk.team);
     const depth = Math.max(0.4, Math.abs(this.ball.x - goalX));
@@ -1333,6 +1422,7 @@ export class MatchEngine {
           this.ball.lastPlayer = gk;
           this.audio.parry();
           this.showBanner(cornerish ? 'PARRY' : 'SAVE', 0.75);
+          this.showCallout('SUPERB SAVE!', 1.2);
           this.crowdCheer(0.88);
         } else {
           this.giveBall(gk);
@@ -1341,6 +1431,7 @@ export class MatchEngine {
           gk.holdAge = 0;
           this.audio.kick(0.3);
           this.showBanner('SAVE', 0.8);
+          this.showCallout('SUPERB SAVE!', 1.2);
           this.crowdCheer(0.95);
         }
       }
@@ -1663,6 +1754,10 @@ export class MatchEngine {
           ball.vz *= -0.55;
           this.audio.post();
           this.crowdCheer(0.85);
+          if (this.woodworkLock <= 0) {
+            this.showCallout('OFF THE WOODWORK!', 1.35);
+            this.woodworkLock = 1.1;
+          }
         }
       }
       if (Math.abs(ball.x - gx) < 0.3 && Math.abs(ball.z) < PITCH.goalW / 2 && Math.abs(ball.y - PITCH.goalH) < 0.28) {
@@ -1670,6 +1765,10 @@ export class MatchEngine {
         ball.vx *= -0.4;
         this.audio.post();
         this.crowdCheer(0.9);
+        if (this.woodworkLock <= 0) {
+          this.showCallout('OFF THE WOODWORK!', 1.35);
+          this.woodworkLock = 1.1;
+        }
       }
     }
   }
@@ -1930,12 +2029,14 @@ export class MatchEngine {
     this.ball.vx = this.ball.vy = this.ball.vz = 0;
     victim.recoverT = 0.9;
     if (offender) offender.recoverT = 1.05;
-    this.pendingFoul = { team: victim.team, x: victim.x, z: victim.z, yellow: !!yellow, offender };
+    const penalty = !!(offender && this.inPenaltyBox(offender.team, victim.x, victim.z));
+    this.pendingFoul = { team: victim.team, x: victim.x, z: victim.z, yellow: !!yellow, offender, penalty };
     this.yellowCard = yellow && offender ? { name: offender.name, team: offender.team } : null;
     this.phase = 'foul';
-    this.phaseT = yellow ? 2.05 : 1.35;
-    this.message = 'FOUL';
-    this.showBanner(yellow ? 'FOUL   YELLOW CARD' : 'FOUL', yellow ? 1.9 : 1.2);
+    this.phaseT = penalty ? 1.55 : yellow ? 2.05 : 1.35;
+    this.message = penalty ? 'PENALTY' : 'FOUL';
+    this.showBanner(penalty ? 'PENALTY!' : yellow ? 'FOUL   YELLOW CARD' : 'FOUL', penalty ? 1.5 : yellow ? 1.9 : 1.2);
+    if (penalty) this.showCallout('PENALTY!', 1.45);
     this.audio.whistle(true);
   }
 
@@ -2011,15 +2112,25 @@ export class MatchEngine {
       }
       const defendingTeam = b.x > 0 ? (this.half === 1 ? 1 : 0) : (this.half === 1 ? 0 : 1);
       if (Math.abs(b.z) < PITCH.goalW / 2 + 3.4) this.crowdCheer(0.7);
+      if (this.penaltyLive || this.shootout?.active) {
+        this.resolvePenaltyMiss(inMouth ? 'OFF TARGET' : 'WIDE');
+        return;
+      }
       if (b.lastTeam === defendingTeam) this.corner(b.x > 0 ? 1 : -1, b.z >= 0 ? 1 : -1);
       else this.goalKick(defendingTeam);
       return;
     }
-    if (outZ) this.throwIn(b.z > 0 ? 1 : -1);
+    if (outZ) {
+      if (this.penaltyLive || this.shootout?.active) {
+        this.resolvePenaltyMiss('WIDE');
+        return;
+      }
+      this.throwIn(b.z > 0 ? 1 : -1);
+    }
   }
 
   awardGoal(team) {
-    this.score[team] += 1;
+    if (!this.shootout?.active) this.score[team] += 1;
     this.scoreFlashTeam = team;
     this.goalReplayBuf = this.replayBuf.slice();
     this.phase = 'goal';
@@ -2040,7 +2151,16 @@ export class MatchEngine {
     const scorer = this.ball.lastPlayer ? this.ball.lastPlayer.name : 'GOAL';
     const tag = this.positionTag(this.ball.lastPlayer);
     this.showBanner(`${tag}   ${scorer}      Goals today  ${this.score[team]}`, 2.4);
+    if (ballSpeed(this.ball) > 16 || Math.abs(this.ball.lastPlayer?.x || 0) < 28) this.showCallout('WHAT A STRIKE!', 1.4);
     this.audio.goal();
+    if (this.shootout?.active) {
+      this.recordShootoutKick(true);
+      this.phase = 'shootoutWait';
+      this.phaseT = 1.55;
+      this.penaltyLive = false;
+    } else if (this.penaltyLive) {
+      this.penaltyLive = false;
+    }
   }
 
   snapshotReplay() {
@@ -2136,6 +2256,10 @@ export class MatchEngine {
     this.replayFrames = [];
     this.replayBuf = [];
     this.goalReplayBuf = [];
+    if (this.shootout?.active) {
+      this.advanceShootout();
+      return;
+    }
     const conceding = this.scoreFlashTeam === 0 ? 1 : 0;
     this.setupKickoff(conceding);
     this.audio.whistle(false);
@@ -2337,6 +2461,14 @@ export class MatchEngine {
       return;
     }
     const human = taker.team === 0;
+    if (human && this.message === 'PENALTY KICK') {
+      const axis = input?.axis?.() || { x: 0, z: 0, mag: 0 };
+      if (axis.mag > 0.18) {
+        this.penaltyAim = clamp((this.penaltyAim || 0) + axis.z * dt * 1.55, -1, 1);
+        if (Math.abs(axis.x) > 0.35) this.penaltyAim = clamp(this.penaltyAim + Math.sign(axis.x) * dt * 0.35, -1, 1);
+      }
+      taker.facing = Math.atan2((this.penaltyAim || 0) * 2.4, this.oppGoalX(taker.team) - taker.x);
+    }
     if (human && (this.message === 'CORNER KICK' || this.message === 'THROW IN' || this.message === 'FREE KICK')) {
       const axis = input?.axis?.() || { x: 0, z: 0, mag: 0 };
       if (this.message === 'FREE KICK') {
@@ -2355,7 +2487,7 @@ export class MatchEngine {
         this.takeSetPiece(taker, 0.45);
         return;
       }
-      if (this.message === 'CORNER KICK' || this.message === 'GOAL KICK' || this.message === 'FREE KICK') {
+      if (this.message === 'PENALTY KICK' || this.message === 'CORNER KICK' || this.message === 'GOAL KICK' || this.message === 'FREE KICK') {
         if (buttons.lob || buttons.shootPressed) {
           this.lobCharging = true;
           this.lobCharge = Math.max(this.lobCharge, 0.16);
@@ -2363,7 +2495,7 @@ export class MatchEngine {
         if (this.lobCharging && (buttons.lobHeld || buttons.shootHeld)) {
           this.lobCharge = Math.min(1, this.lobCharge + dt * this.chargeRate());
         }
-        if ((this.lobCharging && (buttons.lobReleased || buttons.shootReleased)) || buttons.pass) {
+        if ((this.lobCharging && (buttons.lobReleased || buttons.shootReleased)) || (this.message !== 'PENALTY KICK' && buttons.pass)) {
           this.takeSetPiece(taker, buttons.pass ? 0.4 : Math.max(0.45, this.lobCharge));
           return;
         }
@@ -2372,10 +2504,13 @@ export class MatchEngine {
         return;
       }
     }
-    const aiReady = !human && this.setPieceT >= 1.05;
-    const humanTimeout = human && this.setPieceT >= 3.4;
+    const aiReady = !human && this.setPieceT >= (this.message === 'PENALTY KICK' ? 1.15 : 1.05);
+    const humanTimeout = human && this.setPieceT >= (this.message === 'PENALTY KICK' ? 4.2 : 3.4);
     if (aiReady || humanTimeout || this.phaseT <= -0.2) {
-      this.takeSetPiece(taker, this.message === 'CORNER KICK' ? 0.72 : 0.55);
+      if (this.message === 'PENALTY KICK' && !human) {
+        this.penaltyAim = (Math.random() * 1.6) - 0.8;
+      }
+      this.takeSetPiece(taker, this.message === 'CORNER KICK' || this.message === 'PENALTY KICK' ? 0.72 : 0.55);
     }
   }
 
@@ -2422,6 +2557,10 @@ export class MatchEngine {
     }
     if (this.message === 'FREE KICK') {
       this.takeFreeKick(taker, power);
+      return;
+    }
+    if (this.message === 'PENALTY KICK') {
+      this.takePenalty(taker, power);
       return;
     }
     this.groundPass(taker, axis, 7, taker.team === 1, power);
@@ -2578,7 +2717,7 @@ export class MatchEngine {
   updateAimIndicator() {
     const aim = this.world.aim;
     if (!aim) return;
-    const show = this.phase === 'restart' && (this.message === 'CORNER KICK' || this.message === 'FREE KICK') && this.ball.owner && this.ball.owner.team === 0;
+    const show = this.phase === 'restart' && (this.message === 'CORNER KICK' || this.message === 'FREE KICK' || this.message === 'PENALTY KICK') && this.ball.owner && this.ball.owner.team === 0;
     aim.visible = !!show;
     if (!show) return;
     const taker = this.ball.owner;
@@ -2622,7 +2761,8 @@ export class MatchEngine {
     const sliding = this.players.some((p) => p.slide && p.tackleT > 0);
     const closeCeleb = celebrating && scorer;
     const replaying = this.phase === 'replay';
-    const setPiece = this.phase === 'restart' && (this.message === 'CORNER KICK' || this.message === 'FREE KICK' || this.message === 'GOAL KICK' || this.message === 'THROW IN');
+    const penaltyCam = (this.phase === 'restart' && this.message === 'PENALTY KICK') || this.penaltyLive || this.phase === 'shootoutWait';
+    const setPiece = this.phase === 'restart' && (this.message === 'CORNER KICK' || this.message === 'FREE KICK' || this.message === 'GOAL KICK' || this.message === 'THROW IN' || this.message === 'PENALTY KICK');
     const shot = closeCeleb ? this.celebrationShot(scorer) : null;
     const celebX = shot ? shot.x : 0;
     const celebZ = shot ? shot.z : 0;
@@ -2640,6 +2780,15 @@ export class MatchEngine {
       tx = this.replayGoal * (PITCH.halfL + 7.6);
       ty = 2.28;
       tz = 7.4;
+    } else if (penaltyCam) {
+      const taker = this.ball.owner || this.players.find((p) => p.team === this.penaltyTeam && p.role !== 'gk');
+      const goalX = this.oppGoalX(this.penaltyTeam || 0);
+      const face = taker ? taker.facing : (goalX > 0 ? 0 : Math.PI);
+      const px = taker ? taker.x : this.ball.x;
+      const pz = taker ? taker.z : this.ball.z;
+      tx = px - Math.cos(face) * 6.4;
+      ty = 2.42;
+      tz = pz - Math.sin(face) * 6.4;
     } else if (setPiece && this.ball.owner) {
       const taker = this.ball.owner;
       tx = taker.x - Math.cos(taker.facing) * 4.6;
@@ -2647,7 +2796,7 @@ export class MatchEngine {
       tz = taker.z - Math.sin(taker.facing) * 4.6 + 1.4;
     }
     const k = 1 - Math.pow(0.001, dt);
-    this.camera.fov = (replaying ? 38.5 : setPiece ? 32.5 : closeCeleb ? 36.4 : kick ? 24.2 : sliding ? 27.2 : looseWide ? 28.8 : nearBox ? 26.8 : 27.2) + (replaying || setPiece || closeCeleb || kick ? 0 : nearEase * 5.4);
+    this.camera.fov = (replaying ? 38.5 : penaltyCam ? 34.8 : setPiece ? 32.5 : closeCeleb ? 36.4 : kick ? 24.2 : sliding ? 27.2 : looseWide ? 28.8 : nearBox ? 26.8 : 27.2) + (replaying || setPiece || closeCeleb || kick || penaltyCam ? 0 : nearEase * 5.4);
     const night = this.timeOfDay === 'night';
     if (this.scene.fog) {
       this.scene.fog.color.set(night ? 0x10243f : 0xc5d4e4);
@@ -2685,12 +2834,16 @@ export class MatchEngine {
       lookX = this.replayGoal * (PITCH.halfL - 11.2);
       lookY = 1.05;
       lookZ = 0.15;
+    } else if (penaltyCam) {
+      lookX = this.oppGoalX(this.penaltyTeam || 0) - Math.sign(this.oppGoalX(this.penaltyTeam || 0) || 1) * 1.4;
+      lookY = 1.18;
+      lookZ = (this.penaltyAim || 0) * 1.6;
     } else if (setPiece && this.ball.owner) {
       lookX = this.ball.owner.x + Math.cos(this.ball.owner.facing) * 12;
       lookY = 1.15;
       lookZ = this.ball.owner.z + Math.sin(this.ball.owner.facing) * 8;
     }
-    if (replaying || setPiece) {
+    if (replaying || setPiece || penaltyCam) {
       this.camPos.set(tx, ty, tz);
       this.look.set(lookX, lookY, lookZ);
       this._celebSnap = false;
@@ -2843,6 +2996,10 @@ export class MatchEngine {
       finesse: !!this.finesseShot && this.charging,
       yellowCard: this.yellowCard,
       foul: this.phase === 'foul',
+      callout: this.callout,
+      penalty: this.message === 'PENALTY KICK' || !!this.penaltyLive,
+      penaltyAim: this.penaltyAim || 0,
+      shootout: this.shootout,
       opponent: opp ? opp.name : '',
       opponentPos: this.positionTag(opp),
       opponentStamina: opp ? opp.stamina : 1,
@@ -2876,9 +3033,224 @@ export class MatchEngine {
     this.yellowCard = null;
     this.pendingFoul = null;
     this.crowdPulse = 0;
+    this.callout = '';
+    this.calloutT = 0;
+    this.penaltyLive = false;
+    this.shootout = null;
     this.mentality = [2, 2];
     applyTimeOfDay(this.world, this.scene, this.renderer, false);
     if (this.world.aim) this.world.aim.visible = false;
+  }
+
+  penaltySpot(attackingTeam) {
+    const goalX = this.oppGoalX(attackingTeam);
+    return { x: goalX - Math.sign(goalX || 1) * 11, z: 0, goalX };
+  }
+
+  placePenaltyPlayers(attackingTeam, taker) {
+    const { x: spotX, z: spotZ, goalX } = this.penaltySpot(attackingTeam);
+    const inward = -Math.sign(goalX || 1);
+    taker.x = spotX + inward * 1.15;
+    taker.z = spotZ;
+    taker.facing = Math.atan2(0, goalX - taker.x);
+    taker.vx = 0;
+    taker.vz = 0;
+    const others = this.players.filter((p) => p !== taker);
+    let ai = 0;
+    let di = 0;
+    for (const p of others) {
+      p.vx = 0;
+      p.vz = 0;
+      if (p.role === 'gk' && p.team !== attackingTeam) {
+        p.x = goalX + inward * 0.55;
+        p.z = 0;
+        p.facing = inward > 0 ? 0 : Math.PI;
+        continue;
+      }
+      if (p.role === 'gk') {
+        p.x = this.ownGoalX(p.team) + this.attackDir(p.team) * 8;
+        p.z = 0;
+        continue;
+      }
+      const side = p.team === attackingTeam ? ai++ : di++;
+      const row = p.team === attackingTeam ? 18.6 : 20.4;
+      p.x = goalX + inward * row;
+      p.z = ((side % 5) - 2) * 3.4;
+      p.facing = Math.atan2(-p.z, goalX - p.x);
+    }
+    clearOwner(this.ball);
+    this.ball.x = spotX;
+    this.ball.z = spotZ;
+    this.ball.y = 0.13;
+    this.ball.vx = this.ball.vy = this.ball.vz = 0;
+    this.giveBall(taker);
+  }
+
+  awardPenalty(team) {
+    const taker = this.players.find((p) => p.team === team && p.slot === 9)
+      || this.nearestRestartTaker(team, this.penaltySpot(team).x, 0);
+    this.penaltyTeam = team;
+    this.penaltyAim = 0;
+    this.penaltyLive = false;
+    this.replayLabel = false;
+    this.replayFrames = [];
+    this.placePenaltyPlayers(team, taker);
+    this.phase = 'restart';
+    this.phaseT = 1.2;
+    this.message = 'PENALTY KICK';
+    this.setPieceT = 0;
+    this.setPieceTeam = team;
+    this.controlled = taker.id;
+    this.showBanner('PENALTY KICK', 1.15);
+    this.showCallout('PENALTY!', 1.35);
+    this.audio.whistle(false);
+    this.audio.swellCrowd(0.55);
+    taker.possessT = 0;
+  }
+
+  takePenalty(taker, power = 0.7) {
+    if (!taker) {
+      this.phase = 'play';
+      return;
+    }
+    const goalX = this.oppGoalX(taker.team);
+    const aim = clamp(this.penaltyAim || 0, -1, 1);
+    const used = clamp(power, 0.28, 1);
+    const targetZ = aim * 3.15;
+    const targetY = 0.42 + used * 1.35 + (Math.abs(aim) > 0.72 ? 0.18 : 0);
+    const dx = goalX - this.ball.x;
+    const dz = targetZ - this.ball.z;
+    const dist = len(dx, dz) || 1;
+    const speed = 16.5 + used * 10.5;
+    const gk = this.players.find((p) => p.team !== taker.team && p.role === 'gk');
+    if (gk) {
+      const guess = (Math.random() * 2.4) - 1.2;
+      gk.diveZ = clamp(guess * 3.1, -3.4, 3.4);
+      gk.diveY = 0.7 + Math.random() * 0.8;
+      gk.diveT = 0.62;
+      gk.diveLock = 0.8;
+      gk.diveSide = gk.diveZ >= 0 ? 1 : -1;
+    }
+    taker.facing = Math.atan2(dz, dx);
+    this.phase = 'play';
+    this.clearCharges();
+    this.releaseBall(taker, (dx / dist) * speed, 0.55 + used * 1.4, (dz / dist) * speed);
+    this.ball.y = 0.22;
+    this.ball.vy = 0.7 + used * 1.8;
+    void targetY;
+    taker.kickT = 0.42;
+    this.stats[taker.team].shots += 1;
+    this.stats[taker.team].onTarget += 1;
+    this.audio.kick(0.42 + used * 0.4, 'shot');
+    this.penaltyLive = true;
+    this.penaltyFlightT = 0;
+    this.penaltyTeam = taker.team;
+    this.message = 'PENALTY KICK';
+  }
+
+  updatePenaltyLive(dt) {
+    if (!this.penaltyLive) return;
+    this.penaltyFlightT = (this.penaltyFlightT || 0) + dt;
+    const gk = this.players.find((p) => p.team !== this.penaltyTeam && p.role === 'gk');
+    if (gk && this.ball.owner === gk) {
+      this.resolvePenaltyMiss('SAVED');
+      return;
+    }
+    if (this.penaltyFlightT > 2.6 && ballSpeed(this.ball) < 4.2) {
+      this.resolvePenaltyMiss('SAVED');
+    }
+  }
+
+  resolvePenaltyMiss(reason = 'SAVED') {
+    if (!this.penaltyLive && !this.shootout?.active) return;
+    this.penaltyLive = false;
+    if (reason === 'SAVED') this.showCallout('SUPERB SAVE!', 1.25);
+    else this.showCallout(reason, 1.1);
+    this.audio.gasp();
+    if (this.shootout?.active) {
+      this.recordShootoutKick(false);
+      this.phase = 'shootoutWait';
+      this.phaseT = 1.35;
+      clearOwner(this.ball);
+      this.ball.vx = this.ball.vy = this.ball.vz = 0;
+      return;
+    }
+    const defending = this.penaltyTeam === 0 ? 1 : 0;
+    this.goalKick(defending);
+  }
+
+  shootoutScore(team) {
+    return (this.shootout?.kicks?.[team] || []).filter(Boolean).length;
+  }
+
+  startShootout(fromKickoff = false) {
+    this.shootout = this.shootout?.active
+      ? this.shootout
+      : { active: true, kicks: [[], []], order: 0, sudden: false, done: false };
+    this.shootout.active = true;
+    this.shootout.done = false;
+    this.half = 2;
+    this.paused = false;
+    this.penaltyLive = false;
+    this.replayLabel = false;
+    this.replayFrames = [];
+    this.phase = 'play';
+    this.showBanner(fromKickoff ? 'PENALTY SHOOTOUT' : 'PENALTY SHOOTOUT', 1.5);
+    this.showCallout('PENALTY SHOOTOUT', 1.4);
+    this.audio.whistle(true);
+    this.prepareShootoutKick();
+  }
+
+  prepareShootoutKick() {
+    if (!this.shootout?.active) return;
+    const team = this.shootout.order % 2;
+    this.awardPenalty(team);
+    this.showBanner(`PENALTY SHOOTOUT   ${this.shootoutScore(0)} - ${this.shootoutScore(1)}`, 1.2);
+  }
+
+  recordShootoutKick(scored) {
+    if (!this.shootout?.active) return;
+    const team = this.shootout.order % 2;
+    this.shootout.kicks[team].push(!!scored);
+    this.shootout.order += 1;
+  }
+
+  shootoutDecided() {
+    const a = this.shootout.kicks[0];
+    const b = this.shootout.kicks[1];
+    const sa = this.shootoutScore(0);
+    const sb = this.shootoutScore(1);
+    if (a.length < 5 || b.length < 5) {
+      const remainA = 5 - a.length;
+      const remainB = 5 - b.length;
+      if (sa > sb + remainB) return 0;
+      if (sb > sa + remainA) return 1;
+      return -1;
+    }
+    if (a.length === b.length && sa !== sb) return sa > sb ? 0 : 1;
+    this.shootout.sudden = true;
+    return -1;
+  }
+
+  advanceShootout() {
+    if (!this.shootout?.active) return;
+    const winner = this.shootoutDecided();
+    if (winner === 0 || winner === 1) {
+      this.shootout.active = false;
+      this.shootout.done = true;
+      this.shootout.winner = winner;
+      this.phase = 'fulltime';
+      this.showBanner('FULL TIME', 1.6);
+      this.audio.whistle(true);
+      return;
+    }
+    this.prepareShootoutKick();
+  }
+
+  stagePenalty() {
+    this.skipToPlay();
+    this.awardPenalty(0);
+    this.setPieceT = 0.4;
   }
 
   skipToPlay() {
