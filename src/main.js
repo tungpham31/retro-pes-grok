@@ -1,4 +1,4 @@
-import { TEAMS, teamById, teamRatings, resolveKits } from './teams.js';
+import { TEAMS, teamById, teamRatings, resolveKits, kitsClash, kitFor } from './teams.js';
 import {
   createCup,
   currentPlayerTie,
@@ -46,6 +46,8 @@ const state = {
   titleIndex: 0,
   homeId: 'bra',
   awayId: 'ita',
+  homeKitSide: 'home',
+  awayKitSide: 'home',
   teamFocus: 'home',
   difficulty: 'regular',
   timeOfDay: 'day',
@@ -115,6 +117,7 @@ function show(screen) {
     document.getElementById('replay-skip')?.classList.add('hidden');
     document.getElementById('camera-toast')?.classList.add('hidden');
     document.getElementById('gk-dist-hint')?.classList.add('hidden');
+    document.getElementById('setpiece-taker')?.classList.add('hidden');
     document.getElementById('carrier-gauge')?.classList.add('hidden');
     document.getElementById('finesse-tag')?.classList.add('hidden');
     document.getElementById('yellow-card')?.classList.add('hidden');
@@ -312,9 +315,44 @@ function renderTeams() {
   `;
 }
 
-function paintSetupTeam(el, team) {
+function resetKitSides() {
+  state.homeKitSide = 'home';
+  state.awayKitSide = 'home';
+  applyAutoKitClash();
+}
+
+function applyAutoKitClash() {
+  const home = teamById(state.homeId);
+  const away = teamById(state.awayId);
+  const kits = resolveKits(home, away, state.homeKitSide, state.awayKitSide);
+  state.homeKitSide = kits.homeSide;
+  state.awayKitSide = kits.awaySide;
+  return kits;
+}
+
+function toggleKitSide(side) {
+  if (side === 'home') state.homeKitSide = state.homeKitSide === 'away' ? 'home' : 'away';
+  else state.awayKitSide = state.awayKitSide === 'away' ? 'home' : 'away';
+  const home = teamById(state.homeId);
+  const away = teamById(state.awayId);
+  const homeKit = kitFor(home, state.homeKitSide);
+  const awayKit = kitFor(away, state.awayKitSide);
+  if (kitsClash(homeKit, awayKit)) {
+    if (side === 'home') {
+      const alt = state.awayKitSide === 'away' ? 'home' : 'away';
+      if (!kitsClash(homeKit, kitFor(away, alt))) state.awayKitSide = alt;
+    } else {
+      const alt = state.homeKitSide === 'away' ? 'home' : 'away';
+      if (!kitsClash(kitFor(home, alt), awayKit)) state.homeKitSide = alt;
+    }
+  }
+}
+
+function paintSetupTeam(el, team, side) {
   if (!el) return;
-  el.innerHTML = `<i class="kit-swatch" style="background:${team.home.shirt}"></i><b>${team.name.toUpperCase()}</b><span>${team.code}</span>`;
+  const kitSide = side === 'away' ? state.awayKitSide : state.homeKitSide;
+  const kit = kitFor(team, kitSide);
+  el.innerHTML = `<i class="kit-swatch kit-strip"><i style="background:${kit.shirt}"></i><i style="background:${kit.trim || kit.shirt}"></i><i style="background:${kit.shorts}"></i><i style="background:${kit.socks}"></i></i><b>${team.name.toUpperCase()}</b><span>${team.code}</span><button type="button" class="kit-toggle ${kitSide === 'away' ? 'away' : ''}" data-kit-side="${side}">${kitSide === 'away' ? 'AWAY' : 'HOME'}</button>`;
 }
 
 function paintSetupRatings(el, team) {
@@ -331,8 +369,9 @@ function renderSetup() {
   const home = teamById(state.homeId);
   const away = teamById(state.awayId);
   document.getElementById('setup-fixture').textContent = `${home.code} vs ${away.code}`;
-  paintSetupTeam(document.getElementById('setup-home'), home);
-  paintSetupTeam(document.getElementById('setup-away'), away);
+  applyAutoKitClash();
+  paintSetupTeam(document.getElementById('setup-home'), home, 'home');
+  paintSetupTeam(document.getElementById('setup-away'), away, 'away');
   paintSetupRatings(document.getElementById('setup-home-ratings'), home);
   paintSetupRatings(document.getElementById('setup-away-ratings'), away);
   document.querySelectorAll('#diff-row .choice').forEach((btn) => {
@@ -617,7 +656,9 @@ function paintCrest(el, kit, code) {
 function startMatch(opts = {}) {
   const home = teamById(state.homeId);
   const away = teamById(state.awayId);
-  const kits = resolveKits(home, away);
+  const kits = resolveKits(home, away, state.homeKitSide, state.awayKitSide);
+  state.homeKitSide = kits.homeSide;
+  state.awayKitSide = kits.awaySide;
   match.begin({
     home,
     away,
@@ -655,6 +696,7 @@ function cycleTeam(side, dir) {
   const key = side === 'home' ? 'homeId' : 'awayId';
   const idx = TEAMS.findIndex((t) => t.id === state[key]);
   state[key] = TEAMS[(idx + dir + TEAMS.length) % TEAMS.length].id;
+  resetKitSides();
   renderTeams();
 }
 
@@ -1001,14 +1043,24 @@ function handleAction(action) {
 }
 
 document.getElementById('ui').addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-action], .team-card, .choice, [data-cycle], [data-cup-team], [data-league-team], [data-cup-weather], [data-weather], [data-camera], [data-pause-camera], [data-stadium], [data-mode], [data-et], [data-sub-slot], [data-sub-bench]');
+  const btn = e.target.closest('[data-action], .team-card, .choice, [data-cycle], [data-kit-side], [data-cup-team], [data-league-team], [data-cup-weather], [data-weather], [data-camera], [data-pause-camera], [data-stadium], [data-mode], [data-et], [data-sub-slot], [data-sub-bench], #setpiece-tab-pill');
   if (!btn) return;
   if (btn.dataset.action) handleAction(btn.dataset.action);
   if (btn.dataset.side) {
     state[btn.dataset.side === 'home' ? 'homeId' : 'awayId'] = btn.dataset.id;
     state.teamFocus = btn.dataset.side;
+    resetKitSides();
     audio.menu();
     renderTeams();
+  }
+  if (btn.dataset.kitSide) {
+    toggleKitSide(btn.dataset.kitSide);
+    audio.menu();
+    renderSetup();
+  }
+  if (btn.id === 'setpiece-tab-pill') {
+    match.cycleSetPieceTaker();
+    audio.menu();
   }
   if (btn.dataset.diff) {
     state.difficulty = btn.dataset.diff;
@@ -1404,16 +1456,30 @@ function updateHud() {
   const setHud = document.getElementById('setpiece-hud');
   if (setHud) {
     if (hud.setPiece === 'CORNER KICK') {
-      setHud.textContent = 'ARROWS AIM · A/D CROSS · HOLD TO CURL';
+      setHud.textContent = 'ARROWS AIM · A/D CROSS · HOLD TO CURL · TAB SWITCH TAKER';
       setHud.classList.remove('hidden');
     } else if (hud.setPiece === 'THROW IN') {
       setHud.textContent = 'ARROWS AIM · S SHORT THROW · A LONG THROW';
       setHud.classList.remove('hidden');
+    } else if (hud.quickFk) {
+      setHud.textContent = 'S QUICK FREE KICK · TAB SWITCH TAKER';
+      setHud.classList.remove('hidden');
     } else if (hud.directFk || hud.setPiece === 'FREE KICK') {
-      setHud.textContent = 'ARROWS AIM · D SHOOT · LEFT/RIGHT CURL · UP DIP / DOWN LOFT';
+      setHud.textContent = 'ARROWS AIM · D SHOOT · CURL · DIP/LOFT · TAB SWITCH TAKER';
       setHud.classList.remove('hidden');
     } else {
       setHud.classList.add('hidden');
+    }
+  }
+  const takerCard = document.getElementById('setpiece-taker');
+  if (takerCard) {
+    const showTaker = !!(hud.setPieceTaker && state.screen === 'match' && hud.phase !== 'replay');
+    takerCard.classList.toggle('hidden', !showTaker);
+    if (showTaker) {
+      const nameEl = document.getElementById('setpiece-taker-name');
+      const rateEl = document.getElementById('setpiece-taker-ratings');
+      if (nameEl) nameEl.textContent = `${hud.setPieceTaker.number} ${hud.setPieceTaker.name}`;
+      if (rateEl) rateEl.textContent = `PWR ${hud.setPieceTaker.pwr} · CURL ${hud.setPieceTaker.curl}`;
     }
   }
   paintStamina(document.getElementById('hud-opp-stamina'), hud.opponentStamina);
@@ -1442,7 +1508,11 @@ function updateHud() {
       commentary.classList.add('hidden');
     }
   }
-  document.getElementById('penalty-hud')?.classList.toggle('hidden', !(hud.penalty && state.screen === 'match' && match.phase === 'restart'));
+  const penaltyHud = document.getElementById('penalty-hud');
+  if (penaltyHud) {
+    penaltyHud.textContent = 'ARROWS AIM · HOLD D POWER · C+D PANENKA';
+    penaltyHud.classList.toggle('hidden', !(hud.penalty && state.screen === 'match' && match.phase === 'restart'));
+  }
   paintShootoutStrip(hud.shootout);
   const radar = document.getElementById('radar');
   if (radar) radar.style.visibility = (hud.penalty || hud.shootout?.active) ? 'hidden' : '';

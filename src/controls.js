@@ -101,7 +101,10 @@ export function createControls() {
       + `<div class="controls-row combo"><span>1/2/3/4 TACTICS</span><b>1 COUNTER · 2 WING · 3 TRAP · 4 LOW BLOCK</b></div>`
       + `<div class="controls-row combo"><span>V CAMERA</span><b>WIDE · NORMAL LONG · DYNAMIC</b></div>`
       + `<div class="controls-row combo"><span>KEEPER DISTRIBUTION</span><b>${actionLabel('pass')} ROLL · ${actionLabel('through')} THROW · ${actionLabel('lob')}/${actionLabel('shoot')} PUNT</b></div>`
-      + `<div class="controls-row combo"><span>ONE-TOUCH</span><b>${actionLabel('pass')} / ${actionLabel('through')} / ${actionLabel('lob')} / ${actionLabel('shoot')} BEFORE RECEIVE</b></div>`;
+      + `<div class="controls-row combo"><span>ONE-TOUCH</span><b>${actionLabel('pass')} / ${actionLabel('through')} / ${actionLabel('lob')} / ${actionLabel('shoot')} BEFORE RECEIVE</b></div>`
+      + `<div class="controls-row combo"><span>SET-PIECE TAKER</span><b>TAB SWITCH TAKER ON FREE KICKS AND CORNERS</b></div>`
+      + `<div class="controls-row combo"><span>QUICK FREE KICK</span><b>${actionLabel('pass')} FROM MIDFIELD BEYOND 35M</b></div>`
+      + `<div class="controls-row combo"><span>PANENKA</span><b>${actionLabel('close')} + ${actionLabel('shoot')} ON PENALTIES</b></div>`;
   }
 
   function setStatus(text) {

@@ -18,7 +18,7 @@
       <canvas id="view"></canvas>
       <div id="crt" class="crt" aria-hidden="true"></div>
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V28</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V29</div>
       <div id="gamepad-toast" class="gamepad-toast hidden">GAMEPAD CONNECTED</div>
       <div id="lineup-sweep" class="lineup-sweep hidden" aria-hidden="true">
         <div class="lineup-card home">
@@ -44,7 +44,7 @@
           <div class="title-wrap">
             <div class="eyebrow">CLASSIC ARCADE FOOTBALL</div>
             <h1 class="game-title">UBUNBUN</h1>
-            <p class="tagline">GK DISTRIBUTION · ONE-TOUCH · REPLAY TELEMETRY</p>
+            <p class="tagline">HOME & AWAY KITS · SET-PIECE TAKERS · PANENKA</p>
             <div class="menu-panel">
               <button class="menu-btn selected" data-action="quick-match">QUICK MATCH</button>
               <button class="menu-btn" data-action="versus">2P VERSUS</button>
@@ -61,7 +61,7 @@
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V28</p>
+            <p class="title-ver">V29</p>
           </div>
         </section>
 
@@ -95,10 +95,10 @@
               <div><b>KEEPER DISTRIBUTION</b><span data-howto="keeper">S ROLL · Q THROW · A/D PUNT</span></div>
               <div><b>ONE-TOUCH</b><span data-howto="onetouch">PRESS S / Q / A / D JUST BEFORE THE BALL ARRIVES</span></div>
               <div><b>CAMERA</b><span data-howto="camera">V CYCLES WIDE · NORMAL LONG · DYNAMIC</span></div>
-              <div><b>PENALTY KICK</b><span>ARROWS AIM · HOLD D FOR POWER</span></div>
-              <div><b>CORNER KICK</b><span>ARROWS AIM · A or D CROSS · HOLD TO CURL</span></div>
+              <div><b>PENALTY KICK</b><span>ARROWS AIM · HOLD D FOR POWER · C+D PANENKA</span></div>
+              <div><b>CORNER KICK</b><span>ARROWS AIM · A or D CROSS · HOLD TO CURL · TAB SWITCH TAKER</span></div>
               <div><b>THROW-IN</b><span>ARROWS AIM · S SHORT · A LONG</span></div>
-              <div><b>DIRECT FREE KICK</b><span>ARROWS AIM · D SHOOT · LEFT/RIGHT CURL · UP DIP / DOWN LOFT</span></div>
+              <div><b>DIRECT FREE KICK</b><span>ARROWS AIM · D SHOOT · LEFT/RIGHT CURL · TAB SWITCH TAKER · S QUICK FK BEYOND 35M</span></div>
               <div><b>ADVANTAGE</b><span>PLAY ON AFTER A MINOR ATTACKING FOUL · PULL BACK IF POSSESSION IS LOST</span></div>
               <div><b>FREE TRAINING</b><span>D SHOOT · C+D CHIP · F WALL · T / SPACE RESET</span></div>
               <div><b>2P VERSUS</b><span>P1 ARROWS · P2 IJKL · N PASS · M SHOOT · , LOB · U THROUGH · O SPRINT · H SWITCH</span></div>
@@ -518,8 +518,13 @@
           <div id="banner" class="banner hidden"></div>
           <div id="callout" class="callout hidden"></div>
           <div id="commentary" class="commentary hidden"></div>
-          <div id="penalty-hud" class="penalty-hud hidden">ARROWS AIM · HOLD D POWER</div>
+          <div id="penalty-hud" class="penalty-hud hidden">ARROWS AIM · HOLD D POWER · C+D PANENKA</div>
           <div id="setpiece-hud" class="penalty-hud hidden">ARROWS AIM</div>
+          <div id="setpiece-taker" class="setpiece-taker hidden">
+            <b id="setpiece-taker-name">10 ALVES</b>
+            <span id="setpiece-taker-ratings">PWR 8 · CURL 8</span>
+            <button type="button" id="setpiece-tab-pill" class="setpiece-tab-pill">TAB: SWITCH TAKER</button>
+          </div>
           <div id="shootout-strip" class="shootout-strip hidden" aria-hidden="true"></div>
           <div id="tactic-pips" class="tactic-pips">
             <div id="advantage-badge" class="advantage-badge hidden">ADVANTAGE · PLAY ON</div>

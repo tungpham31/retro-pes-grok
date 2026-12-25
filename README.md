@@ -47,10 +47,11 @@ Then open the local URL shown in the terminal. New visitors enter a player name,
 - Keeper with the ball: S rolls to a defender or fullback, Q throws overarm to a sprinting winger or midfielder, A or D drop-kicks a punt scaled by the power bar. The keeper can move inside the box, and a 6-second safety timer auto-releases the ball
 - First-time one-touch: press S, Q, A, or D up to about 0.35s before a pass or cross arrives to queue a first-time pass, volley, or strike
 - Live camera: V cycles WIDE → NORMAL LONG → DYNAMIC during a match
-- Penalty kick: Arrows aim, hold D to fill the green-yellow-red power gauge
-- Corner kick: Arrows aim, A or D to whip the cross, hold and steer for in-swing / out-swing curl
+- Penalty kick: Arrows aim, hold D to fill the green-yellow-red power gauge. Hold C and press D for a Panenka chip down the middle
+- Corner kick: Arrows aim, A or D to whip the cross, hold and steer for in-swing / out-swing curl. Tab cycles the top 3 set-piece takers
 - Throw-in: Arrows aim, S short throw, A long throw
-- Direct free kick: Arrows aim, D shoot, Left/Right curl, Up dip / Down loft
+- Direct free kick: Arrows aim, D shoot, Left/Right curl, Up dip / Down loft. Tab cycles the top 3 set-piece takers
+- Quick free kick: on a midfield foul farther than about 35m from goal, S plays an instant ground pass from the broadcast camera
 - Free Training: Title screen FREE TRAINING. T or Space resets the ball, F toggles a dummy wall for free-kick practice
 
 Match Setup and Pause include a CONTROLS screen. Click an action, press a key to rebind it, and use Reset Defaults to restore this layout. Custom keys are saved in the browser.
@@ -63,7 +64,7 @@ A gamepad works too: left stick or D-pad to move, A to pass or press, X to shoot
 
 Title screen, team select, match setup, a skippable pre-match lineup sweep, 3D match, half time, then full-time stats with rematch or team select. At 45:00 and 90:00 a white-on-green +1/+2/+3 stoppage-time pill appears under the clock, and play continues until added time expires and the ball leaves the attacking danger zone. A draw can go to a penalty shootout, and the title screen or Match Setup can launch a shootout directly.
 
-Match Setup includes MODE: 1P vs CPU or 2P VS, STADIUM: SAN SIRO, MARACANA, or OLD TRAFFORD, and EXTRA TIME: ON or OFF. All three stadiums keep the near touchline open. Extra Time plays ET 1st (90'–105') and ET 2nd (105'–120') when a match is level at 90:00, then a Penalty Shootout if it is still tied after 120'. International Cup knockout matches default Extra Time to ON.
+Match Setup includes MODE: 1P vs CPU or 2P VS, STADIUM: SAN SIRO, MARACANA, or OLD TRAFFORD, and EXTRA TIME: ON or OFF. Each Home and Away card has a compact HOME / AWAY kit toggle with a four-stripe swatch of the active shirt, trim, shorts, and socks. If the two primary kits sit too close in color, the Away side automatically switches to its alternate kit. All three stadiums keep the near touchline open. Extra Time plays ET 1st (90'–105') and ET 2nd (105'–120') when a match is level at 90:00, then a Penalty Shootout if it is still tied after 120'. International Cup knockout matches default Extra Time to ON.
 
 INTERNATIONAL CUP is an 8-team knockout drawn from 12 nations: pick a side, play the quarter-final, semi-final, and final, with the other ties simulated between rounds.
 
@@ -93,7 +94,7 @@ When the ball crosses the end-line off a defender, play stops for a CORNER KICK.
 
 Each player starts the match with a PES 6 condition arrow: red ↑ Peak, orange ↗ Good, green → Normal, blue ↘ Poor, or purple ↓ Slump. The arrows appear on the pre-match lineup, substitutions screen, and HUD name plate, and they nudge pace, shot power, and stamina recovery by ±6% / ±3%.
 
-Pause, Half Time, and Full Time show comparison bars for Possession %, Shots (On Target), Pass Completion %, Tackles, Corners, and Offsides. A 0 vs 0 row stays a muted empty split instead of filling as a 100% Away bar. The referee uses a sharp single whistle for kickoff and fouls, a double whistle at half time, and a triple whistle at full time. A direct free kick in shooting range uses the PES 6 behind-the-taker camera, a jumping 3–4 man wall, and Magnus curl/dip. A second yellow card, or a reckless slide from behind on a clear breakaway, is a RED CARD: the player leaves the pitch and the remaining ten rebalance. FREE TRAINING puts your attackers against a live diving keeper.
+Pause, Half Time, and Full Time show comparison bars for Possession %, Shots (On Target), Pass Completion %, Tackles, Corners, and Offsides. A 0 vs 0 row stays a muted empty split instead of filling as a 100% Away bar. The referee uses a sharp single whistle for kickoff and fouls, a double whistle at half time, and a triple whistle at full time. A direct free kick in shooting range uses the PES 6 behind-the-taker camera, a jumping 3–4 man wall, and Magnus curl/dip. The set-piece HUD shows the current taker's name, number, and PWR / CURL, and Tab cycles the team's top 3 specialists. A second yellow card, or a reckless slide from behind on a clear breakaway, is a RED CARD: the player leaves the pitch and the remaining ten rebalance. FREE TRAINING puts your attackers against a live diving keeper.
 
 Broadcast banners mark CORNER KICK, THROW-IN, GOAL KICK, CLOSE!, and HAT-TRICK!.
 
@@ -107,7 +108,7 @@ Crosses and corners trigger aerial headers in the box. Keepers dive for corner s
 
 Sprint, burst dribbles, and slide tackles drain stamina. Jogging and standing recover it. Below 25% stamina, top sprint speed drops and full-sprint passes and shots scatter more.
 
-Fouls inside the box award a penalty kick with the classic behind-the-taker camera. Bicycle kicks and diving headers use one broadcast banner. National kits use distinct patterns, including Argentina stripes, Brazil green trim, and Germany's chest band. Crowd noise swells in the final third and on 1v1 breakaways, woodwork hits clang off the posts and crossbar, and broadcast commentary subtitles mark saves, woodwork, one-twos, lobbed through balls, goals, and red cards. Pause can toggle COMMENTARY ON/OFF.
+Fouls inside the box award a penalty kick with the classic behind-the-taker camera. Hold C and press D for a slow Panenka chip down the middle over a diving keeper. Bicycle kicks and diving headers use one broadcast banner. National kits use distinct patterns, including Argentina stripes, Brazil green trim, and Germany's chest band. Crowd noise swells in the final third and on 1v1 breakaways, woodwork hits clang off the posts and crossbar, and broadcast commentary subtitles mark saves, woodwork, one-twos, lobbed through balls, goals, and red cards. Pause can toggle COMMENTARY ON/OFF.
 
 Goals trigger a 1.8-second celebration before the replay: a knee slide toward the sideline with turf dust, an airplane-arms sprint to the corner flag, or a jump fist-pump with one or two teammates jogging in. Photographer flashes pop in the crowd behind the goal. Corner flags flutter in the wind, and PES-style dugouts with seated substitutes and a standing coach sit on the far touchline. The near touchline stays open.
 

@@ -8,8 +8,8 @@ export const TEAMS = [
       pattern: 'solid', collar: '#149447', sleeve: '#149447', cuff: '#149447',
     },
     away: {
-      shirt: '#1d4ed8', shorts: '#f5d000', socks: '#1d4ed8', trim: '#f5d000',
-      pattern: 'solid', collar: '#f5d000', sleeve: '#f5d000',
+      shirt: '#1d4ed8', shorts: '#f8fafc', socks: '#1d4ed8', trim: '#f8fafc',
+      pattern: 'solid', collar: '#f8fafc', sleeve: '#f8fafc',
     },
     gk: { shirt: '#16a34a', shorts: '#14532d', socks: '#16a34a', trim: '#f8fafc', pattern: 'solid', collar: '#f8fafc', sleeve: '#14532d' },
     stats: { att: 9, mid: 8, def: 7, spd: 9, tec: 9 },
@@ -148,8 +148,8 @@ export const TEAMS = [
       pattern: 'band', band: ['#111111', '#c81e3a', '#d4af37'], collar: '#111111', sleeve: '#111111', cuff: '#c81e3a',
     },
     away: {
-      shirt: '#166534', shorts: '#f8fafc', socks: '#166534', trim: '#f8fafc',
-      pattern: 'solid', collar: '#f8fafc', sleeve: '#f8fafc',
+      shirt: '#166534', shorts: '#111827', socks: '#166534', trim: '#111827',
+      pattern: 'solid', collar: '#111827', sleeve: '#111827',
     },
     gk: { shirt: '#84cc16', shorts: '#365314', socks: '#84cc16', trim: '#111827', pattern: 'solid', collar: '#111827', sleeve: '#365314' },
     stats: { att: 8, mid: 8, def: 9, spd: 7, tec: 8 },
@@ -176,8 +176,8 @@ export const TEAMS = [
       pattern: 'solid', collar: '#f8fafc', sleeve: '#1e3a8a', cuff: '#f8fafc',
     },
     away: {
-      shirt: '#1e3a8a', shorts: '#f97316', socks: '#1e3a8a', trim: '#f8fafc',
-      pattern: 'solid', collar: '#f97316', sleeve: '#f8fafc',
+      shirt: '#f8fafc', shorts: '#1e3a8a', socks: '#f8fafc', trim: '#1e3a8a',
+      pattern: 'solid', collar: '#1e3a8a', sleeve: '#1e3a8a',
     },
     gk: { shirt: '#111827', shorts: '#f97316', socks: '#111827', trim: '#f8fafc', pattern: 'solid', collar: '#f97316', sleeve: '#1e3a8a' },
     stats: { att: 9, mid: 8, def: 7, spd: 8, tec: 8 },
@@ -204,8 +204,8 @@ export const TEAMS = [
       pattern: 'solid', collar: '#f5d000', sleeve: '#f5d000', cuff: '#1e3a8a',
     },
     away: {
-      shirt: '#f8fafc', shorts: '#c81e3a', socks: '#1e3a8a', trim: '#c81e3a',
-      pattern: 'solid', collar: '#c81e3a', sleeve: '#f5d000',
+      shirt: '#f8fafc', shorts: '#f5d000', socks: '#f8fafc', trim: '#f5d000',
+      pattern: 'solid', collar: '#f5d000', sleeve: '#f5d000',
     },
     gk: { shirt: '#111827', shorts: '#1e3a8a', socks: '#111827', trim: '#f5d000', pattern: 'solid', collar: '#f5d000', sleeve: '#1e3a8a' },
     stats: { att: 8, mid: 9, def: 8, spd: 8, tec: 9 },
@@ -232,8 +232,8 @@ export const TEAMS = [
       pattern: 'solid', collar: '#d4af37', sleeve: '#046a38', cuff: '#d4af37', accent: '#d4af37',
     },
     away: {
-      shirt: '#f8fafc', shorts: '#9b1b30', socks: '#f8fafc', trim: '#046a38',
-      pattern: 'solid', collar: '#9b1b30', sleeve: '#d4af37',
+      shirt: '#f8fafc', shorts: '#046a38', socks: '#f8fafc', trim: '#046a38',
+      pattern: 'solid', collar: '#046a38', sleeve: '#046a38',
     },
     gk: { shirt: '#111827', shorts: '#046a38', socks: '#111827', trim: '#d4af37', pattern: 'solid', collar: '#d4af37', sleeve: '#046a38' },
     stats: { att: 9, mid: 8, def: 8, spd: 8, tec: 8 },
@@ -316,8 +316,8 @@ export const TEAMS = [
       pattern: 'solid', collar: '#d4af37', sleeve: '#c81e3a', cuff: '#d4af37', accent: '#c81e3a',
     },
     away: {
-      shirt: '#f8fafc', shorts: '#009639', socks: '#c81e3a', trim: '#009639',
-      pattern: 'solid', collar: '#c81e3a', sleeve: '#d4af37',
+      shirt: '#f5d000', shorts: '#009639', socks: '#f5d000', trim: '#009639',
+      pattern: 'solid', collar: '#009639', sleeve: '#009639',
     },
     gk: { shirt: '#f5d000', shorts: '#14532d', socks: '#f5d000', trim: '#c81e3a', pattern: 'solid', collar: '#c81e3a', sleeve: '#14532d' },
     stats: { att: 8, mid: 7, def: 8, spd: 9, tec: 7 },
@@ -378,13 +378,32 @@ export function kitsClash(a, b) {
   return dist < 120;
 }
 
-export function resolveKits(homeTeam, awayTeam) {
-  const homeKit = homeTeam.home;
-  const awayKit = kitsClash(homeTeam.home, awayTeam.home) ? awayTeam.away : awayTeam.home;
+export function kitFor(team, side = 'home') {
+  return side === 'away' ? team.away : team.home;
+}
+
+export function resolveKits(homeTeam, awayTeam, homeSide = 'home', awaySide = 'home') {
+  const resolvedHomeSide = homeSide === 'away' ? 'away' : 'home';
+  let resolvedAwaySide = awaySide === 'away' ? 'away' : 'home';
+  const homeKit = kitFor(homeTeam, resolvedHomeSide);
+  let awayKit = kitFor(awayTeam, resolvedAwaySide);
+  let clashed = false;
+  if (kitsClash(homeKit, awayKit)) {
+    clashed = true;
+    const altSide = resolvedAwaySide === 'away' ? 'home' : 'away';
+    const altKit = kitFor(awayTeam, altSide);
+    if (!kitsClash(homeKit, altKit)) {
+      awayKit = altKit;
+      resolvedAwaySide = altSide;
+    }
+  }
   return {
     homeKit,
     awayKit,
     homeGk: homeTeam.gk,
     awayGk: awayTeam.gk,
+    homeSide: resolvedHomeSide,
+    awaySide: resolvedAwaySide,
+    clashed,
   };
 }

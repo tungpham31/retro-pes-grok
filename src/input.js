@@ -71,7 +71,8 @@ export class Input {
       || code === 'Comma'
       || code === 'KeyU'
       || code === 'KeyO'
-      || code === 'KeyH';
+      || code === 'KeyH'
+      || code === 'Tab';
   }
 
   typingTarget(target) {
