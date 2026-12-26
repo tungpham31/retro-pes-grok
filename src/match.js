@@ -371,6 +371,9 @@ export class MatchEngine {
     this.finesseShot = false;
     this.chipShotArmed = false;
     this.superCancelT = 0;
+    this.superCancelActive = false;
+    this.lastVolleySpeed = 0;
+    this.lastVolleyTiming = '';
     this.chipPillT = 0;
     this.finessePillT = 0;
     this.knucklePillT = 0;
@@ -617,6 +620,7 @@ export class MatchEngine {
     this.setPieceTeam = 0;
     this.finesseShot = false;
     this.superCancelT = 0;
+    this.superCancelActive = false;
     this.chipPillT = 0;
     this.finessePillT = 0;
     this.attackSpellT = 0;
@@ -685,6 +689,7 @@ export class MatchEngine {
     this.message = 'KICK OFF';
     this.chipShotArmed = false;
     this.superCancelT = 0;
+    this.superCancelActive = false;
     this.chipPillT = 0;
     this.finessePillT = 0;
     this.knucklePillT = 0;
@@ -2504,8 +2509,10 @@ export class MatchEngine {
     }
     if (buttons.superCancel) {
       this.applySuperCancel(p, team);
-    } else if (team === 0) {
-      this.superCancelT = Math.max(0, (this.superCancelT || 0) - dt);
+      this.superCancelActive = true;
+    } else {
+      this.superCancelActive = false;
+      if (team === 0) this.superCancelT = Math.max(0, (this.superCancelT || 0) - dt);
     }
     const defending = !teamHasBall;
     if ((p.subRunT || 0) > 0) {
@@ -2734,8 +2741,10 @@ export class MatchEngine {
     this.oneTouch = this.oneTouch || [null, null];
     this.oneTouch[team] = null;
     this.superCancelT = 0.55;
+    this.superCancelActive = true;
     this.chipPillT = 0;
     this.finessePillT = 0;
+    if (p) p.superCancel = true;
   }
 
   chargeRate() {
@@ -3143,6 +3152,8 @@ export class MatchEngine {
     let stamMul = 0.80 + 0.20 * stam;
     if (sprint && stam < 0.25) stamMul *= 0.78 + 0.22 * (stam / 0.25);
     if (stam < 0.25) stamMul *= 0.9;
+    const fatigueSprintFactor = this.fatigueSprintFactor(p);
+    if (sprint && stam < 0.30) stamMul = fatigueSprintFactor;
     const max = (sprint ? 8.55 : close ? 4.55 : jockey ? 4.95 : 6.22) * p.speedMul * stamMul * (user ? 1 : this.aiSpeed(p)) * feintBoost;
     p.sprinting = !!sprint;
     p.jockeying = jockey;
@@ -3197,6 +3208,12 @@ export class MatchEngine {
       p.vx += clamp(tx - p.vx, -accel * dt, accel * dt);
       p.vz += clamp(tz - p.vz, -accel * dt, accel * dt);
     } else {
+      const speedNow = len(p.vx, p.vz);
+      if (speedNow > 5.4) {
+        p.brakeT = Math.max(p.brakeT || 0, 0.28);
+        p.vx *= 0.78;
+        p.vz *= 0.78;
+      }
       p.vx *= Math.pow(0.00055, dt);
       p.vz *= Math.pow(0.00055, dt);
       p.brakeT = Math.max(0, (p.brakeT || 0) - dt);
@@ -3215,9 +3232,19 @@ export class MatchEngine {
     p.knockBurstT = Math.max(0, (p.knockBurstT || 0) - dt);
   }
 
+  fatigueSprintFactor(p) {
+    const stam = clamp(p?.stamina ?? 1, 0, 1);
+    if (stam >= 0.30) return 1;
+    return 0.88 + 0.04 * (stam / 0.30);
+  }
+
   fatigueSpread(p) {
-    if (!p || !p.sprinting || (p.stamina ?? 1) >= 0.25) return 0;
-    return (0.25 - p.stamina) * 5.2;
+    if (!p) return 0;
+    const stam = p.stamina ?? 1;
+    let spread = 0;
+    if (p.sprinting && stam < 0.25) spread += (0.25 - stam) * 5.2;
+    if (stam < 0.30) spread += (0.30 - stam) * 2.4;
+    return spread;
   }
 
   crowdCheer(amount = 0.6) {
@@ -4059,8 +4086,21 @@ export class MatchEngine {
   canVolley(p) {
     if (!p || this.ball.owner || (this.ball.cooldown || 0) > 0) return false;
     const y = this.ball.y;
-    if (y < 0.32 || y > 1.22) return false;
-    return len(p.x - this.ball.x, p.z - this.ball.z) < 1.58;
+    if (y < 0.25 || y > 1.35) return false;
+    return len(p.x - this.ball.x, p.z - this.ball.z) < 1.72;
+  }
+
+  volleyTiming(p) {
+    const y = this.ball.y;
+    const dist = p ? len(p.x - this.ball.x, p.z - this.ball.z) : 9;
+    const drop = -(this.ball.vy || 0);
+    const inZone = y >= 0.25 && y <= 1.35;
+    const sweetHeight = y >= 0.42 && y <= 1.12;
+    const sweetDrop = drop > -0.35 && drop < 4.8;
+    const close = dist < 1.28;
+    if (inZone && sweetHeight && sweetDrop && close) return 'sweet';
+    if (y > 1.12 || drop < -0.2) return 'balloon';
+    return 'scuff';
   }
 
   inBox(p) {
@@ -4191,8 +4231,24 @@ export class MatchEngine {
     dx /= dist;
     dz /= dist;
     const half = this.ball.y < 0.62;
-    const speed = ((half ? 17.2 : 19.4) + att * 0.22) * (p.formMul || 1);
-    const vy = half ? 1.15 : 2.35;
+    const timing = this.volleyTiming(p);
+    let speed;
+    let vy;
+    let topspin;
+    if (timing === 'sweet') {
+      speed = ((half ? 31.2 : 33.4) + att * 0.22) * (p.formMul || 1);
+      speed = clamp(speed, 30, 36);
+      vy = half ? 1.05 : 1.85;
+      topspin = -speed * 0.62;
+    } else if (timing === 'balloon') {
+      speed = ((half ? 14.6 : 16.2) + att * 0.12) * (p.formMul || 1);
+      vy = half ? 4.8 : 6.4;
+      topspin = speed * 0.08;
+    } else {
+      speed = ((half ? 12.8 : 14.4) + att * 0.10) * (p.formMul || 1);
+      vy = half ? 0.42 : 1.15;
+      topspin = -speed * 0.12;
+    }
     this.lastShotT = 1.45;
     this.noteShot(p);
     p.facing = Math.atan2(dz, dx);
@@ -4202,16 +4258,19 @@ export class MatchEngine {
     this.ball.vx = dx * speed;
     this.ball.vy = vy;
     this.ball.vz = dz * speed;
-    this.ball.spin = -speed * 0.42;
+    this.ball.spin = topspin;
     this.ball.curl = 0;
     this.ball.cooldown = 0.18;
-    p.kickT = 0.28;
-    p.volleyT = 0.28;
+    setBallAngular(this.ball, timing === 'sweet' ? -12 - speed * 0.08 : timing === 'balloon' ? 8 : -2, 0);
+    this.lastVolleySpeed = speed;
+    this.lastVolleyTiming = timing;
+    p.kickT = 0.32;
+    p.volleyT = 0.32;
     this.stampShotTelemetry(p, 'volley');
     this.stats[p.team].shots += 1;
-    this.audio.kick(0.62, 'volley');
+    this.audio.kick(timing === 'sweet' ? 0.78 : 0.52, 'volley');
     this.turf?.spawn(p.x, p.z, 10, 'shot');
-    this.showBanner(half ? 'HALF VOLLEY' : 'VOLLEY', 0.7);
+    this.showBanner(timing === 'sweet' ? (half ? 'HALF VOLLEY' : 'VOLLEY') : timing === 'balloon' ? 'LOFTED VOLLEY' : 'SCUFFED VOLLEY', 0.7);
   }
 
   updateAerial() {
@@ -6930,8 +6989,15 @@ export class MatchEngine {
       if (mesh.userData.shadow) {
         mesh.userData.shadow.rotation.y = -mesh.rotation.y;
         mesh.userData.shadow.rotation.z = 0.22;
-        mesh.userData.shadow.material.opacity = this.timeOfDay === 'night' ? 0.74 : this.timeOfDay === 'evening' ? 0.82 : 0.90;
+        mesh.userData.shadow.material.opacity = this.timeOfDay === 'night' ? 0.78 : this.timeOfDay === 'evening' ? 0.86 : 0.94;
       }
+      if (mesh.userData.umbra) {
+        mesh.userData.umbra.rotation.y = -mesh.rotation.y;
+        mesh.userData.umbra.rotation.z = 0.18;
+        mesh.userData.umbra.material.opacity = this.timeOfDay === 'night' ? 0.58 : this.timeOfDay === 'evening' ? 0.68 : 0.78;
+      }
+      if (mesh.userData.footShadowL) mesh.userData.footShadowL.material.opacity = 0.96;
+      if (mesh.userData.footShadowR) mesh.userData.footShadowR.material.opacity = 0.96;
       if (mesh.userData.nameSprite) {
         mesh.userData.nameSprite.visible = showName;
         mesh.userData.nameSprite.scale.set(1.18 * plate, 0.3 * plate, 1);
@@ -7662,7 +7728,7 @@ export class MatchEngine {
       statsTicker: this.statsTickerT > 0 ? this.statsTicker : '',
       finesse: !!this.finesseShot && this.charging,
       chip: !!this.chipShotArmed && this.charging,
-      superCancel: (this.superCancelT || 0) > 0 && this.phase === 'play',
+      superCancel: ((this.superCancelT || 0) > 0 || this.superCancelActive) && this.phase === 'play',
       chipPill: (this.chipPillT || 0) > 0 && this.phase === 'play',
       finessePill: (this.finessePillT || 0) > 0 && this.phase === 'play',
       knucklePill: (this.knucklePillT || 0) > 0 && this.phase === 'play',
@@ -8455,6 +8521,21 @@ export class MatchEngine {
 
   stageV49Touchline() {
     this.stageV48Touchline();
+  }
+
+  stageV50Closeup() {
+    this.stageV49Closeup();
+    this.camPos.set(0.02, 1.26, 2.48);
+    this.look.set(0.01, 1.12, 5.24);
+    this.camera.position.copy(this.camPos);
+    this.camera.lookAt(this.look);
+    this.camera.fov = 32;
+    this.camera.updateProjectionMatrix();
+    this.holdCamT = 8;
+  }
+
+  stageV50Touchline() {
+    this.stageV49Touchline();
   }
 
   stageV48Closeup() {

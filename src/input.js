@@ -227,10 +227,14 @@ export class Input {
   superCancel(slot = 0) {
     if (slot === 1) {
       return (this.sprint(1) && this.closeControl(1))
+        || (this.down('KeyO') && (this.down('ShiftLeft') || this.down('ShiftRight')))
         || (this.padButton(PAD_SPRINT, 1) && this.padButton(PAD_FINESSE, 1));
     }
+    const shiftHeld = this.down('ShiftLeft') || this.down('ShiftRight');
+    const sprintKey = this.downAction('sprint') || this.down('KeyW');
     return this.downAction('cancel')
       || (this.sprint() && this.closeControl())
+      || (sprintKey && shiftHeld)
       || (this.padButton(PAD_SPRINT) && this.padButton(PAD_FINESSE));
   }
 

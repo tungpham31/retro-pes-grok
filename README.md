@@ -1,4 +1,4 @@
-# Ubunbun V49
+# Ubunbun V50
 
 A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 11-a-side match in the browser.
 
@@ -45,7 +45,7 @@ ONLINE MULTIPLAYER: from the Title Screen or Match Setup, choose ONLINE MULTIPLA
 - One-two wall pass: hold E and press S (`E+S ONE-TWO`). The passer sprints into space for about 3 seconds under a gold chevron, with a `1-2 RUN` HUD pill, ready for a Q through ball or S return pass
 - Sprint: W or Shift
 - Fake shot: press D or A, then S within about 240ms. Nearby defenders bite the wrong way for about 0.45s.
-- Super Cancel: hold W + C (or press X) to cancel a power bar or one-touch pre-input and take free positioning off the pass-reception rails
+- Super Cancel: hold W + C or W + Shift (or press X) to cancel a power bar or one-touch pre-input and take free positioning off the pass-reception rails
 - Instant Replay: R, or Pause → INSTANT REPLAY (skip with Enter / Esc / R)
 - Goal Replay cameras: 1 BROADCAST, 2 BEHIND GOAL, 3 PITCHSIDE. Space toggles 0.35× slow-motion
 - Pause: P or Esc
@@ -143,3 +143,5 @@ V47 polishes the welded 31-bone footballer for close-up play: compact 0.26m boot
 V48 seals the welded neck-to-jaw join, seats a flush mid-2000s short-crop hair cap, and adds PS2 collar contrast, chest fold shading, and close-up facial features. Pitch turf gains mowed grain, six-yard wear, crisp lines, and floodlight sheen, while goal nets ripple on impact and the stands read denser with layered banners. Receptions cushion 0.5–0.9m into stride when the receiver is set, heavier off-angle traps stay contestable, shoulder barges carry a brief hip-bump recovery, slides spray turf, and fingertip saves push wide shots around the post. Telemetry writes `v48_physics_telemetry.json`.
 
 V49 shortens the welded neck, widens the athletic jaw, brings the short-crop hairline forward, shades PS2 eye sockets, slopes the deltoids into the sleeves, and caps both wrists with sculpted fists. Cuts drop the hips, driven shots plant and twist through, duel stumbles take recovery steps, close-control micro-touches stay inside 0.36m, and lofted through-balls check on the bounce with backspin. Telemetry writes `v49_physics_telemetry.json`.
+
+V50 smooths the athletic oval face and cheekbones, rounds the deltoid-to-sleeve curve, and seals both fists to the forearms. Kits pick up directional fold shading, collar contrast, and multi-layer boot contact shadows. One-touch volleys, jumping headers, sprint-to-stop braking lean, and fingertip keeper dives read more like PES 6. Super Cancel is W+Shift or W+C, sweet-spot volleys leave at 30–36 m/s, and stamina below 30% trims sprint pace to about 0.88–0.92×. Telemetry writes `v50_physics_telemetry.json`.

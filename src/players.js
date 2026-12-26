@@ -1272,27 +1272,35 @@ function shirtTexture(kit, number) {
 function shortsTexture(kit) {
   const shorts = cssColor(kit.shorts);
   const trim = cssColor(kit.trim || '#f8fafc');
-  return cachedTexture(`shorts:${shorts}:${trim}`, (g, w, h) => {
+  return cachedTexture(`shorts-v50:${shorts}:${trim}`, (g, w, h) => {
     g.fillStyle = shorts;
     g.fillRect(0, 0, w, h);
-    fabricGrain(g, w, h, 0.07);
+    fabricGrain(g, w, h, 0.09);
+    const sideShade = g.createLinearGradient(0, 0, w, 0);
+    sideShade.addColorStop(0, 'rgba(0,0,0,0.26)');
+    sideShade.addColorStop(0.22, 'rgba(255,255,255,0.10)');
+    sideShade.addColorStop(0.5, 'rgba(0,0,0,0.08)');
+    sideShade.addColorStop(0.78, 'rgba(255,255,255,0.08)');
+    sideShade.addColorStop(1, 'rgba(0,0,0,0.26)');
+    g.fillStyle = sideShade;
+    g.fillRect(0, 0, w, h);
     g.fillStyle = trim;
     g.fillRect(w * 0.06, h * 0.1, w * 0.05, h * 0.78);
     g.fillRect(w * 0.89, h * 0.1, w * 0.05, h * 0.78);
     g.fillRect(0, h * 0.86, w, h * 0.08);
-    g.fillStyle = 'rgba(0,0,0,0.18)';
+    g.fillStyle = 'rgba(0,0,0,0.22)';
     g.fillRect(0, 0, w, h * 0.1);
-    g.fillStyle = 'rgba(255,255,255,0.1)';
+    g.fillStyle = 'rgba(255,255,255,0.12)';
     g.fillRect(w * 0.2, h * 0.18, w * 0.12, h * 0.62);
-    g.strokeStyle = 'rgba(0,0,0,0.14)';
-    g.lineWidth = 2;
+    g.strokeStyle = 'rgba(0,0,0,0.20)';
+    g.lineWidth = 2.2;
     g.beginPath();
     g.moveTo(w * 0.18, h * 0.22);
     g.quadraticCurveTo(w * 0.28, h * 0.48, w * 0.20, h * 0.78);
     g.moveTo(w * 0.78, h * 0.22);
     g.quadraticCurveTo(w * 0.70, h * 0.50, w * 0.80, h * 0.78);
     g.stroke();
-    g.fillStyle = 'rgba(0,0,0,0.10)';
+    g.fillStyle = 'rgba(0,0,0,0.14)';
     g.fillRect(0, h * 0.82, w, h * 0.05);
   }, 256, 256);
 }
@@ -1654,7 +1662,7 @@ function torsoKitTexture(kit, number) {
   const trim = cssColor(kit.trim || '#f8fafc');
   const collar = cssColor(kit.collar || kit.trim || '#f8fafc');
   const pattern = cssColor(kit.patternColor || kit.trim || '#f8fafc');
-  const key = `torso:${shirt}:${trim}:${collar}:${pattern}:${kit.pattern || ''}:${number}`;
+  const key = `torso-v50:${shirt}:${trim}:${collar}:${pattern}:${kit.pattern || ''}:${number}`;
   return cachedTexture(key, (g, w, h) => {
     g.fillStyle = shirt;
     g.fillRect(0, 0, w, h);
@@ -1671,34 +1679,47 @@ function torsoKitTexture(kit, number) {
         g.fillRect(0, i * band, w, band + 0.5);
       }
     }
-    fabricGrain(g, w, h, 0.07);
+    fabricGrain(g, w, h, 0.09);
     const shade = g.createLinearGradient(0, 0, w, 0);
-    shade.addColorStop(0, 'rgba(0,0,0,0.22)');
-    shade.addColorStop(0.22, 'rgba(255,255,255,0.10)');
-    shade.addColorStop(0.5, 'rgba(0,0,0,0.20)');
-    shade.addColorStop(0.78, 'rgba(255,255,255,0.10)');
-    shade.addColorStop(1, 'rgba(0,0,0,0.22)');
+    shade.addColorStop(0, 'rgba(0,0,0,0.30)');
+    shade.addColorStop(0.18, 'rgba(255,255,255,0.12)');
+    shade.addColorStop(0.42, 'rgba(0,0,0,0.10)');
+    shade.addColorStop(0.58, 'rgba(255,255,255,0.08)');
+    shade.addColorStop(0.82, 'rgba(0,0,0,0.16)');
+    shade.addColorStop(1, 'rgba(0,0,0,0.32)');
     g.fillStyle = shade;
     g.fillRect(0, 0, w, h);
-    const chest = g.createLinearGradient(0, h * 0.18, 0, h * 0.62);
-    chest.addColorStop(0, 'rgba(255,255,255,0.10)');
-    chest.addColorStop(0.45, 'rgba(0,0,0,0.08)');
-    chest.addColorStop(1, 'rgba(0,0,0,0.16)');
+    const chest = g.createLinearGradient(0, h * 0.14, 0, h * 0.70);
+    chest.addColorStop(0, 'rgba(255,255,255,0.14)');
+    chest.addColorStop(0.38, 'rgba(0,0,0,0.06)');
+    chest.addColorStop(0.72, 'rgba(0,0,0,0.14)');
+    chest.addColorStop(1, 'rgba(0,0,0,0.22)');
     g.fillStyle = chest;
-    g.fillRect(0, h * 0.16, w, h * 0.50);
-    g.strokeStyle = 'rgba(0,0,0,0.20)';
-    g.lineWidth = 2.4;
-    for (let i = 0; i < 6; i++) {
-      const x = w * (0.10 + i * 0.15);
+    g.fillRect(0, h * 0.12, w, h * 0.62);
+    g.strokeStyle = 'rgba(0,0,0,0.26)';
+    g.lineWidth = 2.8;
+    for (let i = 0; i < 7; i++) {
+      const x = w * (0.08 + i * 0.13);
       g.beginPath();
-      g.moveTo(x, h * 0.16);
-      g.quadraticCurveTo(x + 10, h * 0.46, x - 6, h * 0.88);
+      g.moveTo(x, h * 0.14);
+      g.quadraticCurveTo(x + 14, h * 0.42, x - 8, h * 0.90);
+      g.stroke();
+    }
+    g.strokeStyle = 'rgba(255,255,255,0.10)';
+    g.lineWidth = 1.6;
+    for (let i = 0; i < 5; i++) {
+      const x = w * (0.16 + i * 0.15);
+      g.beginPath();
+      g.moveTo(x, h * 0.20);
+      g.quadraticCurveTo(x - 8, h * 0.48, x + 6, h * 0.82);
       g.stroke();
     }
     g.fillStyle = collar;
-    g.fillRect(0, 0, w, h * 0.055);
-    g.fillStyle = 'rgba(0,0,0,0.18)';
-    g.fillRect(0, h * 0.055, w, h * 0.018);
+    g.fillRect(0, 0, w, h * 0.062);
+    g.fillStyle = 'rgba(255,255,255,0.18)';
+    g.fillRect(0, 0, w, h * 0.012);
+    g.fillStyle = 'rgba(0,0,0,0.28)';
+    g.fillRect(0, h * 0.062, w, h * 0.022);
     g.fillStyle = collar;
     g.beginPath();
     g.moveTo(w * 0.16, 0);
@@ -2116,17 +2137,17 @@ function attachWeldedFootballer(root, model, kit, index, opts = {}) {
   const faceMap = headTexture(appearance.skin);
   const shirtMat = clothMaterial(shirtMap, kit.shirt);
   shirtMat.name = 'Shirt';
-  shirtMat.side = THREE.FrontSide;
+  shirtMat.side = THREE.DoubleSide;
   const shortsMat = clothMaterial(shortMap, kit.shorts);
   shortsMat.name = 'Pants';
-  shortsMat.side = THREE.FrontSide;
+  shortsMat.side = THREE.DoubleSide;
   const skinMat = skinMaterial(appearance.skin);
-  skinMat.side = THREE.FrontSide;
+  skinMat.side = THREE.DoubleSide;
   const faceMat = skinMaterial(appearance.skin, faceMap);
   faceMat.side = THREE.DoubleSide;
   const socksMat = clothMaterial(sockMap, kit.socks);
   socksMat.name = 'Socks';
-  socksMat.side = THREE.FrontSide;
+  socksMat.side = THREE.DoubleSide;
   const bootMap = bootTexture();
   const bootMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
@@ -2236,7 +2257,7 @@ function clipName(pose) {
 
 function headTexture(skin) {
   const tone = hexToRgb(skin);
-  return cachedTexture(`head-v49:${skin}`, (g, w, h) => {
+  return cachedTexture(`head-v50:${skin}`, (g, w, h) => {
     g.fillStyle = `rgb(${tone.r},${tone.g},${tone.b})`;
     g.fillRect(0, 0, w, h);
     const shade = (amount, alpha = 0.5) => `rgba(${Math.max(0, tone.r - amount)},${Math.max(0, tone.g - amount)},${Math.max(0, tone.b - amount)},${alpha})`;
@@ -2524,36 +2545,53 @@ export function createPlayerMesh(kit, index, opts = {}) {
   const shadowMap = canvasTexture((g, w, h) => {
     g.clearRect(0, 0, w, h);
     const grad = g.createRadialGradient(w * 0.50, h * 0.5, 2, w * 0.5, h * 0.5, w * 0.48);
-    grad.addColorStop(0, 'rgba(8, 14, 8, 0.82)');
-    grad.addColorStop(0.42, 'rgba(10, 18, 10, 0.46)');
+    grad.addColorStop(0, 'rgba(4, 8, 4, 0.94)');
+    grad.addColorStop(0.34, 'rgba(6, 12, 6, 0.62)');
     grad.addColorStop(1, 'rgba(10, 18, 10, 0)');
     g.fillStyle = grad;
     g.fillRect(0, 0, w, h);
   }, 64, 64);
   shadowMap.wrapS = THREE.ClampToEdgeWrapping;
+  const umbraMap = canvasTexture((g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    const grad = g.createRadialGradient(w * 0.50, h * 0.5, 4, w * 0.5, h * 0.5, w * 0.50);
+    grad.addColorStop(0, 'rgba(8, 14, 8, 0.42)');
+    grad.addColorStop(0.55, 'rgba(10, 18, 10, 0.18)');
+    grad.addColorStop(1, 'rgba(10, 18, 10, 0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, w, h);
+  }, 64, 64);
+  const umbra = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.10, 1.02),
+    new THREE.MeshBasicMaterial({ map: umbraMap, transparent: true, opacity: 0.86, depthWrite: false }),
+  );
+  umbra.rotation.x = -Math.PI / 2;
+  umbra.position.y = 0.014;
+  umbra.name = 'ContactUmbra';
   const shadow = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.48, 0.64),
-    new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, opacity: 0.90, depthWrite: false }),
+    new THREE.PlaneGeometry(1.56, 0.70),
+    new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, opacity: 0.96, depthWrite: false }),
   );
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.018;
   const footMap = canvasTexture((g, w, h) => {
     g.clearRect(0, 0, w, h);
     const grad = g.createRadialGradient(w * 0.5, h * 0.5, 1, w * 0.5, h * 0.5, w * 0.48);
-    grad.addColorStop(0, 'rgba(4, 8, 4, 0.92)');
+    grad.addColorStop(0, 'rgba(3, 6, 3, 0.96)');
+    grad.addColorStop(0.42, 'rgba(6, 10, 6, 0.55)');
     grad.addColorStop(1, 'rgba(4, 8, 4, 0)');
     g.fillStyle = grad;
     g.fillRect(0, 0, w, h);
   }, 32, 32);
   const footShadowL = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.36, 0.22),
-    new THREE.MeshBasicMaterial({ map: footMap, transparent: true, opacity: 0.94, depthWrite: false }),
+    new THREE.PlaneGeometry(0.48, 0.30),
+    new THREE.MeshBasicMaterial({ map: footMap, transparent: true, opacity: 0.98, depthWrite: false }),
   );
   const footShadowR = footShadowL.clone();
   footShadowL.rotation.x = -Math.PI / 2;
   footShadowR.rotation.x = -Math.PI / 2;
-  footShadowL.position.set(-0.16, 0.021, 0.07);
-  footShadowR.position.set(0.16, 0.021, 0.07);
+  footShadowL.position.set(-0.16, 0.022, 0.07);
+  footShadowR.position.set(0.16, 0.022, 0.07);
   footShadowL.name = 'FootShadowL';
   footShadowR.name = 'FootShadowR';
 
@@ -2623,11 +2661,17 @@ export function createPlayerMesh(kit, index, opts = {}) {
   pressRing.position.y = 0.045;
   pressRing.visible = false;
 
-  root.add(shadow, footShadowL, footShadowR, cursor, cursorNum, model, indicator, runCue, pressCue, pressRing);
+  root.add(umbra, shadow, footShadowL, footShadowR, cursor, cursorNum, model, indicator, runCue, pressCue, pressRing);
   root.frustumCulled = false;
   shadow.frustumCulled = false;
+  umbra.frustumCulled = false;
+  footShadowL.frustumCulled = false;
+  footShadowR.frustumCulled = false;
   root.userData = {
     shadow,
+    umbra,
+    footShadowL,
+    footShadowR,
     model,
     mixer,
     actions,
@@ -3277,13 +3321,13 @@ export function animatePlayer(mesh, pose, dt) {
     if (u.bones.abdomen) u.bones.abdomen.rotateX(0.18 * trap);
     if (u.bones.upperLegL) u.bones.upperLegL.rotateX(0.12 * trap);
   } else if (pose.kickT > 0 && (u.bones.upperLegR || u.bones.upperLegL)) {
-    const window = pose.volley ? 0.28 : pose.shot ? 0.46 : 0.34;
+    const window = pose.volley ? 0.32 : pose.shot ? 0.46 : 0.34;
     const t = 1 - Math.min(1, pose.kickT / window);
     const wind = t < 0.38 ? t / 0.38 : 1;
     const strike = t < 0.38 ? 0 : Math.min(1, (t - 0.38) / 0.34);
     const follow = t > 0.72 ? (t - 0.72) / 0.28 : 0;
     const kick = Math.sin(Math.min(1, strike) * Math.PI);
-    const reach = pose.volley ? 1.28 : pose.shot ? 1.18 : 0.78;
+    const reach = pose.volley ? 1.42 : pose.shot ? 1.18 : 0.78;
     const left = pose.foot === 'L';
     const plantUpper = left ? u.bones.upperLegR : u.bones.upperLegL;
     const plantLower = left ? u.bones.lowerLegR : u.bones.lowerLegL;
@@ -3291,19 +3335,26 @@ export function animatePlayer(mesh, pose, dt) {
     const kickLower = left ? u.bones.lowerLegL : u.bones.lowerLegR;
     const hipSign = left ? 1 : -1;
     if (plantUpper) {
-      plantUpper.rotateX(0.28 * wind);
+      plantUpper.rotateX((pose.volley ? 0.18 : 0.28) * wind);
       plantUpper.rotateZ((left ? -0.12 : 0.12) * wind);
     }
     if (plantLower) plantLower.rotateX(0.32 * wind);
-    if (kickUpper) kickUpper.rotateX(-reach * kick - 0.48 * wind * (1 - strike) + 0.36 * follow);
-    if (kickLower) kickLower.rotateX((pose.volley ? 0.78 : 0.62) * kick - 0.38 * wind * (1 - strike));
-    if (u.bones.hips) u.bones.hips.rotateY(hipSign * (0.40 * kick + 0.22 * wind + 0.18 * follow));
+    if (kickUpper) {
+      kickUpper.rotateX(-reach * kick - 0.48 * wind * (1 - strike) + 0.36 * follow);
+      if (pose.volley) kickUpper.rotateZ(hipSign * -0.42 * kick);
+    }
+    if (kickLower) kickLower.rotateX((pose.volley ? 0.92 : 0.62) * kick - 0.38 * wind * (1 - strike));
+    if (u.bones.hips) u.bones.hips.rotateY(hipSign * ((pose.volley ? 0.52 : 0.40) * kick + 0.22 * wind + 0.18 * follow));
     if (u.bones.abdomen) u.bones.abdomen.rotateY(hipSign * (0.32 * kick + 0.16 * follow));
     if (u.bones.torso) u.bones.torso.rotateY(hipSign * (0.28 * kick + 0.20 * follow));
-    if (u.bones.abdomen) u.bones.abdomen.rotateX(0.10 * kick + 0.08 * follow);
-    if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.16 * kick);
-    if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.14 * kick);
-    if (pose.volley && u.bones.abdomen) u.bones.abdomen.rotateX(0.16 * kick);
+    if (u.bones.abdomen) u.bones.abdomen.rotateX((pose.volley ? 0.22 : 0.10) * kick + 0.08 * follow);
+    if (u.bones.torso && pose.volley) u.bones.torso.rotateX(0.18 * kick);
+    if (u.bones.upperArmL) u.bones.upperArmL.rotateZ((pose.volley ? 0.38 : 0.16) * kick);
+    if (u.bones.upperArmR) u.bones.upperArmR.rotateZ((pose.volley ? -0.34 : -0.14) * kick);
+    if (pose.volley) {
+      mesh.position.y = Math.max(mesh.position.y, 0.10 + kick * 0.16);
+      mesh.rotation.x = 0.12 * kick;
+    }
   }
 
   if (pose.throwIn) {
@@ -3336,30 +3387,46 @@ export function animatePlayer(mesh, pose, dt) {
 
   if ((pose.brakeT || 0) > 0 || (pose.cutPlant || 0) > 0) {
     const plant = Math.min(1, Math.max(pose.brakeT || 0, pose.cutPlant || 0) / 0.22);
+    const braking = (pose.brakeT || 0) > 0 && (pose.cutPlant || 0) <= 0.02;
     const outside = pose.cutSide || 1;
     const hipDrop = Math.min(1, pose.hipDrop || plant);
-    mesh.rotation.x = 0.16 * plant;
-    mesh.rotation.z = -outside * 0.30 * hipDrop;
-    if (u.bones.hips) {
-      u.bones.hips.rotateZ(-outside * 0.22 * hipDrop);
-      u.bones.hips.rotateY(0.18 * plant * outside);
-    }
-    if (u.bones.abdomen) {
-      u.bones.abdomen.rotateX(-0.22 * plant);
-      u.bones.abdomen.rotateZ(-outside * 0.16 * hipDrop);
-    }
-    if (u.bones.torso) {
-      u.bones.torso.rotateX(-0.10 * plant);
-      u.bones.torso.rotateZ(-outside * 0.10 * hipDrop);
-    }
-    if (outside >= 0) {
-      if (u.bones.upperLegL) u.bones.upperLegL.rotateX(0.40 * plant);
-      if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.30 * plant);
-      if (u.bones.upperLegR) u.bones.upperLegR.rotateX(-0.18 * plant);
+    const chop = Math.sin((pose.time || 0) * 22.0);
+    if (braking) {
+      mesh.rotation.x = -0.22 * plant;
+      mesh.rotation.z = chop * 0.06 * plant;
+      if (u.bones.abdomen) u.bones.abdomen.rotateX(-0.28 * plant);
+      if (u.bones.torso) u.bones.torso.rotateX(-0.16 * plant);
+      if (u.bones.head) u.bones.head.rotateX(0.10 * plant);
+      if (u.bones.upperLegL) u.bones.upperLegL.rotateX((0.22 + chop * 0.18) * plant);
+      if (u.bones.upperLegR) u.bones.upperLegR.rotateX((0.22 - chop * 0.18) * plant);
+      if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX((0.28 - chop * 0.10) * plant);
+      if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX((0.28 + chop * 0.10) * plant);
+      if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.18 * plant);
+      if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.18 * plant);
     } else {
-      if (u.bones.upperLegR) u.bones.upperLegR.rotateX(0.40 * plant);
-      if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.30 * plant);
-      if (u.bones.upperLegL) u.bones.upperLegL.rotateX(-0.18 * plant);
+      mesh.rotation.x = 0.16 * plant;
+      mesh.rotation.z = -outside * 0.30 * hipDrop;
+      if (u.bones.hips) {
+        u.bones.hips.rotateZ(-outside * 0.22 * hipDrop);
+        u.bones.hips.rotateY(0.18 * plant * outside);
+      }
+      if (u.bones.abdomen) {
+        u.bones.abdomen.rotateX(-0.22 * plant);
+        u.bones.abdomen.rotateZ(-outside * 0.16 * hipDrop);
+      }
+      if (u.bones.torso) {
+        u.bones.torso.rotateX(-0.10 * plant);
+        u.bones.torso.rotateZ(-outside * 0.10 * hipDrop);
+      }
+      if (outside >= 0) {
+        if (u.bones.upperLegL) u.bones.upperLegL.rotateX(0.40 * plant);
+        if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.30 * plant);
+        if (u.bones.upperLegR) u.bones.upperLegR.rotateX(-0.18 * plant);
+      } else {
+        if (u.bones.upperLegR) u.bones.upperLegR.rotateX(0.40 * plant);
+        if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.30 * plant);
+        if (u.bones.upperLegL) u.bones.upperLegL.rotateX(-0.18 * plant);
+      }
     }
   }
 
@@ -3412,57 +3479,71 @@ export function animatePlayer(mesh, pose, dt) {
     const t = 1 - Math.min(1, pose.diveHeaderT / 0.62);
     const lunge = Math.sin(Math.min(1, t) * Math.PI);
     const recover = t > 0.62 ? (t - 0.62) / 0.38 : 0;
-    mesh.rotation.x = 1.18 * lunge;
-    mesh.rotation.z = -0.12 * lunge;
-    mesh.position.y = 0.08 + lunge * 0.42 - recover * 0.06;
+    mesh.rotation.x = 1.28 * lunge;
+    mesh.rotation.z = -0.16 * lunge;
+    mesh.position.y = 0.10 + lunge * 0.50 - recover * 0.06;
     if (u.bones.upperArmL) {
-      u.bones.upperArmL.rotation.x = -1.15 * lunge;
-      u.bones.upperArmL.rotation.z = 0.55 * lunge;
+      u.bones.upperArmL.rotation.x = -1.28 * lunge;
+      u.bones.upperArmL.rotation.z = 0.62 * lunge;
     }
     if (u.bones.upperArmR) {
-      u.bones.upperArmR.rotation.x = -1.15 * lunge;
-      u.bones.upperArmR.rotation.z = -0.55 * lunge;
+      u.bones.upperArmR.rotation.x = -1.28 * lunge;
+      u.bones.upperArmR.rotation.z = -0.62 * lunge;
     }
-    if (u.bones.head) u.bones.head.rotateX(-0.42 * lunge);
-    if (u.bones.abdomen) u.bones.abdomen.rotateX(0.28 * lunge);
+    if (u.bones.head) u.bones.head.rotateX(-0.50 * lunge);
+    if (u.bones.abdomen) u.bones.abdomen.rotateX(0.34 * lunge);
+    if (u.bones.upperLegL) u.bones.upperLegL.rotateX(-0.42 * lunge);
+    if (u.bones.upperLegR) u.bones.upperLegR.rotateX(0.28 * lunge);
   } else if ((pose.headerT || 0) > 0) {
     const t = 1 - Math.min(1, pose.headerT / 0.52);
     const hop = Math.sin(Math.min(1, t) * Math.PI);
+    const coil = t < 0.34 ? t / 0.34 : 1;
     mesh.rotation.z = 0;
-    mesh.position.y = hop * 0.56;
-    if (u.bones.abdomen) u.bones.abdomen.rotateX(0.18 + hop * 0.16);
-    if (u.bones.torso) u.bones.torso.rotateX(0.08);
-    if (u.bones.head) u.bones.head.rotateX(-0.22 - hop * 0.28);
-    if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.42 * hop);
-    if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.42 * hop);
+    mesh.rotation.x = -0.08 * hop;
+    mesh.position.y = hop * 0.68;
+    if (u.bones.abdomen) u.bones.abdomen.rotateX(0.10 + hop * 0.22);
+    if (u.bones.torso) u.bones.torso.rotateX(0.10 + hop * 0.08);
+    if (u.bones.head) u.bones.head.rotateX(-0.18 - hop * 0.36);
+    if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.52 * hop);
+    if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.52 * hop);
+    if (u.bones.upperLegL) u.bones.upperLegL.rotateX(-0.38 * coil);
+    if (u.bones.upperLegR) u.bones.upperLegR.rotateX(-0.32 * coil);
+    if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.55 * coil);
+    if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.48 * coil);
   } else if (pose.diveT > 0 && pose.keeperDive) {
     const tip = !!pose.tipSave;
     const t = 1 - Math.min(1, pose.diveT / (tip ? 0.68 : 0.56));
     const stretch = Math.sin(Math.min(1, t) * Math.PI);
     const side = pose.diveSide || 1;
-    mesh.rotation.z = side * (tip ? -1.48 : -1.28) * stretch;
-    mesh.rotation.x = tip ? -0.18 * stretch : 0;
-    mesh.position.y = stretch * (tip ? 0.46 : 0.22);
+    mesh.rotation.z = side * (tip ? -1.62 : -1.28) * stretch;
+    mesh.rotation.x = tip ? -0.24 * stretch : 0;
+    mesh.position.y = stretch * (tip ? 0.54 : 0.22);
     if (u.bones.upperArmL) {
       const lead = side > 0;
-      u.bones.upperArmL.rotation.z = lead ? (tip ? 1.62 : 1.15) * stretch : (tip ? 0.12 : 0.35) * stretch;
-      u.bones.upperArmL.rotation.x = (tip && lead ? -1.42 : -0.85) * stretch;
+      u.bones.upperArmL.rotation.z = lead ? (tip ? 1.82 : 1.15) * stretch : (tip ? 0.18 : 0.35) * stretch;
+      u.bones.upperArmL.rotation.x = (tip && lead ? -1.62 : -0.85) * stretch;
     }
     if (u.bones.upperArmR) {
       const lead = side < 0;
-      u.bones.upperArmR.rotation.z = lead ? (tip ? -1.62 : -1.15) * stretch : (tip ? -0.12 : -0.35) * stretch;
-      u.bones.upperArmR.rotation.x = (tip && lead ? -1.42 : -0.85) * stretch;
+      u.bones.upperArmR.rotation.z = lead ? (tip ? -1.82 : -1.15) * stretch : (tip ? -0.18 : -0.35) * stretch;
+      u.bones.upperArmR.rotation.x = (tip && lead ? -1.62 : -0.85) * stretch;
     }
-    if (u.bones.head) u.bones.head.rotateX((tip ? -0.28 : -0.12) * stretch);
+    if (u.bones.lowerArmL && tip && side > 0) u.bones.lowerArmL.rotateX(-0.42 * stretch);
+    if (u.bones.lowerArmR && tip && side < 0) u.bones.lowerArmR.rotateX(-0.42 * stretch);
+    if (u.bones.palmL && tip && side > 0) u.bones.palmL.rotateX(-0.28 * stretch);
+    if (u.bones.palmR && tip && side < 0) u.bones.palmR.rotateX(-0.28 * stretch);
+    if (u.bones.head) u.bones.head.rotateX((tip ? -0.34 : -0.12) * stretch);
+    if (u.bones.abdomen) u.bones.abdomen.rotateZ(side * (tip ? 0.18 : 0.08) * stretch);
   } else if (!pose.celebrate) {
     mesh.rotation.z = 0;
     mesh.rotation.x = 0;
     if (!pose.diveT) mesh.position.y = 0;
     if ((pose.brakeT || 0) > 0 || (pose.cutPlant || 0) > 0 || (pose.hipDrop || 0) > 0) {
       const plant = Math.min(1, Math.max(pose.brakeT || 0, pose.cutPlant || 0, pose.hipDrop || 0) / 0.22);
+      const braking = (pose.brakeT || 0) > 0 && (pose.cutPlant || 0) <= 0.02;
       const outside = pose.cutSide || 1;
-      mesh.rotation.x = 0.16 * plant;
-      mesh.rotation.z = -outside * 0.30 * plant;
+      mesh.rotation.x = (braking ? -0.22 : 0.16) * plant;
+      mesh.rotation.z = braking ? 0 : -outside * 0.30 * plant;
     } else if ((pose.stumbleT || 0) > 0) {
       const wobble = Math.min(1, pose.stumbleT / 0.28);
       mesh.rotation.z = 0.18 * wobble;
