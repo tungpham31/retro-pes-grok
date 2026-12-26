@@ -149,8 +149,8 @@ async function main() {
       }
       const italy = (match.closeupPin || []).find((pin) => pin.p?.team === 1)?.p;
       const brazil = (match.closeupPin || []).find((pin) => pin.p?.team === 0)?.p;
-      if (italy?.mesh) italy.mesh.rotation.y = -Math.PI / 2;
-      if (brazil?.mesh) brazil.mesh.rotation.y = 0;
+      if (italy?.mesh) italy.mesh.rotation.y = Math.PI / 2;
+      if (brazil?.mesh) brazil.mesh.rotation.y = -Math.PI / 2;
       document.getElementById('stadium-intro')?.classList.add('hidden');
       document.getElementById('lineup-sweep')?.classList.add('hidden');
       if (match.ref?.mesh) match.ref.mesh.visible = false;

@@ -8612,16 +8612,16 @@ export class MatchEngine {
     const brazil = this.players.find((p) => p.team === 0 && p.slot === 3 && this.isOnPitch(p))
       || this.players.find((p) => p.team === 0 && p.role !== 'gk' && this.isOnPitch(p));
     if (brazil) {
-      brazil.facing = 0;
-      brazil.x = -0.52;
+      brazil.facing = Math.PI / 2;
+      brazil.x = -0.58;
       brazil.z = 5.24;
-      if (brazil.mesh) brazil.mesh.rotation.y = 0;
+      if (brazil.mesh) brazil.mesh.rotation.y = -Math.PI / 2;
     }
     if (italy) {
-      italy.facing = Math.PI / 2;
-      italy.x = 0.54;
+      italy.facing = -Math.PI / 2;
+      italy.x = 0.50;
       italy.z = 5.24;
-      if (italy.mesh) italy.mesh.rotation.y = -Math.PI / 2;
+      if (italy.mesh) italy.mesh.rotation.y = Math.PI / 2;
     }
     this.closeupPin = [italy, brazil].filter(Boolean).map((p) => ({
       p,
@@ -8629,11 +8629,11 @@ export class MatchEngine {
       z: p.z,
       facing: p.facing,
     }));
-    this.camPos.set(0.02, 1.22, 1.18);
-    this.look.set(0.01, 1.02, 5.24);
+    this.camPos.set(0.02, 1.18, 1.42);
+    this.look.set(0.01, 1.00, 5.24);
     this.camera.position.copy(this.camPos);
     this.camera.lookAt(this.look);
-    this.camera.fov = 40;
+    this.camera.fov = 38;
     this.camera.updateProjectionMatrix();
     this.holdCamT = 8;
   }

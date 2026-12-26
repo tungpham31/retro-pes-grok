@@ -1272,7 +1272,7 @@ function shirtTexture(kit, number) {
 function shortsTexture(kit, number = 0) {
   const shorts = cssColor(kit.shorts);
   const trim = cssColor(kit.trim || '#f8fafc');
-  return cachedTexture(`shorts-v52:${shorts}:${trim}:${number}`, (g, w, h) => {
+  return cachedTexture(`shorts-v52b:${shorts}:${trim}:${number}`, (g, w, h) => {
     g.fillStyle = shorts;
     g.fillRect(0, 0, w, h);
     fabricGrain(g, w, h, 0.09);
@@ -1304,14 +1304,18 @@ function shortsTexture(kit, number = 0) {
     g.fillRect(0, h * 0.82, w, h * 0.05);
     if (number) {
       const ink = luminance(shorts) > 0.55 ? '#1f2937' : '#f8fafc';
-      g.font = 'bold 42px Arial Black, sans-serif';
+      g.save();
+      g.translate(w * 0.845, h * 0.50);
+      g.scale(-1, 1);
+      g.font = 'bold 28px Arial Black, sans-serif';
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      g.lineWidth = 5;
+      g.lineWidth = 4;
       g.strokeStyle = luminance(ink) > 0.5 ? 'rgba(15,23,42,0.88)' : 'rgba(248,250,252,0.92)';
-      g.strokeText(String(number), w * 0.27, h * 0.42);
+      g.strokeText(String(number), 0, 0);
       g.fillStyle = ink;
-      g.fillText(String(number), w * 0.27, h * 0.42);
+      g.fillText(String(number), 0, 0);
+      g.restore();
     }
   }, 256, 256);
 }
@@ -1692,12 +1696,13 @@ function hideAuthoredBody(model) {
   });
 }
 
-function torsoKitTexture(kit, number, collarStyle = 'v') {
+function torsoKitTexture(kit, number, collarStyle = 'v', captain = false, armband = '#f0c14b') {
   const shirt = cssColor(kit.shirt);
   const trim = cssColor(kit.trim || '#f8fafc');
   const collar = cssColor(kit.collar || kit.trim || '#f8fafc');
   const pattern = cssColor(kit.patternColor || kit.trim || '#f8fafc');
-  const key = `torso-v52:${shirt}:${trim}:${collar}:${pattern}:${kit.pattern || ''}:${number}:${collarStyle}`;
+  const band = cssColor(armband || kit.trim || '#f0c14b');
+  const key = `torso-v52b:${shirt}:${trim}:${collar}:${pattern}:${kit.pattern || ''}:${number}:${collarStyle}:${captain ? band : ''}`;
   return cachedTexture(key, (g, w, h) => {
     g.fillStyle = shirt;
     g.fillRect(0, 0, w, h);
@@ -1807,6 +1812,20 @@ function torsoKitTexture(kit, number, collarStyle = 'v') {
     g.strokeText(String(number), w * 0.75, h * 0.50);
     g.fillStyle = ink;
     g.fillText(String(number), w * 0.75, h * 0.50);
+    if (captain) {
+      const paintBand = (u0, u1) => {
+        const x = w * u0;
+        const bw = w * (u1 - u0);
+        g.fillStyle = band;
+        g.fillRect(x, h * 0.236, bw, h * 0.168);
+        g.fillStyle = '#fff7d6';
+        g.fillRect(x, h * 0.292, bw, h * 0.036);
+        g.fillStyle = 'rgba(15,23,42,0.35)';
+        g.fillRect(x, h * 0.396, bw, h * 0.012);
+      };
+      paintBand(0.418, 0.496);
+      paintBand(0.504, 0.582);
+    }
   }, 512, 512);
 }
 
@@ -1814,10 +1833,10 @@ function attachSmoothFootballer(root, model, kit, index, opts = {}) {
   const appearance = lookFor(opts, index);
   const number = opts.number ?? ((index % 11) + 1);
   const collarStyle = opts.collarStyle || kit.collarStyle || ((Math.floor(index / 11) % 2) === 0 ? 'v' : 'crew');
-  const shirtMap = torsoKitTexture(kit, number, collarStyle);
+  const shirtMap = torsoKitTexture(kit, number, collarStyle, !!opts.captain, opts.armband || kit.trim || '#f0c14b');
   const shortMap = shortsTexture(kit, number);
   const skinMap = headTexture(appearance.skin);
-  const shirtMat = cachedMat(`shirt:${kit.shirt}:${number}:${kit.pattern || ''}`, () => {
+  const shirtMat = cachedMat(`shirt:${kit.shirt}:${number}:${kit.pattern || ''}:${opts.captain ? 'c' : ''}`, () => {
     const mat = clothMaterial(shirtMap, kit.shirt);
     mat.name = 'Shirt';
     return mat;
@@ -2195,7 +2214,7 @@ function attachWeldedFootballer(root, model, kit, index, opts = {}) {
   const source = findSkinnedSource(model);
   if (!source) throw new Error('Athlete skeleton is missing');
   const collarStyle = opts.collarStyle || kit.collarStyle || ((Math.floor(index / 11) % 2) === 0 ? 'v' : 'crew');
-  const shirtMap = torsoKitTexture(kit, number, collarStyle);
+  const shirtMap = torsoKitTexture(kit, number, collarStyle, !!opts.captain, opts.armband || kit.trim || '#f0c14b');
   const shortMap = shortsTexture(kit, number);
   const sockMap = socksTexture(kit);
   const faceMap = headTexture(appearance.skin);
@@ -2268,7 +2287,7 @@ function attachWeldedFootballer(root, model, kit, index, opts = {}) {
   mesh.visible = false;
   (source.parent || model).add(display);
   attachHairOnSkull(model, appearance.style, appearance.hair);
-  root.userData.smoothKit = { shirtMap, shirtMat, shortsMat, number };
+  root.userData.smoothKit = { shirtMap, shirtMat, shortsMat, number, captain: !!opts.captain, armband: opts.armband || kit.trim || '#f0c14b', collarStyle };
   root.userData.welded = {
     mesh,
     display,
@@ -2558,7 +2577,8 @@ export function restylePlayer(mesh, kit, number, name) {
     }
   });
   if (mesh.userData.smoothKit?.shirtMat) {
-    const next = torsoKitTexture(kit, number, kit.collarStyle || 'v');
+    const kitState = mesh.userData.smoothKit || {};
+    const next = torsoKitTexture(kit, number, kitState.collarStyle || kit.collarStyle || 'v', !!kitState.captain, kitState.armband || kit.trim || '#f0c14b');
     mesh.userData.smoothKit.shirtMat.map = next;
     mesh.userData.smoothKit.shirtMat.needsUpdate = true;
     mesh.userData.smoothKit.shirtMap = next;
@@ -2800,8 +2820,6 @@ export function createPlayerMesh(kit, index, opts = {}) {
   hideAuthoredBody(model);
   attachWeldedFootballer(root, model, kit, index, { ...opts, number });
   if (opts.keeper) addKeeperGloves(root, kit);
-  if (opts.captain) addCaptainArmband(root, opts.armband || kit.trim || '#f0c14b');
-  addShortsNumberDecal(root, number, kit);
   if (opts.referee) addRefereeCard(root);
   return root;
 }
@@ -2872,59 +2890,6 @@ function addKeeperGloves(mesh, kit) {
     gloves.push(glove);
   }
   mesh.userData.gloves = gloves;
-}
-
-function addShortsNumberDecal(mesh, number, kit) {
-  const shorts = cssColor(kit.shorts);
-  const ink = luminance(shorts) > 0.55 ? '#1f2937' : '#f8fafc';
-  const map = canvasTexture((g, w, h) => {
-    g.clearRect(0, 0, w, h);
-    g.font = 'bold 54px Arial Black, sans-serif';
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.lineWidth = 7;
-    g.strokeStyle = luminance(ink) > 0.5 ? 'rgba(15,23,42,0.9)' : 'rgba(248,250,252,0.92)';
-    g.strokeText(String(number), w / 2, h / 2);
-    g.fillStyle = ink;
-    g.fillText(String(number), w / 2, h / 2);
-  }, 64, 64);
-  const decal = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.11, 0.11),
-    new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }),
-  );
-  decal.name = 'ShortsNumber';
-  decal.position.set(0.10, 0.78, 0.17);
-  decal.rotation.y = 0.18;
-  mesh.add(decal);
-  mesh.userData.shortsNumber = decal;
-}
-
-function addCaptainArmband(mesh, color) {
-  const bone = mesh.userData.bones.upperArmL;
-  if (!bone) return;
-  const band = new THREE.Mesh(
-    new THREE.TorusGeometry(0.090, 0.024, 8, 18),
-    new THREE.MeshStandardMaterial({
-      color: cssColor(color || '#f0c14b'),
-      roughness: 0.34,
-      metalness: 0.10,
-    }),
-  );
-  band.rotation.y = Math.PI / 2;
-  band.position.set(0.10, 0.00, 0);
-  bone.add(band);
-  const stripe = new THREE.Mesh(
-    new THREE.TorusGeometry(0.083, 0.007, 8, 18),
-    new THREE.MeshStandardMaterial({
-      color: 0xf8fafc,
-      roughness: 0.40,
-      metalness: 0.04,
-    }),
-  );
-  stripe.rotation.y = Math.PI / 2;
-  stripe.position.set(0.10, 0.00, 0);
-  bone.add(stripe);
-  mesh.userData.armband = band;
 }
 
 function addRefereeCard(mesh) {
