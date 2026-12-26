@@ -387,34 +387,54 @@ const _legQuat = new THREE.Quaternion();
 const _modelQuat = new THREE.Quaternion();
 const _invModelQuat = new THREE.Quaternion();
 
-function makeBootMesh(side) {
+function makeBootMesh(side, kit = {}) {
   const boot = new THREE.Group();
   boot.name = side === 'L' ? 'BootL' : 'BootR';
-  const mat = bootMaterial();
+  const leather = new THREE.MeshStandardMaterial({
+    color: 0x1b1511,
+    roughness: 0.44,
+    metalness: 0.08,
+  });
   const soleMat = new THREE.MeshStandardMaterial({
-    color: 0xf4f1ea,
-    roughness: 0.62,
-    metalness: 0.04,
+    color: 0x2c2622,
+    roughness: 0.76,
+    metalness: 0.03,
   });
   const stripeMat = new THREE.MeshStandardMaterial({
-    color: 0xf0c14b,
+    color: 0xf3efe6,
+    roughness: 0.5,
+    metalness: 0.04,
+  });
+  const accentMat = new THREE.MeshStandardMaterial({
+    color: cssColor(kit.trim || kit.shirt || '#d4a017'),
     roughness: 0.48,
     metalness: 0.06,
   });
-  const sole = new THREE.Mesh(new THREE.BoxGeometry(0.268, 0.062, 0.62), soleMat);
-  sole.position.set(0, -0.078, 0.16);
-  const upper = new THREE.Mesh(new THREE.BoxGeometry(0.248, 0.148, 0.52), mat);
-  upper.position.set(0, 0.012, 0.14);
-  const toe = new THREE.Mesh(new THREE.SphereGeometry(0.128, 10, 8), mat);
-  toe.scale.set(1.02, 0.62, 1.22);
-  toe.position.set(0, -0.018, 0.38);
-  const heel = new THREE.Mesh(new THREE.BoxGeometry(0.236, 0.132, 0.16), mat);
-  heel.position.set(0, 0.018, -0.08);
-  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.118, 0.128, 0.16, 10), mat);
-  collar.position.set(0, 0.078, 0.0);
-  const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.072, 0.34), stripeMat);
-  stripe.position.set(side === 'L' ? -0.118 : 0.118, 0.018, 0.16);
-  for (const part of [sole, upper, toe, heel, collar, stripe]) {
+  // Athlete units: ~0.70 long after model scale ≈ 0.27m world length.
+  const sole = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.078, 0.58, 12), soleMat);
+  sole.rotation.x = Math.PI / 2;
+  sole.scale.set(1.12, 1, 0.34);
+  sole.position.set(0, -0.078, 0.112);
+  const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.086, 0.52, 14), leather);
+  upper.rotation.x = Math.PI / 2;
+  upper.scale.set(1.08, 1, 0.78);
+  upper.position.set(0, -0.016, 0.104);
+  const toe = new THREE.Mesh(new THREE.SphereGeometry(0.078, 12, 10), leather);
+  toe.scale.set(0.92, 0.56, 1.28);
+  toe.position.set(0, -0.032, 0.338);
+  const heel = new THREE.Mesh(new THREE.SphereGeometry(0.080, 10, 8), leather);
+  heel.scale.set(1.06, 0.74, 0.88);
+  heel.position.set(0, -0.012, -0.128);
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.070, 0.084, 0.078, 12), leather);
+  collar.position.set(0, 0.042, -0.022);
+  const stripeA = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.044, 0.28), stripeMat);
+  stripeA.position.set(side === 'L' ? -0.074 : 0.074, 0.004, 0.108);
+  stripeA.rotation.z = side === 'L' ? 0.14 : -0.14;
+  const stripeB = stripeA.clone();
+  stripeB.position.set(side === 'L' ? -0.076 : 0.076, -0.012, 0.162);
+  const accent = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.018, 0.20), accentMat);
+  accent.position.set(side === 'L' ? -0.082 : 0.082, 0.024, 0.120);
+  for (const part of [sole, upper, toe, heel, collar, stripeA, stripeB, accent]) {
     part.castShadow = true;
     part.receiveShadow = true;
     part.frustumCulled = false;
@@ -422,7 +442,7 @@ function makeBootMesh(side) {
   }
   boot.scale.set(1, 1, 1);
   boot.userData.rigidBoot = true;
-  boot.userData.ankleOffset = new THREE.Vector3(0, 1.292, 0.04);
+  boot.userData.ankleOffset = new THREE.Vector3(0, 1.292, 0.035);
   boot.position.copy(boot.userData.ankleOffset);
   boot.frustumCulled = false;
   return boot;
@@ -443,39 +463,44 @@ function makeRigidLeg(side, kit, skin) {
     roughness: 0.78,
     metalness: 0.02,
   });
-  const thighMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.198, 0.168, thighLen * 0.98, 14), skinMat);
+  const thighMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.198, 0.172, thighLen * 1.08, 16), skinMat);
   thighMesh.name = `Thigh${side}`;
-  thighMesh.position.y = thighLen * 0.48;
+  thighMesh.position.y = thighLen * 0.47;
   const kneeGroup = new THREE.Group();
   kneeGroup.name = side === 'L' ? 'KneeL' : 'KneeR';
   kneeGroup.position.set(0, thighLen, 0);
-  const kneeCap = new THREE.Mesh(new THREE.SphereGeometry(0.118, 10, 8), skinMat);
+  const kneeCap = new THREE.Mesh(new THREE.SphereGeometry(0.168, 16, 12), skinMat);
   kneeCap.name = `KneeCap${side}`;
-  kneeCap.scale.set(1.08, 0.82, 1.12);
-  kneeCap.position.set(0, 0.02, 0.04);
-  const shinMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.158, 0.118, shinLen * 0.70, 12), skinMat);
+  kneeCap.scale.set(1.06, 0.94, 1.10);
+  kneeCap.position.set(0, 0.0, 0.018);
+  const kneeSock = new THREE.Mesh(new THREE.SphereGeometry(0.158, 12, 10), sockMat);
+  kneeSock.name = `KneeSock${side}`;
+  kneeSock.scale.set(1.02, 0.72, 1.04);
+  kneeSock.position.set(0, -0.06, 0.01);
+  const shinMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.158, 0.122, shinLen * 0.78, 14), skinMat);
   shinMesh.name = `Shin${side}`;
-  shinMesh.position.y = shinLen * 0.35;
-  const sockMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.148, 0.132, shinLen * 0.58, 12), sockMat);
+  shinMesh.position.y = shinLen * 0.34;
+  const sockMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.150, 0.128, shinLen * 0.62, 14), sockMat);
   sockMesh.name = `Sock${side}`;
   sockMesh.material.name = 'Socks';
-  sockMesh.position.y = shinLen * 0.62;
-  const sockBand = new THREE.Mesh(new THREE.CylinderGeometry(0.162, 0.156, 0.078, 12), sockMat);
+  sockMesh.position.y = shinLen * 0.60;
+  const sockBand = new THREE.Mesh(new THREE.CylinderGeometry(0.164, 0.158, 0.086, 14), sockMat);
   sockBand.name = `SockBand${side}`;
   sockBand.position.y = shinLen * 0.90;
-  const shinGuard = new THREE.Mesh(new THREE.CylinderGeometry(0.152, 0.128, shinLen * 0.34, 10, 1, false, -0.7, 1.4), sockMat);
+  const shinGuard = new THREE.Mesh(new THREE.CylinderGeometry(0.154, 0.130, shinLen * 0.34, 12, 1, false, -0.7, 1.4), sockMat);
   shinGuard.name = `ShinGuard${side}`;
   shinGuard.position.set(0, shinLen * 0.58, 0.018);
   shinGuard.scale.set(1.04, 1, 1.12);
-  const bootMesh = makeBootMesh(side);
-  bootMesh.userData.ankleOffset.set(0, shinLen, 0.04);
+  const bootMesh = makeBootMesh(side, kit);
+  bootMesh.userData.ankleOffset.set(0, shinLen, 0.035);
   bootMesh.position.copy(bootMesh.userData.ankleOffset);
-  for (const part of [thighMesh, kneeCap, shinMesh, sockMesh, sockBand, shinGuard]) {
+  for (const part of [thighMesh, kneeCap, kneeSock, shinMesh, sockMesh, sockBand, shinGuard]) {
     part.castShadow = true;
     part.receiveShadow = true;
     part.frustumCulled = false;
+    part.geometry.computeVertexNormals();
   }
-  kneeGroup.add(kneeCap, shinMesh, sockMesh, sockBand, shinGuard, bootMesh);
+  kneeGroup.add(kneeCap, kneeSock, shinMesh, sockMesh, sockBand, shinGuard, bootMesh);
   hipGroup.add(thighMesh, kneeGroup);
   hipGroup.frustumCulled = false;
   kneeGroup.frustumCulled = false;
@@ -602,12 +627,12 @@ function sculptAthleteMesh(geometry, kind) {
         z *= 1.08;
       }
     } else if (kind === 'Pants') {
-      x *= 1.26;
-      z *= 1.22;
-      if (y < 2.15) {
-        x *= 1.10;
-        z *= 1.08;
-        y -= 0.05;
+      x *= 0.97;
+      z *= 0.99;
+      if (y < 2.22) {
+        x *= 1.02;
+        z *= 1.01;
+        y -= 0.012;
       }
     } else if (kind === 'Socks') {
       x *= 1.28;
@@ -960,18 +985,21 @@ function sculptHands(geometry) {
     let y = pos.getY(i);
     let z = pos.getZ(i);
     const ax = Math.abs(x);
-    if (ax < 1.88) continue;
+    if (ax < 1.78) continue;
     const side = x < 0 ? -1 : 1;
-    const palmX = side * 2.03;
+    const palmX = side * 1.96;
     const palmY = 3.806;
-    const palmZ = -0.085;
-    const blend = THREE.MathUtils.clamp((ax - 1.88) / 0.16, 0, 1);
-    const palm = 1 - blend * 0.18;
-    y = palmY + (y - palmY) * palm;
-    z = palmZ + (z - palmZ) * (1 - blend * 0.12);
-    if (ax > 2.10) {
-      const finger = THREE.MathUtils.clamp((ax - 2.10) / 0.48, 0, 1);
-      x = palmX + (x - palmX) * (1 - finger * 0.08);
+    const palmZ = -0.072;
+    const blend = THREE.MathUtils.clamp((ax - 1.78) / 0.18, 0, 1);
+    const compact = 1 - blend * 0.42;
+    y = palmY + (y - palmY) * compact;
+    z = palmZ + (z - palmZ) * (1 - blend * 0.38);
+    x = palmX + (x - palmX) * (1 - blend * 0.46);
+    if (ax > 2.02) {
+      const finger = THREE.MathUtils.clamp((ax - 2.02) / 0.42, 0, 1);
+      x = palmX + (x - palmX) * (1 - finger * 0.38);
+      y = palmY + (y - palmY) * (1 - finger * 0.22);
+      z = palmZ + (z - palmZ) * (1 - finger * 0.18);
     }
     pos.setXYZ(i, x, y, z);
   }
@@ -1117,11 +1145,35 @@ function shirtTexture(kit, number) {
       g.fillRect(x, y + ph * 0.07, pw, 4);
       g.fillStyle = 'rgba(255,255,255,0.08)';
       g.fillRect(x + pw * 0.18, y + ph * 0.16, pw * 0.10, ph * 0.62);
+      g.strokeStyle = 'rgba(0,0,0,0.16)';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(x + pw * 0.22, y + ph * 0.22);
+      g.quadraticCurveTo(x + pw * 0.48, y + ph * 0.34, x + pw * 0.30, y + ph * 0.58);
+      g.moveTo(x + pw * 0.62, y + ph * 0.28);
+      g.quadraticCurveTo(x + pw * 0.54, y + ph * 0.46, x + pw * 0.70, y + ph * 0.70);
+      g.stroke();
+      g.fillStyle = 'rgba(0,0,0,0.12)';
+      g.fillRect(x, y + ph * 0.88, pw, ph * 0.04);
       if (kit.shoulder) {
         g.fillStyle = shoulder;
         g.fillRect(x, y + ph * 0.07, pw, ph * 0.08);
+      } else {
+        g.fillStyle = trim;
+        g.fillRect(x, y + ph * 0.075, pw, ph * 0.035);
       }
     }
+    g.fillStyle = trim;
+    g.beginPath();
+    g.moveTo(w * 0.26, h * 0.30);
+    g.lineTo(w * 0.30, h * 0.38);
+    g.lineTo(w * 0.22, h * 0.38);
+    g.closePath();
+    g.fill();
+    g.fillStyle = shirt;
+    g.beginPath();
+    g.arc(w * 0.26, h * 0.345, 7, 0, Math.PI * 2);
+    g.fill();
     g.fillStyle = collar;
     g.beginPath();
     g.moveTo(w * 0.22, h * 0.08);
@@ -1190,6 +1242,16 @@ function shortsTexture(kit) {
     g.fillRect(0, 0, w, h * 0.1);
     g.fillStyle = 'rgba(255,255,255,0.1)';
     g.fillRect(w * 0.2, h * 0.18, w * 0.12, h * 0.62);
+    g.strokeStyle = 'rgba(0,0,0,0.14)';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(w * 0.18, h * 0.22);
+    g.quadraticCurveTo(w * 0.28, h * 0.48, w * 0.20, h * 0.78);
+    g.moveTo(w * 0.78, h * 0.22);
+    g.quadraticCurveTo(w * 0.70, h * 0.50, w * 0.80, h * 0.78);
+    g.stroke();
+    g.fillStyle = 'rgba(0,0,0,0.10)';
+    g.fillRect(0, h * 0.82, w, h * 0.05);
   }, 256, 256);
 }
 
@@ -1585,6 +1647,7 @@ function clipName(pose) {
   if (pose.trophyLift) return 'Man_Standing';
   if (pose.concede) return 'Man_Standing';
   const speed = pose.speed || 0;
+  if (pose.jockey) return speed > 0.28 ? 'Man_Walk' : 'Man_Idle';
   if (pose.backpedal) return speed > 0.35 ? 'Man_Walk' : 'Man_Idle';
   if (speed > 6.15 || pose.sprint) return 'Man_Run';
   if (speed > 0.35) return 'Man_Walk';
@@ -1763,19 +1826,39 @@ export function createPlayerMesh(kit, index, opts = {}) {
 
   const shadowMap = canvasTexture((g, w, h) => {
     g.clearRect(0, 0, w, h);
-    const grad = g.createRadialGradient(w * 0.42, h * 0.5, 3, w * 0.5, h * 0.5, w * 0.5);
-    grad.addColorStop(0, 'rgba(18, 32, 14, 0.62)');
-    grad.addColorStop(1, 'rgba(18, 32, 14, 0)');
+    const grad = g.createRadialGradient(w * 0.50, h * 0.5, 2, w * 0.5, h * 0.5, w * 0.48);
+    grad.addColorStop(0, 'rgba(8, 14, 8, 0.82)');
+    grad.addColorStop(0.42, 'rgba(10, 18, 10, 0.46)');
+    grad.addColorStop(1, 'rgba(10, 18, 10, 0)');
     g.fillStyle = grad;
     g.fillRect(0, 0, w, h);
   }, 64, 64);
   shadowMap.wrapS = THREE.ClampToEdgeWrapping;
   const shadow = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.85, 0.72),
-    new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, opacity: 0.78, depthWrite: false }),
+    new THREE.PlaneGeometry(1.48, 0.64),
+    new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, opacity: 0.90, depthWrite: false }),
   );
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = 0.02;
+  shadow.position.y = 0.018;
+  const footMap = canvasTexture((g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    const grad = g.createRadialGradient(w * 0.5, h * 0.5, 1, w * 0.5, h * 0.5, w * 0.48);
+    grad.addColorStop(0, 'rgba(4, 8, 4, 0.92)');
+    grad.addColorStop(1, 'rgba(4, 8, 4, 0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, w, h);
+  }, 32, 32);
+  const footShadowL = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.36, 0.22),
+    new THREE.MeshBasicMaterial({ map: footMap, transparent: true, opacity: 0.94, depthWrite: false }),
+  );
+  const footShadowR = footShadowL.clone();
+  footShadowL.rotation.x = -Math.PI / 2;
+  footShadowR.rotation.x = -Math.PI / 2;
+  footShadowL.position.set(-0.16, 0.021, 0.07);
+  footShadowR.position.set(0.16, 0.021, 0.07);
+  footShadowL.name = 'FootShadowL';
+  footShadowR.name = 'FootShadowR';
 
   const indicator = new THREE.Sprite(
     new THREE.SpriteMaterial({ map: nameTexture('PLAYER'), transparent: true, depthTest: false }),
@@ -1843,7 +1926,7 @@ export function createPlayerMesh(kit, index, opts = {}) {
   pressRing.position.y = 0.045;
   pressRing.visible = false;
 
-  root.add(shadow, cursor, cursorNum, model, indicator, runCue, pressCue, pressRing);
+  root.add(shadow, footShadowL, footShadowR, cursor, cursorNum, model, indicator, runCue, pressCue, pressRing);
   root.frustumCulled = false;
   shadow.frustumCulled = false;
   root.userData = {
@@ -1902,11 +1985,61 @@ export function createPlayerMesh(kit, index, opts = {}) {
     rigidLegs: null,
   };
   attachRigidLegs(root, model, kit, index, opts);
+  attachElbowCaps(root, lookFor(opts, index).skin);
+  attachCompactHands(root, lookFor(opts, index).skin);
   syncRigidLegs(root);
   if (opts.keeper) addKeeperGloves(root, kit);
   if (opts.captain) addCaptainArmband(root, opts.armband || kit.trim || '#f0c14b');
   if (opts.referee) addRefereeCard(root);
   return root;
+}
+
+function attachElbowCaps(root, skin) {
+  const mat = new THREE.MeshStandardMaterial({
+    color: skin,
+    roughness: 0.64,
+    metalness: 0,
+  });
+  const model = root.userData.model;
+  for (const [boneName, capName] of [['LowerArmL', 'ElbowCapL'], ['LowerArmR', 'ElbowCapR']]) {
+    const bone = findBone(model, boneName);
+    if (!bone) continue;
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.108, 14, 12), mat);
+    cap.name = capName;
+    cap.scale.set(1.08, 0.96, 1.10);
+    cap.position.set(0, 0.02, 0.01);
+    cap.castShadow = true;
+    cap.receiveShadow = true;
+    cap.frustumCulled = false;
+    bone.add(cap);
+  }
+}
+
+function attachCompactHands(root, skin) {
+  const mat = new THREE.MeshStandardMaterial({
+    color: skin,
+    roughness: 0.62,
+    metalness: 0,
+  });
+  const model = root.userData.model;
+  for (const [boneName, handName] of [['PalmL', 'CompactHandL'], ['PalmR', 'CompactHandR']]) {
+    const bone = findBone(model, boneName) || findBone(model, boneName.replace('Palm', 'Fingers'));
+    if (!bone) continue;
+    const fist = new THREE.Mesh(new THREE.SphereGeometry(0.072, 12, 10), mat);
+    fist.name = handName;
+    fist.scale.set(0.92, 0.78, 1.18);
+    fist.position.set(0, -0.01, 0.02);
+    fist.castShadow = true;
+    fist.receiveShadow = true;
+    fist.frustumCulled = false;
+    bone.add(fist);
+    const palm = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 8), mat);
+    palm.scale.set(0.86, 0.62, 1.05);
+    palm.position.set(0, -0.028, 0.01);
+    palm.castShadow = true;
+    palm.frustumCulled = false;
+    bone.add(palm);
+  }
 }
 
 function addKeeperGloves(mesh, kit) {
@@ -2166,23 +2299,56 @@ function applyFakeShotPose(u, pose) {
   if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.18 * cut);
 }
 
-function applyIdleArms(u) {
-  // Hang the arms beside the hips. A light adduction keeps the elbows off
-  // the chicken-wing flare without folding the forearms behind the back.
-  dropShoulders(u, 0.08);
-  tuckArms(u, 0.16);
-  if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.10);
-  if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.10);
+function settleArmsToRest(u, amount = 0.7) {
+  if (!u.restPose) return;
+  for (const key of ['shoulderL', 'shoulderR', 'upperArmL', 'upperArmR', 'lowerArmL', 'lowerArmR']) {
+    const bone = u.bones[key];
+    const quat = u.restPose[key];
+    if (bone && quat) bone.quaternion.slerp(quat, amount);
+  }
+}
+
+function applyIdleArms(u, pose = {}) {
+  // Athletic ready stance: slight knee bend, compact bent elbows, breathing.
+  settleArmsToRest(u, 0.62);
+  dropShoulders(u, 0.10);
+  tuckArms(u, 0.34);
+  if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.08);
+  if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.08);
   if (u.bones.lowerArmL) {
-    u.bones.lowerArmL.rotateX(-0.42);
+    u.bones.lowerArmL.rotateX(-1.18);
     u.bones.lowerArmL.rotateZ(0.04);
   }
   if (u.bones.lowerArmR) {
-    u.bones.lowerArmR.rotateX(-0.42);
+    u.bones.lowerArmR.rotateX(-1.18);
     u.bones.lowerArmR.rotateZ(-0.04);
   }
-  if (u.bones.fingersL) u.bones.fingersL.rotateX(-0.06);
-  if (u.bones.fingersR) u.bones.fingersR.rotateX(-0.06);
+  if (u.bones.fingersL) u.bones.fingersL.rotateX(-0.22);
+  if (u.bones.fingersR) u.bones.fingersR.rotateX(-0.22);
+  const breath = Math.sin((pose.time || 0) * 2.15) * 0.018;
+  if (u.bones.abdomen) u.bones.abdomen.rotateX(0.06 + breath);
+  if (u.bones.torso) u.bones.torso.rotateX(0.03 + breath * 0.4);
+  if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.16);
+  if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.16);
+  if (u.bones.upperLegL) u.bones.upperLegL.rotateX(-0.06);
+  if (u.bones.upperLegR) u.bones.upperLegR.rotateX(-0.06);
+}
+
+function applyJockeyPose(u, pose) {
+  const phase = u.stridePhase || 0;
+  const side = Math.sin(phase);
+  if (u.bones.abdomen) u.bones.abdomen.rotateX(0.22);
+  if (u.bones.torso) u.bones.torso.rotateX(0.10);
+  if (u.bones.hips) u.bones.hips.rotateY(side * 0.08);
+  if (u.bones.upperLegL) u.bones.upperLegL.rotateZ(0.18 + side * 0.10);
+  if (u.bones.upperLegR) u.bones.upperLegR.rotateZ(-0.18 + side * 0.10);
+  if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.34);
+  if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.34);
+  dropShoulders(u, 0.14);
+  tuckArms(u, 0.42);
+  if (u.bones.lowerArmL) u.bones.lowerArmL.rotateX(-1.28);
+  if (u.bones.lowerArmR) u.bones.lowerArmR.rotateX(-1.28);
+  if (u.bones.head) u.bones.head.rotateX(-0.08);
 }
 
 function compactStride(u, amount) {
@@ -2213,22 +2379,23 @@ function applyRunPose(u, pose) {
   if (u.bones.abdomen) u.bones.abdomen.rotateY(-swing * (sprint ? 0.12 : 0.08));
   if (u.bones.torso) u.bones.torso.rotateY(-swing * (sprint ? 0.10 : 0.07));
 
-  dropShoulders(u, sprint ? 0.12 : run ? 0.10 : 0.10);
-  tuckArms(u, sprint ? 0.58 : run ? 0.54 : 0.48);
-  const pump = swing * (sprint ? 0.34 : run ? 0.26 : 0.16);
+  settleArmsToRest(u, 0.58);
+  dropShoulders(u, sprint ? 0.14 : run ? 0.12 : 0.10);
+  tuckArms(u, sprint ? 0.64 : run ? 0.58 : 0.52);
+  const pump = swing * (sprint ? 0.30 : run ? 0.24 : 0.16);
   if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(-pump);
   if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(pump);
-  const elbow = sprint ? -1.18 : run ? -1.08 : -0.96;
+  const elbow = sprint ? -1.52 : run ? -1.38 : -1.22;
   if (u.bones.lowerArmL) {
     u.bones.lowerArmL.rotateX(elbow);
-    u.bones.lowerArmL.rotateZ(0.05);
+    u.bones.lowerArmL.rotateZ(0.04);
   }
   if (u.bones.lowerArmR) {
     u.bones.lowerArmR.rotateX(elbow);
-    u.bones.lowerArmR.rotateZ(-0.05);
+    u.bones.lowerArmR.rotateZ(-0.04);
   }
-  if (u.bones.fingersL) u.bones.fingersL.rotateX(-0.16);
-  if (u.bones.fingersR) u.bones.fingersR.rotateX(-0.16);
+  if (u.bones.fingersL) u.bones.fingersL.rotateX(-0.28);
+  if (u.bones.fingersR) u.bones.fingersR.rotateX(-0.28);
   compactStride(u, sprint ? 0.16 : 0.08);
 }
 
@@ -2236,29 +2403,50 @@ function applyJostlePose(u, pose) {
   const amt = THREE.MathUtils.clamp(pose.jostle || 0, 0, 1);
   if (amt <= 0.02) return;
   const side = pose.jostleSide || 1;
+  // Compact tucked-arm shoulder dip. Upper arms stay 10–25° from the ribs;
+  // elbows stay 85–115° forward-down. Forearms never splay sideways.
   if (u.bones.abdomen) {
-    u.bones.abdomen.rotateX(0.16 * amt);
-    u.bones.abdomen.rotateZ(-side * 0.18 * amt);
+    u.bones.abdomen.rotateX(0.18 * amt);
+    u.bones.abdomen.rotateZ(-side * 0.16 * amt);
   }
-  if (u.bones.torso) u.bones.torso.rotateZ(-side * 0.12 * amt);
+  if (u.bones.torso) u.bones.torso.rotateZ(-side * 0.10 * amt);
+  if (u.restPose) {
+    for (const key of ['shoulderL', 'shoulderR', 'upperArmL', 'upperArmR', 'lowerArmL', 'lowerArmR', 'palmL', 'palmR']) {
+      const bone = u.bones[key];
+      const quat = u.restPose[key];
+      if (bone && quat) bone.quaternion.slerp(quat, 0.82 * amt);
+    }
+  }
+  dropShoulders(u, 0.14 * amt);
+  tuckArms(u, 0.62 * amt);
+  if (u.bones.upperArmL) {
+    u.bones.upperArmL.rotateX(-0.16 * amt);
+    u.bones.upperArmL.rotateZ(0.06 * amt);
+  }
+  if (u.bones.upperArmR) {
+    u.bones.upperArmR.rotateX(-0.16 * amt);
+    u.bones.upperArmR.rotateZ(-0.06 * amt);
+  }
+  if (u.bones.lowerArmL) {
+    u.bones.lowerArmL.rotateX(-1.28 * amt);
+    u.bones.lowerArmL.rotateZ(0.03 * amt);
+  }
+  if (u.bones.lowerArmR) {
+    u.bones.lowerArmR.rotateX(-1.28 * amt);
+    u.bones.lowerArmR.rotateZ(-0.03 * amt);
+  }
   if (side > 0) {
-    if (u.bones.shoulderR) u.bones.shoulderR.rotateZ(0.14 * amt);
-    if (u.bones.upperArmR) {
-      u.bones.upperArmR.rotateX(-0.18 * amt);
-      u.bones.upperArmR.rotateZ(-0.16 * amt);
-    }
-    if (u.bones.lowerArmR) u.bones.lowerArmR.rotateX(-0.42 * amt);
-    if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.10 * amt);
+    if (u.bones.shoulderR) u.bones.shoulderR.rotateZ(0.06 * amt);
+    if (u.bones.abdomen) u.bones.abdomen.rotateZ(-0.06 * amt);
   } else {
-    if (u.bones.shoulderL) u.bones.shoulderL.rotateZ(-0.14 * amt);
-    if (u.bones.upperArmL) {
-      u.bones.upperArmL.rotateX(-0.18 * amt);
-      u.bones.upperArmL.rotateZ(0.16 * amt);
-    }
-    if (u.bones.lowerArmL) u.bones.lowerArmL.rotateX(-0.42 * amt);
-    if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.10 * amt);
+    if (u.bones.shoulderL) u.bones.shoulderL.rotateZ(-0.06 * amt);
+    if (u.bones.abdomen) u.bones.abdomen.rotateZ(0.06 * amt);
   }
-  if (u.bones.head) u.bones.head.rotateY(side * 0.16 * amt);
+  if (u.bones.fingersL) u.bones.fingersL.rotateX(-0.34);
+  if (u.bones.fingersR) u.bones.fingersR.rotateX(-0.34);
+  if (u.bones.head) u.bones.head.rotateY(side * 0.14 * amt);
+  if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.18 * amt);
+  if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.18 * amt);
 }
 
 // Three.js skips a bone write when the clip value matches the previous
@@ -2303,12 +2491,34 @@ function fadeTo(u, name, duration = 0.16) {
   u.current = name;
 }
 
+function blendDisplayedPose(u, dt) {
+  if (!u.blendPose) {
+    u.blendPose = {};
+    for (const key of Object.keys(u.bones)) {
+      const bone = u.bones[key];
+      if (bone) u.blendPose[key] = bone.quaternion.clone();
+    }
+    return;
+  }
+  const lambda = 15.5;
+  const a = 1 - Math.exp(-lambda * Math.max(dt || 1 / 60, 1 / 120));
+  for (const key of Object.keys(u.bones)) {
+    const bone = u.bones[key];
+    if (!bone) continue;
+    if (!u.blendPose[key]) u.blendPose[key] = bone.quaternion.clone();
+    else {
+      u.blendPose[key].slerp(bone.quaternion, a);
+      bone.quaternion.copy(u.blendPose[key]);
+    }
+  }
+}
+
 export function animatePlayer(mesh, pose, dt) {
   const u = mesh.userData;
   if (!u?.mixer) return;
   captureRestPose(u);
   const name = clipName(pose);
-  fadeTo(u, name, name === 'Man_Walk' || name === 'Man_Run' ? 0.12 : 0.08);
+  fadeTo(u, name, name === 'Man_Walk' || name === 'Man_Run' ? 0.18 : 0.14);
   const action = u.actions[u.current];
   const speed = pose.speed || 0;
   if (action) {
@@ -2368,7 +2578,7 @@ export function animatePlayer(mesh, pose, dt) {
     if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.78 * trap);
     if (u.bones.abdomen) u.bones.abdomen.rotateX(0.18 * trap);
     if (u.bones.upperLegL) u.bones.upperLegL.rotateX(0.12 * trap);
-  } else if (pose.kickT > 0 && u.bones.upperLegR) {
+  } else if (pose.kickT > 0 && (u.bones.upperLegR || u.bones.upperLegL)) {
     const window = pose.volley ? 0.28 : pose.shot ? 0.46 : 0.34;
     const t = 1 - Math.min(1, pose.kickT / window);
     const wind = t < 0.38 ? t / 0.38 : 1;
@@ -2376,18 +2586,24 @@ export function animatePlayer(mesh, pose, dt) {
     const follow = t > 0.72 ? (t - 0.72) / 0.28 : 0;
     const kick = Math.sin(Math.min(1, strike) * Math.PI);
     const reach = pose.volley ? 1.28 : pose.shot ? 1.18 : 0.78;
-    if (u.bones.upperLegL) {
-      u.bones.upperLegL.rotateX(0.18 * wind);
-      u.bones.upperLegL.rotateZ(0.08 * wind);
+    const left = pose.foot === 'L';
+    const plantUpper = left ? u.bones.upperLegR : u.bones.upperLegL;
+    const plantLower = left ? u.bones.lowerLegR : u.bones.lowerLegL;
+    const kickUpper = left ? u.bones.upperLegL : u.bones.upperLegR;
+    const kickLower = left ? u.bones.lowerLegL : u.bones.lowerLegR;
+    const hipSign = left ? 1 : -1;
+    if (plantUpper) {
+      plantUpper.rotateX(0.18 * wind);
+      plantUpper.rotateZ((left ? -0.08 : 0.08) * wind);
     }
-    if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.22 * wind);
-    u.bones.upperLegR.rotateX(-reach * kick - 0.42 * wind * (1 - strike) + 0.28 * follow);
-    if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX((pose.volley ? 0.78 : 0.62) * kick - 0.38 * wind * (1 - strike));
-    if (u.bones.hips) u.bones.hips.rotateY(-0.28 * kick - 0.16 * wind);
-    if (u.bones.abdomen) u.bones.abdomen.rotateY(-0.22 * kick);
-    if (u.bones.torso) u.bones.torso.rotateY(-0.18 * kick);
-    if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.32 * kick);
-    if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.22 * kick);
+    if (plantLower) plantLower.rotateX(0.22 * wind);
+    if (kickUpper) kickUpper.rotateX(-reach * kick - 0.42 * wind * (1 - strike) + 0.28 * follow);
+    if (kickLower) kickLower.rotateX((pose.volley ? 0.78 : 0.62) * kick - 0.38 * wind * (1 - strike));
+    if (u.bones.hips) u.bones.hips.rotateY(hipSign * (0.28 * kick + 0.16 * wind));
+    if (u.bones.abdomen) u.bones.abdomen.rotateY(hipSign * 0.22 * kick);
+    if (u.bones.torso) u.bones.torso.rotateY(hipSign * 0.18 * kick);
+    if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.12 * kick);
+    if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.10 * kick);
     if (pose.volley && u.bones.abdomen) u.bones.abdomen.rotateX(0.16 * kick);
   }
 
@@ -2395,10 +2611,12 @@ export function animatePlayer(mesh, pose, dt) {
     applyThrowPose(u, pose.throwSwing || 0);
     mesh.updateMatrixWorld(true);
     mesh.traverse((obj) => obj.skeleton?.update());
+  } else if (pose.jockey && !pose.celebrate) {
+    applyJockeyPose(u, pose);
   } else if ((u.current === 'Man_Walk' || u.current === 'Man_Run') && !pose.celebrate) {
     applyRunPose(u, pose);
   } else if (!pose.celebrate && !pose.slide) {
-    applyIdleArms(u);
+    applyIdleArms(u, pose);
   }
 
   if (pose.celebrate) {
@@ -2419,10 +2637,21 @@ export function animatePlayer(mesh, pose, dt) {
 
   if ((pose.brakeT || 0) > 0) {
     const plant = Math.min(1, pose.brakeT / 0.22);
-    mesh.rotation.x = 0.16 * plant;
-    if (u.bones.abdomen) u.bones.abdomen.rotateX(-0.18 * plant);
-    if (u.bones.upperLegL) u.bones.upperLegL.rotateX(0.22 * plant);
-    if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.18 * plant);
+    mesh.rotation.x = 0.18 * plant;
+    if (u.bones.abdomen) u.bones.abdomen.rotateX(-0.22 * plant);
+    if (u.bones.torso) u.bones.torso.rotateX(-0.10 * plant);
+    if (u.bones.upperLegL) u.bones.upperLegL.rotateX(0.28 * plant);
+    if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.22 * plant);
+    if (u.bones.upperLegR) u.bones.upperLegR.rotateX(-0.12 * plant);
+    if (u.bones.hips) u.bones.hips.rotateY(0.10 * plant);
+  }
+
+  if ((pose.stumbleT || 0) > 0) {
+    const wobble = Math.min(1, pose.stumbleT / 0.28);
+    mesh.rotation.z = 0.22 * wobble;
+    if (u.bones.abdomen) u.bones.abdomen.rotateX(-0.16 * wobble);
+    if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.28 * wobble);
+    if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.22 * wobble);
   }
 
   if ((pose.fakeShotT || 0) > 0) {
@@ -2542,6 +2771,7 @@ export function animatePlayer(mesh, pose, dt) {
     }
   }
 
+  blendDisplayedPose(u, dt);
   syncRigidLegs(mesh);
   clampBootRig(mesh);
 

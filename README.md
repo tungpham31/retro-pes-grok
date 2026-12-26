@@ -1,4 +1,4 @@
-# Ubunbun V42
+# Ubunbun V43
 
 A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 11-a-side match in the browser.
 
@@ -133,3 +133,5 @@ Goals trigger a celebration before the replay: the scorer sprints toward the nea
 Every 30 match minutes (`30'`, `60'`), or after a goal kick or stoppage when no other banner is active, a PS2 blue-and-gold mid-match stats lower-third slides in for about 3.5 seconds with possession and shots on target.
 
 Bicycle kicks and diving headers keep a rigid local-space leg hierarchy (`hipGroup → thighMesh + kneeGroup → shinMesh + sockMesh + bootMesh`) so both boots stay locked to the ankles through inverted kicks.
+
+V43 rebuilds the close-up player: seamless knee and elbow joints, compact tucked arms in shoulder duels, tailored shorts, and contoured ~0.27m boots with white stripes. Limb poses cross-fade between idle, jockey, sprint, braking cuts, strikes, and jostles. Ground bounces now read topspin, backspin, and sidespin; weak-foot and awkward-angle strikes lose a little power and curl; ball-first tackles pop the ball along the tackle line; and hard shots the keeper barely reaches parry into danger instead of sticking.
