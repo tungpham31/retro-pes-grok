@@ -1,4 +1,4 @@
-# Ubunbun V46
+# Ubunbun V47
 
 A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 11-a-side match in the browser.
 
@@ -137,3 +137,5 @@ Bicycle kicks and diving headers keep a rigid local-space leg hierarchy (`hipGro
 V45 adds a first-class AI vs AI (CPU vs CPU) spectator mode from the title menu or `?mode=cpu_vs_cpu`, with both sides playing at Top Player intensity. Close-up footballers now use an athletic V-taper torso, blended deltoid shoulders, oval PS2 heads with two-eye faces, and varied hair. Off-balance 120° passes carry a 12°–16° body-orientation penalty, keepers catch routine central shots and parry hard corner drives, and telemetry writes `v45_physics_telemetry.json`.
 
 V46 replaces stacked cylinder and sphere body parts with a welded, smooth-shaded, skeleton-rigged PS2 footballer (`THREE.SkinnedMesh` + `THREE.Skeleton`) in the PES 6 polygon budget. Shorts flow into the thighs, joints bend without floating caps, and the sculpted head carries a verified forward-facing face map with seated hair. CPU vs CPU callouts sit cleanly below the spectator bar, and Top Player AI attacks with sharper final-third through balls, wing cutbacks, and box finishes. Telemetry writes `v46_physics_telemetry.json`.
+
+V47 polishes the welded 31-bone footballer for close-up play: compact 0.26m boots with locked toe weights, a draped shorts-to-thigh hem, a welded neck and smooth shoulder caps, PS2 almond-eye faces, and thicker crown hair. Driven power shots dip with topspin Magnus while finesse strikes whip laterally, and stride phase stays locked to ground speed so boots plant without skating. Telemetry writes `v47_physics_telemetry.json`.

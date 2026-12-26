@@ -50,6 +50,7 @@ export function createBallState() {
     knuckle: false,
     knuckleT: 0,
     knucklePhase: 0,
+    topspinDip: 0,
   };
 }
 
@@ -77,6 +78,7 @@ export function attachBall(ball, player) {
   ball.knuckle = false;
   ball.knuckleT = 0;
   ball.knucklePhase = 0;
+  ball.topspinDip = 0;
 }
 
 export function detachBall(ball) {
@@ -138,9 +140,11 @@ function applyAir(ball, dt) {
     ball.wz *= Math.max(0, 1 - 1.6 * dt);
     ball.spin *= Math.max(0, 1 - 1.4 * dt);
   }
-  const lift = (ball.spin || 0) * horiz * horiz * 0.00048 + Math.max(0, -(ball.wx * ball.vz - ball.wz * ball.vx)) * 0.00016;
-  const topspinDip = Math.max(0, (ball.wx * ball.vz - ball.wz * ball.vx)) * 0.00022;
+  const spinAlong = horiz > 0.35 ? (ball.wx * ball.vz - ball.wz * ball.vx) / horiz : 0;
+  const lift = (ball.spin || 0) * horiz * horiz * 0.00048 + Math.max(0, -spinAlong) * horiz * 0.00018;
+  const topspinDip = Math.max(0, spinAlong) * horiz * 0.00118;
   ball.vy -= (GRAVITY - lift + topspinDip) * dt;
+  ball.topspinDip = (ball.topspinDip || 0) + Math.max(0, topspinDip) * dt * dt * 0.5;
   ball.wx *= Math.max(0, 1 - 0.18 * dt);
   ball.wy *= Math.max(0, 1 - 0.12 * dt);
   ball.wz *= Math.max(0, 1 - 0.18 * dt);

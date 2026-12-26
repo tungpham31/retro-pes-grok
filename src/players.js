@@ -2015,29 +2015,33 @@ function attachHairOnSkull(model, style, hairColor) {
   });
   const extras = [];
   const cap = new THREE.Mesh(
-    new THREE.SphereGeometry(0.248, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.58),
+    new THREE.SphereGeometry(0.292, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.78),
     hairMat,
   );
+  const crown = new THREE.Mesh(new THREE.SphereGeometry(0.168, 12, 10), hairMat);
+  crown.scale.set(1.18, 0.62, 1.16);
+  crown.position.set(0, 0.50, -0.01);
+  extras.push(crown);
   cap.name = 'WeldedHair';
-  cap.scale.set(1.04, 0.96, 1.08);
-  cap.position.set(0, 0.30, 0.01);
+  cap.scale.set(1.12, 1.10, 1.16);
+  cap.position.set(0, 0.348, 0.006);
   extras.push(cap);
   if (style === 0) {
-    cap.scale.set(1.00, 0.98, 1.04);
-    cap.position.set(0, 0.34, 0.02);
+    cap.scale.set(1.08, 1.08, 1.10);
+    cap.position.set(0, 0.356, 0.016);
   } else if (style === 1) {
-    cap.scale.set(1.02, 1.06, 1.04);
-    cap.position.set(0.016, 0.35, 0.01);
-    const part = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), hairMat);
-    part.scale.set(1.18, 0.34, 0.72);
-    part.position.set(0.05, 0.42, 0.12);
+    cap.scale.set(1.10, 1.14, 1.10);
+    cap.position.set(0.016, 0.366, 0.01);
+    const part = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), hairMat);
+    part.scale.set(1.18, 0.38, 0.76);
+    part.position.set(0.05, 0.44, 0.12);
     extras.push(part);
   } else if (style === 2) {
-    cap.scale.set(0.98, 0.82, 1.00);
-    cap.position.set(0, 0.32, 0.00);
+    cap.scale.set(1.08, 0.96, 1.10);
+    cap.position.set(0, 0.350, 0.00);
   } else if (style === 3) {
-    cap.scale.set(1.16, 1.18, 1.14);
-    cap.position.set(0, 0.36, 0.00);
+    cap.scale.set(1.22, 1.24, 1.20);
+    cap.position.set(0, 0.380, 0.00);
     for (const [x, y, z, s] of [[-0.10, 0.40, 0.06, 0.08], [0.11, 0.41, 0.04, 0.078], [0, 0.46, -0.04, 0.09], [-0.08, 0.38, -0.10, 0.074], [0.09, 0.37, -0.09, 0.072]]) {
       const curl = new THREE.Mesh(new THREE.SphereGeometry(s, 8, 6), hairMat);
       curl.position.set(x, y, z);
@@ -2087,12 +2091,15 @@ function attachWeldedFootballer(root, model, kit, index, opts = {}) {
   const socksMat = clothMaterial(sockMap, kit.socks);
   socksMat.name = 'Socks';
   socksMat.side = THREE.FrontSide;
+  const bootMap = bootTexture();
   const bootMat = new THREE.MeshStandardMaterial({
-    color: 0x161311,
+    color: 0xffffff,
+    map: bootMap,
     roughness: 0.42,
     metalness: 0.10,
     flatShading: false,
   });
+  bootMat.color.set(0xffffff);
   bootMat.name = 'Boots';
   const trimMat = new THREE.MeshStandardMaterial({
     color: 0xf3efe6,
@@ -2100,6 +2107,13 @@ function attachWeldedFootballer(root, model, kit, index, opts = {}) {
     metalness: 0.04,
     flatShading: false,
   });
+  const soleMat = new THREE.MeshStandardMaterial({
+    color: 0x1a1613,
+    roughness: 0.78,
+    metalness: 0.04,
+    flatShading: false,
+  });
+  soleMat.name = 'Sole';
   const built = buildWeldedFootballerGeometry(source.skeleton);
   const mesh = new THREE.SkinnedMesh(built.geometry, weldedMaterialList({
     shirt: shirtMat,
@@ -2109,6 +2123,7 @@ function attachWeldedFootballer(root, model, kit, index, opts = {}) {
     socks: socksMat,
     boot: bootMat,
     trim: trimMat,
+    sole: soleMat,
   }));
   mesh.name = 'WeldedFootballer';
   mesh.castShadow = true;
@@ -2150,6 +2165,7 @@ function bakeWeldedDisplay(root) {
   const skinned = welded?.mesh;
   const display = welded?.display;
   if (!skinned || !display) return;
+  root.updateMatrixWorld(true);
   skinned.updateMatrixWorld(true);
   skinned.skeleton?.update();
   const src = skinned.geometry.attributes.position;
@@ -2184,71 +2200,145 @@ function clipName(pose) {
 
 function headTexture(skin) {
   const tone = hexToRgb(skin);
-  return cachedTexture(`head-v46c:${skin}`, (g, w, h) => {
+  return cachedTexture(`head-v47c:${skin}`, (g, w, h) => {
     g.fillStyle = `rgb(${tone.r},${tone.g},${tone.b})`;
     g.fillRect(0, 0, w, h);
     const shade = (amount, alpha = 0.5) => `rgba(${Math.max(0, tone.r - amount)},${Math.max(0, tone.g - amount)},${Math.max(0, tone.b - amount)},${alpha})`;
-    const blush = `rgba(${Math.min(255, tone.r + 14)},${Math.max(0, tone.g - 6)},${Math.max(0, tone.b - 8)},0.16)`;
-    // Welded head uses a forward-facing +Z planar map, so the face sits at u = 0.50.
-    const faces = [w * 0.50];
-    for (const cx of faces) {
-      g.fillStyle = shade(22, 0.20);
+    const lift = (amount, alpha = 0.35) => `rgba(${Math.min(255, tone.r + amount)},${Math.min(255, tone.g + amount * 0.78)},${Math.min(255, tone.b + amount * 0.55)},${alpha})`;
+    const blush = `rgba(${Math.min(255, tone.r + 18)},${Math.max(0, tone.g - 8)},${Math.max(0, tone.b - 10)},0.18)`;
+    const cx = w * 0.50;
+
+    const jaw = g.createRadialGradient(cx, h * 0.70, 8, cx, h * 0.62, w * 0.28);
+    jaw.addColorStop(0, shade(8, 0.04));
+    jaw.addColorStop(0.55, shade(18, 0.16));
+    jaw.addColorStop(1, shade(36, 0.28));
+    g.fillStyle = jaw;
+    g.beginPath();
+    g.ellipse(cx, h * 0.68, w * 0.20, h * 0.20, 0, 0, Math.PI * 2);
+    g.fill();
+
+    g.fillStyle = shade(28, 0.22);
+    g.beginPath();
+    g.ellipse(cx - w * 0.13, h * 0.58, w * 0.07, h * 0.09, 0.2, 0, Math.PI * 2);
+    g.ellipse(cx + w * 0.13, h * 0.58, w * 0.07, h * 0.09, -0.2, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = blush;
+    g.beginPath();
+    g.ellipse(cx - w * 0.12, h * 0.545, w * 0.055, h * 0.032, 0, 0, Math.PI * 2);
+    g.ellipse(cx + w * 0.12, h * 0.545, w * 0.055, h * 0.032, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = lift(16, 0.22);
+    g.beginPath();
+    g.ellipse(cx, h * 0.40, w * 0.10, h * 0.08, 0, 0, Math.PI * 2);
+    g.fill();
+
+    g.strokeStyle = shade(78, 0.92);
+    g.lineWidth = 5.2;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(cx - 78, h * 0.392);
+    g.quadraticCurveTo(cx - 50, h * 0.362, cx - 22, h * 0.396);
+    g.moveTo(cx + 22, h * 0.396);
+    g.quadraticCurveTo(cx + 50, h * 0.362, cx + 78, h * 0.392);
+    g.stroke();
+
+    const drawEye = (ex, flip) => {
+      g.fillStyle = shade(42, 0.28);
       g.beginPath();
-      g.ellipse(cx, h * 0.72, w * 0.13, h * 0.16, 0, 0, Math.PI * 2);
+      g.ellipse(ex, h * 0.458, 28, 13, 0, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = blush;
+      g.fillStyle = '#f4efe6';
       g.beginPath();
-      g.ellipse(cx - 22, h * 0.55, 11, 6, 0, 0, Math.PI * 2);
-      g.ellipse(cx + 22, h * 0.55, 11, 6, 0, 0, Math.PI * 2);
+      g.ellipse(ex, h * 0.462, 26, 12.5, 0, 0, Math.PI * 2);
       g.fill();
-      g.strokeStyle = shade(70, 0.90);
-      g.lineWidth = 3.0;
+      g.fillStyle = '#3a5f86';
       g.beginPath();
-      g.moveTo(cx - 36, h * 0.400);
-      g.quadraticCurveTo(cx - 24, h * 0.382, cx - 12, h * 0.402);
-      g.moveTo(cx + 12, h * 0.402);
-      g.quadraticCurveTo(cx + 24, h * 0.382, cx + 36, h * 0.400);
+      g.ellipse(ex + flip * 1.2, h * 0.464, 6.6, 6.4, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#161310';
+      g.beginPath();
+      g.arc(ex + flip * 1.2, h * 0.465, 4.0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.92)';
+      g.beginPath();
+      g.arc(ex + flip * 1.2 - 2.4, h * 0.456, 1.8, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = shade(64, 0.88);
+      g.lineWidth = 3.4;
+      g.beginPath();
+      g.ellipse(ex, h * 0.456, 25, 12.2, 0, Math.PI * 1.08, Math.PI * 1.92);
       g.stroke();
-      g.fillStyle = '#f7f3ea';
+      g.strokeStyle = shade(50, 0.55);
+      g.lineWidth = 2.0;
       g.beginPath();
-      g.ellipse(cx - 24, h * 0.462, 14, 8.2, 0, 0, Math.PI * 2);
-      g.ellipse(cx + 24, h * 0.462, 14, 8.2, 0, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = '#2a5684';
+      g.ellipse(ex, h * 0.470, 23, 10.4, 0, 0.12, Math.PI - 0.12);
+      g.stroke();
+    };
+    drawEye(cx - 52, -1);
+    drawEye(cx + 52, 1);
+
+    g.fillStyle = shade(34, 0.42);
+    g.beginPath();
+    g.moveTo(cx, h * 0.492);
+    g.quadraticCurveTo(cx - 7, h * 0.545, cx - 9, h * 0.572);
+    g.quadraticCurveTo(cx, h * 0.586, cx + 9, h * 0.572);
+    g.quadraticCurveTo(cx + 7, h * 0.545, cx, h * 0.492);
+    g.fill();
+    g.fillStyle = lift(10, 0.28);
+    g.beginPath();
+    g.ellipse(cx - 1.5, h * 0.528, 3.2, 10, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = shade(46, 0.50);
+    g.beginPath();
+    g.ellipse(cx - 8, h * 0.578, 4.2, 2.2, 0.2, 0, Math.PI * 2);
+    g.ellipse(cx + 8, h * 0.578, 4.2, 2.2, -0.2, 0, Math.PI * 2);
+    g.fill();
+
+    g.fillStyle = shade(40, 0.55);
+    g.beginPath();
+    g.ellipse(cx, h * 0.668, 22, 5.4, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = `rgb(${Math.min(255, tone.r + 10)},${Math.max(0, tone.g - 22)},${Math.max(0, tone.b - 16)})`;
+    g.beginPath();
+    g.ellipse(cx, h * 0.662, 18, 2.6, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = shade(28, 0.40);
+    g.beginPath();
+    g.ellipse(cx, h * 0.676, 16, 2.2, 0, 0, Math.PI);
+    g.fill();
+    g.strokeStyle = shade(58, 0.55);
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.moveTo(cx - 18, h * 0.666);
+    g.quadraticCurveTo(cx, h * 0.658, cx + 18, h * 0.666);
+    g.stroke();
+  }, 512, 512);
+}
+
+function bootTexture() {
+  return cachedTexture('boot-v47', (g, w, h) => {
+    g.fillStyle = '#171310';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#221c18';
+    g.fillRect(0, h * 0.62, w, h * 0.38);
+    g.fillStyle = '#0e0c0b';
+    g.fillRect(0, h * 0.86, w, h * 0.14);
+    g.fillStyle = '#f4f0e6';
+    g.fillRect(w * 0.10, h * 0.22, w * 0.045, h * 0.42);
+    g.fillRect(w * 0.855, h * 0.22, w * 0.045, h * 0.42);
+    g.fillStyle = '#efe8da';
+    g.fillRect(w * 0.45, h * 0.26, w * 0.10, h * 0.28);
+    g.strokeStyle = '#f7f3ea';
+    g.lineWidth = 3;
+    for (let i = 0; i < 5; i++) {
+      const y = h * (0.28 + i * 0.07);
       g.beginPath();
-      g.arc(cx - 24, h * 0.464, 5.2, 0, Math.PI * 2);
-      g.arc(cx + 24, h * 0.464, 5.2, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = '#14110e';
-      g.beginPath();
-      g.arc(cx - 24, h * 0.464, 2.5, 0, Math.PI * 2);
-      g.arc(cx + 24, h * 0.464, 2.5, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = 'rgba(255,255,255,0.88)';
-      g.beginPath();
-      g.arc(cx - 25.6, h * 0.458, 1.2, 0, Math.PI * 2);
-      g.arc(cx + 22.4, h * 0.458, 1.2, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = shade(38, 0.55);
-      g.beginPath();
-      g.moveTo(cx, h * 0.50);
-      g.lineTo(cx - 4.2, h * 0.575);
-      g.lineTo(cx + 4.2, h * 0.575);
-      g.closePath();
-      g.fill();
-      g.fillStyle = shade(28, 0.36);
-      g.beginPath();
-      g.ellipse(cx, h * 0.578, 6.2, 2.4, 0, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = shade(50, 0.72);
-      g.beginPath();
-      g.ellipse(cx, h * 0.668, 10, 2.8, 0, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = `rgb(${Math.min(255, tone.r + 8)},${Math.max(0, tone.g - 18)},${Math.max(0, tone.b - 14)})`;
-      g.beginPath();
-      g.ellipse(cx, h * 0.666, 8, 1.5, 0, 0, Math.PI * 2);
-      g.fill();
+      g.moveTo(w * 0.40, y);
+      g.lineTo(w * 0.60, y + 4);
+      g.stroke();
     }
+    g.fillStyle = 'rgba(255,255,255,0.10)';
+    g.fillRect(w * 0.30, h * 0.12, w * 0.18, h * 0.08);
   }, 256, 256);
 }
 
@@ -2620,7 +2710,7 @@ function addCaptainArmband(mesh, color) {
   const bone = mesh.userData.bones.upperArmL;
   if (!bone) return;
   const band = new THREE.Mesh(
-    new THREE.TorusGeometry(0.09, 0.024, 8, 18),
+    new THREE.TorusGeometry(0.078, 0.016, 8, 18),
     new THREE.MeshStandardMaterial({
       color: cssColor(color || '#f0c14b'),
       roughness: 0.38,
@@ -2628,7 +2718,7 @@ function addCaptainArmband(mesh, color) {
     }),
   );
   band.rotation.y = Math.PI / 2;
-  band.position.set(0, 0.02, 0);
+  band.position.set(0.10, 0.00, 0);
   bone.add(band);
   mesh.userData.armband = band;
 }
@@ -2924,6 +3014,21 @@ function compactStride(u, amount) {
   }
 }
 
+function plantStrideFeet(u, pose) {
+  const speed = pose.speed || 0;
+  if (speed < 0.28 || pose.celebrate || pose.slide) return;
+  const phase = u.stridePhase || 0;
+  const leftPlant = Math.max(0, Math.cos(phase));
+  const rightPlant = Math.max(0, -Math.cos(phase));
+  const lock = (bone, plant) => {
+    if (!bone || plant < 0.42) return;
+    const flatten = (plant - 0.42) / 0.58;
+    bone.rotateX(0.10 * flatten);
+  };
+  lock(u.bones.footL, leftPlant);
+  lock(u.bones.footR, rightPlant);
+}
+
 function applyRunPose(u, pose) {
   const speed = pose.speed || 0;
   const sprint = speed > 6.15 || !!pose.sprint;
@@ -2943,7 +3048,8 @@ function applyRunPose(u, pose) {
   if (u.bones.torso) u.bones.torso.rotateY(-swing * (sprint ? 0.10 : 0.07));
 
   applyAthleticArms(u, pose);
-  compactStride(u, sprint ? 0.16 : 0.08);
+  compactStride(u, sprint ? 0.04 : 0.02);
+  plantStrideFeet(u, pose);
 }
 
 function applyJostlePose(u, pose) {
@@ -3055,8 +3161,16 @@ export function animatePlayer(mesh, pose, dt) {
   const speed = pose.speed || 0;
   if (action) {
     if (u.current === 'Man_Walk' || u.current === 'Man_Run') {
-      const strideLength = pose.backpedal ? 1.05 : (u.current === 'Man_Run' || pose.sprint) ? 1.72 : 1.28;
+      const sprinting = u.current === 'Man_Run' || pose.sprint || speed > 6.15;
+      const strideLength = pose.backpedal
+        ? 1.08
+        : sprinting
+          ? 1.84
+          : speed > 3.6
+            ? 1.46
+            : 1.24;
       const cycle = action.getClip().duration || 1;
+      u.strideLength = strideLength;
       u.stridePhase = (u.stridePhase || 0) + (speed * dt) / Math.max(0.35, strideLength) * Math.PI * 2;
       u.gait = u.stridePhase;
       action.setEffectiveTimeScale(0);

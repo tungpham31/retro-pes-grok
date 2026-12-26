@@ -4800,12 +4800,12 @@ export class MatchEngine {
       tx += (Math.random() - 0.5) * 3.2;
       tz += (Math.random() - 0.5) * 3.2;
     } else {
-      const miss = ((10 - mid) * 0.08 + fatigue + offBalance * (behind ? 2.85 : 1.15) + (spinning ? 0.55 : 0)) * feet.miss;
+      const miss = ((10 - mid) * 0.08 + fatigue + offBalance * (behind ? 0.42 : 1.15) + (spinning ? 0.55 : 0)) * feet.miss;
       tx += (Math.random() - 0.5) * miss;
       tz += (Math.random() - 0.5) * miss;
       if (behind) {
         const sign = Math.random() < 0.5 ? -1 : 1;
-        const errAng = sign * ((12.2 + Math.random() * 3.4) * Math.PI) / 180;
+        const errAng = sign * ((12.4 + Math.random() * 2.8) * Math.PI) / 180;
         const px = tx - passer.x;
         const pz = tz - passer.z;
         tx = passer.x + px * Math.cos(errAng) - pz * Math.sin(errAng);
@@ -5010,25 +5010,26 @@ export class MatchEngine {
     this.noteShot(passer);
     const overhit = Math.max(0, used - 0.75);
     const vy = finesse
-      ? 0.68 + used * 0.95
+      ? 0.72 + used * 0.92
       : knuckle
         ? 3.05 + used * 0.95
         : driven
-          ? 0.62 + used * 0.85
+          ? 0.78 + used * 0.72
           : sweet
-            ? 1.55 + used * 2.35
-            : 1.18 + used * 1.85 + overhit * overhit * 48 + (overcharge ? 3.4 : 0) + offBalance * 1.6;
+            ? 1.42 + used * 2.05
+            : 1.22 + used * 1.55 + overhit * overhit * 36 + (overcharge ? 2.6 : 0) + offBalance * 1.4;
     passer.facing = Math.atan2(dz, dx);
     if (finesse) {
       const attack = Math.sign(goalX) || 1;
-      this._releaseCurl = (aimZ >= 0 ? 1 : -1) * attack * 8.6 * feet.curl;
-      this._releaseBackspin = 9.4;
+      this._releaseCurl = (aimZ >= 0 ? 1 : -1) * attack * 10.4 * feet.curl;
+      this._releaseBackspin = 8.6;
     } else if (sweet) {
       const attack = Math.sign(goalX) || 1;
-      this._releaseCurl = (aimZ >= 0 ? 1 : -1) * attack * 5.4 * feet.curl;
-      this._releaseBackspin = knuckle ? 0.15 : 3.1;
+      this._releaseCurl = (aimZ >= 0 ? 1 : -1) * attack * 4.2 * feet.curl;
+      this._releaseBackspin = knuckle ? 0.15 : -(11.5 + used * 8.4);
     } else {
-      this._releaseBackspin = knuckle ? 0.15 : driven ? -8.2 : 2.2;
+      this._releaseBackspin = knuckle ? 0.15 : -(13.8 + used * 10.6);
+      this._releaseCurl = 0;
     }
     this.releaseBall(passer, dx * speed, vy, dz * speed);
     if (knuckle) {
@@ -8296,6 +8297,40 @@ export class MatchEngine {
       p.kickT = 0;
       p.jostleT = 0;
     }
+  }
+
+  stageV47Closeup() {
+    this.stageV46Closeup();
+    const carrier = this.userPlayer();
+    const press = this.players.find((p) => p.team === 1 && p.role !== 'gk');
+    if (carrier) {
+      carrier.facing = Math.PI - 0.35;
+      carrier.x = -0.62;
+      carrier.z = 5.28;
+    }
+    if (press) {
+      press.facing = Math.PI + 0.40;
+      press.x = 0.68;
+      press.z = 5.40;
+    }
+    this.closeupPinT = 8;
+    this.closeupPin = [carrier, press].filter(Boolean).map((p) => ({
+      p,
+      x: p.x,
+      z: p.z,
+      facing: p.facing,
+    }));
+    this.camPos.set(0.00, 1.14, 1.62);
+    this.look.set(0.02, 1.02, 5.34);
+    this.camera.position.copy(this.camPos);
+    this.camera.lookAt(this.look);
+    this.camera.fov = 33;
+    this.camera.updateProjectionMatrix();
+    this.holdCamT = 8;
+  }
+
+  stageV47Touchline() {
+    this.stageV46Touchline();
   }
 
   stageV46Closeup() {
