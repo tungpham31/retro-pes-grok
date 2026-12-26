@@ -161,8 +161,30 @@ async function main() {
     const file = path.join(OUT_DIR, `frame_${String(i).padStart(4, '0')}.png`);
     await shot(page, file);
     if (process.env.CAPTURE_STILLS === '1') {
-      if (i === 12) await shot(page, path.join(ARTIFACTS, 'v44_closeup_models_duel.png'));
-      if (i === 146) await shot(page, path.join(ARTIFACTS, 'v44_sprint_cut_strike.png'));
+      if (i === 12) {
+        await page.evaluate(() => {
+          const match = window.__pitchEleven.match;
+          match.stageV44Closeup();
+          match.holdCamT = 8;
+          for (let n = 0; n < 6; n++) window.__pitchEleven.step(1 / 20, true);
+          match.camera.position.copy(match.camPos);
+          match.camera.lookAt(match.look);
+          match.renderer.render(match.scene, match.camera);
+        });
+        await shot(page, path.join(ARTIFACTS, 'v44_closeup_models_duel.png'));
+      }
+      if (i === 146) {
+        await page.evaluate(() => {
+          const match = window.__pitchEleven.match;
+          match.stageV44SprintCutStrike('cut');
+          match.holdCamT = 8;
+          for (let n = 0; n < 4; n++) window.__pitchEleven.step(1 / 20, true);
+          match.camera.position.copy(match.camPos);
+          match.camera.lookAt(match.look);
+          match.renderer.render(match.scene, match.camera);
+        });
+        await shot(page, path.join(ARTIFACTS, 'v44_sprint_cut_strike.png'));
+      }
       if (i === 180) await shot(page, path.join(ARTIFACTS, 'v44_bottom_touchline_check.png'));
     }
   }

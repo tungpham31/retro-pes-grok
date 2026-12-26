@@ -1990,6 +1990,7 @@ export class MatchEngine {
     this.tickKeeperUp();
     this.integratePlayers(dt);
     this.separatePlayers();
+    this.holdCloseupPin(dt);
     this.updateBall(dt);
     this.updateAerial(dt);
     this.prediction = predictTrajectory(this.ball, 224, 1 / 60);
@@ -4121,6 +4122,18 @@ export class MatchEngine {
     this.audio.header(late ? 0.62 : 0.4);
     this.showBanner(attacking && p.role !== 'def' ? 'HEADER' : 'CLEARANCE', 0.65);
     if (keeperContest && this.keeperUp) this.keeperUp.returning = true;
+  }
+
+  holdCloseupPin(dt) {
+    if ((this.closeupPinT || 0) <= 0 || !this.closeupPin) return;
+    this.closeupPinT = Math.max(0, this.closeupPinT - dt);
+    for (const pin of this.closeupPin) {
+      pin.p.x = pin.x;
+      pin.p.z = pin.z;
+      pin.p.vx = 0;
+      pin.p.vz = 0;
+      pin.p.facing = pin.facing;
+    }
   }
 
   integratePlayers(dt) {
@@ -8120,6 +8133,8 @@ export class MatchEngine {
   }
 
   skipToPlay() {
+    this.closeupPinT = 0;
+    this.closeupPin = null;
     this.phase = 'play';
     this.phaseT = 0;
     this.graceT = 0;
@@ -8183,6 +8198,15 @@ export class MatchEngine {
 
   stageV44Closeup() {
     this.stageV43Closeup();
+    const carrier = this.userPlayer();
+    const press = this.players.find((p) => p.team === 1 && p.role !== 'gk');
+    this.closeupPinT = 4.2;
+    this.closeupPin = [carrier, press].filter(Boolean).map((p) => ({
+      p,
+      x: p.x,
+      z: p.z,
+      facing: p.facing,
+    }));
   }
 
   stageV44Touchline() {

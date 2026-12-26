@@ -1682,26 +1682,34 @@ function attachSmoothFootballer(root, model, kit, index, opts = {}) {
   const head = findBone(model, 'Head');
 
   if (hips) {
-    const pelvis = markSmooth(new THREE.Mesh(cachedGeo('shorts-pelvis-v3', () => new THREE.CylinderGeometry(0.342, 0.318, 0.54, 16, 1, false)), shortsMat));
+    const pelvis = markSmooth(new THREE.Mesh(cachedGeo('shorts-pelvis-v4', () => new THREE.CylinderGeometry(0.348, 0.322, 0.58, 16, 1, true)), shortsMat));
     pelvis.name = 'SmoothShorts';
-    pelvis.position.set(0, 0.18, 0.01);
+    pelvis.position.set(0, 0.16, 0.01);
     hips.add(pelvis);
   }
   if (abdomen) {
-    const belly = markSmooth(new THREE.Mesh(cachedGeo('shirt-belly-v3', () => new THREE.CylinderGeometry(0.304, 0.336, 0.80, 16, 1, false)), shirtMat));
-    belly.name = 'SmoothAbdomen';
-    belly.position.set(0, 0.02, 0.01);
-    abdomen.add(belly);
+    // One open-ended jersey from collar height down into the shorts waistband.
+    // Open ends keep the kit number on the cloth wall instead of a flat cap.
+    const jersey = markSmooth(new THREE.Mesh(
+      cachedGeo('shirt-jersey-v4', () => new THREE.CylinderGeometry(0.286, 0.342, 2.18, 16, 1, true)),
+      shirtMat,
+    ));
+    jersey.name = 'SmoothTorso';
+    jersey.position.set(0, 0.78, 0.012);
+    abdomen.add(jersey);
+    const hem = markSmooth(new THREE.Mesh(
+      cachedGeo('shirt-hem-v4', () => new THREE.CylinderGeometry(0.346, 0.338, 0.16, 16, 1, true)),
+      shirtMat,
+    ));
+    hem.name = 'SmoothAbdomen';
+    hem.position.set(0, -0.28, 0.012);
+    abdomen.add(hem);
   }
   if (torso) {
-    const chest = markSmooth(new THREE.Mesh(cachedGeo('shirt-chest-v2', () => new THREE.CylinderGeometry(0.274, 0.312, 0.88, 16, 1, false)), shirtMat));
-    chest.name = 'SmoothTorso';
-    chest.position.set(0, 0.36, 0.012);
-    torso.add(chest);
-    const yoke = markSmooth(new THREE.Mesh(cachedGeo('shirt-yoke-v2', () => new THREE.SphereGeometry(0.308, 16, 12)), shirtMat));
+    const yoke = markSmooth(new THREE.Mesh(cachedGeo('shirt-yoke-v4', () => new THREE.SphereGeometry(0.312, 16, 12)), shirtMat));
     yoke.name = 'SmoothYoke';
-    yoke.scale.set(1.22, 0.68, 0.96);
-    yoke.position.set(0, 0.72, 0.01);
+    yoke.scale.set(1.24, 0.70, 0.98);
+    yoke.position.set(0, 0.70, 0.01);
     torso.add(yoke);
   }
   if (neck) {
@@ -2575,29 +2583,34 @@ function settleArmsToRest(u, amount = 0.7) {
   }
 }
 
-function applyIdleArms(u, pose = {}) {
-  // Athletic ready stance: slight knee bend, compact bent elbows, breathing.
-  settleArmsToRest(u, 0.78);
-  dropShoulders(u, 0.04);
-  tuckArms(u, 0.12);
+function applyAthleticArms(u, pose = {}) {
+  const speed = pose.speed || 0;
+  const sprint = speed > 6.15 || !!pose.sprint;
+  const run = speed > 3.2 || !!pose.sprint;
+  const phase = u.stridePhase || 0;
+  const swing = run ? Math.sin(phase) : 0;
+  const pump = swing * (sprint ? 0.78 : run ? 0.56 : 0.05);
+  // This athlete rig abducts on upper-arm local Y and flexes the elbow
+  // forward on forearm local Z. Forearm local X folds the hand across
+  // the stomach, so the bend stays on Z and the upper arms stay outside.
+  settleArmsToRest(u, 0.88);
   if (u.bones.upperArmL) {
-    u.bones.upperArmL.rotateZ(0.02);
-    u.bones.upperArmL.rotateX(0.08);
+    u.bones.upperArmL.rotateY(-0.15);
+    u.bones.upperArmL.rotateZ(pump);
   }
   if (u.bones.upperArmR) {
-    u.bones.upperArmR.rotateZ(-0.02);
-    u.bones.upperArmR.rotateX(0.08);
+    u.bones.upperArmR.rotateY(0.15);
+    u.bones.upperArmR.rotateZ(pump);
   }
-  if (u.bones.lowerArmL) {
-    u.bones.lowerArmL.rotateX(-1.08);
-    u.bones.lowerArmL.rotateZ(0.02);
-  }
-  if (u.bones.lowerArmR) {
-    u.bones.lowerArmR.rotateX(-1.08);
-    u.bones.lowerArmR.rotateZ(-0.02);
-  }
+  const bend = sprint ? 1.14 : run ? 1.04 : 0.94;
+  if (u.bones.lowerArmL) u.bones.lowerArmL.rotateZ(-(bend + (run ? swing * 0.08 : 0)));
+  if (u.bones.lowerArmR) u.bones.lowerArmR.rotateZ(bend - (run ? swing * 0.08 : 0));
   if (u.bones.fingersL) u.bones.fingersL.rotateX(-0.22);
   if (u.bones.fingersR) u.bones.fingersR.rotateX(-0.22);
+}
+
+function applyIdleArms(u, pose = {}) {
+  applyAthleticArms(u, pose);
   const breath = Math.sin((pose.time || 0) * 2.15) * 0.018;
   if (u.bones.abdomen) u.bones.abdomen.rotateX(0.06 + breath);
   if (u.bones.torso) u.bones.torso.rotateX(0.03 + breath * 0.4);
@@ -2617,10 +2630,7 @@ function applyJockeyPose(u, pose) {
   if (u.bones.upperLegR) u.bones.upperLegR.rotateZ(-0.18 + side * 0.10);
   if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.34);
   if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.34);
-  dropShoulders(u, 0.10);
-  tuckArms(u, 0.28);
-  if (u.bones.lowerArmL) u.bones.lowerArmL.rotateX(-1.22);
-  if (u.bones.lowerArmR) u.bones.lowerArmR.rotateX(-1.22);
+  applyAthleticArms(u, pose);
   if (u.bones.head) u.bones.head.rotateX(-0.08);
 }
 
@@ -2652,25 +2662,7 @@ function applyRunPose(u, pose) {
   if (u.bones.abdomen) u.bones.abdomen.rotateY(-swing * (sprint ? 0.12 : 0.08));
   if (u.bones.torso) u.bones.torso.rotateY(-swing * (sprint ? 0.10 : 0.07));
 
-  settleArmsToRest(u, 0.74);
-  dropShoulders(u, sprint ? 0.06 : run ? 0.05 : 0.04);
-  tuckArms(u, sprint ? 0.14 : run ? 0.12 : 0.10);
-  if (u.bones.upperArmL) u.bones.upperArmL.rotateX(0.06);
-  if (u.bones.upperArmR) u.bones.upperArmR.rotateX(0.06);
-  const pump = swing * (sprint ? 0.42 : run ? 0.34 : 0.24);
-  if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(-pump);
-  if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(pump);
-  const elbow = sprint ? -1.46 : run ? -1.32 : -1.18;
-  if (u.bones.lowerArmL) {
-    u.bones.lowerArmL.rotateX(elbow);
-    u.bones.lowerArmL.rotateZ(0.04);
-  }
-  if (u.bones.lowerArmR) {
-    u.bones.lowerArmR.rotateX(elbow);
-    u.bones.lowerArmR.rotateZ(-0.04);
-  }
-  if (u.bones.fingersL) u.bones.fingersL.rotateX(-0.28);
-  if (u.bones.fingersR) u.bones.fingersR.rotateX(-0.28);
+  applyAthleticArms(u, pose);
   compactStride(u, sprint ? 0.16 : 0.08);
 }
 
@@ -2692,24 +2684,9 @@ function applyJostlePose(u, pose) {
       if (bone && quat) bone.quaternion.slerp(quat, 0.82 * amt);
     }
   }
-  dropShoulders(u, 0.10 * amt);
-  tuckArms(u, 0.30 * amt);
-  if (u.bones.upperArmL) {
-    u.bones.upperArmL.rotateX(0.10 * amt);
-    u.bones.upperArmL.rotateZ(0.10 * amt);
-  }
-  if (u.bones.upperArmR) {
-    u.bones.upperArmR.rotateX(0.10 * amt);
-    u.bones.upperArmR.rotateZ(-0.10 * amt);
-  }
-  if (u.bones.lowerArmL) {
-    u.bones.lowerArmL.rotateX(-1.28 * amt);
-    u.bones.lowerArmL.rotateZ(0.03 * amt);
-  }
-  if (u.bones.lowerArmR) {
-    u.bones.lowerArmR.rotateX(-1.28 * amt);
-    u.bones.lowerArmR.rotateZ(-0.03 * amt);
-  }
+  applyAthleticArms(u, pose);
+  if (u.bones.upperArmL) u.bones.upperArmL.rotateY(-0.04);
+  if (u.bones.upperArmR) u.bones.upperArmR.rotateY(0.04);
   if (side > 0) {
     if (u.bones.shoulderR) u.bones.shoulderR.rotateZ(0.06 * amt);
     if (u.bones.abdomen) u.bones.abdomen.rotateZ(-0.06 * amt);

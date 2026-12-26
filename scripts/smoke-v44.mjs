@@ -171,8 +171,8 @@ async function main() {
     for (let i = 0; i < 8; i++) window.__pitchEleven.step(1 / 30, true);
     const mesh = match.userPlayer()?.mesh;
     const bones = mesh?.userData?.bones || {};
-    const elbowL = bones.lowerArmL?.rotation?.x || 0;
-    const elbowR = bones.lowerArmR?.rotation?.x || 0;
+    const elbowL = bones.lowerArmL?.rotation?.z || 0;
+    const elbowR = bones.lowerArmR?.rotation?.z || 0;
     return { elbowL, elbowR, blended: !!mesh?.userData?.blendPose };
   });
 
