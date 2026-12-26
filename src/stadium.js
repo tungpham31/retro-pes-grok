@@ -32,7 +32,7 @@ function pitchTexture() {
     const stripes = 16;
     const bh = h / stripes;
     for (let iz = 0; iz < stripes; iz++) {
-      g.fillStyle = iz % 2 === 0 ? '#4d7a34' : '#679448';
+      g.fillStyle = iz % 2 === 0 ? '#3b6828' : '#73a44c';
       g.fillRect(0, iz * bh, w, bh + 1);
     }
     const cx = w * 0.5;
@@ -1536,9 +1536,9 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
   scene.background = new THREE.Color(0x8eb7d8);
   scene.fog = new THREE.Fog(0xc5d4e4, 120, 260);
 
-  const hemi = new THREE.HemisphereLight(0xf7f4e6, 0x6a7d48, 1.28);
-  const sun = new THREE.DirectionalLight(0xfff6dc, 1.18);
-  sun.position.set(28, 54, -12);
+  const hemi = new THREE.HemisphereLight(0xfff1d4, 0x5a7a38, 1.38);
+  const sun = new THREE.DirectionalLight(0xffe6bc, 1.36);
+  sun.position.set(30, 56, -10);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.near = 8;
@@ -1548,7 +1548,7 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
   sun.shadow.camera.top = 70;
   sun.shadow.camera.bottom = -70;
   sun.shadow.bias = -0.0008;
-  const fill = new THREE.DirectionalLight(0xe4edd4, 0.52);
+  const fill = new THREE.DirectionalLight(0xf3e4c4, 0.46);
   fill.position.set(-18, 24, 20);
   scene.add(hemi, sun, fill);
 
@@ -1962,20 +1962,20 @@ export function applyTimeOfDay(world, scene, renderer, time) {
     }
     if (world.sky) world.sky.material.map = world.stadium === 'maracana' ? world.tropicSky : world.daySky;
     if (world.hemi) {
-      world.hemi.color.set(0xf7f4e6);
-      world.hemi.groundColor.set(0x6a7d48);
-      world.hemi.intensity = 1.28;
+      world.hemi.color.set(0xfff1d4);
+      world.hemi.groundColor.set(0x5a7a38);
+      world.hemi.intensity = 1.38;
     }
     if (world.sun) {
-      world.sun.color.set(0xfff6dc);
-      world.sun.intensity = 1.18;
-      world.sun.position.set(28, 54, -12);
+      world.sun.color.set(0xffe6bc);
+      world.sun.intensity = 1.36;
+      world.sun.position.set(30, 56, -10);
     }
     if (world.fill) {
-      world.fill.color.set(0xe4edd4);
-      world.fill.intensity = 0.52;
+      world.fill.color.set(0xf3e4c4);
+      world.fill.intensity = 0.46;
     }
-    if (world.pitch) world.pitch.material.color.set(0xf0f4e4);
+    if (world.pitch) world.pitch.material.color.set(0xe8f0d4);
     if (world.roofShadow) {
       world.roofShadow.material.opacity = world.stadium === 'maracana' ? 0.18 : world.stadium === 'oldtrafford' ? 0.52 : 0.46;
     }

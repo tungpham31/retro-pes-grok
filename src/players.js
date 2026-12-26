@@ -9,6 +9,10 @@ let athleteGltf = null;
 let athleteHeight = 4.84;
 let loading = null;
 
+const GEO_CACHE = new Map();
+const TEX_CACHE = new Map();
+const MAT_CACHE = new Map();
+
 function canvasTexture(draw, w, h) {
   const c = document.createElement('canvas');
   c.width = w;
@@ -21,6 +25,27 @@ function canvasTexture(draw, w, h) {
   tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.needsUpdate = true;
   return tex;
+}
+
+function cachedTexture(key, draw, w, h) {
+  if (TEX_CACHE.has(key)) return TEX_CACHE.get(key);
+  const tex = canvasTexture(draw, w, h);
+  TEX_CACHE.set(key, tex);
+  return tex;
+}
+
+function cachedGeo(key, make) {
+  if (GEO_CACHE.has(key)) return GEO_CACHE.get(key);
+  const geometry = make();
+  GEO_CACHE.set(key, geometry);
+  return geometry;
+}
+
+function cachedMat(key, make) {
+  if (MAT_CACHE.has(key)) return MAT_CACHE.get(key);
+  const mat = make();
+  MAT_CACHE.set(key, mat);
+  return mat;
 }
 
 function hash(n) {
@@ -390,42 +415,46 @@ const _invModelQuat = new THREE.Quaternion();
 function makeBootMesh(side, kit = {}) {
   const boot = new THREE.Group();
   boot.name = side === 'L' ? 'BootL' : 'BootR';
-  const leather = new THREE.MeshStandardMaterial({
+  const leather = cachedMat('boot-leather', () => new THREE.MeshStandardMaterial({
     color: 0x1b1511,
     roughness: 0.44,
     metalness: 0.08,
-  });
-  const soleMat = new THREE.MeshStandardMaterial({
+    flatShading: false,
+  }));
+  const soleMat = cachedMat('boot-sole', () => new THREE.MeshStandardMaterial({
     color: 0x2c2622,
     roughness: 0.76,
     metalness: 0.03,
-  });
-  const stripeMat = new THREE.MeshStandardMaterial({
+    flatShading: false,
+  }));
+  const stripeMat = cachedMat('boot-stripe', () => new THREE.MeshStandardMaterial({
     color: 0xf3efe6,
     roughness: 0.5,
     metalness: 0.04,
-  });
-  const accentMat = new THREE.MeshStandardMaterial({
+    flatShading: false,
+  }));
+  const accentMat = cachedMat(`boot-accent:${kit.trim || kit.shirt || '#d4a017'}`, () => new THREE.MeshStandardMaterial({
     color: cssColor(kit.trim || kit.shirt || '#d4a017'),
     roughness: 0.48,
     metalness: 0.06,
-  });
+    flatShading: false,
+  }));
   // Athlete units: ~0.70 long after model scale ≈ 0.27m world length.
-  const sole = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.078, 0.58, 12), soleMat);
+  const sole = new THREE.Mesh(cachedGeo('boot-sole', () => new THREE.CylinderGeometry(0.062, 0.078, 0.58, 12)), soleMat);
   sole.rotation.x = Math.PI / 2;
   sole.scale.set(1.12, 1, 0.34);
   sole.position.set(0, -0.078, 0.112);
-  const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.086, 0.52, 14), leather);
+  const upper = new THREE.Mesh(cachedGeo('boot-upper', () => new THREE.CylinderGeometry(0.064, 0.086, 0.52, 14)), leather);
   upper.rotation.x = Math.PI / 2;
   upper.scale.set(1.08, 1, 0.78);
   upper.position.set(0, -0.016, 0.104);
-  const toe = new THREE.Mesh(new THREE.SphereGeometry(0.078, 12, 10), leather);
+  const toe = new THREE.Mesh(cachedGeo('boot-toe', () => new THREE.SphereGeometry(0.078, 12, 10)), leather);
   toe.scale.set(0.92, 0.56, 1.28);
   toe.position.set(0, -0.032, 0.338);
-  const heel = new THREE.Mesh(new THREE.SphereGeometry(0.080, 10, 8), leather);
+  const heel = new THREE.Mesh(cachedGeo('boot-heel', () => new THREE.SphereGeometry(0.080, 10, 8)), leather);
   heel.scale.set(1.06, 0.74, 0.88);
   heel.position.set(0, -0.012, -0.128);
-  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.070, 0.084, 0.078, 12), leather);
+  const collar = new THREE.Mesh(cachedGeo('boot-collar', () => new THREE.CylinderGeometry(0.070, 0.084, 0.078, 12)), leather);
   collar.position.set(0, 0.042, -0.022);
   const stripeA = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.044, 0.28), stripeMat);
   stripeA.position.set(side === 'L' ? -0.074 : 0.074, 0.004, 0.108);
@@ -434,7 +463,16 @@ function makeBootMesh(side, kit = {}) {
   stripeB.position.set(side === 'L' ? -0.076 : 0.076, -0.012, 0.162);
   const accent = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.018, 0.20), accentMat);
   accent.position.set(side === 'L' ? -0.082 : 0.082, 0.024, 0.120);
-  for (const part of [sole, upper, toe, heel, collar, stripeA, stripeB, accent]) {
+  const tongue = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.018, 0.16), stripeMat);
+  tongue.position.set(0, 0.038, 0.086);
+  const studMat = new THREE.MeshStandardMaterial({ color: 0xe8e2d6, roughness: 0.42, metalness: 0.08, flatShading: false });
+  const studA = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.028, 8), studMat);
+  studA.position.set(-0.028, -0.108, 0.22);
+  const studB = studA.clone();
+  studB.position.set(0.028, -0.108, 0.22);
+  const studC = studA.clone();
+  studC.position.set(0, -0.108, -0.08);
+  for (const part of [sole, upper, toe, heel, collar, stripeA, stripeB, accent, tongue, studA, studB, studC]) {
     part.castShadow = true;
     part.receiveShadow = true;
     part.frustumCulled = false;
@@ -453,23 +491,26 @@ function makeRigidLeg(side, kit, skin) {
   hipGroup.name = side === 'L' ? 'HipL' : 'HipR';
   const thighLen = side === 'L' ? 0.828 : 0.833;
   const shinLen = side === 'L' ? 1.296 : 1.292;
-  const skinMat = new THREE.MeshStandardMaterial({
+  const skinMat = cachedMat(`skin:${skin}`, () => new THREE.MeshStandardMaterial({
     color: skin,
     roughness: 0.64,
     metalness: 0,
-  });
-  const sockMat = new THREE.MeshStandardMaterial({
+    flatShading: false,
+  }));
+  const sockMat = cachedMat(`socks:${kit.socks}:${kit.trim || ''}`, () => new THREE.MeshStandardMaterial({
     color: kit.socks || 0xf4f1ea,
     roughness: 0.78,
     metalness: 0.02,
-  });
-  const thighMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.198, 0.172, thighLen * 1.08, 16), skinMat);
+    flatShading: false,
+    map: socksTexture(kit),
+  }));
+  const thighMesh = new THREE.Mesh(cachedGeo(`thigh-${side}`, () => new THREE.CylinderGeometry(0.198, 0.172, thighLen * 1.08, 16)), skinMat);
   thighMesh.name = `Thigh${side}`;
   thighMesh.position.y = thighLen * 0.47;
   const kneeGroup = new THREE.Group();
   kneeGroup.name = side === 'L' ? 'KneeL' : 'KneeR';
   kneeGroup.position.set(0, thighLen, 0);
-  const kneeCap = new THREE.Mesh(new THREE.SphereGeometry(0.168, 16, 12), skinMat);
+  const kneeCap = new THREE.Mesh(cachedGeo('knee-cap', () => new THREE.SphereGeometry(0.168, 16, 12)), skinMat);
   kneeCap.name = `KneeCap${side}`;
   kneeCap.scale.set(1.06, 0.94, 1.10);
   kneeCap.position.set(0, 0.0, 0.018);
@@ -477,14 +518,14 @@ function makeRigidLeg(side, kit, skin) {
   kneeSock.name = `KneeSock${side}`;
   kneeSock.scale.set(1.02, 0.72, 1.04);
   kneeSock.position.set(0, -0.06, 0.01);
-  const shinMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.158, 0.122, shinLen * 0.78, 14), skinMat);
+  const shinMesh = new THREE.Mesh(cachedGeo(`shin-${side}`, () => new THREE.CylinderGeometry(0.158, 0.122, shinLen * 0.78, 16)), skinMat);
   shinMesh.name = `Shin${side}`;
   shinMesh.position.y = shinLen * 0.34;
-  const sockMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.150, 0.128, shinLen * 0.62, 14), sockMat);
+  const sockMesh = new THREE.Mesh(cachedGeo(`sock-${side}`, () => new THREE.CylinderGeometry(0.150, 0.128, shinLen * 0.62, 16)), sockMat);
   sockMesh.name = `Sock${side}`;
   sockMesh.material.name = 'Socks';
   sockMesh.position.y = shinLen * 0.60;
-  const sockBand = new THREE.Mesh(new THREE.CylinderGeometry(0.164, 0.158, 0.086, 14), sockMat);
+  const sockBand = new THREE.Mesh(new THREE.CylinderGeometry(0.164, 0.158, 0.086, 16), sockMat);
   sockBand.name = `SockBand${side}`;
   sockBand.position.y = shinLen * 0.90;
   const shinGuard = new THREE.Mesh(new THREE.CylinderGeometry(0.154, 0.130, shinLen * 0.34, 12, 1, false, -0.7, 1.4), sockMat);
@@ -1230,7 +1271,7 @@ function shirtTexture(kit, number) {
 function shortsTexture(kit) {
   const shorts = cssColor(kit.shorts);
   const trim = cssColor(kit.trim || '#f8fafc');
-  return canvasTexture((g, w, h) => {
+  return cachedTexture(`shorts:${shorts}:${trim}`, (g, w, h) => {
     g.fillStyle = shorts;
     g.fillRect(0, 0, w, h);
     fabricGrain(g, w, h, 0.07);
@@ -1258,7 +1299,7 @@ function shortsTexture(kit) {
 function socksTexture(kit) {
   const socks = cssColor(kit.socks);
   const trim = cssColor(kit.trim || '#f8fafc');
-  return canvasTexture((g, w, h) => {
+  return cachedTexture(`socks:${socks}:${trim}`, (g, w, h) => {
     g.fillStyle = socks;
     g.fillRect(0, 0, w, h);
     fabricGrain(g, w, h, 0.08);
@@ -1487,7 +1528,254 @@ function clothMaterial(map, color) {
     roughness: 0.72,
     metalness: 0.02,
     side: THREE.DoubleSide,
+    flatShading: false,
   });
+}
+
+function skinMaterial(color, map = null) {
+  return new THREE.MeshStandardMaterial({
+    color: map ? 0xffffff : color,
+    map: map || null,
+    roughness: 0.64,
+    metalness: 0,
+    flatShading: false,
+  });
+}
+
+function markSmooth(mesh) {
+  if (!mesh) return mesh;
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  mesh.frustumCulled = true;
+  if (mesh.geometry && !mesh.geometry.userData?.smoothed) {
+    mesh.geometry.computeVertexNormals();
+    mesh.geometry.userData = mesh.geometry.userData || {};
+    mesh.geometry.userData.smoothed = true;
+  }
+  if (mesh.material) mesh.material.flatShading = false;
+  return mesh;
+}
+
+function hideAuthoredBody(model) {
+  model.traverse((obj) => {
+    if (!obj.isMesh) return;
+    const name = obj.material?.name || obj.name || '';
+    if (name === 'Skin' || name === 'Shirt' || name === 'Pants' || name === 'Socks' || name === 'Eyes' || name === 'Hair' || name === 'Boots') {
+      obj.visible = false;
+    }
+  });
+}
+
+function torsoKitTexture(kit, number) {
+  const shirt = cssColor(kit.shirt);
+  const trim = cssColor(kit.trim || '#f8fafc');
+  const collar = cssColor(kit.collar || kit.trim || '#f8fafc');
+  const pattern = cssColor(kit.patternColor || kit.trim || '#f8fafc');
+  const key = `torso:${shirt}:${trim}:${collar}:${pattern}:${kit.pattern || ''}:${number}`;
+  return cachedTexture(key, (g, w, h) => {
+    g.fillStyle = shirt;
+    g.fillRect(0, 0, w, h);
+    if (kit.pattern === 'stripes') {
+      const stripe = w / 12;
+      for (let i = 0; i < 12; i++) {
+        g.fillStyle = i % 2 === 0 ? shirt : pattern;
+        g.fillRect(i * stripe, 0, stripe + 0.5, h);
+      }
+    } else if (kit.pattern === 'hoops') {
+      const band = h / 10;
+      for (let i = 0; i < 10; i++) {
+        g.fillStyle = i % 2 === 0 ? shirt : pattern;
+        g.fillRect(0, i * band, w, band + 0.5);
+      }
+    }
+    fabricGrain(g, w, h, 0.06);
+    const shade = g.createLinearGradient(0, 0, w, 0);
+    shade.addColorStop(0, 'rgba(0,0,0,0.18)');
+    shade.addColorStop(0.25, 'rgba(255,255,255,0.08)');
+    shade.addColorStop(0.5, 'rgba(0,0,0,0.16)');
+    shade.addColorStop(0.75, 'rgba(255,255,255,0.08)');
+    shade.addColorStop(1, 'rgba(0,0,0,0.18)');
+    g.fillStyle = shade;
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(0,0,0,0.14)';
+    g.lineWidth = 2;
+    for (let i = 0; i < 5; i++) {
+      const x = w * (0.12 + i * 0.18);
+      g.beginPath();
+      g.moveTo(x, h * 0.18);
+      g.quadraticCurveTo(x + 8, h * 0.48, x - 4, h * 0.86);
+      g.stroke();
+    }
+    g.fillStyle = collar;
+    g.beginPath();
+    g.moveTo(w * 0.18, 0);
+    g.lineTo(w * 0.25, h * 0.16);
+    g.lineTo(w * 0.32, 0);
+    g.closePath();
+    g.fill();
+    g.fillStyle = shirt;
+    g.beginPath();
+    g.moveTo(w * 0.205, 0);
+    g.lineTo(w * 0.25, h * 0.10);
+    g.lineTo(w * 0.295, 0);
+    g.closePath();
+    g.fill();
+    g.fillStyle = trim;
+    g.beginPath();
+    g.moveTo(w * 0.22, h * 0.28);
+    g.lineTo(w * 0.27, h * 0.36);
+    g.lineTo(w * 0.17, h * 0.36);
+    g.closePath();
+    g.fill();
+    g.fillStyle = shirt;
+    g.beginPath();
+    g.arc(w * 0.22, h * 0.325, 8, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = trim;
+    g.fillRect(0, h * 0.90, w, h * 0.10);
+    const ink = luminance(shirt) > 0.55 || kit.pattern === 'stripes' ? '#1f2937' : '#f8fafc';
+    g.font = 'bold 148px Arial Black, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.lineWidth = 16;
+    g.strokeStyle = luminance(ink) > 0.5 ? 'rgba(15,23,42,0.92)' : 'rgba(248,250,252,0.95)';
+    g.strokeText(String(number), w * 0.75, h * 0.50);
+    g.fillStyle = ink;
+    g.fillText(String(number), w * 0.75, h * 0.50);
+  }, 512, 512);
+}
+
+function attachSmoothFootballer(root, model, kit, index, opts = {}) {
+  const appearance = lookFor(opts, index);
+  const number = opts.number ?? ((index % 11) + 1);
+  const shirtMap = torsoKitTexture(kit, number);
+  const shortMap = shortsTexture(kit);
+  const skinMap = headTexture(appearance.skin);
+  const shirtMat = cachedMat(`shirt:${kit.shirt}:${number}:${kit.pattern || ''}`, () => {
+    const mat = clothMaterial(shirtMap, kit.shirt);
+    mat.name = 'Shirt';
+    return mat;
+  });
+  const shortsMat = cachedMat(`shorts:${kit.shorts}:${kit.trim || ''}`, () => {
+    const mat = clothMaterial(shortMap, kit.shorts);
+    mat.name = 'Pants';
+    return mat;
+  });
+  const skinMat = cachedMat(`skin:${appearance.skin}`, () => skinMaterial(appearance.skin));
+  const faceMat = cachedMat(`face:${appearance.skin}`, () => skinMaterial(appearance.skin, skinMap));
+  const hairMat = cachedMat(`hair:${appearance.hair}`, () => new THREE.MeshStandardMaterial({
+    color: appearance.hair,
+    roughness: 0.86,
+    metalness: 0,
+    flatShading: false,
+  }));
+  const sleeveMat = cachedMat(`sleeve:${kit.sleeve || kit.shirt}`, () => {
+    const mat = clothMaterial(null, kit.sleeve || kit.shirt);
+    mat.name = 'Shirt';
+    return mat;
+  });
+
+  const hips = findBone(model, 'Hips');
+  const abdomen = findBone(model, 'Abdomen');
+  const torso = findBone(model, 'Torso');
+  const neck = findBone(model, 'Neck');
+  const head = findBone(model, 'Head');
+
+  if (hips) {
+    const pelvis = markSmooth(new THREE.Mesh(cachedGeo('shorts-pelvis-v3', () => new THREE.CylinderGeometry(0.342, 0.318, 0.54, 16, 1, false)), shortsMat));
+    pelvis.name = 'SmoothShorts';
+    pelvis.position.set(0, 0.18, 0.01);
+    hips.add(pelvis);
+  }
+  if (abdomen) {
+    const belly = markSmooth(new THREE.Mesh(cachedGeo('shirt-belly-v3', () => new THREE.CylinderGeometry(0.304, 0.336, 0.80, 16, 1, false)), shirtMat));
+    belly.name = 'SmoothAbdomen';
+    belly.position.set(0, 0.02, 0.01);
+    abdomen.add(belly);
+  }
+  if (torso) {
+    const chest = markSmooth(new THREE.Mesh(cachedGeo('shirt-chest-v2', () => new THREE.CylinderGeometry(0.274, 0.312, 0.88, 16, 1, false)), shirtMat));
+    chest.name = 'SmoothTorso';
+    chest.position.set(0, 0.36, 0.012);
+    torso.add(chest);
+    const yoke = markSmooth(new THREE.Mesh(cachedGeo('shirt-yoke-v2', () => new THREE.SphereGeometry(0.308, 16, 12)), shirtMat));
+    yoke.name = 'SmoothYoke';
+    yoke.scale.set(1.22, 0.68, 0.96);
+    yoke.position.set(0, 0.72, 0.01);
+    torso.add(yoke);
+  }
+  if (neck) {
+    const neckFill = markSmooth(new THREE.Mesh(cachedGeo('skin-neck-v2', () => new THREE.CylinderGeometry(0.122, 0.138, 0.38, 16, 1, false)), skinMat));
+    neckFill.name = 'SmoothNeck';
+    neckFill.position.set(0, 0.04, 0.012);
+    neck.add(neckFill);
+    const collar = markSmooth(new THREE.Mesh(cachedGeo('shirt-collar', () => new THREE.CylinderGeometry(0.152, 0.168, 0.07, 16, 1, true)), shirtMat));
+    collar.name = 'SmoothCollar';
+    collar.position.set(0, -0.02, 0.01);
+    neck.add(collar);
+  }
+  if (head) {
+    const skull = markSmooth(new THREE.Mesh(cachedGeo('skin-head', () => new THREE.SphereGeometry(0.252, 16, 14)), faceMat));
+    skull.name = 'SmoothHead';
+    skull.scale.set(0.96, 1.12, 0.94);
+    skull.position.set(0, 0.30, 0.02);
+    head.add(skull);
+    const cap = markSmooth(new THREE.Mesh(
+      cachedGeo('hair-cap', () => new THREE.SphereGeometry(0.266, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.48)),
+      hairMat,
+    ));
+    cap.name = 'SmoothHair';
+    cap.scale.set(0.98, 1.06, 0.96);
+    cap.position.set(0, 0.334, 0.006);
+    head.add(cap);
+  }
+
+  for (const side of ['L', 'R']) {
+    const shoulder = findBone(model, `Shoulder${side}`);
+    const upper = findBone(model, `UpperArm${side}`);
+    const lower = findBone(model, `LowerArm${side}`);
+    const upperLen = side === 'L' ? 0.742 : 0.683;
+    const lowerLen = side === 'L' ? 0.822 : 0.831;
+    if (shoulder) {
+      const cap = markSmooth(new THREE.Mesh(cachedGeo('shirt-shoulder-v2', () => new THREE.SphereGeometry(0.148, 16, 12)), shirtMat));
+      cap.name = `SmoothShoulder${side}`;
+      cap.scale.set(1.12, 0.98, 1.06);
+      cap.position.set(0, 0.12, 0);
+      shoulder.add(cap);
+    }
+    if (upper) {
+      const sleeve = markSmooth(new THREE.Mesh(cachedGeo('shirt-sleeve-v2', () => new THREE.CylinderGeometry(0.124, 0.112, 0.34, 16, 1, false)), sleeveMat));
+      sleeve.name = `SmoothSleeve${side}`;
+      sleeve.position.set(0, 0.18, 0);
+      const arm = markSmooth(new THREE.Mesh(cachedGeo(`skin-upper-v2-${side}`, () => new THREE.CylinderGeometry(0.096, 0.082, upperLen * 0.98, 16, 1, false)), skinMat));
+      arm.name = `SmoothUpperArm${side}`;
+      arm.position.set(0, upperLen * 0.50, 0);
+      const elbow = markSmooth(new THREE.Mesh(cachedGeo('skin-elbow-v2', () => new THREE.SphereGeometry(0.098, 16, 12)), skinMat));
+      elbow.name = `SmoothElbow${side}`;
+      elbow.position.set(0, upperLen, 0);
+      upper.add(sleeve, arm, elbow);
+    }
+    if (lower) {
+      const forearm = markSmooth(new THREE.Mesh(cachedGeo(`skin-fore-v2-${side}`, () => new THREE.CylinderGeometry(0.080, 0.062, lowerLen * 0.94, 16, 1, false)), skinMat));
+      forearm.name = `SmoothForearm${side}`;
+      forearm.position.set(0, lowerLen * 0.48, 0);
+      lower.add(forearm);
+    }
+    const thigh = findBone(model, `UpperLeg${side}`);
+    if (thigh) {
+      const hipBlend = markSmooth(new THREE.Mesh(cachedGeo('shorts-hip-v2', () => new THREE.SphereGeometry(0.186, 16, 12)), shortsMat));
+      hipBlend.name = `SmoothHip${side}`;
+      hipBlend.scale.set(1.08, 0.92, 1.06);
+      hipBlend.position.set(0, 0.04, 0.01);
+      const sleeve = markSmooth(new THREE.Mesh(cachedGeo('shorts-sleeve-v2', () => new THREE.CylinderGeometry(0.224, 0.208, 0.70, 16, 1, false)), shortsMat));
+      sleeve.name = `ShortsSleeve${side}`;
+      sleeve.position.set(0, 0.36, 0.008);
+      thigh.add(hipBlend, sleeve);
+    }
+  }
+
+  root.userData.smoothKit = { shirtMap, shirtMat, shortsMat, number };
+  applyHairStyle(model, appearance.style, appearance.hair);
 }
 
 function lookFor(opts, index) {
@@ -1556,47 +1844,17 @@ function applyKit(model, kit, index, number, opts = {}) {
   const appearance = lookFor(opts, index);
   const skin = appearance.skin;
   const hair = appearance.hair;
-  const shirtMap = shirtTexture(kit, number);
-  const shortMap = shortsTexture(kit);
-  const sockMap = socksTexture(kit);
-  const skinMap = skinTexture(skin, kit);
-  const hairMap = hairTexture(hair);
-  const eyesMap = eyeTexture();
   model.traverse((obj) => {
     if (!obj.isMesh) return;
-    const source = Array.isArray(obj.material) ? obj.material : [obj.material];
-    const next = source.map((mat) => {
-      const name = mat?.name || '';
-      let created;
-      if (name === 'Shirt') created = clothMaterial(shirtMap, kit.shirt);
-      else if (name === 'Pants') created = clothMaterial(shortMap, kit.shorts);
-      else if (name === 'Socks') created = clothMaterial(sockMap, kit.socks);
-      else if (name === 'Skin') {
-        created = new THREE.MeshStandardMaterial({ color: 0xffffff, map: skinMap, roughness: 0.64, metalness: 0.0, side: THREE.DoubleSide });
-      } else if (name === 'Hair') {
-        created = new THREE.MeshStandardMaterial({ color: 0xffffff, map: hairMap, roughness: 0.86, metalness: 0.0, side: THREE.DoubleSide });
-      } else if (name === 'Eyes') {
-        obj.visible = false;
-        created = new THREE.MeshStandardMaterial({
-          color: 0xffffff,
-          map: eyesMap,
-          roughness: 0.78,
-          metalness: 0.0,
-        });
-      } else if (name === 'Boots') {
-        created = bootMaterial();
-      } else created = mat.clone();
-      created.name = name;
-      return created;
-    });
-    obj.material = Array.isArray(obj.material) ? next : next[0];
+    obj.visible = false;
     obj.userData.skin = skin;
     obj.userData.hair = hair;
-    obj.castShadow = true;
-    obj.receiveShadow = true;
-    obj.frustumCulled = false;
+    obj.castShadow = false;
+    obj.receiveShadow = false;
+    obj.frustumCulled = true;
   });
-  applyHairStyle(model, appearance.style, hair);
+  void kit;
+  void number;
 }
 
 function nameTexture(label) {
@@ -1656,7 +1914,7 @@ function clipName(pose) {
 
 function headTexture(skin) {
   const tone = hexToRgb(skin);
-  return canvasTexture((g, w, h) => {
+  return cachedTexture(`head:${skin}`, (g, w, h) => {
     g.fillStyle = `rgb(${tone.r},${tone.g},${tone.b})`;
     g.fillRect(0, 0, w, h);
     // SphereGeometry puts +Z (the face) at u = 0.25.
@@ -1775,6 +2033,12 @@ export function restylePlayer(mesh, kit, number, name) {
       }
     }
   });
+  if (mesh.userData.smoothKit?.shirtMat) {
+    const next = torsoKitTexture(kit, number);
+    mesh.userData.smoothKit.shirtMat.map = next;
+    mesh.userData.smoothKit.shirtMat.needsUpdate = true;
+    mesh.userData.smoothKit.shirtMap = next;
+  }
   if (mesh.userData.cursorNum) {
     mesh.userData.cursorNum.material.map = cursorNumberTexture(String(number));
     mesh.userData.cursorNum.material.needsUpdate = true;
@@ -1822,6 +2086,7 @@ export function createPlayerMesh(kit, index, opts = {}) {
   }
   if (actions.Man_Idle) {
     actions.Man_Idle.play();
+    mixer.update(0.45);
   }
 
   const shadowMap = canvasTexture((g, w, h) => {
@@ -1984,8 +2249,9 @@ export function createPlayerMesh(kit, index, opts = {}) {
     card: null,
     rigidLegs: null,
   };
+  hideAuthoredBody(model);
+  attachSmoothFootballer(root, model, kit, index, { ...opts, number });
   attachRigidLegs(root, model, kit, index, opts);
-  attachElbowCaps(root, lookFor(opts, index).skin);
   attachCompactHands(root, lookFor(opts, index).skin);
   syncRigidLegs(root);
   if (opts.keeper) addKeeperGloves(root, kit);
@@ -2025,9 +2291,9 @@ function attachCompactHands(root, skin) {
   for (const [boneName, handName] of [['PalmL', 'CompactHandL'], ['PalmR', 'CompactHandR']]) {
     const bone = findBone(model, boneName) || findBone(model, boneName.replace('Palm', 'Fingers'));
     if (!bone) continue;
-    const fist = new THREE.Mesh(new THREE.SphereGeometry(0.072, 12, 10), mat);
+    const fist = new THREE.Mesh(cachedGeo('compact-hand', () => new THREE.SphereGeometry(0.078, 14, 12)), mat);
     fist.name = handName;
-    fist.scale.set(0.92, 0.78, 1.18);
+    fist.scale.set(0.96, 0.82, 1.22);
     fist.position.set(0, -0.01, 0.02);
     fist.castShadow = true;
     fist.receiveShadow = true;
@@ -2208,11 +2474,12 @@ function applyCelebratePose(u, pose) {
 }
 
 function tuckArms(u, amount) {
-  // Authored idle/walk/run clips hold the elbows off the ribs. Upper-arm
-  // local X is the abduction axis, so a negative offset tucks both arms
-  // toward the ribcage while local Z keeps the front-to-back swing.
-  if (u.bones.upperArmL) u.bones.upperArmL.rotateX(-amount);
-  if (u.bones.upperArmR) u.bones.upperArmR.rotateX(-amount);
+  // V44: keep a natural outward clearance. Upper-arm local X is the
+  // abduction axis; a positive offset hangs the arms slightly outside
+  // the hips so they never tuck into the waist.
+  const flare = 0.16 + Math.max(0, amount) * 0.10;
+  if (u.bones.upperArmL) u.bones.upperArmL.rotateX(flare);
+  if (u.bones.upperArmR) u.bones.upperArmR.rotateX(flare);
 }
 
 function dropShoulders(u, amount) {
@@ -2310,18 +2577,24 @@ function settleArmsToRest(u, amount = 0.7) {
 
 function applyIdleArms(u, pose = {}) {
   // Athletic ready stance: slight knee bend, compact bent elbows, breathing.
-  settleArmsToRest(u, 0.62);
-  dropShoulders(u, 0.10);
-  tuckArms(u, 0.34);
-  if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.08);
-  if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.08);
+  settleArmsToRest(u, 0.78);
+  dropShoulders(u, 0.04);
+  tuckArms(u, 0.12);
+  if (u.bones.upperArmL) {
+    u.bones.upperArmL.rotateZ(0.02);
+    u.bones.upperArmL.rotateX(0.08);
+  }
+  if (u.bones.upperArmR) {
+    u.bones.upperArmR.rotateZ(-0.02);
+    u.bones.upperArmR.rotateX(0.08);
+  }
   if (u.bones.lowerArmL) {
-    u.bones.lowerArmL.rotateX(-1.18);
-    u.bones.lowerArmL.rotateZ(0.04);
+    u.bones.lowerArmL.rotateX(-1.08);
+    u.bones.lowerArmL.rotateZ(0.02);
   }
   if (u.bones.lowerArmR) {
-    u.bones.lowerArmR.rotateX(-1.18);
-    u.bones.lowerArmR.rotateZ(-0.04);
+    u.bones.lowerArmR.rotateX(-1.08);
+    u.bones.lowerArmR.rotateZ(-0.02);
   }
   if (u.bones.fingersL) u.bones.fingersL.rotateX(-0.22);
   if (u.bones.fingersR) u.bones.fingersR.rotateX(-0.22);
@@ -2344,10 +2617,10 @@ function applyJockeyPose(u, pose) {
   if (u.bones.upperLegR) u.bones.upperLegR.rotateZ(-0.18 + side * 0.10);
   if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.34);
   if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.34);
-  dropShoulders(u, 0.14);
-  tuckArms(u, 0.42);
-  if (u.bones.lowerArmL) u.bones.lowerArmL.rotateX(-1.28);
-  if (u.bones.lowerArmR) u.bones.lowerArmR.rotateX(-1.28);
+  dropShoulders(u, 0.10);
+  tuckArms(u, 0.28);
+  if (u.bones.lowerArmL) u.bones.lowerArmL.rotateX(-1.22);
+  if (u.bones.lowerArmR) u.bones.lowerArmR.rotateX(-1.22);
   if (u.bones.head) u.bones.head.rotateX(-0.08);
 }
 
@@ -2379,13 +2652,15 @@ function applyRunPose(u, pose) {
   if (u.bones.abdomen) u.bones.abdomen.rotateY(-swing * (sprint ? 0.12 : 0.08));
   if (u.bones.torso) u.bones.torso.rotateY(-swing * (sprint ? 0.10 : 0.07));
 
-  settleArmsToRest(u, 0.58);
-  dropShoulders(u, sprint ? 0.14 : run ? 0.12 : 0.10);
-  tuckArms(u, sprint ? 0.64 : run ? 0.58 : 0.52);
-  const pump = swing * (sprint ? 0.30 : run ? 0.24 : 0.16);
+  settleArmsToRest(u, 0.74);
+  dropShoulders(u, sprint ? 0.06 : run ? 0.05 : 0.04);
+  tuckArms(u, sprint ? 0.14 : run ? 0.12 : 0.10);
+  if (u.bones.upperArmL) u.bones.upperArmL.rotateX(0.06);
+  if (u.bones.upperArmR) u.bones.upperArmR.rotateX(0.06);
+  const pump = swing * (sprint ? 0.42 : run ? 0.34 : 0.24);
   if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(-pump);
   if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(pump);
-  const elbow = sprint ? -1.52 : run ? -1.38 : -1.22;
+  const elbow = sprint ? -1.46 : run ? -1.32 : -1.18;
   if (u.bones.lowerArmL) {
     u.bones.lowerArmL.rotateX(elbow);
     u.bones.lowerArmL.rotateZ(0.04);
@@ -2417,15 +2692,15 @@ function applyJostlePose(u, pose) {
       if (bone && quat) bone.quaternion.slerp(quat, 0.82 * amt);
     }
   }
-  dropShoulders(u, 0.14 * amt);
-  tuckArms(u, 0.62 * amt);
+  dropShoulders(u, 0.10 * amt);
+  tuckArms(u, 0.30 * amt);
   if (u.bones.upperArmL) {
-    u.bones.upperArmL.rotateX(-0.16 * amt);
-    u.bones.upperArmL.rotateZ(0.06 * amt);
+    u.bones.upperArmL.rotateX(0.10 * amt);
+    u.bones.upperArmL.rotateZ(0.10 * amt);
   }
   if (u.bones.upperArmR) {
-    u.bones.upperArmR.rotateX(-0.16 * amt);
-    u.bones.upperArmR.rotateZ(-0.06 * amt);
+    u.bones.upperArmR.rotateX(0.10 * amt);
+    u.bones.upperArmR.rotateZ(-0.10 * amt);
   }
   if (u.bones.lowerArmL) {
     u.bones.lowerArmL.rotateX(-1.28 * amt);
@@ -2635,15 +2910,22 @@ export function animatePlayer(mesh, pose, dt) {
     applyJostlePose(u, pose);
   }
 
-  if ((pose.brakeT || 0) > 0) {
-    const plant = Math.min(1, pose.brakeT / 0.22);
+  if ((pose.brakeT || 0) > 0 || (pose.cutPlant || 0) > 0) {
+    const plant = Math.min(1, Math.max(pose.brakeT || 0, pose.cutPlant || 0) / 0.22);
+    const outside = pose.cutSide || 1;
     mesh.rotation.x = 0.18 * plant;
     if (u.bones.abdomen) u.bones.abdomen.rotateX(-0.22 * plant);
     if (u.bones.torso) u.bones.torso.rotateX(-0.10 * plant);
-    if (u.bones.upperLegL) u.bones.upperLegL.rotateX(0.28 * plant);
-    if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.22 * plant);
-    if (u.bones.upperLegR) u.bones.upperLegR.rotateX(-0.12 * plant);
-    if (u.bones.hips) u.bones.hips.rotateY(0.10 * plant);
+    if (outside >= 0) {
+      if (u.bones.upperLegL) u.bones.upperLegL.rotateX(0.34 * plant);
+      if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.26 * plant);
+      if (u.bones.upperLegR) u.bones.upperLegR.rotateX(-0.16 * plant);
+    } else {
+      if (u.bones.upperLegR) u.bones.upperLegR.rotateX(0.34 * plant);
+      if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.26 * plant);
+      if (u.bones.upperLegL) u.bones.upperLegL.rotateX(-0.16 * plant);
+    }
+    if (u.bones.hips) u.bones.hips.rotateY(0.12 * plant * outside);
   }
 
   if ((pose.stumbleT || 0) > 0) {
