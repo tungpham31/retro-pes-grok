@@ -1,4 +1,4 @@
-# Ubunbun V50
+# Ubunbun V51
 
 A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 11-a-side match in the browser.
 
@@ -145,3 +145,5 @@ V48 seals the welded neck-to-jaw join, seats a flush mid-2000s short-crop hair c
 V49 shortens the welded neck, widens the athletic jaw, brings the short-crop hairline forward, shades PS2 eye sockets, slopes the deltoids into the sleeves, and caps both wrists with sculpted fists. Cuts drop the hips, driven shots plant and twist through, duel stumbles take recovery steps, close-control micro-touches stay inside 0.36m, and lofted through-balls check on the bounce with backspin. Telemetry writes `v49_physics_telemetry.json`.
 
 V50 smooths the athletic oval face and cheekbones, rounds the deltoid-to-sleeve curve, and seals both fists to the forearms. Kits pick up directional fold shading, collar contrast, and multi-layer boot contact shadows. One-touch volleys, jumping headers, sprint-to-stop braking lean, and fingertip keeper dives read more like PES 6. Super Cancel is W+Shift or W+C, sweet-spot volleys leave at 30–36 m/s, and stamina below 30% trims sprint pace to about 0.88–0.92×. Telemetry writes `v50_physics_telemetry.json`.
+
+V51 clamps the last shoulder-seam nubs, drapes the shorts hem into the thigh, and sculpts an athletic calf and shin-pad sock contour. Kits pick up a warm PS2 floodlight rim and jersey sheen, corner flags flutter gently, goal stanchions read cleaner, and floodlight towers glow on the broadcast camera. Animation states crossfade with damped joint blending and arm counter-swing on sharp cuts, while Wide camera lead-pans ahead of counters and driven through-balls without losing the bottom touchline. Telemetry writes `v51_physics_telemetry.json`.

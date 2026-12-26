@@ -435,7 +435,7 @@ function eveningSkyTexture() {
 function makeGoal(xSign) {
   const goal = new THREE.Group();
   const postMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
-  const postGeo = new THREE.CylinderGeometry(0.09, 0.09, PITCH.goalH, 10);
+  const postGeo = new THREE.CylinderGeometry(0.095, 0.095, PITCH.goalH, 12);
   const left = new THREE.Mesh(postGeo, postMat);
   const right = new THREE.Mesh(postGeo, postMat);
   left.position.set(0, PITCH.goalH / 2, -PITCH.goalW / 2);
@@ -445,23 +445,33 @@ function makeGoal(xSign) {
   bar.position.set(0, PITCH.goalH, 0);
 
   const stayMat = new THREE.MeshLambertMaterial({ color: 0xf4f7fb });
-  const stayGeo = new THREE.CylinderGeometry(0.055, 0.055, 2.85, 8);
+  const stayGeo = new THREE.CylinderGeometry(0.058, 0.062, 2.92, 10);
   const stayL = new THREE.Mesh(stayGeo, stayMat);
   const stayR = new THREE.Mesh(stayGeo, stayMat);
   stayL.position.set(xSign * 1.78, 1.22, -PITCH.goalW / 2);
   stayR.position.set(xSign * 1.78, 1.22, PITCH.goalW / 2);
   stayL.rotation.z = xSign * 0.52;
   stayR.rotation.z = xSign * 0.52;
-  const rearL = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, PITCH.goalH, 8), stayMat);
+  const rearL = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.056, PITCH.goalH, 10), stayMat);
   const rearR = rearL.clone();
   rearL.position.set(xSign * 2.05, PITCH.goalH / 2, -PITCH.goalW / 2);
   rearR.position.set(xSign * 2.05, PITCH.goalH / 2, PITCH.goalW / 2);
-  const rearBar = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, PITCH.goalW + 0.08, 8), stayMat);
+  const rearBar = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, PITCH.goalW + 0.08, 10), stayMat);
   rearBar.rotation.x = Math.PI / 2;
   rearBar.position.set(xSign * 2.05, PITCH.goalH, 0);
-  const groundBar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, PITCH.goalW, 6), stayMat);
+  const groundBar = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, PITCH.goalW, 8), stayMat);
   groundBar.rotation.x = Math.PI / 2;
   groundBar.position.set(xSign * 2.05, 0.04, 0);
+  const braceL = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 2.18, 8), stayMat);
+  const braceR = braceL.clone();
+  braceL.position.set(xSign * 1.02, 1.18, -PITCH.goalW / 2);
+  braceR.position.set(xSign * 1.02, 1.18, PITCH.goalW / 2);
+  braceL.rotation.z = xSign * 1.12;
+  braceR.rotation.z = xSign * 1.12;
+  const footL = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.06, 10), stayMat);
+  const footR = footL.clone();
+  footL.position.set(xSign * 2.05, 0.03, -PITCH.goalW / 2);
+  footR.position.set(xSign * 2.05, 0.03, PITCH.goalW / 2);
 
   const netMap = netTexture();
   netMap.wrapS = THREE.RepeatWrapping;
@@ -499,7 +509,7 @@ function makeGoal(xSign) {
     net.userData.pinned = pinNetVertices(net, rest);
   }
 
-  goal.add(left, right, bar, stayL, stayR, rearL, rearR, rearBar, groundBar, back, sideL, sideR, roof);
+  goal.add(left, right, bar, stayL, stayR, rearL, rearR, rearBar, groundBar, braceL, braceR, footL, footR, back, sideL, sideR, roof);
   goal.position.x = xSign * PITCH.halfL;
   goal.userData.net = back;
   goal.userData.nets = nets;
@@ -669,10 +679,10 @@ function makeFlag(x, z) {
   );
   pole.position.y = 0.85;
   const flag = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.72, 0.42, 10, 4),
+    new THREE.PlaneGeometry(0.78, 0.46, 12, 5),
     new THREE.MeshLambertMaterial({ color: 0xf0c14b, side: THREE.DoubleSide }),
   );
-  flag.position.set(0.38, 1.42, 0);
+  flag.position.set(0.41, 1.44, 0);
   const rest = [];
   const pos = flag.geometry.attributes.position;
   for (let i = 0; i < pos.count; i++) rest.push(pos.getX(i), pos.getY(i), pos.getZ(i));
@@ -863,13 +873,14 @@ export function updateStadiumAtmosphere(world, time, cheer, night, wave = 0) {
       }
     }
   }
-  if (world.floods && (night || evening)) {
+  if (world.floods) {
     for (const flood of world.floods) {
-      const pulseGlow = (night ? 0.72 : 0.24) + 0.08 * Math.sin(time * 5.4 + flood.position.x * 0.05);
+      const dayGlow = night ? 0.78 : evening ? 0.32 : 0.14;
+      const pulseGlow = dayGlow + 0.08 * Math.sin(time * 5.4 + flood.position.x * 0.05);
       if (flood.userData.glow) flood.userData.glow.material.opacity = pulseGlow;
-      if (flood.userData.halo) flood.userData.halo.material.opacity = (night ? 0.22 : 0.1) + pulse * 0.1;
-      if (flood.userData.beam) flood.userData.beam.material.opacity = (night ? 0.12 : 0.055) + pulse * 0.014;
-      if (flood.userData.innerBeam) flood.userData.innerBeam.material.opacity = (night ? 0.07 : 0.03) + pulse * 0.01;
+      if (flood.userData.halo) flood.userData.halo.material.opacity = (night ? 0.26 : evening ? 0.14 : 0.07) + pulse * 0.1;
+      if (flood.userData.beam) flood.userData.beam.material.opacity = (night ? 0.13 : evening ? 0.06 : 0.018) + pulse * 0.014;
+      if (flood.userData.innerBeam) flood.userData.innerBeam.material.opacity = (night ? 0.08 : evening ? 0.034 : 0.01) + pulse * 0.01;
     }
   }
   if (world.flags) {
@@ -882,15 +893,15 @@ export function updateStadiumAtmosphere(world, time, cheer, night, wave = 0) {
         const x = rest[i * 3];
         const y = rest[i * 3 + 1];
         const cloth = Math.max(0, x + 0.36);
-        const wave = Math.sin(time * 7.6 + x * 11.4 + f * 1.3) * 0.11 * cloth
-          + Math.sin(time * 12.8 + y * 8.2 + f) * 0.038 * cloth
-          + Math.sin(time * 4.1 + f) * 0.02 * cloth;
-        const lift = Math.sin(time * 6.4 + x * 7.5 + f) * 0.028 * cloth;
+        const wave = Math.sin(time * 5.4 + x * 9.6 + f * 1.3) * 0.09 * cloth
+          + Math.sin(time * 8.8 + y * 6.4 + f) * 0.028 * cloth
+          + Math.sin(time * 3.2 + f) * 0.016 * cloth;
+        const lift = Math.sin(time * 4.8 + x * 6.2 + f) * 0.022 * cloth;
         pos.setXYZ(i, x, y + lift, wave);
       }
       pos.needsUpdate = true;
-      flag.rotation.y = Math.sin(time * 2.8 + world.flags[f].position.x) * 0.34;
-      flag.rotation.z = Math.sin(time * 3.6 + f * 0.7) * 0.08;
+      flag.rotation.y = Math.sin(time * 2.1 + world.flags[f].position.x) * 0.28;
+      flag.rotation.z = Math.sin(time * 2.8 + f * 0.7) * 0.06;
     }
   }
 }
@@ -902,7 +913,7 @@ function makeFloodlight(x, z) {
     new THREE.MeshLambertMaterial({ color: 0xc5cdd6 }),
   );
   pole.position.y = 9;
-  const headMat = new THREE.MeshLambertMaterial({ color: 0xe8eef4, emissive: 0xfef3c7, emissiveIntensity: 0.18 });
+  const headMat = new THREE.MeshLambertMaterial({ color: 0xe8eef4, emissive: 0xfef3c7, emissiveIntensity: 0.42 });
   const head = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.2, 0.45), headMat);
   head.position.y = 18.3;
   const glow = new THREE.Mesh(
@@ -1572,7 +1583,9 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
   sun.shadow.bias = -0.0008;
   const fill = new THREE.DirectionalLight(0xf3e4c4, 0.54);
   fill.position.set(-18, 24, 20);
-  scene.add(hemi, sun, fill);
+  const rim = new THREE.DirectionalLight(0xffe2b0, 0.88);
+  rim.position.set(-8, 28, 36);
+  scene.add(hemi, sun, fill, rim);
 
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(190, 28, 16),
@@ -1722,7 +1735,7 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
     ball, ballShadow, flags, goals, stands, sun, fill, hemi, sky, ads: adGroup, nearAds,
     nearStand: stands[1],
     surround, track, apron, pitch, roofShadow, extras, floods, scoreboard, jumbotron, aim, daySky, nightSky, tropicSky,
-    stadiumRoot, stadium: 'sansiro', cameraFlashes, curlTrajectory,
+    stadiumRoot, stadium: 'sansiro', cameraFlashes, curlTrajectory, rim,
     dugouts: extras.filter((item) => item.userData?.dugout),
     eveningSky, adCatalog: ads,
     timeOfDay: 'day',
@@ -1937,6 +1950,10 @@ export function applyTimeOfDay(world, scene, renderer, time) {
       world.fill.color.set(0xf3f7ff);
       world.fill.intensity = 0.82;
     }
+    if (world.rim) {
+      world.rim.color.set(0xfff1d0);
+      world.rim.intensity = 0.78;
+    }
     if (world.pitch) world.pitch.material.color.set(0xffffff);
     if (world.roofShadow) world.roofShadow.material.opacity = 0.12;
     if (renderer) {
@@ -1965,6 +1982,10 @@ export function applyTimeOfDay(world, scene, renderer, time) {
     if (world.fill) {
       world.fill.color.set(0xffc48a);
       world.fill.intensity = 0.46;
+    }
+    if (world.rim) {
+      world.rim.color.set(0xffc888);
+      world.rim.intensity = 0.70;
     }
     if (world.pitch) world.pitch.material.color.set(0xf6d39a);
     if (world.roofShadow) {
@@ -1997,6 +2018,10 @@ export function applyTimeOfDay(world, scene, renderer, time) {
       world.fill.color.set(0xf3e4c4);
       world.fill.intensity = 0.46;
     }
+    if (world.rim) {
+      world.rim.color.set(0xffe2b0);
+      world.rim.intensity = 0.64;
+    }
     if (world.pitch) world.pitch.material.color.set(0xe8f0d4);
     if (world.roofShadow) {
       world.roofShadow.material.opacity = world.stadium === 'maracana' ? 0.18 : world.stadium === 'oldtrafford' ? 0.52 : 0.46;
@@ -2010,11 +2035,11 @@ export function applyTimeOfDay(world, scene, renderer, time) {
   for (const flood of world.floods || []) {
     const on = !!night;
     const dusk = !!evening;
-    if (flood.userData.headMat) flood.userData.headMat.emissiveIntensity = on ? 2.85 : dusk ? 0.92 : 0.18;
-    if (flood.userData.glow) flood.userData.glow.material.opacity = on ? 0.78 : dusk ? 0.28 : 0;
-    if (flood.userData.halo) flood.userData.halo.material.opacity = on ? 0.28 : dusk ? 0.12 : 0;
-    if (flood.userData.beam) flood.userData.beam.material.opacity = on ? 0.12 : dusk ? 0.055 : 0;
-    if (flood.userData.innerBeam) flood.userData.innerBeam.material.opacity = on ? 0.07 : dusk ? 0.03 : 0;
+    if (flood.userData.headMat) flood.userData.headMat.emissiveIntensity = on ? 3.05 : dusk ? 1.08 : 0.46;
+    if (flood.userData.glow) flood.userData.glow.material.opacity = on ? 0.82 : dusk ? 0.34 : 0.16;
+    if (flood.userData.halo) flood.userData.halo.material.opacity = on ? 0.30 : dusk ? 0.14 : 0.07;
+    if (flood.userData.beam) flood.userData.beam.material.opacity = on ? 0.13 : dusk ? 0.06 : 0.02;
+    if (flood.userData.innerBeam) flood.userData.innerBeam.material.opacity = on ? 0.08 : dusk ? 0.034 : 0.012;
     if (flood.userData.spot) {
       flood.userData.spot.intensity = on ? 32 : dusk ? 9 : 0;
       flood.userData.spot.color.set(on ? 0xfff4d2 : dusk ? 0xffd8a0 : 0xfff1c8);

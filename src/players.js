@@ -1272,7 +1272,7 @@ function shirtTexture(kit, number) {
 function shortsTexture(kit) {
   const shorts = cssColor(kit.shorts);
   const trim = cssColor(kit.trim || '#f8fafc');
-  return cachedTexture(`shorts-v50:${shorts}:${trim}`, (g, w, h) => {
+  return cachedTexture(`shorts-v51:${shorts}:${trim}`, (g, w, h) => {
     g.fillStyle = shorts;
     g.fillRect(0, 0, w, h);
     fabricGrain(g, w, h, 0.09);
@@ -1530,26 +1530,50 @@ function eyeTexture() {
   }, 64, 64);
 }
 
+function applyBroadcastRim(material, amount = 0.20) {
+  if (!material) return material;
+  material.userData = material.userData || {};
+  if (material.userData.rimApplied) return material;
+  material.userData.rimApplied = true;
+  const prev = material.onBeforeCompile;
+  material.onBeforeCompile = (shader) => {
+    if (typeof prev === 'function') prev(shader);
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <dithering_fragment>',
+      `{
+        vec3 rimN = normalize(normal);
+        vec3 rimV = normalize(vViewPosition);
+        float rim = pow(1.0 - saturate(dot(rimN, rimV)), 2.05);
+        gl_FragColor.rgb += vec3(1.0, 0.90, 0.68) * rim * ${amount.toFixed(3)};
+      }
+      #include <dithering_fragment>`,
+    );
+  };
+  material.customProgramCacheKey = () => `pes-rim-${amount}`;
+  material.needsUpdate = true;
+  return material;
+}
+
 function clothMaterial(map, color) {
-  return new THREE.MeshStandardMaterial({
+  return applyBroadcastRim(new THREE.MeshStandardMaterial({
     color: map ? 0xffffff : color,
     map: map || null,
-    roughness: 0.58,
-    metalness: 0.08,
+    roughness: 0.44,
+    metalness: 0.07,
     side: THREE.DoubleSide,
     flatShading: false,
-  });
+  }), 0.34);
 }
 
 function skinMaterial(color, map = null) {
-  return new THREE.MeshStandardMaterial({
+  return applyBroadcastRim(new THREE.MeshStandardMaterial({
     color: map ? 0xffffff : color,
     map: map || null,
-    roughness: 0.58,
+    roughness: 0.56,
     metalness: 0.04,
     side: THREE.DoubleSide,
     flatShading: false,
-  });
+  }), 0.12);
 }
 
 function markSmooth(mesh) {
@@ -1662,7 +1686,7 @@ function torsoKitTexture(kit, number) {
   const trim = cssColor(kit.trim || '#f8fafc');
   const collar = cssColor(kit.collar || kit.trim || '#f8fafc');
   const pattern = cssColor(kit.patternColor || kit.trim || '#f8fafc');
-  const key = `torso-v50:${shirt}:${trim}:${collar}:${pattern}:${kit.pattern || ''}:${number}`;
+  const key = `torso-v51:${shirt}:${trim}:${collar}:${pattern}:${kit.pattern || ''}:${number}`;
   return cachedTexture(key, (g, w, h) => {
     g.fillStyle = shirt;
     g.fillRect(0, 0, w, h);
@@ -2059,12 +2083,12 @@ function sculptFlushHair(geo, rearPull = 0.84) {
 
 function attachHairOnSkull(model, style, hairColor) {
   const head = findBone(model, 'Head') || model;
-  const hairMat = new THREE.MeshStandardMaterial({
+  const hairMat = applyBroadcastRim(new THREE.MeshStandardMaterial({
     color: hairColor || 0x1a1410,
-    roughness: 0.78,
-    metalness: 0.04,
+    roughness: 0.62,
+    metalness: 0.05,
     flatShading: false,
-  });
+  }), 0.28);
   const extras = [];
   const capGeo = new THREE.SphereGeometry(0.270, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.66);
   sculptFlushHair(capGeo, 0.82);
@@ -2149,13 +2173,13 @@ function attachWeldedFootballer(root, model, kit, index, opts = {}) {
   socksMat.name = 'Socks';
   socksMat.side = THREE.DoubleSide;
   const bootMap = bootTexture();
-  const bootMat = new THREE.MeshStandardMaterial({
+  const bootMat = applyBroadcastRim(new THREE.MeshStandardMaterial({
     color: 0xffffff,
     map: bootMap,
-    roughness: 0.42,
+    roughness: 0.40,
     metalness: 0.10,
     flatShading: false,
-  });
+  }), 0.10);
   bootMat.color.set(0xffffff);
   bootMat.name = 'Boots';
   const trimMat = new THREE.MeshStandardMaterial({
@@ -2257,7 +2281,7 @@ function clipName(pose) {
 
 function headTexture(skin) {
   const tone = hexToRgb(skin);
-  return cachedTexture(`head-v50:${skin}`, (g, w, h) => {
+  return cachedTexture(`head-v51:${skin}`, (g, w, h) => {
     g.fillStyle = `rgb(${tone.r},${tone.g},${tone.b})`;
     g.fillRect(0, 0, w, h);
     const shade = (amount, alpha = 0.5) => `rgba(${Math.max(0, tone.r - amount)},${Math.max(0, tone.g - amount)},${Math.max(0, tone.b - amount)},${alpha})`;
@@ -3217,7 +3241,7 @@ function captureRestPose(u) {
   }
 }
 
-function fadeTo(u, name, duration = 0.16) {
+function fadeTo(u, name, duration = 0.22) {
   if (!u.actions[name] || u.current === name) return;
   const next = u.actions[name];
   const prev = u.actions[u.current];
@@ -3237,7 +3261,7 @@ function blendDisplayedPose(u, dt) {
     }
     return;
   }
-  const lambda = 15.5;
+  const lambda = 11.4;
   const a = 1 - Math.exp(-lambda * Math.max(dt || 1 / 60, 1 / 120));
   for (const key of Object.keys(u.bones)) {
     const bone = u.bones[key];
@@ -3255,7 +3279,7 @@ export function animatePlayer(mesh, pose, dt) {
   if (!u?.mixer) return;
   captureRestPose(u);
   const name = clipName(pose);
-  fadeTo(u, name, name === 'Man_Walk' || name === 'Man_Run' ? 0.18 : 0.14);
+  fadeTo(u, name, name === 'Man_Walk' || name === 'Man_Run' ? 0.26 : 0.22);
   const action = u.actions[u.current];
   const speed = pose.speed || 0;
   if (action) {
@@ -3409,6 +3433,17 @@ export function animatePlayer(mesh, pose, dt) {
     } else {
       mesh.rotation.x = 0.16 * plant;
       mesh.rotation.z = -outside * 0.30 * hipDrop;
+      const counter = Math.sin((pose.time || 0) * 9.4) * 0.10 * plant;
+      if (u.bones.upperArmL) {
+        u.bones.upperArmL.rotateZ((outside >= 0 ? 0.22 : -0.10) * plant + counter);
+        u.bones.upperArmL.rotateY(-0.08 * plant);
+      }
+      if (u.bones.upperArmR) {
+        u.bones.upperArmR.rotateZ((outside >= 0 ? 0.10 : -0.22) * plant - counter);
+        u.bones.upperArmR.rotateY(0.08 * plant);
+      }
+      if (u.bones.lowerArmL) u.bones.lowerArmL.rotateZ(-0.12 * plant);
+      if (u.bones.lowerArmR) u.bones.lowerArmR.rotateZ(0.12 * plant);
       if (u.bones.hips) {
         u.bones.hips.rotateZ(-outside * 0.22 * hipDrop);
         u.bones.hips.rotateY(0.18 * plant * outside);

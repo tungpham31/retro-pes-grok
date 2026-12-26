@@ -7191,7 +7191,10 @@ export class MatchEngine {
     const ballBias = owner ? 0.55 : sep > 5 ? 0.74 : 0.62;
     const focusX = trailer ? trailer.x * (1 - ballBias) + this.ball.x * ballBias : this.ball.x;
     const focusZ = trailer ? trailer.z * (1 - ballBias) + this.ball.z * ballBias : this.ball.z;
-    const leadX = clamp(this.ball.vx * 0.05, -1.1, 1.1);
+    const ballSpeed = Math.hypot(this.ball.vx, this.ball.vz);
+    const counterAttack = !owner && ballSpeed > 9.2;
+    const drivenThrough = !owner && ballSpeed > 12.4;
+    const leadX = clamp(this.ball.vx * (counterAttack || drivenThrough ? 0.09 : 0.05), -1.8, 1.8);
     const looseWide = !owner && sep > 4;
     const sliding = this.players.some((p) => p.slide && p.tackleT > 0);
     const closeCeleb = celebrating && scorer;
@@ -7215,7 +7218,10 @@ export class MatchEngine {
     const dynCam = camMode === 'dynamic';
     const attackTeam = owner ? owner.team : (this.ball.lastTeam === 0 || this.ball.lastTeam === 1 ? this.ball.lastTeam : 0);
     const dynLead = dynCam ? this.attackDir(attackTeam) * 2.35 : 0;
-    let tx = trophyCam ? 0 : closeCeleb ? celebX : focusX * 0.98 + leadX + dynLead * 0.42;
+    const wideLead = camMode === 'wide' && !closeCeleb && !trophyCam && !setPiece
+      ? clamp(this.ball.vx * (drivenThrough ? 0.14 : counterAttack ? 0.11 : 0.07), -2.6, 2.6)
+      : 0;
+    let tx = trophyCam ? 0 : closeCeleb ? celebX : focusX * 0.98 + leadX + dynLead * 0.42 + wideLead * 0.42;
     let ty = trophyCam ? 3.55 : closeCeleb ? 1.22 : kick ? 11.6 : sliding ? 13.8 : nearBox ? 14.0 : 14.2;
     if (!closeCeleb && !trophyCam) ty += nearEase * 4.6 + bottomEase * 1.35;
     if (!closeCeleb && !trophyCam && longCam) ty -= 1.15;
@@ -7349,7 +7355,8 @@ export class MatchEngine {
       for (const item of this.world.stadiumDeco) item.visible = !item.userData?.nearSide;
     }
     this.camera.updateProjectionMatrix();
-    let lookX = trophyCam ? 0 : closeCeleb ? scorer.x : focusX + leadX * 0.18 + dynLead;
+    const leadHold = 1 - bottomEase * 0.78;
+    let lookX = trophyCam ? 0 : closeCeleb ? scorer.x : focusX + leadX * 0.18 + dynLead + wideLead * 0.62 * leadHold;
     let lookY = trophyCam ? 1.85 : closeCeleb ? 0.72 : nearBox ? 1.12 : 1.08;
     lookY += nearEase * 0.16 + bottomEase * 0.08;
     let lookZ = trophyCam ? 0.2 : closeCeleb ? scorer.z : (kick || lineup) ? focusZ - 0.6 : Math.min(focusZ * 0.14 - 6.2, focusZ - 4.8);
@@ -8536,6 +8543,42 @@ export class MatchEngine {
 
   stageV50Touchline() {
     this.stageV49Touchline();
+  }
+
+  stageV51Closeup() {
+    this.stageV50Closeup();
+    const italy = this.players.find((p) => p.team === 1 && p.role !== 'gk' && this.isOnPitch(p));
+    const brazil = this.players.find((p) => p.team === 0 && p.role !== 'gk' && this.isOnPitch(p));
+    if (italy) {
+      italy.facing = -Math.PI / 2;
+      italy.x = 0.54;
+      italy.z = 5.24;
+      if (italy.mesh) italy.mesh.rotation.y = Math.PI / 2;
+    }
+    if (brazil) {
+      brazil.facing = Math.PI / 2;
+      brazil.x = -0.52;
+      brazil.z = 5.24;
+      if (brazil.mesh) brazil.mesh.rotation.y = -Math.PI / 2;
+    }
+    this.closeupPinT = 8;
+    this.closeupPin = [italy, brazil].filter(Boolean).map((p) => ({
+      p,
+      x: p.x,
+      z: p.z,
+      facing: p.facing,
+    }));
+    this.camPos.set(0.02, 1.16, 1.88);
+    this.look.set(0.01, 0.98, 5.24);
+    this.camera.position.copy(this.camPos);
+    this.camera.lookAt(this.look);
+    this.camera.fov = 36;
+    this.camera.updateProjectionMatrix();
+    this.holdCamT = 8;
+  }
+
+  stageV51Touchline() {
+    this.stageV50Touchline();
   }
 
   stageV48Closeup() {

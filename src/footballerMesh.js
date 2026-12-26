@@ -147,8 +147,39 @@ class WeldBuilder {
     if (geo.index) geo.index.needsUpdate = true;
     geo.userData.weldedFootballer = true;
     geo.userData.triangleCount = this.indices.length / 3;
+    polishWeldedContours(geo);
     return geo;
   }
+}
+
+function polishWeldedContours(geometry) {
+  const pos = geometry.attributes.position;
+  if (!pos) return;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    let z = pos.getZ(i);
+    const ax = Math.abs(x);
+    if (ax > 0.30 && ax < 0.86 && y > 3.42 && y < 3.94) {
+      const t = THREE.MathUtils.clamp((ax - 0.16) / 0.46, 0, 1);
+      const ceiling = 3.812 - t * 0.292;
+      if (y > ceiling) y = ceiling - 0.008;
+    }
+    if (y > 1.34 && y < 1.58 && ax > 0.10 && ax < 0.48) {
+      const hem = 1 - Math.abs(y - 1.45) / 0.12;
+      if (hem > 0) {
+        const grow = 1 + hem * 0.034;
+        x *= grow;
+        z = 0.05 + (z - 0.05) * grow;
+        y -= hem * 0.012;
+      }
+    }
+    pos.setXYZ(i, x, y, z);
+  }
+  pos.needsUpdate = true;
+  geometry.computeVertexNormals();
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
 }
 
 function blend2(i0, i1, t) {
@@ -240,8 +271,8 @@ function addTorso(builder) {
     { y: 3.92, rx: 0.180, rz: 0.162, cz: -0.016, mat: MAT.FACE, uv: faceUv },
     { y: 3.88, rx: 0.208, rz: 0.172, cz: -0.014, mat: MAT.SHIRT, uv: shirtUv },
     { y: 3.76, rx: 0.292, rz: 0.206, cz: -0.014, mat: MAT.SHIRT, uv: shirtUv },
-    { y: 3.64, rx: 0.478, rz: 0.250, cz: -0.01, mat: MAT.SHIRT, uv: shirtUv },
-    { y: 3.50, rx: 0.518, rz: 0.274, cz: 0.00, mat: MAT.SHIRT, uv: shirtUv },
+    { y: 3.64, rx: 0.470, rz: 0.248, cz: -0.01, mat: MAT.SHIRT, uv: shirtUv },
+    { y: 3.50, rx: 0.508, rz: 0.270, cz: 0.00, mat: MAT.SHIRT, uv: shirtUv },
     { y: 3.36, rx: 0.498, rz: 0.292, cz: 0.00, mat: MAT.SHIRT, uv: shirtUv },
     { y: 3.18, rx: 0.470, rz: 0.300, cz: 0.01, mat: MAT.SHIRT, uv: shirtUv },
     { y: 2.98, rx: 0.438, rz: 0.286, cz: 0.01, mat: MAT.SHIRT, uv: shirtUv },
@@ -257,10 +288,10 @@ function addTorso(builder) {
   for (const ring of rings) {
     starts.push(builder.addRingY(0, ring.y, ring.cz, ring.rx, ring.rz, segs, ring.uv, (x, y) => torsoWeights(b, y), (x, y, z, a) => {
       const pec = ring.y > 3.10 && ring.y < 3.46 ? Math.max(0, Math.cos(a)) * 0.028 : 0;
-      const delt = ring.y > 3.42 && ring.y < 3.66 ? Math.abs(Math.sin(a)) * 0.010 : 0;
-      const trap = ring.y > 3.62 && ring.y < 3.80 ? Math.abs(Math.sin(a)) * 0.006 : 0;
+      const delt = ring.y > 3.42 && ring.y < 3.66 ? Math.abs(Math.sin(a)) * 0.008 : 0;
+      const trap = ring.y > 3.62 && ring.y < 3.80 ? Math.abs(Math.sin(a)) * 0.004 : 0;
       const seat = ring.y > 1.96 && ring.y < 2.18 ? Math.max(0, -Math.cos(a)) * 0.022 : 0;
-      const slope = ring.y > 3.48 && ring.y < 3.70 ? -Math.abs(Math.sin(a)) * 0.036 : 0;
+      const slope = ring.y > 3.46 && ring.y < 3.72 ? -Math.abs(Math.sin(a)) * 0.048 : 0;
       const fold = ring.y > 2.48 && ring.y < 3.28 ? Math.sin(a * 3.0) * 0.008 : 0;
       return { x: x + Math.sign(x || 1) * (delt * 0.08 + trap), y: y + slope, z: z + pec - seat + fold };
     }));
@@ -283,16 +314,16 @@ function addArm(builder, side, torso) {
   const sign = side === 'L' ? 1 : -1;
   const segs = 10;
   const stations = [
-    { along: 0.42, cy: 3.600, cz: -0.010, ry: 0.136, rz: 0.128, mat: MAT.SHIRT },
-    { along: 0.56, cy: 3.604, cz: -0.020, ry: 0.132, rz: 0.124, mat: MAT.SHIRT },
-    { along: 0.70, cy: 3.610, cz: -0.025, ry: 0.128, rz: 0.120, mat: MAT.SHIRT },
-    { along: 0.86, cy: 3.618, cz: -0.030, ry: 0.122, rz: 0.114, mat: MAT.SHIRT },
-    { along: 1.02, cy: 3.628, cz: -0.035, ry: 0.118, rz: 0.110, mat: MAT.SHIRT },
-    { along: 1.18, cy: 3.640, cz: -0.040, ry: 0.114, rz: 0.106, mat: MAT.SKIN },
-    { along: 1.38, cy: 3.655, cz: -0.050, ry: 0.108, rz: 0.100, mat: MAT.SKIN },
-    { along: 1.58, cy: 3.670, cz: -0.055, ry: 0.102, rz: 0.094, mat: MAT.SKIN },
-    { along: 1.78, cy: 3.688, cz: -0.058, ry: 0.092, rz: 0.086, mat: MAT.SKIN },
-    { along: 1.98, cy: 3.708, cz: -0.058, ry: 0.082, rz: 0.076, mat: MAT.SKIN },
+    { along: 0.42, cy: 3.538, cz: -0.010, ry: 0.116, rz: 0.114, mat: MAT.SHIRT },
+    { along: 0.56, cy: 3.556, cz: -0.020, ry: 0.122, rz: 0.118, mat: MAT.SHIRT },
+    { along: 0.70, cy: 3.588, cz: -0.025, ry: 0.124, rz: 0.118, mat: MAT.SHIRT },
+    { along: 0.86, cy: 3.602, cz: -0.030, ry: 0.120, rz: 0.114, mat: MAT.SHIRT },
+    { along: 1.02, cy: 3.616, cz: -0.035, ry: 0.116, rz: 0.110, mat: MAT.SHIRT },
+    { along: 1.18, cy: 3.632, cz: -0.040, ry: 0.112, rz: 0.106, mat: MAT.SKIN },
+    { along: 1.38, cy: 3.648, cz: -0.050, ry: 0.108, rz: 0.100, mat: MAT.SKIN },
+    { along: 1.58, cy: 3.664, cz: -0.055, ry: 0.102, rz: 0.096, mat: MAT.SKIN },
+    { along: 1.78, cy: 3.680, cz: -0.056, ry: 0.096, rz: 0.090, mat: MAT.SKIN },
+    { along: 1.98, cy: 3.700, cz: -0.056, ry: 0.086, rz: 0.080, mat: MAT.SKIN },
     { along: 2.14, cy: 3.722, cz: -0.054, ry: 0.074, rz: 0.070, mat: MAT.SKIN },
     { along: 2.27, cy: 3.732, cz: -0.046, ry: 0.086, rz: 0.078, mat: MAT.SKIN },
     { along: 2.38, cy: 3.738, cz: -0.036, ry: 0.090, rz: 0.082, mat: MAT.SKIN },
@@ -313,12 +344,13 @@ function addArm(builder, side, torso) {
       (px, y, z, a) => {
         const top = Math.max(0, Math.cos(a));
         const outer = Math.abs(Math.sin(a));
-        const deltDrop = st.along < 0.94 ? (top * 0.032 + outer * 0.008) * (1 - st.along / 1.02) : 0;
+        const deltDrop = st.along < 0.98 ? (top * 0.058 + outer * 0.018) * (1 - st.along / 1.06) : 0;
         const bicep = st.along > 1.18 && st.along < 1.50 ? Math.max(0, -Math.cos(a)) * 0.012 : 0;
+        const elbow = st.along > 1.68 && st.along < 1.94 ? Math.max(0, -Math.cos(a)) * 0.010 : 0;
         const knuckle = st.along > 2.30 && st.along < 2.42 ? Math.max(0, Math.cos(a)) * 0.008 : 0;
         const thumb = st.along > 2.22 && st.along < 2.38 ? Math.max(0, Math.sin(a) * sign) * 0.010 : 0;
         const palmPad = st.along > 2.22 && st.along < 2.40 ? Math.max(0, -Math.cos(a)) * 0.006 : 0;
-        return { x: px + thumb, y: y - deltDrop - knuckle * 0.35 - palmPad, z: z + bicep + knuckle };
+        return { x: px + thumb, y: y - deltDrop - knuckle * 0.35 - palmPad, z: z + bicep + knuckle + elbow };
       },
     ));
   }
@@ -368,14 +400,14 @@ function addLeg(builder, side, hipStart, hipSegs) {
     { y: 1.84, rx: 0.198, rz: 0.188, cx: sign * 0.214, cz: 0.03, mat: MAT.SHORTS, uv: shortsUv },
     { y: 1.72, rx: 0.190, rz: 0.180, cx: sign * 0.248, cz: 0.04, mat: MAT.SHORTS, uv: shortsUv },
     { y: 1.60, rx: 0.182, rz: 0.174, cx: sign * 0.278, cz: 0.05, mat: MAT.SHORTS, uv: shortsUv },
-    { y: 1.50, rx: 0.176, rz: 0.168, cx: sign * 0.296, cz: 0.055, mat: MAT.SHORTS, uv: shortsUv },
-    { y: 1.44, rx: 0.172, rz: 0.164, cx: sign * 0.300, cz: 0.058, mat: MAT.SHORTS, uv: shortsUv },
-    { y: 1.38, rx: 0.170, rz: 0.162, cx: sign * 0.302, cz: 0.06, mat: MAT.SKIN, uv: skinUv },
-    { y: 1.32, rx: 0.162, rz: 0.156, cx: sign * 0.304, cz: 0.09, mat: MAT.SKIN, uv: skinUv },
-    { y: 1.16, rx: 0.148, rz: 0.148, cx: sign * 0.306, cz: 0.10, mat: MAT.SOCKS, uv: socksUv },
-    { y: 0.98, rx: 0.142, rz: 0.146, cx: sign * 0.306, cz: 0.08, mat: MAT.SOCKS, uv: socksUv },
-    { y: 0.78, rx: 0.132, rz: 0.138, cx: sign * 0.306, cz: 0.06, mat: MAT.SOCKS, uv: socksUv },
-    { y: 0.56, rx: 0.116, rz: 0.118, cx: sign * 0.306, cz: 0.03, mat: MAT.SOCKS, uv: socksUv },
+    { y: 1.50, rx: 0.182, rz: 0.174, cx: sign * 0.296, cz: 0.055, mat: MAT.SHORTS, uv: shortsUv },
+    { y: 1.44, rx: 0.188, rz: 0.178, cx: sign * 0.300, cz: 0.058, mat: MAT.SHORTS, uv: shortsUv },
+    { y: 1.38, rx: 0.164, rz: 0.156, cx: sign * 0.302, cz: 0.062, mat: MAT.SKIN, uv: skinUv },
+    { y: 1.32, rx: 0.160, rz: 0.154, cx: sign * 0.304, cz: 0.088, mat: MAT.SKIN, uv: skinUv },
+    { y: 1.16, rx: 0.150, rz: 0.152, cx: sign * 0.306, cz: 0.102, mat: MAT.SOCKS, uv: socksUv },
+    { y: 0.98, rx: 0.144, rz: 0.150, cx: sign * 0.306, cz: 0.084, mat: MAT.SOCKS, uv: socksUv },
+    { y: 0.78, rx: 0.134, rz: 0.142, cx: sign * 0.306, cz: 0.062, mat: MAT.SOCKS, uv: socksUv },
+    { y: 0.56, rx: 0.118, rz: 0.120, cx: sign * 0.306, cz: 0.032, mat: MAT.SOCKS, uv: socksUv },
     { y: 0.36, rx: 0.104, rz: 0.104, cx: sign * 0.306, cz: 0.01, mat: MAT.SOCKS, uv: socksUv },
     { y: 0.26, rx: 0.100, rz: 0.102, cx: sign * 0.306, cz: 0.02, mat: MAT.SOCKS, uv: socksUv },
     { y: 0.175, rx: 0.108, rz: 0.118, cx: sign * 0.306, cz: 0.04, mat: MAT.BOOT, uv: bootUv },
@@ -387,11 +419,18 @@ function addLeg(builder, side, hipStart, hipSegs) {
   for (const st of stations) {
     starts.push(builder.addRingY(st.cx, st.y, st.cz, st.rx, st.rz, segs, st.uv, (x, y) => hipCreaseWeights(b, side, y), (x, y, z, a) => {
       const knee = st.y > 1.24 && st.y < 1.40 ? Math.max(0, Math.cos(a)) * 0.016 : 0;
-      const calf = st.y > 0.70 && st.y < 1.06 ? Math.max(0, -Math.cos(a)) * 0.018 : 0;
+      const calf = st.y > 0.62 && st.y < 1.12 ? Math.max(0, -Math.cos(a)) * 0.026 : 0;
+      const shinPad = st.y > 0.50 && st.y < 1.10 ? Math.max(0, Math.cos(a)) * 0.016 : 0;
+      const hemDrape = st.y > 1.36 && st.y < 1.56 ? Math.sin(((1.56 - st.y) / 0.20) * Math.PI) : 0;
+      const hemCurve = st.mat === MAT.SHORTS && st.y < 1.48 ? Math.abs(Math.sin(a)) * 0.022 : 0;
       const toeRound = st.y < 0.09 ? Math.max(0, Math.cos(a)) * 0.010 : 0;
       const heel = st.y < 0.09 ? Math.max(0, -Math.cos(a)) * -0.008 : 0;
       const soleDrop = st.mat === MAT.SOLE ? -0.006 : 0;
-      return { x, y: y + soleDrop, z: z + knee + calf + toeRound + heel };
+      return {
+        x: x + sign * hemDrape * 0.014,
+        y: y + soleDrop - hemDrape * 0.016 - hemCurve,
+        z: z + knee + calf + shinPad + toeRound + heel + hemDrape * 0.010,
+      };
     }));
   }
 
