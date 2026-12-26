@@ -32,8 +32,12 @@ function pitchTexture() {
     const stripes = 16;
     const bh = h / stripes;
     for (let iz = 0; iz < stripes; iz++) {
-      g.fillStyle = iz % 2 === 0 ? '#3b6828' : '#73a44c';
+      g.fillStyle = iz % 2 === 0 ? '#356324' : '#78aa50';
       g.fillRect(0, iz * bh, w, bh + 1);
+      g.fillStyle = iz % 2 === 0 ? 'rgba(18, 42, 14, 0.10)' : 'rgba(196, 214, 118, 0.08)';
+      for (let gx = 0; gx < w; gx += 7) {
+        g.fillRect(gx, iz * bh, 2, bh + 1);
+      }
     }
     const cx = w * 0.5;
     const cy = h * 0.5;
@@ -55,18 +59,27 @@ function pitchTexture() {
     g.fillStyle = 'rgba(78, 68, 36, 0.12)';
     g.fillRect(w * 0.02, h * 0.36, w * 0.11, h * 0.28);
     g.fillRect(w * 0.87, h * 0.36, w * 0.11, h * 0.28);
+    g.fillStyle = 'rgba(92, 74, 38, 0.20)';
+    g.fillRect(w * 0.00, h * 0.365, w * 0.055, h * 0.27);
+    g.fillRect(w * 0.945, h * 0.365, w * 0.055, h * 0.27);
+    g.fillStyle = 'rgba(70, 58, 30, 0.16)';
+    g.beginPath();
+    g.ellipse(w * 0.028, h * 0.50, w * 0.018, h * 0.07, 0, 0, Math.PI * 2);
+    g.ellipse(w * 0.972, h * 0.50, w * 0.018, h * 0.07, 0, 0, Math.PI * 2);
+    g.fill();
 
     const img = g.getImageData(0, 0, w, h);
     const data = img.data;
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const i = (y * w + x) * 4;
-        const n = hash(x * 0.41 + y * 1.17) * 34 - 17;
-        const blade = hash(x * 2.1 + y * 0.17) > 0.58 ? 18 : 0;
-        const grain = hash(x * 0.09 + y * 3.4) > 0.52 ? 11 : -6;
-        data[i] = Math.max(0, Math.min(255, data[i] + n * 0.42 + blade * 0.18 + grain * 0.3));
-        data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + n + blade + grain));
-        data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + n * 0.48 + blade * 0.16 + grain * 0.22));
+        const n = hash(x * 0.41 + y * 1.17) * 38 - 19;
+        const blade = hash(x * 2.1 + y * 0.17) > 0.54 ? 22 : 0;
+        const grain = hash(x * 0.09 + y * 3.4) > 0.50 ? 14 : -8;
+        const mow = ((y / bh) | 0) % 2 === 0 ? -4 : 5;
+        data[i] = Math.max(0, Math.min(255, data[i] + n * 0.42 + blade * 0.18 + grain * 0.3 + mow * 0.4));
+        data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + n + blade + grain + mow));
+        data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + n * 0.48 + blade * 0.16 + grain * 0.22 + mow * 0.3));
       }
     }
     g.putImageData(img, 0, 0);
@@ -83,8 +96,8 @@ function pitchTexture() {
 
     const x = (m) => ((m + 52.5) / 105) * w;
     const z = (m) => ((m + 34) / 68) * h;
-    g.strokeStyle = 'rgba(232, 236, 220, 0.78)';
-    g.lineWidth = 2.6;
+    g.strokeStyle = 'rgba(246, 248, 238, 0.96)';
+    g.lineWidth = 3.15;
     g.lineJoin = 'miter';
     g.strokeRect(x(-52.5), z(-34), x(52.5) - x(-52.5), z(34) - z(-34));
     g.beginPath();
@@ -139,36 +152,39 @@ let sharedCrowdMap = null;
 function crowdTexture() {
   if (sharedCrowdMap) return sharedCrowdMap;
   sharedCrowdMap = canvasTexture((g, w, h) => {
-    g.fillStyle = '#6d665c';
+    g.fillStyle = '#5c564c';
     g.fillRect(0, 0, w, h);
-    const shirts = ['#f4f0e6', '#d23b32', '#2d5fad', '#f0d27a', '#2f7a45', '#e8b423', '#9a2f2f', '#f7f4ec', '#1d4f8c', '#c4452d', '#3d6cb3', '#7a1f2b', '#e6c56a', '#24608f', '#d4652c', '#efe6d2', '#ffffff', '#1f3f72'];
+    const shirts = ['#f4f0e6', '#d23b32', '#2d5fad', '#f0d27a', '#2f7a45', '#e8b423', '#9a2f2f', '#f7f4ec', '#1d4f8c', '#c4452d', '#3d6cb3', '#7a1f2b', '#e6c56a', '#24608f', '#d4652c', '#efe6d2', '#ffffff', '#1f3f72', '#8b1e3f', '#0f766e', '#f97316', '#334155'];
     const skins = ['#f0c8a0', '#c68642', '#8d5524', '#e0ac69', '#6b4226', '#d4a574', '#f3d2b0', '#a86b3c'];
     const hairs = ['#1a1410', '#2c1c14', '#111111', '#3b2718', '#4a2e1c', '#6a4a28', '#c8b48a', '#5a4030'];
-    const rowH = 28;
-    const seatW = 22;
+    const rowH = 22;
+    const seatW = 16;
     for (let row = 0, y = 0; y < h; row++, y += rowH) {
-      g.fillStyle = row % 2 === 0 ? '#746c60' : '#655e54';
+      g.fillStyle = row % 3 === 0 ? '#6a6256' : row % 3 === 1 ? '#5a5348' : '#746c60';
       g.fillRect(0, y, w, rowH);
-      g.fillStyle = 'rgba(36, 30, 24, 0.22)';
+      g.fillStyle = 'rgba(28, 24, 20, 0.28)';
       g.fillRect(0, y + rowH - 3, w, 3);
-      for (let x = 2; x < w - 2; x += seatW) {
-        if (hash(x * 0.19 + row * 2.7) < 0.07) continue;
-        const jx = (hash(x * 1.3 + row * 4.1) - 0.5) * 3.2;
-        const jy = (hash(x * 2.1 + row * 1.7) - 0.5) * 2.2;
+      const rowShift = (row % 2) * 7;
+      for (let x = 1; x < w - 1; x += seatW) {
+        if (hash(x * 0.19 + row * 2.7) < 0.035) continue;
+        const jx = (hash(x * 1.3 + row * 4.1) - 0.5) * 2.4;
+        const jy = (hash(x * 2.1 + row * 1.7) - 0.5) * 1.6;
         const shirt = shirts[Math.floor(hash(x * 0.37 + row * 1.9) * shirts.length)];
         const skin = skins[Math.floor(hash(x * 0.83 + row * 0.51) * skins.length)];
         const hair = hairs[Math.floor(hash(x * 1.11 + row * 2.4) * hairs.length)];
-        const px = x + 10 + jx;
-        const py = y + 11 + jy;
+        const px = x + 8 + jx + rowShift;
+        const py = y + 9 + jy;
+        g.fillStyle = 'rgba(12, 10, 8, 0.22)';
+        g.fillRect(px - 5.4, py + 4.2, 10.6, 9.4);
         g.fillStyle = shirt;
-        g.fillRect(px - 6.2, py + 3.4, 12.4, 11.2);
+        g.fillRect(px - 5.0, py + 2.8, 10.0, 9.2);
         g.fillStyle = skin;
         g.beginPath();
-        g.arc(px, py + 0.6, 4.6, 0, Math.PI * 2);
+        g.arc(px, py + 0.4, 3.8, 0, Math.PI * 2);
         g.fill();
         g.fillStyle = hair;
         g.beginPath();
-        g.arc(px, py - 0.4, 4.5, Math.PI * 1.02, Math.PI * 1.98);
+        g.arc(px, py - 0.3, 3.7, Math.PI * 1.02, Math.PI * 1.98);
         g.fill();
       }
     }
@@ -489,7 +505,7 @@ function makeGoal(xSign) {
   goal.userData.nets = nets;
   goal.userData.netMat = netMat;
   goal.userData.rippleT = 0;
-  goal.userData.rippleDur = 0.75;
+  goal.userData.rippleDur = 0.92;
   goal.userData.hitZ = 0;
   goal.userData.hitY = 1.1;
   goal.userData.hitPower = 1;
@@ -538,7 +554,7 @@ export function impactGoalNet(goal, hitZ, hitY, power = 1, vel = null) {
   const dirX = vx / speed;
   const dirY = vy / speed;
   const dirZ = vz / speed;
-  const impulse = 16.8 * Math.max(0.7, Math.min(2.4, power));
+  const impulse = 19.4 * Math.max(0.7, Math.min(2.6, power));
   for (const net of goal.userData.nets) {
     const rest = net.userData.rest;
     const nvel = net.userData.vel;
@@ -626,7 +642,7 @@ export function rippleGoalNet(goal, dt) {
         const falloff = Math.max(0, 1 - dist / 3.1);
         const age = rippleDur - (goal.userData.rippleT || 0);
         const decay = Math.max(0, (goal.userData.rippleT || 0) / rippleDur);
-        const wave = Math.sin(dist * 8.4 - age * 22.5) * falloff * 0.16 * decay;
+        const wave = Math.sin(dist * 9.2 - age * 24.8) * falloff * 0.22 * decay;
         if (net === goal.userData.net) disp[i * 3 + 2] += wave * xSign;
         else if (net.rotation.x) disp[i * 3 + 1] += wave * 0.42;
         else disp[i * 3] += wave * Math.sign(net.position.z || 1) * 0.55;
@@ -668,6 +684,12 @@ function makeFlag(x, z) {
 }
 
 function addBanner(stand, x, y, z, color, w = 7.2, h = 1.05) {
+  const backing = new THREE.Mesh(
+    new THREE.PlaneGeometry(w + 0.18, h + 0.16),
+    new THREE.MeshLambertMaterial({ color: 0x1c1916, side: THREE.DoubleSide }),
+  );
+  backing.position.set(x, y - 0.04, z - 0.06);
+  stand.add(backing);
   const banner = new THREE.Mesh(
     new THREE.PlaneGeometry(w, h),
     new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide }),
@@ -678,7 +700,7 @@ function addBanner(stand, x, y, z, color, w = 7.2, h = 1.05) {
     new THREE.PlaneGeometry(w * 0.82, h * 0.22),
     new THREE.MeshLambertMaterial({ color: 0xf4f1ea, side: THREE.DoubleSide }),
   );
-  stripe.position.set(x, y, z + 0.02);
+  stripe.position.set(x, y, z + 0.03);
   stand.add(stripe);
 }
 
@@ -1588,7 +1610,7 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
 
   const pitch = new THREE.Mesh(
     new THREE.PlaneGeometry(PITCH.length, PITCH.width),
-    new THREE.MeshStandardMaterial({ map: pitchTexture(), color: 0xf0f4e4, roughness: 0.92, metalness: 0.02 }),
+    new THREE.MeshStandardMaterial({ map: pitchTexture(), color: 0xf4f0dc, roughness: 0.54, metalness: 0.14 }),
   );
   pitch.rotation.x = -Math.PI / 2;
   pitch.position.y = 0.01;

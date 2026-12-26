@@ -1,4 +1,4 @@
-# Ubunbun V47
+# Ubunbun V48
 
 A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 11-a-side match in the browser.
 
@@ -22,7 +22,7 @@ ONLINE MULTIPLAYER: from the Title Screen or Match Setup, choose ONLINE MULTIPLA
 - Driven Cross: double-tap A within 260ms from the flanks for a waist-high bending delivery (`DRIVEN CROSS!`)
 - Low Ground Cutback: triple-tap A within 340ms from the flanks for a fizzing ball along the turf toward the penalty spot (`LOW CUTBACK!`)
 - Driven cross shortcut: C + A from the flanks
-- First touch: receive without Sprint to cushion the ball dead at your boots; hold W Sprint and a direction to knock the ball about 1.4m into stride
+- First touch: a well-oriented reception cushions the ball about 0.5–0.9m into the next stride; awkward high-speed or off-angle traps sit heavier. Hold W Sprint and a direction to knock the ball about 1.4m into stride
 - Diving header: D on a waist-to-chest cross inside the box
 - Overhead bicycle kick: D on a high cross near or behind the shoulder inside the box
 - Through ball: Q (hold to charge)
@@ -139,3 +139,5 @@ V45 adds a first-class AI vs AI (CPU vs CPU) spectator mode from the title menu 
 V46 replaces stacked cylinder and sphere body parts with a welded, smooth-shaded, skeleton-rigged PS2 footballer (`THREE.SkinnedMesh` + `THREE.Skeleton`) in the PES 6 polygon budget. Shorts flow into the thighs, joints bend without floating caps, and the sculpted head carries a verified forward-facing face map with seated hair. CPU vs CPU callouts sit cleanly below the spectator bar, and Top Player AI attacks with sharper final-third through balls, wing cutbacks, and box finishes. Telemetry writes `v46_physics_telemetry.json`.
 
 V47 polishes the welded 31-bone footballer for close-up play: compact 0.26m boots with locked toe weights, a draped shorts-to-thigh hem, a welded neck and smooth shoulder caps, PS2 almond-eye faces, and thicker crown hair. Driven power shots dip with topspin Magnus while finesse strikes whip laterally, and stride phase stays locked to ground speed so boots plant without skating. Telemetry writes `v47_physics_telemetry.json`.
+
+V48 seals the welded neck-to-jaw join, seats a flush mid-2000s short-crop hair cap, and adds PS2 collar contrast, chest fold shading, and close-up facial features. Pitch turf gains mowed grain, six-yard wear, crisp lines, and floodlight sheen, while goal nets ripple on impact and the stands read denser with layered banners. Receptions cushion 0.5–0.9m into stride when the receiver is set, heavier off-angle traps stay contestable, shoulder barges carry a brief hip-bump recovery, slides spray turf, and fingertip saves push wide shots around the post. Telemetry writes `v48_physics_telemetry.json`.

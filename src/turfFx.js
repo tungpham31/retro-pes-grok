@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const MAX = 96;
+const MAX = 144;
 const WATER = 72;
 const DIVOTS = 40;
 
@@ -137,6 +137,7 @@ function makePool(scene, map, max, opacity) {
       vx: 0, vy: 0, vz: 0,
       life: 0, max: 0.4,
       spin: 0,
+      kind: 'shot',
     });
     dummy.position.set(0, -8, 0);
     dummy.scale.setScalar(0.001);
@@ -189,22 +190,23 @@ export function createTurfFx(scene) {
   }
 
   function spawnInto(pool, x, z, count, kind) {
-    const n = Math.min(count, 18);
+    const n = Math.min(count, kind === 'slide' || kind === 'blade' ? 28 : 18);
     for (let k = 0; k < n; k++) {
       const p = pool.parts.find((item) => !item.live);
       if (!p) break;
       const a = Math.random() * Math.PI * 2;
-      const burst = kind === 'slide' || kind === 'dirt' ? 3.8 : kind === 'cut' ? 2.2 : kind === 'splash' ? 2.6 : 2.8;
+      const burst = kind === 'slide' || kind === 'dirt' || kind === 'blade' ? 4.6 : kind === 'cut' ? 2.2 : kind === 'splash' ? 2.6 : 2.8;
       p.live = true;
       p.x = x + (Math.random() - 0.5) * 0.35;
       p.y = 0.04;
       p.z = z + (Math.random() - 0.5) * 0.35;
       p.vx = Math.cos(a) * (0.6 + Math.random() * burst);
       p.vz = Math.sin(a) * (0.6 + Math.random() * burst);
-      p.vy = 1.4 + Math.random() * (kind === 'slide' || kind === 'splash' ? 2.6 : 2.1);
+      p.vy = 1.4 + Math.random() * (kind === 'slide' || kind === 'blade' || kind === 'splash' ? 3.1 : 2.1);
       p.life = 0;
-      p.max = (kind === 'splash' ? 0.42 : 0.28) + Math.random() * 0.22;
+      p.max = (kind === 'splash' ? 0.42 : kind === 'blade' ? 0.38 : 0.28) + Math.random() * 0.22;
       p.spin = (Math.random() - 0.5) * 8;
+      p.kind = kind;
     }
   }
 
@@ -234,7 +236,8 @@ export function createTurfFx(scene) {
       const fade = p.live ? Math.max(0.08, 1 - p.life / p.max) : 0.001;
       pool.dummy.position.set(p.x, p.live ? p.y : -8, p.z);
       pool.dummy.rotation.set(-Math.PI / 2 + (p.live ? p.spin * p.life : 0), p.spin, 0);
-      pool.dummy.scale.setScalar(p.live ? 0.7 + fade * 0.55 : 0.001);
+      const size = p.kind === 'blade' || p.kind === 'slide' ? 1.18 : 1;
+      pool.dummy.scale.setScalar(p.live ? size * (0.7 + fade * 0.55) : 0.001);
       pool.dummy.updateMatrix();
       pool.mesh.setMatrixAt(i, pool.dummy.matrix);
     }

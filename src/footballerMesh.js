@@ -177,7 +177,9 @@ function skinUv(x, y) {
 function faceUv(x, y, z) {
   const u = 0.5 - THREE.MathUtils.clamp(x / 0.26, -1, 1) * 0.38;
   const v = 0.10 + THREE.MathUtils.clamp((y - 4.06) / 0.68, 0, 1) * 0.80;
-  if (z > -0.01) return [0.08, 0.10];
+  // Chest crest and shirt front live on z >= -0.02. The back number lives on
+  // the opposite hemisphere, so the face must use the chest side.
+  if (z < 0.01) return [0.08, 0.10];
   return [u, v];
 }
 
@@ -192,7 +194,8 @@ function bootUv(x, y, z, t) {
 }
 
 function torsoWeights(b, y) {
-  if (y > 3.98) return blend2(b.neck, b.head, 0.55);
+  if (y > 4.16) return blend2(b.neck, b.head, 0.62);
+  if (y > 4.02) return blend2(b.neck, b.head, 0.40);
   if (y > 3.50) return blend2(b.torso, b.neck, (y - 3.50) / 0.48);
   if (y > 2.72) return blend2(b.abdomen, b.torso, (y - 2.72) / 0.78);
   if (y > 2.12) return blend2(b.hips, b.abdomen, (y - 2.12) / 0.60);
@@ -231,9 +234,11 @@ function addTorso(builder) {
   const b = builder.bones;
   const segs = 16;
   const rings = [
-    { y: 4.08, rx: 0.140, rz: 0.132, cz: -0.03, mat: MAT.FACE, uv: faceUv },
-    { y: 3.98, rx: 0.154, rz: 0.142, cz: -0.025, mat: MAT.FACE, uv: faceUv },
-    { y: 3.88, rx: 0.188, rz: 0.158, cz: -0.02, mat: MAT.SHIRT, uv: shirtUv },
+    { y: 4.22, rx: 0.176, rz: 0.164, cz: -0.018, mat: MAT.FACE, uv: faceUv },
+    { y: 4.14, rx: 0.162, rz: 0.152, cz: -0.022, mat: MAT.FACE, uv: faceUv },
+    { y: 4.06, rx: 0.152, rz: 0.144, cz: -0.026, mat: MAT.FACE, uv: faceUv },
+    { y: 3.98, rx: 0.158, rz: 0.148, cz: -0.024, mat: MAT.FACE, uv: faceUv },
+    { y: 3.88, rx: 0.196, rz: 0.164, cz: -0.018, mat: MAT.SHIRT, uv: shirtUv },
     { y: 3.78, rx: 0.278, rz: 0.200, cz: -0.015, mat: MAT.SHIRT, uv: shirtUv },
     { y: 3.66, rx: 0.468, rz: 0.248, cz: -0.01, mat: MAT.SHIRT, uv: shirtUv },
     { y: 3.52, rx: 0.512, rz: 0.272, cz: 0.00, mat: MAT.SHIRT, uv: shirtUv },
@@ -264,7 +269,7 @@ function addTorso(builder) {
     starts,
     segs,
     neck: starts[0],
-    shoulder: starts[5],
+    shoulder: starts[7],
     hem: starts[starts.length - 1],
     hemY: rings[rings.length - 1].y,
   };
@@ -395,36 +400,34 @@ function addHead(builder, torso) {
   const b = builder.bones;
   const segs = 16;
   const rings = [
-    { y: 4.08, rx: 0.138, rz: 0.130, z: -0.03 },
-    { y: 4.18, rx: 0.178, rz: 0.166, z: -0.01 },
-    { y: 4.28, rx: 0.214, rz: 0.196, z: 0.00 },
-    { y: 4.38, rx: 0.234, rz: 0.214, z: 0.01 },
-    { y: 4.48, rx: 0.240, rz: 0.220, z: 0.015 },
+    { y: 4.22, rx: 0.188, rz: 0.176, z: -0.018 },
+    { y: 4.32, rx: 0.222, rz: 0.204, z: 0.00 },
+    { y: 4.40, rx: 0.238, rz: 0.218, z: 0.01 },
+    { y: 4.48, rx: 0.242, rz: 0.222, z: 0.015 },
     { y: 4.58, rx: 0.226, rz: 0.208, z: 0.00 },
     { y: 4.68, rx: 0.186, rz: 0.172, z: -0.015 },
     { y: 4.76, rx: 0.108, rz: 0.104, z: -0.03 },
   ];
   const starts = [];
   for (const ring of rings) {
-    starts.push(builder.addRingY(0, ring.y, ring.z, ring.rx, ring.rz, segs, faceUv, () => (ring.y < 4.16 ? blend2(b.neck, b.head, 0.55) : [[b.head, 1]]), (x, y, z, a) => {
+    starts.push(builder.addRingY(0, ring.y, ring.z, ring.rx, ring.rz, segs, faceUv, () => (ring.y < 4.26 ? blend2(b.neck, b.head, 0.62) : ring.y < 4.36 ? blend2(b.neck, b.head, 0.78) : [[b.head, 1]]), (x, y, z, a) => {
       let nx = x;
       let ny = y;
       let nz = z;
       const front = Math.max(0, Math.cos(a));
-      if (ring.y < 4.28) {
-        nx *= 0.92;
-        nz -= front * 0.012;
-        ny -= 0.006;
+      if (ring.y > 4.28 && ring.y < 4.36) {
+        nx *= 0.99;
+        nz -= front * 0.006;
       }
       if (ring.y > 4.34 && ring.y < 4.52 && front > 0.45) {
-        nz -= 0.028 * front;
+        nz -= 0.030 * front;
         ny += 0.002;
       }
       if (ring.y > 4.50 && ring.y < 4.62 && front > 0.28) {
-        nz -= 0.010 * front;
+        nz -= 0.012 * front;
       }
-      const ear = Math.abs(Math.sin(a)) > 0.90 && ring.y > 4.32 && ring.y < 4.50;
-      if (ear) nx += Math.sign(x || 1) * 0.028;
+      const ear = Math.abs(Math.sin(a)) > 0.88 && ring.y > 4.32 && ring.y < 4.50;
+      if (ear) nx += Math.sign(x || 1) * 0.032;
       return { x: nx, y: ny, z: nz };
     }));
   }
