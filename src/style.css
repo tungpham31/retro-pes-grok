@@ -100,6 +100,44 @@ body.menu-cursor { cursor: auto; }
   letter-spacing: 0.22em;
 }
 
+.cpu-vs-cpu-badge {
+  position: absolute;
+  top: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 7;
+  padding: 4px 12px;
+  border: 1px solid rgba(240, 193, 75, 0.72);
+  background: rgba(8, 18, 36, 0.78);
+  color: #ffe08a;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  pointer-events: none;
+}
+
+.cpu-spectator-bar {
+  position: absolute;
+  top: 88px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  display: flex;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.cpu-spectator-bar .spec-btn {
+  pointer-events: auto;
+  border: 1px solid rgba(215, 230, 255, 0.38);
+  background: rgba(8, 18, 36, 0.78);
+  color: #f4f7ff;
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
 .title-wrap {
   text-align: center;
   text-shadow: 0 3px 0 #04101f, 0 0 18px rgba(0, 0, 0, 0.45);

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Ubunbun V44</title>
+    <title>Ubunbun V45</title>
     <meta property="og:title" content="Ubunbun">
     <meta property="og:image" content="/og.jpg">
     <meta property="og:image:type" content="image/jpeg">
@@ -20,7 +20,7 @@
       <div id="letterbox" class="letterbox" aria-hidden="true"></div>
       <div id="champions-banner" class="champions-banner hidden">CHAMPIONS!</div>
       <div id="champions-skip" class="replay-skip hidden">ENTER / SPACE / ESC TO CONTINUE</div>
-      <div id="build-ver" class="build-ver" aria-hidden="true">V44</div>
+      <div id="build-ver" class="build-ver" aria-hidden="true">V45</div>
       <div id="hud-online-badge" class="online-badge hidden">ONLINE · --</div>
       <div id="copy-toast" class="copy-toast hidden">COPIED!</div>
       <div id="kickoff-countdown" class="kickoff-countdown hidden" aria-hidden="true">3</div>
@@ -71,6 +71,7 @@
             <p class="tagline">ONLINE MULTIPLAYER · DRIVEN CROSS · CUTBACK · OFFSIDE LINE</p>
             <div class="menu-panel">
               <button class="menu-btn selected" data-action="quick-match">QUICK MATCH</button>
+              <button class="menu-btn" data-action="cpu-vs-cpu">AI vs AI</button>
               <button class="menu-btn" data-action="versus">2P VERSUS</button>
               <button class="menu-btn" data-action="online">ONLINE MULTIPLAYER</button>
               <button class="menu-btn" data-action="cup">INTERNATIONAL CUP</button>
@@ -86,7 +87,7 @@
             </div>
             <button class="player-pill hidden" type="button" data-player-pill></button>
             <p class="press-start">PRESS ENTER FOR QUICK MATCH</p>
-            <p class="title-ver">V44</p>
+            <p class="title-ver">V45</p>
           </div>
         </section>
 
@@ -265,7 +266,7 @@
         <section id="screen-setup" class="screen">
           <div class="panel wide">
             <div class="panel-head">
-              <h2>UBUNBUN · MATCH SETUP · V44</h2>
+              <h2>UBUNBUN · MATCH SETUP · V45</h2>
               <span id="setup-fixture">BRA vs ITA</span>
             </div>
             <div class="setup-teams">
@@ -306,6 +307,7 @@
                 <h3>MODE</h3>
                 <div id="mode-row" class="choice-row">
                   <button class="choice selected" data-mode="cpu">1P vs CPU</button>
+                  <button class="choice" data-mode="cpu_vs_cpu">CPU vs CPU</button>
                   <button class="choice" data-mode="versus">2P VS</button>
                   <button class="choice" data-mode="online">ONLINE</button>
                 </div>
@@ -645,6 +647,13 @@
 
         <div id="hud" class="hud hidden">
           <div class="clock-block"><span id="hud-half">1st</span> <b id="hud-clock">00:00</b><i id="hud-stoppage" class="stoppage-pill hidden">+2</i></div>
+          <div id="cpu-vs-cpu-badge" class="cpu-vs-cpu-badge hidden">CPU vs CPU</div>
+          <div id="cpu-spectator-bar" class="cpu-spectator-bar hidden">
+            <button type="button" class="spec-btn" data-action="spec-camera">C CAMERA</button>
+            <button type="button" class="spec-btn" data-action="spec-skip">SKIP</button>
+            <button type="button" class="spec-btn" data-action="spec-restart">RESTART</button>
+            <button type="button" class="spec-btn" data-action="spec-rematch">REMATCH</button>
+          </div>
           <div class="scoreboard">
             <div class="sb-main">
               <span id="hud-home-badge" class="sb-badge">

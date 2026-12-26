@@ -1,4 +1,4 @@
-# Ubunbun V44
+# Ubunbun V45
 
 A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 11-a-side match in the browser.
 
@@ -134,4 +134,4 @@ Every 30 match minutes (`30'`, `60'`), or after a goal kick or stoppage when no 
 
 Bicycle kicks and diving headers keep a rigid local-space leg hierarchy (`hipGroup → thighMesh + kneeGroup → shinMesh + sockMesh + bootMesh`) so both boots stay locked to the ankles through inverted kicks.
 
-V44 upgrades the close-up footballer to smooth-shaded PS2 limbs, natural outward arm swing, thigh-locked shorts sleeves, and warmer stadium light. Sprint cuts plant the outside foot with a wider arc, ground passes keep crisp friction, through balls lead the runner, 120° off-balance passes scatter, and hard low or corner shots are parried wide while routine shots are gathered. An automated Playwright telemetry pass prints live dribble, turn, pass, shot, duel, and keeper numbers.
+V45 adds a first-class AI vs AI (CPU vs CPU) spectator mode from the title menu or `?mode=cpu_vs_cpu`, with both sides playing at Top Player intensity. Close-up footballers now use an athletic V-taper torso, blended deltoid shoulders, oval PS2 heads with two-eye faces, and varied hair. Off-balance 120° passes carry a 12°–16° body-orientation penalty, keepers catch routine central shots and parry hard corner drives, and telemetry writes `v45_physics_telemetry.json`.

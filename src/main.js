@@ -58,6 +58,7 @@ const state = {
   cameraMode: 'wide',
   stadium: 'sansiro',
   versus: false,
+  cpuVsCpu: false,
   online: false,
   extraTime: false,
   cupWeather: 'random',
@@ -449,7 +450,7 @@ function renderSetup() {
     btn.classList.toggle('selected', btn.dataset.stadium === state.stadium);
   });
   document.querySelectorAll('#mode-row .choice').forEach((btn) => {
-    btn.classList.toggle('selected', btn.dataset.mode === (state.online ? 'online' : state.versus ? 'versus' : 'cpu'));
+    btn.classList.toggle('selected', btn.dataset.mode === (state.online ? 'online' : state.cpuVsCpu ? 'cpu_vs_cpu' : state.versus ? 'versus' : 'cpu'));
   });
   document.querySelectorAll('#et-row .choice').forEach((btn) => {
     btn.classList.toggle('selected', btn.dataset.et === (state.extraTime ? 'on' : 'off'));
@@ -737,7 +738,7 @@ function startMatch(opts = {}) {
     awayKit: kits.awayKit,
     homeGk: kits.homeGk,
     awayGk: kits.awayGk,
-    difficulty: state.difficulty,
+    difficulty: (opts.cpuVsCpu ?? state.cpuVsCpu) ? 'top' : state.difficulty,
     minutes: state.minutes,
     timeOfDay: state.timeOfDay,
     weather: opts.weather || state.weather,
@@ -745,7 +746,8 @@ function startMatch(opts = {}) {
     formation: state.formation,
     awayFormation: opts.awayFormation || state.awayFormation || '4-4-2',
     stadium: state.stadium,
-    versus: !!(opts.versus ?? state.versus) && !opts.training && !opts.shootout,
+    versus: !!(opts.versus ?? state.versus) && !opts.training && !opts.shootout && !(opts.cpuVsCpu ?? state.cpuVsCpu),
+    cpuVsCpu: !!(opts.cpuVsCpu ?? state.cpuVsCpu) && !opts.training && !opts.shootout,
     onlineRole: opts.onlineRole || '',
     extraTime: !!(opts.extraTime ?? (state.cup ? true : state.extraTime)) && !opts.training && !opts.shootout && !state.leagueMatch,
     shootout: !!opts.shootout,
@@ -986,14 +988,36 @@ function handleAction(action) {
     state.cup = null;
     state.leagueMatch = false;
     state.versus = false;
-    startMatch({ versus: false });
+    state.cpuVsCpu = false;
+    startMatch({ versus: false, cpuVsCpu: false });
+  } else if (action === 'cpu-vs-cpu') {
+    audio.confirm();
+    state.cup = null;
+    state.leagueMatch = false;
+    state.versus = false;
+    state.online = false;
+    state.cpuVsCpu = true;
+    state.difficulty = 'top';
+    startMatch({ versus: false, cpuVsCpu: true });
+  } else if (action === 'spec-camera') {
+    match.cycleCameraMode();
+  } else if (action === 'spec-skip') {
+    if (match.phase === 'lineup') match.finishLineup();
+    else if (match.phase === 'replay') match.finishReplay?.();
+    else if (match.phase === 'kickoff') match.phase = 'play';
+    else if (match.phase === 'halftime') match.startSecondHalf();
+    else if (match.phase === 'offside') match.finishOffsideFreeze?.();
+  } else if (action === 'spec-restart' || action === 'spec-rematch') {
+    audio.confirm();
+    startMatch({ versus: false, cpuVsCpu: true });
   } else if (action === 'versus') {
     audio.confirm();
     state.cup = null;
     state.leagueMatch = false;
     state.versus = true;
+    state.cpuVsCpu = false;
     state.online = false;
-    startMatch({ versus: true });
+    startMatch({ versus: true, cpuVsCpu: false });
   } else if (action === 'online') {
     audio.confirm();
     show('online');
@@ -1124,7 +1148,7 @@ function handleAction(action) {
         state.cup = null;
         state.leagueMatch = false;
       }
-      startMatch({ versus: state.versus, extraTime: state.extraTime });
+      startMatch({ versus: state.versus, cpuVsCpu: state.cpuVsCpu, extraTime: state.extraTime });
     }
   } else if (action === 'swap-sides') {
     audio.confirm();
@@ -1138,7 +1162,7 @@ function handleAction(action) {
     const homeKit = state.homeKitSide;
     state.homeKitSide = state.awayKitSide;
     state.awayKitSide = homeKit;
-    startMatch({ versus: state.versus, extraTime: state.extraTime });
+    startMatch({ versus: state.versus, cpuVsCpu: state.cpuVsCpu, extraTime: state.extraTime });
   } else if (action === 'resume') {
     match.paused = false;
     show('match');
@@ -1292,6 +1316,8 @@ document.getElementById('ui').addEventListener('click', (e) => {
     }
     state.online = false;
     state.versus = btn.dataset.mode === 'versus';
+    state.cpuVsCpu = btn.dataset.mode === 'cpu_vs_cpu';
+    if (state.cpuVsCpu) state.difficulty = 'top';
     audio.menu();
     renderSetup();
   }
@@ -1608,6 +1634,8 @@ function updateHud() {
   homePower?.classList.toggle('sweet-hit', !!hud.sweetHit);
   document.getElementById('hud-p1-tag')?.classList.toggle('hidden', !hud.versus);
   document.getElementById('hud-p2-tag')?.classList.toggle('hidden', !hud.versus);
+  document.getElementById('cpu-vs-cpu-badge')?.classList.toggle('hidden', !(hud.cpuVsCpu && state.screen === 'match'));
+  document.getElementById('cpu-spectator-bar')?.classList.toggle('hidden', !(hud.cpuVsCpu && state.screen === 'match'));
   const p2Power = document.querySelector('.nameplate.away .p2-power');
   const p2PowerBar = document.getElementById('hud-p2-power');
   if (p2Power && p2PowerBar) {
@@ -1846,7 +1874,7 @@ function updateHud() {
     if (state.cup) finishCupMatch();
     else if (state.leagueMatch) finishLeagueMatch();
     else {
-      if (!state.recordedMatch && !match.versus && !match.training && !match.shootout?.active) {
+      if (!state.recordedMatch && !match.versus && !match.cpuVsCpu && !match.training && !match.shootout?.active) {
         recordLocalMatch({ goalsFor: match.score[0], goalsAgainst: match.score[1] });
         state.recordedMatch = true;
       } else if (!state.recordedMatch && match.shootout?.done && !match.versus) {
@@ -1969,7 +1997,14 @@ window.__pitchEleven = {
   startMatch,
   startVersus() {
     state.versus = true;
-    startMatch({ versus: true });
+    state.cpuVsCpu = false;
+    startMatch({ versus: true, cpuVsCpu: false });
+  },
+  startCpuVsCpu() {
+    state.versus = false;
+    state.cpuVsCpu = true;
+    state.difficulty = 'top';
+    startMatch({ versus: false, cpuVsCpu: true });
   },
   startShootout() {
     startMatch({ shootout: true });
@@ -2054,3 +2089,23 @@ renderTeams();
 audio.setMenuWanted(true);
 paintFormationViews();
 requestAnimationFrame(frame);
+
+function bootCpuVsCpuFromUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const mode = (params.get('mode') || '').toLowerCase();
+    if (mode === 'cpu_vs_cpu' || mode === 'cpu-vs-cpu' || mode === 'aivsai') {
+      const go = () => {
+        if (social.locked) {
+          window.setTimeout(go, 250);
+          return;
+        }
+        window.__pitchEleven.startCpuVsCpu();
+      };
+      window.setTimeout(go, 200);
+    }
+  } catch {
+    // Ignore malformed query strings.
+  }
+}
+bootCpuVsCpuFromUrl();

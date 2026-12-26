@@ -1556,6 +1556,87 @@ function markSmooth(mesh) {
   return mesh;
 }
 
+function athleticTorsoGeometry() {
+  // Multi-ring V-taper: broad deltoid shelf, athletic chest, clean waist,
+  // hem tucked into the shorts. Flattened front-to-back like a ribcage.
+  const rings = [
+    { y: -1.12, rx: 0.350, rz: 0.254 },
+    { y: -0.96, rx: 0.348, rz: 0.252 },
+    { y: -0.78, rx: 0.342, rz: 0.248 },
+    { y: -0.56, rx: 0.328, rz: 0.238 },
+    { y: -0.32, rx: 0.292, rz: 0.216 },
+    { y: -0.08, rx: 0.262, rz: 0.204 },
+    { y: 0.18, rx: 0.304, rz: 0.224 },
+    { y: 0.42, rx: 0.352, rz: 0.246 },
+    { y: 0.64, rx: 0.398, rz: 0.252 },
+    { y: 0.82, rx: 0.442, rz: 0.246 },
+    { y: 0.96, rx: 0.462, rz: 0.234 },
+    { y: 1.08, rx: 0.392, rz: 0.214 },
+    { y: 1.18, rx: 0.278, rz: 0.190 },
+  ];
+  const segs = 22;
+  const positions = [];
+  const uvs = [];
+  const indices = [];
+  for (let r = 0; r < rings.length; r++) {
+    const ring = rings[r];
+    const chestBand = ring.y > 0.42 && ring.y < 0.92;
+    const shoulderBand = ring.y > 0.88 && ring.y < 1.14;
+    for (let s = 0; s <= segs; s++) {
+      const t = s / segs;
+      const a = t * Math.PI * 2;
+      const front = Math.max(0, Math.cos(a));
+      const pec = chestBand ? front * 0.022 : 0;
+      const delt = shoulderBand ? Math.abs(Math.sin(a)) * 0.028 : 0;
+      const x = Math.sin(a) * (ring.rx + delt);
+      const z = Math.cos(a) * ring.rz + pec;
+      positions.push(x, ring.y, z);
+      uvs.push((Math.atan2(x, z) / (Math.PI * 2) + 1) % 1, r / (rings.length - 1));
+    }
+  }
+  for (let r = 0; r < rings.length - 1; r++) {
+    for (let s = 0; s < segs; s++) {
+      const a = r * (segs + 1) + s;
+      const b = a + segs + 1;
+      indices.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  geo.userData.athleticTorso = true;
+  return geo;
+}
+
+function ovalHeadGeometry() {
+  const geo = new THREE.SphereGeometry(0.248, 20, 16);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    let z = pos.getZ(i);
+    x *= 0.88;
+    y *= 1.18;
+    z *= 0.98;
+    if (y < 0.02) {
+      const t = Math.min(1, (0.02 - y) / 0.30);
+      x *= 1 - t * 0.26;
+      z *= 1 - t * 0.10;
+      if (z > 0) z += t * 0.022;
+      y -= t * 0.012;
+    }
+    if (z > 0.08 && y > -0.04 && y < 0.10) {
+      z += 0.012 * Math.max(0, 1 - Math.abs(x) / 0.08);
+    }
+    pos.setXYZ(i, x, y, z);
+  }
+  geo.computeVertexNormals();
+  geo.userData.ovalHead = true;
+  return geo;
+}
+
 function hideAuthoredBody(model) {
   model.traverse((obj) => {
     if (!obj.isMesh) return;
@@ -1682,36 +1763,29 @@ function attachSmoothFootballer(root, model, kit, index, opts = {}) {
   const head = findBone(model, 'Head');
 
   if (hips) {
-    const pelvis = markSmooth(new THREE.Mesh(cachedGeo('shorts-pelvis-v4', () => new THREE.CylinderGeometry(0.348, 0.322, 0.58, 16, 1, true)), shortsMat));
+    const pelvis = markSmooth(new THREE.Mesh(cachedGeo('shorts-pelvis-v5', () => new THREE.CylinderGeometry(0.352, 0.318, 0.66, 18, 1, true)), shortsMat));
     pelvis.name = 'SmoothShorts';
-    pelvis.position.set(0, 0.16, 0.01);
+    pelvis.position.set(0, 0.22, 0.01);
     hips.add(pelvis);
   }
   if (abdomen) {
-    // One open-ended jersey from collar height down into the shorts waistband.
-    // Open ends keep the kit number on the cloth wall instead of a flat cap.
+    // Athletic V-taper jersey from the collar shelf down into the shorts waistband.
     const jersey = markSmooth(new THREE.Mesh(
-      cachedGeo('shirt-jersey-v4', () => new THREE.CylinderGeometry(0.286, 0.342, 2.18, 16, 1, true)),
+      cachedGeo('shirt-jersey-v5', () => athleticTorsoGeometry()),
       shirtMat,
     ));
     jersey.name = 'SmoothTorso';
-    jersey.position.set(0, 0.78, 0.012);
+    jersey.position.set(0, 0.70, 0.012);
     abdomen.add(jersey);
     const hem = markSmooth(new THREE.Mesh(
-      cachedGeo('shirt-hem-v4', () => new THREE.CylinderGeometry(0.346, 0.338, 0.16, 16, 1, true)),
+      cachedGeo('shirt-hem-v5', () => new THREE.CylinderGeometry(0.338, 0.332, 0.14, 18, 1, true)),
       shirtMat,
     ));
     hem.name = 'SmoothAbdomen';
-    hem.position.set(0, -0.28, 0.012);
+    hem.position.set(0, -0.30, 0.012);
     abdomen.add(hem);
   }
-  if (torso) {
-    const yoke = markSmooth(new THREE.Mesh(cachedGeo('shirt-yoke-v4', () => new THREE.SphereGeometry(0.312, 16, 12)), shirtMat));
-    yoke.name = 'SmoothYoke';
-    yoke.scale.set(1.24, 0.70, 0.98);
-    yoke.position.set(0, 0.70, 0.01);
-    torso.add(yoke);
-  }
+  void torso;
   if (neck) {
     const neckFill = markSmooth(new THREE.Mesh(cachedGeo('skin-neck-v2', () => new THREE.CylinderGeometry(0.122, 0.138, 0.38, 16, 1, false)), skinMat));
     neckFill.name = 'SmoothNeck';
@@ -1723,18 +1797,31 @@ function attachSmoothFootballer(root, model, kit, index, opts = {}) {
     neck.add(collar);
   }
   if (head) {
-    const skull = markSmooth(new THREE.Mesh(cachedGeo('skin-head', () => new THREE.SphereGeometry(0.252, 16, 14)), faceMat));
+    const skull = markSmooth(new THREE.Mesh(cachedGeo('skin-head-v5', () => ovalHeadGeometry()), faceMat));
     skull.name = 'SmoothHead';
-    skull.scale.set(0.96, 1.12, 0.94);
     skull.position.set(0, 0.30, 0.02);
     head.add(skull);
+    const earGeo = cachedGeo('skin-ear-v5', () => new THREE.SphereGeometry(0.052, 10, 8));
+    const earL = markSmooth(new THREE.Mesh(earGeo, skinMat));
+    earL.name = 'SmoothEarL';
+    earL.scale.set(0.42, 0.78, 0.62);
+    earL.position.set(-0.198, 0.30, 0.01);
+    const earR = markSmooth(new THREE.Mesh(earGeo, skinMat));
+    earR.name = 'SmoothEarR';
+    earR.scale.set(0.42, 0.78, 0.62);
+    earR.position.set(0.198, 0.30, 0.01);
+    const nose = markSmooth(new THREE.Mesh(cachedGeo('skin-nose-v5', () => new THREE.SphereGeometry(0.038, 10, 8)), skinMat));
+    nose.name = 'SmoothNose';
+    nose.scale.set(0.62, 0.78, 1.18);
+    nose.position.set(0, 0.292, 0.228);
+    head.add(earL, earR, nose);
     const cap = markSmooth(new THREE.Mesh(
-      cachedGeo('hair-cap', () => new THREE.SphereGeometry(0.266, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.48)),
+      cachedGeo('hair-cap-v5', () => new THREE.SphereGeometry(0.258, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.50)),
       hairMat,
     ));
     cap.name = 'SmoothHair';
-    cap.scale.set(0.98, 1.06, 0.96);
-    cap.position.set(0, 0.334, 0.006);
+    cap.scale.set(0.90, 1.08, 0.98);
+    cap.position.set(0, 0.338, 0.004);
     head.add(cap);
   }
 
@@ -1744,17 +1831,11 @@ function attachSmoothFootballer(root, model, kit, index, opts = {}) {
     const lower = findBone(model, `LowerArm${side}`);
     const upperLen = side === 'L' ? 0.742 : 0.683;
     const lowerLen = side === 'L' ? 0.822 : 0.831;
-    if (shoulder) {
-      const cap = markSmooth(new THREE.Mesh(cachedGeo('shirt-shoulder-v2', () => new THREE.SphereGeometry(0.148, 16, 12)), shirtMat));
-      cap.name = `SmoothShoulder${side}`;
-      cap.scale.set(1.12, 0.98, 1.06);
-      cap.position.set(0, 0.12, 0);
-      shoulder.add(cap);
-    }
+    void shoulder;
     if (upper) {
-      const sleeve = markSmooth(new THREE.Mesh(cachedGeo('shirt-sleeve-v2', () => new THREE.CylinderGeometry(0.124, 0.112, 0.34, 16, 1, false)), sleeveMat));
+      const sleeve = markSmooth(new THREE.Mesh(cachedGeo('shirt-sleeve-v5', () => new THREE.CylinderGeometry(0.128, 0.112, 0.36, 16, 1, false)), sleeveMat));
       sleeve.name = `SmoothSleeve${side}`;
-      sleeve.position.set(0, 0.18, 0);
+      sleeve.position.set(0, 0.16, 0);
       const arm = markSmooth(new THREE.Mesh(cachedGeo(`skin-upper-v2-${side}`, () => new THREE.CylinderGeometry(0.096, 0.082, upperLen * 0.98, 16, 1, false)), skinMat));
       arm.name = `SmoothUpperArm${side}`;
       arm.position.set(0, upperLen * 0.50, 0);
@@ -1800,20 +1881,6 @@ function lookFor(opts, index) {
 }
 
 function applyHairStyle(model, style, hairColor) {
-  model.traverse((obj) => {
-    if (!obj.isMesh) return;
-    const name = obj.material?.name || obj.name || '';
-    if (name !== 'Hair' && obj.name !== 'Hair') return;
-    if (style === 0) obj.scale.set(1.01, 0.92, 1.01);
-    else if (style === 1) obj.scale.set(1.04, 1.08, 1.04);
-    else if (style === 2) obj.scale.set(1.12, 1.04, 1.14);
-    else if (style === 3) {
-      obj.scale.set(1.02, 1.02, 1.03);
-      obj.position.y -= 0.006;
-    } else if (style === 4) {
-      obj.scale.set(1.06, 1.10, 1.08);
-    }
-  });
   const head = findBone(model, 'Head') || model;
   const extras = [];
   const hairMat = new THREE.MeshStandardMaterial({
@@ -1821,20 +1888,47 @@ function applyHairStyle(model, style, hairColor) {
     roughness: 0.86,
     metalness: 0,
   });
-  if (style === 2) {
-    const fringe = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), hairMat);
-    fringe.scale.set(1.18, 0.42, 0.72);
-    fringe.position.set(0, 0.18, 0.16);
-    extras.push(fringe);
+  model.traverse((obj) => {
+    if (!obj.isMesh) return;
+    if (obj.name !== 'SmoothHair' && obj.name !== 'Hair') return;
+    if (style === 0) {
+      obj.scale.set(0.90, 1.02, 0.96);
+      obj.position.y = 0.332;
+    } else if (style === 1) {
+      obj.scale.set(0.92, 1.10, 0.98);
+      obj.position.set(0.012, 0.342, 0.002);
+    } else if (style === 2) {
+      obj.scale.set(0.88, 0.92, 0.94);
+      obj.position.y = 0.318;
+    } else if (style === 3) {
+      obj.scale.set(1.08, 1.18, 1.10);
+      obj.position.y = 0.348;
+    } else {
+      obj.scale.set(0.94, 1.06, 0.98);
+    }
+  });
+  if (style === 0) {
+    const crop = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), hairMat);
+    crop.scale.set(1.12, 0.38, 0.78);
+    crop.position.set(0, 0.40, 0.10);
+    extras.push(crop);
+  } else if (style === 1) {
+    const part = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), hairMat);
+    part.scale.set(1.22, 0.36, 0.70);
+    part.position.set(0.06, 0.40, 0.12);
+    extras.push(part);
+  } else if (style === 2) {
+    const buzz = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.42), hairMat);
+    buzz.scale.set(0.90, 0.72, 0.94);
+    buzz.position.set(0, 0.34, 0.01);
+    extras.push(buzz);
   } else if (style === 3) {
-    const band = new THREE.Mesh(
-      new THREE.TorusGeometry(0.168, 0.028, 8, 18),
-      new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.62, metalness: 0.02 }),
-    );
-    band.rotation.x = Math.PI / 2;
-    band.position.set(0, 0.12, 0.01);
-    extras.push(band);
-  } else if (style === 4) {
+    for (const [x, y, z, s] of [[-0.10, 0.40, 0.08, 0.09], [0.11, 0.41, 0.06, 0.085], [0, 0.46, -0.04, 0.10], [-0.08, 0.38, -0.10, 0.08], [0.09, 0.37, -0.09, 0.078]]) {
+      const curl = new THREE.Mesh(new THREE.SphereGeometry(s, 8, 6), hairMat);
+      curl.position.set(x, y, z);
+      extras.push(curl);
+    }
+  } else {
     const tail = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), hairMat);
     tail.scale.set(0.72, 1.55, 0.72);
     tail.position.set(0, -0.02, -0.22);
@@ -1922,51 +2016,72 @@ function clipName(pose) {
 
 function headTexture(skin) {
   const tone = hexToRgb(skin);
-  return cachedTexture(`head:${skin}`, (g, w, h) => {
+  return cachedTexture(`head-v5:${skin}`, (g, w, h) => {
     g.fillStyle = `rgb(${tone.r},${tone.g},${tone.b})`;
     g.fillRect(0, 0, w, h);
-    // SphereGeometry puts +Z (the face) at u = 0.25.
-    const cx = w * 0.25;
     const shade = (amount, alpha = 0.5) => `rgba(${Math.max(0, tone.r - amount)},${Math.max(0, tone.g - amount)},${Math.max(0, tone.b - amount)},${alpha})`;
-    g.fillStyle = shade(28, 0.28);
-    g.beginPath();
-    g.ellipse(cx, h * 0.62, w * 0.16, h * 0.16, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = shade(40, 0.55);
-    g.beginPath();
-    g.ellipse(cx - 28, h * 0.40, 16, 5, 0, 0, Math.PI * 2);
-    g.ellipse(cx + 28, h * 0.40, 16, 5, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = '#f3efe6';
-    g.beginPath();
-    g.ellipse(cx - 28, h * 0.455, 15, 9, 0, 0, Math.PI * 2);
-    g.ellipse(cx + 28, h * 0.455, 15, 9, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = '#4a3424';
-    g.beginPath();
-    g.arc(cx - 28, h * 0.458, 6.2, 0, Math.PI * 2);
-    g.arc(cx + 28, h * 0.458, 6.2, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = '#16110d';
-    g.beginPath();
-    g.arc(cx - 28, h * 0.458, 3.1, 0, Math.PI * 2);
-    g.arc(cx + 28, h * 0.458, 3.1, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = shade(36, 0.55);
-    g.beginPath();
-    g.moveTo(cx, h * 0.46);
-    g.lineTo(cx - 7, h * 0.58);
-    g.lineTo(cx + 7, h * 0.58);
-    g.closePath();
-    g.fill();
-    g.fillStyle = shade(48, 0.7);
-    g.beginPath();
-    g.ellipse(cx, h * 0.655, 13, 4.2, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = `rgb(${Math.min(255, tone.r + 8)},${Math.max(0, tone.g - 18)},${Math.max(0, tone.b - 16)})`;
-    g.beginPath();
-    g.ellipse(cx, h * 0.652, 10, 2.2, 0, 0, Math.PI * 2);
-    g.fill();
+    const blush = `rgba(${Math.min(255, tone.r + 18)},${Math.max(0, tone.g - 8)},${Math.max(0, tone.b - 10)},0.22)`;
+    // Oval head UVs: face sits near u = 0.25 on SphereGeometry.
+    const faces = [w * 0.25, w * 0.75];
+    for (const cx of faces) {
+      g.fillStyle = shade(18, 0.18);
+      g.beginPath();
+      g.ellipse(cx, h * 0.70, w * 0.15, h * 0.18, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = blush;
+      g.beginPath();
+      g.ellipse(cx - 26, h * 0.54, 14, 8, 0, 0, Math.PI * 2);
+      g.ellipse(cx + 26, h * 0.54, 14, 8, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = shade(52, 0.78);
+      g.lineWidth = 3.2;
+      g.strokeStyle = shade(58, 0.86);
+      g.beginPath();
+      g.moveTo(cx - 40, h * 0.392);
+      g.quadraticCurveTo(cx - 26, h * 0.368, cx - 12, h * 0.392);
+      g.moveTo(cx + 12, h * 0.392);
+      g.quadraticCurveTo(cx + 26, h * 0.368, cx + 40, h * 0.392);
+      g.stroke();
+      g.fillStyle = '#f7f3ea';
+      g.beginPath();
+      g.ellipse(cx - 26, h * 0.455, 18, 12, 0, 0, Math.PI * 2);
+      g.ellipse(cx + 26, h * 0.455, 18, 12, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#3d6ea8';
+      g.beginPath();
+      g.arc(cx - 26, h * 0.458, 6.6, 0, Math.PI * 2);
+      g.arc(cx + 26, h * 0.458, 6.6, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#14110e';
+      g.beginPath();
+      g.arc(cx - 26, h * 0.458, 3.2, 0, Math.PI * 2);
+      g.arc(cx + 26, h * 0.458, 3.2, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.88)';
+      g.beginPath();
+      g.arc(cx - 28.2, h * 0.452, 1.5, 0, Math.PI * 2);
+      g.arc(cx + 23.8, h * 0.452, 1.5, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = shade(42, 0.62);
+      g.beginPath();
+      g.moveTo(cx, h * 0.47);
+      g.lineTo(cx - 6, h * 0.575);
+      g.lineTo(cx + 6, h * 0.575);
+      g.closePath();
+      g.fill();
+      g.fillStyle = shade(30, 0.40);
+      g.beginPath();
+      g.ellipse(cx, h * 0.575, 8, 3.2, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = shade(56, 0.78);
+      g.beginPath();
+      g.ellipse(cx, h * 0.668, 14, 4.4, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = `rgb(${Math.min(255, tone.r + 10)},${Math.max(0, tone.g - 22)},${Math.max(0, tone.b - 18)})`;
+      g.beginPath();
+      g.ellipse(cx, h * 0.666, 11, 2.1, 0, 0, Math.PI * 2);
+      g.fill();
+    }
   }, 256, 256);
 }
 
