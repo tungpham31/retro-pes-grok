@@ -233,9 +233,14 @@ function roofShadowTexture(kind = 'sansiro') {
       return;
     }
 
-    // Single San Siro-style roof-truss band across the near midfield.
-    // Soft, slightly lighter than a full-pitch lattice so the emerald
-    // mowing stripes and player kits stay readable.
+    // Far-sideline roof overhang shadow plus a San Siro-style truss band.
+    const far = g.createLinearGradient(0, 0, 0, h * 0.22);
+    far.addColorStop(0, 'rgba(16, 24, 14, 0.46)');
+    far.addColorStop(0.38, 'rgba(20, 32, 16, 0.26)');
+    far.addColorStop(1, 'rgba(22, 34, 18, 0)');
+    g.fillStyle = far;
+    g.fillRect(0, 0, w, h * 0.26);
+
     g.save();
     g.translate(w * 0.5, h * 0.58);
     g.rotate(-0.18);
@@ -810,18 +815,27 @@ function makeStand(x, z, w, d, rotY, palette = {}) {
   stand.add(backWall);
 
   const roof = new THREE.Mesh(
-    new THREE.BoxGeometry(w + 2.6 + (palette.cantilever ? 3.4 : 0), 0.34, d + 2.1 + (palette.cantilever ? 1.6 : 0)),
+    new THREE.BoxGeometry(w + 2.6 + (palette.cantilever ? 4.2 : 0), 0.34, d + 2.1 + (palette.cantilever ? 2.4 : 0)),
     roofMat,
   );
-  roof.position.set(0, 12.05 + roofLift, -0.55 + (palette.cantilever ? 0.85 : 0));
+  roof.position.set(0, 12.05 + roofLift, -0.55 + (palette.cantilever ? 1.15 : 0));
   roof.rotation.x = palette.cantilever ? 0.02 : 0.07;
   stand.add(roof);
   const lip = new THREE.Mesh(
-    new THREE.BoxGeometry(w + 2.6, 0.62, 0.18),
+    new THREE.BoxGeometry(w + 2.6, 0.62, 0.22),
     lipMat,
   );
-  lip.position.set(0, 11.62 + roofLift, d * 0.46 + (palette.cantilever ? 1.15 : 0));
+  lip.position.set(0, 11.62 + roofLift, d * 0.50 + (palette.cantilever ? 1.55 : 0));
   stand.add(lip);
+  if (palette.cantilever) {
+    const overhang = new THREE.Mesh(
+      new THREE.BoxGeometry(w + 3.4, 0.16, 2.8),
+      roofMat,
+    );
+    overhang.position.set(0, 11.78 + roofLift, d * 0.62);
+    overhang.rotation.x = 0.04;
+    stand.add(overhang);
+  }
 
   const bulbs = new THREE.Group();
   const bulbCount = Math.max(8, Math.round(w / 12));
@@ -875,7 +889,7 @@ export function updateStadiumAtmosphere(world, time, cheer, night, wave = 0) {
   }
   if (world.floods) {
     for (const flood of world.floods) {
-      const dayGlow = night ? 0.78 : evening ? 0.32 : 0.14;
+      const dayGlow = night ? 0.86 : evening ? 0.42 : 0.28;
       const pulseGlow = dayGlow + 0.08 * Math.sin(time * 5.4 + flood.position.x * 0.05);
       if (flood.userData.glow) flood.userData.glow.material.opacity = pulseGlow;
       if (flood.userData.halo) flood.userData.halo.material.opacity = (night ? 0.26 : evening ? 0.14 : 0.07) + pulse * 0.1;
@@ -908,30 +922,40 @@ export function updateStadiumAtmosphere(world, time, cheer, night, wave = 0) {
 
 function makeFloodlight(x, z) {
   const g = new THREE.Group();
+  const poleH = 22.5;
   const pole = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.16, 0.26, 18, 8),
+    new THREE.CylinderGeometry(0.18, 0.32, poleH, 8),
     new THREE.MeshLambertMaterial({ color: 0xc5cdd6 }),
   );
-  pole.position.y = 9;
-  const headMat = new THREE.MeshLambertMaterial({ color: 0xe8eef4, emissive: 0xfef3c7, emissiveIntensity: 0.42 });
-  const head = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.2, 0.45), headMat);
-  head.position.y = 18.3;
+  pole.position.y = poleH * 0.5;
+  const headMat = new THREE.MeshLambertMaterial({ color: 0xe8eef4, emissive: 0xfef3c7, emissiveIntensity: 0.72 });
+  const head = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.7, 0.52), headMat);
+  head.position.y = poleH + 0.35;
+  const lamps = new THREE.Group();
+  const lampMat = new THREE.MeshBasicMaterial({ color: 0xfff1c2 });
+  for (let row = 0; row < 2; row++) {
+    for (let col = 0; col < 4; col++) {
+      const lamp = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.64), lampMat);
+      lamp.position.set(-1.14 + col * 0.76, poleH + 0.08 + row * 0.58, 0.28);
+      lamps.add(lamp);
+    }
+  }
   const glow = new THREE.Mesh(
-    new THREE.SphereGeometry(1.55, 12, 10),
-    new THREE.MeshBasicMaterial({ color: 0xfff4c8, transparent: true, opacity: 0.0, depthWrite: false }),
+    new THREE.SphereGeometry(1.85, 12, 10),
+    new THREE.MeshBasicMaterial({ color: 0xfff4c8, transparent: true, opacity: 0.18, depthWrite: false }),
   );
-  glow.position.y = 18.3;
+  glow.position.y = poleH + 0.35;
   const halo = new THREE.Mesh(
-    new THREE.SphereGeometry(2.55, 12, 10),
+    new THREE.SphereGeometry(2.95, 12, 10),
     new THREE.MeshBasicMaterial({
       color: 0xffe9a8,
       transparent: true,
-      opacity: 0,
+      opacity: 0.08,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     }),
   );
-  halo.position.y = 18.3;
+  halo.position.y = poleH + 0.35;
   const beam = new THREE.Mesh(
     new THREE.ConeGeometry(8.6, 27.5, 22, 1, true),
     new THREE.MeshBasicMaterial({
@@ -954,7 +978,7 @@ function makeFloodlight(x, z) {
       blending: THREE.AdditiveBlending,
     }),
   );
-  const from = new THREE.Vector3(0, 18.15, 0);
+  const from = new THREE.Vector3(0, poleH + 0.2, 0);
   const to = new THREE.Vector3(-Math.sign(x) * 24, 0.35, -Math.sign(z) * 13.5);
   const aim = from.clone().sub(to).normalize();
   const mid = from.clone().add(to).multiplyScalar(0.5);
@@ -966,11 +990,11 @@ function makeFloodlight(x, z) {
   innerBeam.renderOrder = 1;
   beam.frustumCulled = false;
   innerBeam.frustumCulled = false;
-  const spot = new THREE.SpotLight(0xfff1c8, 0, 120, Math.PI / 5.2, 0.42, 1.1);
-  spot.position.set(0, 18.1, 0);
+  const spot = new THREE.SpotLight(0xfff1c8, 0, 140, Math.PI / 5.2, 0.42, 1.1);
+  spot.position.set(0, poleH + 0.15, 0);
   const target = new THREE.Object3D();
   target.position.set(-Math.sign(x) * 28, 0, -Math.sign(z) * 16);
-  g.add(pole, head, glow, halo, beam, innerBeam, spot, target);
+  g.add(pole, head, lamps, glow, halo, beam, innerBeam, spot, target);
   spot.target = target;
   g.position.set(x, 0, z);
   g.userData.head = head;
@@ -1677,7 +1701,7 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
   scene.add(adGroup, nearAds);
 
   const stands = [
-    makeStand(0, -PITCH.halfW - 14.5, 128, 14, 0),
+    makeStand(0, -PITCH.halfW - 14.5, 128, 14, 0, { cantilever: true }),
     makeStand(0, PITCH.halfW + 14.5, 128, 14, Math.PI),
     makeStand(-PITCH.halfL - 14.5, 0, 86, 13, Math.PI / 2),
     makeStand(PITCH.halfL + 14.5, 0, 86, 13, -Math.PI / 2),
@@ -1688,14 +1712,14 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
   stadiumRoot.name = 'stadiumRoot';
   scene.add(stadiumRoot);
 
-  const nearFloodL = makeFloodlight(-PITCH.halfL - 10, PITCH.halfW + 10);
-  const nearFloodR = makeFloodlight(PITCH.halfL + 10, PITCH.halfW + 10);
+  const nearFloodL = makeFloodlight(-PITCH.halfL - 4.5, PITCH.halfW + 8.5);
+  const nearFloodR = makeFloodlight(PITCH.halfL + 4.5, PITCH.halfW + 8.5);
   nearFloodL.userData.nearSide = true;
   nearFloodR.userData.nearSide = true;
   const extras = [
-    makeFloodlight(-PITCH.halfL - 10, -PITCH.halfW - 10),
+    makeFloodlight(-PITCH.halfL - 4.5, -PITCH.halfW - 8.5),
     nearFloodL,
-    makeFloodlight(PITCH.halfL + 10, -PITCH.halfW - 10),
+    makeFloodlight(PITCH.halfL + 4.5, -PITCH.halfW - 8.5),
     nearFloodR,
     makeDugout(-18.5, -PITCH.halfW - 3.55, { shirt: 0x1d4f8c, shorts: 0xf4f1ea }),
     makeDugout(18.5, -PITCH.halfW - 3.55, { shirt: 0x9f1239, shorts: 0xf8fafc }),
@@ -2035,9 +2059,9 @@ export function applyTimeOfDay(world, scene, renderer, time) {
   for (const flood of world.floods || []) {
     const on = !!night;
     const dusk = !!evening;
-    if (flood.userData.headMat) flood.userData.headMat.emissiveIntensity = on ? 3.05 : dusk ? 1.08 : 0.46;
-    if (flood.userData.glow) flood.userData.glow.material.opacity = on ? 0.82 : dusk ? 0.34 : 0.16;
-    if (flood.userData.halo) flood.userData.halo.material.opacity = on ? 0.30 : dusk ? 0.14 : 0.07;
+    if (flood.userData.headMat) flood.userData.headMat.emissiveIntensity = on ? 3.25 : dusk ? 1.28 : 0.78;
+    if (flood.userData.glow) flood.userData.glow.material.opacity = on ? 0.88 : dusk ? 0.42 : 0.26;
+    if (flood.userData.halo) flood.userData.halo.material.opacity = on ? 0.34 : dusk ? 0.18 : 0.10;
     if (flood.userData.beam) flood.userData.beam.material.opacity = on ? 0.13 : dusk ? 0.06 : 0.02;
     if (flood.userData.innerBeam) flood.userData.innerBeam.material.opacity = on ? 0.08 : dusk ? 0.034 : 0.012;
     if (flood.userData.spot) {

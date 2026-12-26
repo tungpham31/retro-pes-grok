@@ -247,6 +247,7 @@ export class RemotePad {
       superCancel: !!(this.buttons & BTN.cancel),
       skill: !!(pressed & BTN.skill),
       skillHeld: !!(this.buttons & BTN.skill),
+      gkRushPressed: !!(pressed & BTN.rush) || !!(pressed & BTN.through),
     };
   }
 
@@ -264,6 +265,7 @@ export class RemotePad {
       secondManHeld: () => !!(pad.buttons & BTN.shoot),
       superCancel: () => !!(pad.buttons & BTN.cancel),
       gkRushHeld: () => !!(pad.buttons & BTN.rush) || !!(pad.buttons & BTN.through),
+      gkRushPressed: () => !!(pad.buttons & BTN.rush) || !!(pad.buttons & BTN.through),
       consumeMatchButtons: () => pad.consumeMatchButtons(),
       mentalityDelta: () => {
         const d = pad.mentality;
@@ -300,6 +302,7 @@ export function wrapHostInput(local, remotePad) {
     secondManHeld: (slot = 0) => (slot === 1 ? remotePad.asPad().secondManHeld() : local.secondManHeld(slot)),
     superCancel: (slot = 0) => (slot === 1 ? remotePad.asPad().superCancel() : local.superCancel(slot)),
     gkRushHeld: (slot = 0) => (slot === 1 ? remotePad.asPad().gkRushHeld() : local.gkRushHeld(slot)),
+    gkRushPressed: (slot = 0) => (slot === 1 ? remotePad.asPad().gkRushPressed() : local.gkRushPressed(slot)),
     closePressed: (slot = 0) => (slot === 1 ? remotePad.asPad().closePressed() : local.closePressed(slot)),
     consumeMatchButtons: (slot = 0) => (slot === 1 ? remotePad.consumeMatchButtons() : local.consumeMatchButtons(0)),
     mentalityDelta: () => local.mentalityDelta?.() || 0,

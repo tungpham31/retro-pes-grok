@@ -1,4 +1,4 @@
-# Ubunbun V51
+# Ubunbun V52
 
 A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 11-a-side match in the browser.
 
@@ -28,13 +28,13 @@ ONLINE MULTIPLAYER: from the Title Screen or Match Setup, choose ONLINE MULTIPLA
 - Through ball: Q (hold to charge)
 - Lobbed through ball: hold E and press Q (`E+Q LOB THROUGH`)
 - Early cross: hold E and press A from the deeper flanks (`E+A EARLY CROSS`)
-- Manual GK Rush: hold Q while defending (Gamepad Y / Triangle). Release Q to send the keeper back to the positional arc. Within about 2.2m the keeper dives at the carrier's feet to smother.
+- Manual GK Rush: hold Y / Tab while defending (Gamepad Y / Triangle). Release to send the keeper back to the positional arc. Within about 2.2m the keeper dives at the carrier's feet to smother. CPU keepers also rush 1v1 breakaways inside the box.
 - Offside Trap: 4 while defending (2.5s synchronized back-line step-up, `OFFSIDE TRAP!` toast)
 - Live tactics: 1 Counter Attack, 2 Wing Play, 3 All-Out Attack (press again to toggle off). Replay cameras 1/2/3 still apply only during replay
 - Close control: hold C or Ctrl
 - Ball shielding: hold C while stationary or jogging with a defender within about 2.2m. The carrier turns their body between the ball and the presser and resists standing tackles from behind
 - Finesse shot: hold C + D for a placed curl toward the far post
-- Chip shot: hold E and press D (`E+D CHIP`) to loft a high-arcing chip over a rushing keeper
+- Chip shot: hold Q (or E) and press D (`Q+D CHIP` / `E+D CHIP`) to loft a high-arcing chip with backspin over a rushing keeper
 - Second-man press: hold C or Q while defending
 - Marseille Roulette: hold E and press C while dribbling (`E+C`), or double-tap E. A 360° pirouette with close drag-back control, dust puff, and a `ROULETTE!` pill
 - Sprint Knock-On: double-tap W while sprinting with the ball to knock it about 3.4m ahead and burst forward
@@ -147,3 +147,5 @@ V49 shortens the welded neck, widens the athletic jaw, brings the short-crop hai
 V50 smooths the athletic oval face and cheekbones, rounds the deltoid-to-sleeve curve, and seals both fists to the forearms. Kits pick up directional fold shading, collar contrast, and multi-layer boot contact shadows. One-touch volleys, jumping headers, sprint-to-stop braking lean, and fingertip keeper dives read more like PES 6. Super Cancel is W+Shift or W+C, sweet-spot volleys leave at 30–36 m/s, and stamina below 30% trims sprint pace to about 0.88–0.92×. Telemetry writes `v50_physics_telemetry.json`.
 
 V51 clamps the last shoulder-seam nubs, drapes the shorts hem into the thigh, and sculpts an athletic calf and shin-pad sock contour. Kits pick up a warm PS2 floodlight rim and jersey sheen, corner flags flutter gently, goal stanchions read cleaner, and floodlight towers glow on the broadcast camera. Animation states crossfade with damped joint blending and arm counter-swing on sharp cuts, while Wide camera lead-pans ahead of counters and driven through-balls without losing the bottom touchline. Telemetry writes `v51_physics_telemetry.json`.
+
+V52 keeps the V51 close-up mesh polish and adds squad variety: deterministic PS2 hairstyles, ear and nose-bridge shading, V-neck or crew collar trim, front-shorts numbers, and a captain's armband. Stadiums gain a far-side upper-tier roof overhang with a sideline shadow edge and four tall corner floodlight towers with warm glowing panels. Keepers rush 1v1 breakaways and parry edge shots into live rebounds, Q+D chips clear a rushing keeper with backspin, and E+S 1-2 wall passes burst the passer into space. Telemetry writes `v52_physics_telemetry.json`.

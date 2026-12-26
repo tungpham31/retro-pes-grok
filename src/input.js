@@ -282,8 +282,17 @@ export class Input {
   }
 
   gkRushHeld(slot = 0) {
-    if (slot === 1) return this.down('KeyU') || this.down('KeyB') || this.padButton(PAD_THROUGH, 1);
-    return this.throughHeld(0) || this.downAction('gkRush') || this.padButton(PAD_THROUGH);
+    if (slot === 1) return this.down('KeyB') || this.padButton(PAD_THROUGH, 1);
+    return this.downAction('gkRush') || this.down('Tab') || this.padButton(PAD_THROUGH);
+  }
+
+  gkRushPressed(slot = 0) {
+    const pad = this.padAt(slot);
+    const pressed = !!(pad && pad.buttons[PAD_THROUGH] && pad.buttons[PAD_THROUGH].pressed);
+    const prev = slot === 1 ? this.matchPadPrevP2 : this.matchPadPrev;
+    const padJust = pressed && !prev?.[PAD_THROUGH];
+    if (slot === 1) return this.just('KeyB') || padJust;
+    return this.just('Tab') || this.justAction('gkRush') || padJust;
   }
 
   anySkipPressed() {
@@ -367,12 +376,14 @@ export class Input {
     const superCancel = this.superCancel(slot);
     const skill = (slot === 1 ? this.just('KeyH') : this.justAction('skill')) || (buttons[PAD_SKILL] && !prev?.[PAD_SKILL]);
     const skillHeld = this.skillHeld(slot);
+    const gkRushPressed = (slot === 1 ? this.just('KeyB') : (this.just('Tab') || this.justAction('gkRush')))
+      || (buttons[PAD_THROUGH] && !prev?.[PAD_THROUGH]);
     if (slot === 1) this.matchPadPrevP2 = buttons;
     else this.matchPadPrev = buttons;
     return {
       pass, passReleased, passHeld, shootPressed, shootReleased, shootHeld,
       lob, lobReleased, lobHeld, through, throughReleased, throughHeld, superCancel,
-      skill, skillHeld,
+      skill, skillHeld, gkRushPressed,
     };
   }
 
