@@ -207,12 +207,12 @@ function sleeveWeights(b, side, along) {
   const upper = side === 'L' ? b.upperArmL : b.upperArmR;
   const lower = side === 'L' ? b.lowerArmL : b.lowerArmR;
   const palm = side === 'L' ? b.palmL : b.palmR;
-  if (along < 0.22) return blend2(b.torso, shoulder, along / 0.22);
-  if (along < 0.48) return blend2(shoulder, upper, (along - 0.22) / 0.26);
-  if (along < 0.92) return [[upper, 1]];
-  if (along < 1.28) return blend2(upper, lower, (along - 0.92) / 0.36);
-  if (along < 1.72) return [[lower, 1]];
-  if (along < 2.02) return blend2(lower, palm, (along - 1.72) / 0.30);
+  if (along < 0.36) return blend2(b.torso, shoulder, along / 0.36);
+  if (along < 0.62) return blend2(shoulder, upper, (along - 0.36) / 0.26);
+  if (along < 1.06) return [[upper, 1]];
+  if (along < 1.42) return blend2(upper, lower, (along - 1.06) / 0.36);
+  if (along < 1.86) return [[lower, 1]];
+  if (along < 2.16) return blend2(lower, palm, (along - 1.86) / 0.30);
   return [[palm, 1]];
 }
 
@@ -283,21 +283,21 @@ function addArm(builder, side, torso) {
   const sign = side === 'L' ? 1 : -1;
   const segs = 10;
   const stations = [
-    { along: 0.40, cy: 3.545, cz: -0.012, ry: 0.124, rz: 0.118, mat: MAT.SHIRT },
-    { along: 0.52, cy: 3.528, cz: -0.018, ry: 0.122, rz: 0.116, mat: MAT.SHIRT },
-    { along: 0.64, cy: 3.512, cz: -0.024, ry: 0.118, rz: 0.112, mat: MAT.SHIRT },
-    { along: 0.76, cy: 3.500, cz: -0.030, ry: 0.114, rz: 0.108, mat: MAT.SHIRT },
-    { along: 0.88, cy: 3.492, cz: -0.036, ry: 0.110, rz: 0.104, mat: MAT.SHIRT },
-    { along: 1.02, cy: 3.488, cz: -0.042, ry: 0.106, rz: 0.100, mat: MAT.SKIN },
-    { along: 1.18, cy: 3.486, cz: -0.048, ry: 0.102, rz: 0.096, mat: MAT.SKIN },
-    { along: 1.36, cy: 3.484, cz: -0.052, ry: 0.096, rz: 0.090, mat: MAT.SKIN },
-    { along: 1.54, cy: 3.482, cz: -0.054, ry: 0.090, rz: 0.084, mat: MAT.SKIN },
-    { along: 1.72, cy: 3.480, cz: -0.054, ry: 0.082, rz: 0.076, mat: MAT.SKIN },
-    { along: 1.88, cy: 3.480, cz: -0.050, ry: 0.074, rz: 0.070, mat: MAT.SKIN },
-    { along: 2.02, cy: 3.480, cz: -0.044, ry: 0.086, rz: 0.078, mat: MAT.SKIN },
-    { along: 2.14, cy: 3.480, cz: -0.038, ry: 0.090, rz: 0.082, mat: MAT.SKIN },
-    { along: 2.24, cy: 3.480, cz: -0.032, ry: 0.072, rz: 0.066, mat: MAT.SKIN },
-    { along: 2.30, cy: 3.480, cz: -0.028, ry: 0.048, rz: 0.044, mat: MAT.SKIN },
+    { along: 0.42, cy: 3.600, cz: -0.010, ry: 0.136, rz: 0.128, mat: MAT.SHIRT },
+    { along: 0.56, cy: 3.604, cz: -0.020, ry: 0.132, rz: 0.124, mat: MAT.SHIRT },
+    { along: 0.70, cy: 3.610, cz: -0.025, ry: 0.128, rz: 0.120, mat: MAT.SHIRT },
+    { along: 0.86, cy: 3.618, cz: -0.030, ry: 0.122, rz: 0.114, mat: MAT.SHIRT },
+    { along: 1.02, cy: 3.628, cz: -0.035, ry: 0.118, rz: 0.110, mat: MAT.SHIRT },
+    { along: 1.18, cy: 3.640, cz: -0.040, ry: 0.114, rz: 0.106, mat: MAT.SKIN },
+    { along: 1.38, cy: 3.655, cz: -0.050, ry: 0.108, rz: 0.100, mat: MAT.SKIN },
+    { along: 1.58, cy: 3.670, cz: -0.055, ry: 0.102, rz: 0.094, mat: MAT.SKIN },
+    { along: 1.78, cy: 3.688, cz: -0.058, ry: 0.092, rz: 0.086, mat: MAT.SKIN },
+    { along: 1.98, cy: 3.708, cz: -0.058, ry: 0.082, rz: 0.076, mat: MAT.SKIN },
+    { along: 2.14, cy: 3.722, cz: -0.054, ry: 0.074, rz: 0.070, mat: MAT.SKIN },
+    { along: 2.27, cy: 3.732, cz: -0.046, ry: 0.086, rz: 0.078, mat: MAT.SKIN },
+    { along: 2.38, cy: 3.738, cz: -0.036, ry: 0.090, rz: 0.082, mat: MAT.SKIN },
+    { along: 2.47, cy: 3.740, cz: -0.028, ry: 0.072, rz: 0.066, mat: MAT.SKIN },
+    { along: 2.53, cy: 3.740, cz: -0.024, ry: 0.048, rz: 0.044, mat: MAT.SKIN },
   ];
   const starts = [];
   for (const st of stations) {
@@ -313,11 +313,11 @@ function addArm(builder, side, torso) {
       (px, y, z, a) => {
         const top = Math.max(0, Math.cos(a));
         const outer = Math.abs(Math.sin(a));
-        const deltDrop = st.along < 0.78 ? (top * 0.034 + outer * 0.010) * (1 - (st.along - 0.40) / 0.50) : 0;
-        const bicep = st.along > 0.96 && st.along < 1.28 ? Math.max(0, -Math.cos(a)) * 0.012 : 0;
-        const knuckle = st.along > 2.08 && st.along < 2.20 ? Math.max(0, Math.cos(a)) * 0.008 : 0;
-        const thumb = st.along > 2.00 && st.along < 2.16 ? Math.max(0, Math.sin(a) * sign) * 0.010 : 0;
-        const palmPad = st.along > 2.00 && st.along < 2.18 ? Math.max(0, -Math.cos(a)) * 0.006 : 0;
+        const deltDrop = st.along < 0.94 ? (top * 0.032 + outer * 0.008) * (1 - st.along / 1.02) : 0;
+        const bicep = st.along > 1.18 && st.along < 1.50 ? Math.max(0, -Math.cos(a)) * 0.012 : 0;
+        const knuckle = st.along > 2.30 && st.along < 2.42 ? Math.max(0, Math.cos(a)) * 0.008 : 0;
+        const thumb = st.along > 2.22 && st.along < 2.38 ? Math.max(0, Math.sin(a) * sign) * 0.010 : 0;
+        const palmPad = st.along > 2.22 && st.along < 2.40 ? Math.max(0, -Math.cos(a)) * 0.006 : 0;
         return { x: px + thumb, y: y - deltDrop - knuckle * 0.35 - palmPad, z: z + bicep + knuckle };
       },
     ));

@@ -3060,12 +3060,15 @@ function applyAthleticArms(u, pose = {}) {
   // forward on forearm local Z. Forearm local X folds the hand across
   // the stomach, so the bend stays on Z and the upper arms stay outside.
   settleArmsToRest(u, 0.88);
+  // ~7° outward shoulder abduction keeps both arms hanging clear of the ribcage.
+  if (u.bones.shoulderL) u.bones.shoulderL.rotateZ(-0.126);
+  if (u.bones.shoulderR) u.bones.shoulderR.rotateZ(0.126);
   if (u.bones.upperArmL) {
-    u.bones.upperArmL.rotateY(-0.15);
+    u.bones.upperArmL.rotateY(-0.30);
     u.bones.upperArmL.rotateZ(pump);
   }
   if (u.bones.upperArmR) {
-    u.bones.upperArmR.rotateY(0.15);
+    u.bones.upperArmR.rotateY(0.30);
     u.bones.upperArmR.rotateZ(pump);
   }
   const bend = sprint ? 1.14 : run ? 1.04 : 0.94;
