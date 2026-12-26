@@ -175,8 +175,8 @@ function skinUv(x, y) {
 }
 
 function faceUv(x, y, z) {
-  const u = 0.5 - THREE.MathUtils.clamp(x / 0.26, -1, 1) * 0.38;
-  const v = 0.10 + THREE.MathUtils.clamp((y - 4.06) / 0.68, 0, 1) * 0.80;
+  const u = 0.5 - THREE.MathUtils.clamp(x / 0.28, -1, 1) * 0.38;
+  const v = 0.10 + THREE.MathUtils.clamp((y - 3.94) / 0.74, 0, 1) * 0.80;
   // Chest crest and shirt front live on z >= -0.02. The back number lives on
   // the opposite hemisphere, so the face must use the chest side.
   if (z < 0.01) return [0.08, 0.10];
@@ -194,9 +194,9 @@ function bootUv(x, y, z, t) {
 }
 
 function torsoWeights(b, y) {
-  if (y > 4.16) return blend2(b.neck, b.head, 0.62);
-  if (y > 4.02) return blend2(b.neck, b.head, 0.40);
-  if (y > 3.50) return blend2(b.torso, b.neck, (y - 3.50) / 0.48);
+  if (y > 3.98) return blend2(b.neck, b.head, 0.62);
+  if (y > 3.90) return blend2(b.neck, b.head, 0.40);
+  if (y > 3.48) return blend2(b.torso, b.neck, (y - 3.48) / 0.46);
   if (y > 2.72) return blend2(b.abdomen, b.torso, (y - 2.72) / 0.78);
   if (y > 2.12) return blend2(b.hips, b.abdomen, (y - 2.12) / 0.60);
   return [[b.hips, 1]];
@@ -234,14 +234,14 @@ function addTorso(builder) {
   const b = builder.bones;
   const segs = 16;
   const rings = [
-    { y: 4.22, rx: 0.176, rz: 0.164, cz: -0.018, mat: MAT.FACE, uv: faceUv },
-    { y: 4.14, rx: 0.162, rz: 0.152, cz: -0.022, mat: MAT.FACE, uv: faceUv },
-    { y: 4.06, rx: 0.152, rz: 0.144, cz: -0.026, mat: MAT.FACE, uv: faceUv },
-    { y: 3.98, rx: 0.158, rz: 0.148, cz: -0.024, mat: MAT.FACE, uv: faceUv },
-    { y: 3.88, rx: 0.196, rz: 0.164, cz: -0.018, mat: MAT.SHIRT, uv: shirtUv },
-    { y: 3.78, rx: 0.278, rz: 0.200, cz: -0.015, mat: MAT.SHIRT, uv: shirtUv },
-    { y: 3.66, rx: 0.468, rz: 0.248, cz: -0.01, mat: MAT.SHIRT, uv: shirtUv },
-    { y: 3.52, rx: 0.512, rz: 0.272, cz: 0.00, mat: MAT.SHIRT, uv: shirtUv },
+    { y: 4.04, rx: 0.206, rz: 0.182, cz: -0.014, mat: MAT.FACE, uv: faceUv },
+    { y: 4.00, rx: 0.184, rz: 0.166, cz: -0.016, mat: MAT.FACE, uv: faceUv },
+    { y: 3.96, rx: 0.174, rz: 0.158, cz: -0.018, mat: MAT.FACE, uv: faceUv },
+    { y: 3.92, rx: 0.180, rz: 0.162, cz: -0.016, mat: MAT.FACE, uv: faceUv },
+    { y: 3.88, rx: 0.208, rz: 0.172, cz: -0.014, mat: MAT.SHIRT, uv: shirtUv },
+    { y: 3.76, rx: 0.292, rz: 0.206, cz: -0.014, mat: MAT.SHIRT, uv: shirtUv },
+    { y: 3.64, rx: 0.478, rz: 0.250, cz: -0.01, mat: MAT.SHIRT, uv: shirtUv },
+    { y: 3.50, rx: 0.518, rz: 0.274, cz: 0.00, mat: MAT.SHIRT, uv: shirtUv },
     { y: 3.36, rx: 0.498, rz: 0.292, cz: 0.00, mat: MAT.SHIRT, uv: shirtUv },
     { y: 3.18, rx: 0.470, rz: 0.300, cz: 0.01, mat: MAT.SHIRT, uv: shirtUv },
     { y: 2.98, rx: 0.438, rz: 0.286, cz: 0.01, mat: MAT.SHIRT, uv: shirtUv },
@@ -257,9 +257,11 @@ function addTorso(builder) {
   for (const ring of rings) {
     starts.push(builder.addRingY(0, ring.y, ring.cz, ring.rx, ring.rz, segs, ring.uv, (x, y) => torsoWeights(b, y), (x, y, z, a) => {
       const pec = ring.y > 3.10 && ring.y < 3.46 ? Math.max(0, Math.cos(a)) * 0.028 : 0;
-      const delt = ring.y > 3.48 && ring.y < 3.70 ? Math.abs(Math.sin(a)) * 0.022 : 0;
+      const delt = ring.y > 3.42 && ring.y < 3.66 ? Math.abs(Math.sin(a)) * 0.018 : 0;
+      const trap = ring.y > 3.62 && ring.y < 3.80 ? Math.abs(Math.sin(a)) * 0.010 : 0;
       const seat = ring.y > 1.96 && ring.y < 2.18 ? Math.max(0, -Math.cos(a)) * 0.022 : 0;
-      return { x: x + Math.sign(x || 1) * delt * 0.12, y, z: z + pec - seat };
+      const slope = ring.y > 3.48 && ring.y < 3.68 ? -Math.abs(Math.sin(a)) * 0.018 : 0;
+      return { x: x + Math.sign(x || 1) * (delt * 0.10 + trap), y: y + slope, z: z + pec - seat };
     }));
   }
   for (let i = 0; i < rings.length - 1; i++) {
@@ -280,19 +282,20 @@ function addArm(builder, side, torso) {
   const sign = side === 'L' ? 1 : -1;
   const segs = 10;
   const stations = [
-    { along: 0.20, cy: 3.62, cz: -0.01, ry: 0.148, rz: 0.138, mat: MAT.SHIRT },
-    { along: 0.34, cy: 3.66, cz: -0.02, ry: 0.156, rz: 0.144, mat: MAT.SHIRT },
-    { along: 0.48, cy: 3.70, cz: -0.025, ry: 0.150, rz: 0.138, mat: MAT.SHIRT },
-    { along: 0.64, cy: 3.74, cz: -0.03, ry: 0.140, rz: 0.130, mat: MAT.SHIRT },
-    { along: 0.80, cy: 3.76, cz: -0.035, ry: 0.130, rz: 0.122, mat: MAT.SHIRT },
-    { along: 0.96, cy: 3.76, cz: -0.04, ry: 0.120, rz: 0.112, mat: MAT.SKIN },
-    { along: 1.16, cy: 3.76, cz: -0.05, ry: 0.112, rz: 0.104, mat: MAT.SKIN },
-    { along: 1.36, cy: 3.76, cz: -0.06, ry: 0.104, rz: 0.096, mat: MAT.SKIN },
-    { along: 1.56, cy: 3.77, cz: -0.06, ry: 0.094, rz: 0.088, mat: MAT.SKIN },
-    { along: 1.76, cy: 3.78, cz: -0.06, ry: 0.084, rz: 0.078, mat: MAT.SKIN },
-    { along: 1.94, cy: 3.79, cz: -0.06, ry: 0.074, rz: 0.068, mat: MAT.SKIN },
-    { along: 2.10, cy: 3.79, cz: -0.055, ry: 0.086, rz: 0.054, mat: MAT.SKIN },
-    { along: 2.22, cy: 3.79, cz: -0.05, ry: 0.070, rz: 0.044, mat: MAT.SKIN },
+    { along: 0.20, cy: 3.42, cz: -0.01, ry: 0.124, rz: 0.118, mat: MAT.SHIRT },
+    { along: 0.34, cy: 3.38, cz: -0.02, ry: 0.132, rz: 0.124, mat: MAT.SHIRT },
+    { along: 0.48, cy: 3.34, cz: -0.025, ry: 0.128, rz: 0.120, mat: MAT.SHIRT },
+    { along: 0.64, cy: 3.31, cz: -0.03, ry: 0.122, rz: 0.114, mat: MAT.SHIRT },
+    { along: 0.80, cy: 3.32, cz: -0.035, ry: 0.120, rz: 0.112, mat: MAT.SHIRT },
+    { along: 0.96, cy: 3.30, cz: -0.04, ry: 0.112, rz: 0.104, mat: MAT.SKIN },
+    { along: 1.16, cy: 3.28, cz: -0.05, ry: 0.106, rz: 0.098, mat: MAT.SKIN },
+    { along: 1.36, cy: 3.27, cz: -0.055, ry: 0.100, rz: 0.092, mat: MAT.SKIN },
+    { along: 1.56, cy: 3.26, cz: -0.058, ry: 0.090, rz: 0.084, mat: MAT.SKIN },
+    { along: 1.76, cy: 3.25, cz: -0.058, ry: 0.080, rz: 0.074, mat: MAT.SKIN },
+    { along: 1.92, cy: 3.24, cz: -0.054, ry: 0.072, rz: 0.066, mat: MAT.SKIN },
+    { along: 2.05, cy: 3.23, cz: -0.046, ry: 0.112, rz: 0.078, mat: MAT.SKIN },
+    { along: 2.16, cy: 3.22, cz: -0.036, ry: 0.098, rz: 0.088, mat: MAT.SKIN },
+    { along: 2.25, cy: 3.21, cz: -0.028, ry: 0.068, rz: 0.062, mat: MAT.SKIN },
   ];
   const starts = [];
   for (const st of stations) {
@@ -306,9 +309,12 @@ function addArm(builder, side, torso) {
       st.mat === MAT.SHIRT ? shirtUv : skinUv,
       () => sleeveWeights(b, side, st.along),
       (px, y, z, a) => {
-        const delt = st.along < 0.52 ? Math.max(0, Math.cos(a)) * 0.010 : 0;
+        const delt = st.along < 0.52 ? Math.max(0, Math.cos(a)) * 0.008 : 0;
+        const slope = st.along < 0.52 ? -0.012 * (1 - st.along / 0.52) : 0;
         const bicep = st.along > 0.90 && st.along < 1.24 ? Math.max(0, -Math.cos(a)) * 0.012 : 0;
-        return { x: px, y: y + delt, z: z + bicep };
+        const knuckle = st.along > 2.08 && st.along < 2.18 ? Math.max(0, Math.cos(a)) * 0.010 : 0;
+        const thumb = st.along > 2.00 && st.along < 2.16 ? Math.max(0, Math.sin(a) * sign) * 0.012 : 0;
+        return { x: px + thumb, y: y + delt + slope - knuckle * 0.4, z: z + bicep + knuckle };
       },
     ));
   }
@@ -333,7 +339,7 @@ function addArm(builder, side, torso) {
     builder.stitch(starts[i], starts[i + 1], segs, stations[i + 1].mat);
   }
   const palm = side === 'L' ? b.palmL : b.palmR;
-  builder.capRing(starts[starts.length - 1], segs, sign * 2.28, 3.79, -0.05, 0.3, 0.3, [[palm, 1]], MAT.SKIN, side === 'R');
+  builder.capRing(starts[starts.length - 1], segs, sign * 2.31, 3.20, -0.024, 0.3, 0.3, [[palm, 1]], MAT.SKIN, side === 'R');
 }
 
 function addLeg(builder, side, hipStart, hipSegs) {
@@ -400,33 +406,37 @@ function addHead(builder, torso) {
   const b = builder.bones;
   const segs = 16;
   const rings = [
-    { y: 4.22, rx: 0.188, rz: 0.176, z: -0.018 },
-    { y: 4.32, rx: 0.222, rz: 0.204, z: 0.00 },
-    { y: 4.40, rx: 0.238, rz: 0.218, z: 0.01 },
-    { y: 4.48, rx: 0.242, rz: 0.222, z: 0.015 },
-    { y: 4.58, rx: 0.226, rz: 0.208, z: 0.00 },
-    { y: 4.68, rx: 0.186, rz: 0.172, z: -0.015 },
-    { y: 4.76, rx: 0.108, rz: 0.104, z: -0.03 },
+    { y: 4.04, rx: 0.228, rz: 0.204, z: -0.014 },
+    { y: 4.14, rx: 0.258, rz: 0.228, z: 0.004 },
+    { y: 4.24, rx: 0.266, rz: 0.234, z: 0.014 },
+    { y: 4.34, rx: 0.258, rz: 0.228, z: 0.016 },
+    { y: 4.44, rx: 0.236, rz: 0.214, z: 0.002 },
+    { y: 4.54, rx: 0.192, rz: 0.176, z: -0.014 },
+    { y: 4.62, rx: 0.112, rz: 0.108, z: -0.028 },
   ];
   const starts = [];
   for (const ring of rings) {
-    starts.push(builder.addRingY(0, ring.y, ring.z, ring.rx, ring.rz, segs, faceUv, () => (ring.y < 4.26 ? blend2(b.neck, b.head, 0.62) : ring.y < 4.36 ? blend2(b.neck, b.head, 0.78) : [[b.head, 1]]), (x, y, z, a) => {
+    starts.push(builder.addRingY(0, ring.y, ring.z, ring.rx, ring.rz, segs, faceUv, () => (ring.y < 4.08 ? blend2(b.neck, b.head, 0.62) : ring.y < 4.18 ? blend2(b.neck, b.head, 0.78) : [[b.head, 1]]), (x, y, z, a) => {
       let nx = x;
       let ny = y;
       let nz = z;
       const front = Math.max(0, Math.cos(a));
-      if (ring.y > 4.28 && ring.y < 4.36) {
-        nx *= 0.99;
-        nz -= front * 0.006;
+      const sideAmt = Math.abs(Math.sin(a));
+      if (ring.y > 4.02 && ring.y < 4.18) {
+        nx *= 1.10;
+        nz += front * 0.012;
       }
-      if (ring.y > 4.34 && ring.y < 4.52 && front > 0.45) {
-        nz -= 0.030 * front;
+      if (ring.y > 4.12 && ring.y < 4.30 && sideAmt > 0.42) {
+        nx += Math.sign(x || 1) * 0.020;
+      }
+      if (ring.y > 4.16 && ring.y < 4.36 && front > 0.45) {
+        nz -= 0.028 * front;
         ny += 0.002;
       }
-      if (ring.y > 4.50 && ring.y < 4.62 && front > 0.28) {
+      if (ring.y > 4.34 && ring.y < 4.48 && front > 0.28) {
         nz -= 0.012 * front;
       }
-      const ear = Math.abs(Math.sin(a)) > 0.88 && ring.y > 4.32 && ring.y < 4.50;
+      const ear = Math.abs(Math.sin(a)) > 0.88 && ring.y > 4.14 && ring.y < 4.34;
       if (ear) nx += Math.sign(x || 1) * 0.032;
       return { x: nx, y: ny, z: nz };
     }));
@@ -435,7 +445,7 @@ function addHead(builder, torso) {
   for (let i = 0; i < rings.length - 1; i++) {
     builder.stitch(starts[i], starts[i + 1], segs, MAT.FACE);
   }
-  builder.capRing(starts[starts.length - 1], segs, 0, 4.80, -0.03, 0.5, 0.92, [[b.head, 1]], MAT.FACE, false);
+  builder.capRing(starts[starts.length - 1], segs, 0, 4.66, -0.03, 0.5, 0.92, [[b.head, 1]], MAT.FACE, false);
 }
 
 function addCrotch(builder, hipStart, hipSegs) {

@@ -51,6 +51,8 @@ export function createBallState() {
     knuckleT: 0,
     knucklePhase: 0,
     topspinDip: 0,
+    loftedThrough: false,
+    backspinCheck: 0,
   };
 }
 
@@ -79,6 +81,8 @@ export function attachBall(ball, player) {
   ball.knuckleT = 0;
   ball.knucklePhase = 0;
   ball.topspinDip = 0;
+  ball.loftedThrough = false;
+  ball.backspinCheck = 0;
 }
 
 export function detachBall(ball) {
@@ -193,11 +197,18 @@ function applyBounce(ball) {
       ball.vz *= 1 + skip;
       ball.vy *= 0.90;
     }
-    const check = Math.min(0.40, (ball.spin || 0) * 1.55 + backspin * 0.016);
+    const lofted = !!ball.loftedThrough;
+    const checkCap = lofted ? 0.62 : 0.40;
+    const check = Math.min(checkCap, (ball.spin || 0) * (lofted ? 1.85 : 1.55) + backspin * (lofted ? 0.028 : 0.016));
     if (check > 0.02) {
       ball.vx *= 1 - check;
       ball.vz *= 1 - check;
-      ball.vy *= 1.06;
+      ball.vy *= lofted ? 1.18 : 1.06;
+      if (lofted && firstBounce) {
+        ball.backspinCheck = check;
+        ball.vx *= 0.78;
+        ball.vz *= 0.78;
+      }
     }
     const sidespin = ball.wy || 0;
     if (Math.abs(sidespin) > 0.35) {

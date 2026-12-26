@@ -2023,9 +2023,11 @@ function sculptFlushHair(geo, rearPull = 0.84) {
     let y = pos.getY(i);
     let z = pos.getZ(i);
     if (z < 0) z *= rearPull;
+    if (z > 0.02) z = 0.02 + (z - 0.02) * 1.08;
     if (y > 0.08) y = 0.08 + (y - 0.08) * 0.84;
-    if (y < -0.02) y = -0.02 + (y + 0.02) * 0.72;
-    x *= 0.96;
+    if (y < -0.02) y = -0.02 + (y + 0.02) * 0.70;
+    if (z > 0.06 && y < 0.02) y -= 0.012;
+    x *= 0.98;
     pos.setXYZ(i, x, y, z);
   }
   pos.needsUpdate = true;
@@ -2043,36 +2045,40 @@ function attachHairOnSkull(model, style, hairColor) {
     flatShading: false,
   });
   const extras = [];
-  const capGeo = new THREE.SphereGeometry(0.268, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.70);
-  sculptFlushHair(capGeo, 0.80);
+  const capGeo = new THREE.SphereGeometry(0.270, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.66);
+  sculptFlushHair(capGeo, 0.82);
   const cap = new THREE.Mesh(capGeo, hairMat);
-  const crownGeo = new THREE.SphereGeometry(0.148, 12, 10);
-  sculptFlushHair(crownGeo, 0.74);
+  const crownGeo = new THREE.SphereGeometry(0.150, 12, 10);
+  sculptFlushHair(crownGeo, 0.76);
   const crown = new THREE.Mesh(crownGeo, hairMat);
-  crown.scale.set(1.08, 0.48, 1.02);
-  crown.position.set(0, 0.468, 0.012);
+  crown.scale.set(1.08, 0.44, 1.06);
+  crown.position.set(0, 0.348, 0.036);
   extras.push(crown);
+  const fringe = new THREE.Mesh(new THREE.SphereGeometry(0.108, 10, 8), hairMat);
+  fringe.scale.set(1.22, 0.26, 0.58);
+  fringe.position.set(0, 0.312, 0.102);
+  extras.push(fringe);
   cap.name = 'WeldedHair';
-  cap.scale.set(1.05, 0.96, 1.00);
-  cap.position.set(0, 0.326, 0.006);
+  cap.scale.set(1.05, 0.96, 1.04);
+  cap.position.set(0, 0.222, 0.040);
   extras.push(cap);
   if (style === 0) {
-    cap.scale.set(1.02, 0.96, 1.00);
-    cap.position.set(0, 0.338, 0.022);
+    cap.scale.set(1.03, 0.96, 1.04);
+    cap.position.set(0, 0.234, 0.038);
   } else if (style === 1) {
-    cap.scale.set(1.04, 1.00, 1.00);
-    cap.position.set(0.010, 0.342, 0.018);
+    cap.scale.set(1.04, 0.98, 1.04);
+    cap.position.set(0.010, 0.238, 0.036);
     const part = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), hairMat);
-    part.scale.set(1.10, 0.32, 0.70);
-    part.position.set(0.04, 0.42, 0.10);
+    part.scale.set(1.10, 0.28, 0.68);
+    part.position.set(0.04, 0.31, 0.10);
     extras.push(part);
   } else if (style === 2) {
-    cap.scale.set(1.02, 0.90, 1.00);
-    cap.position.set(0, 0.328, 0.012);
+    cap.scale.set(1.03, 0.90, 1.03);
+    cap.position.set(0, 0.226, 0.032);
   } else if (style === 3) {
-    cap.scale.set(1.10, 1.06, 1.04);
-    cap.position.set(0, 0.348, 0.010);
-    for (const [x, y, z, s] of [[-0.09, 0.38, 0.05, 0.068], [0.10, 0.39, 0.03, 0.066], [0, 0.43, -0.02, 0.074], [-0.07, 0.36, -0.06, 0.062], [0.08, 0.35, -0.05, 0.060]]) {
+    cap.scale.set(1.10, 1.02, 1.06);
+    cap.position.set(0, 0.242, 0.030);
+    for (const [x, y, z, s] of [[-0.09, 0.27, 0.09, 0.068], [0.10, 0.28, 0.08, 0.066], [0, 0.32, 0.02, 0.074], [-0.07, 0.25, -0.04, 0.062], [0.08, 0.24, -0.03, 0.060]]) {
       const curl = new THREE.Mesh(new THREE.SphereGeometry(s, 8, 6), hairMat);
       curl.position.set(x, y, z);
       extras.push(curl);
@@ -2083,11 +2089,11 @@ function attachHairOnSkull(model, style, hairColor) {
       new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.55, metalness: 0.04 }),
     );
     band.rotation.x = Math.PI / 2;
-    band.position.set(0, 0.29, 0.016);
+    band.position.set(0, 0.20, 0.048);
     extras.push(band);
     const tail = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), hairMat);
     tail.scale.set(0.70, 1.28, 0.68);
-    tail.position.set(0, 0.04, -0.16);
+    tail.position.set(0, -0.02, -0.16);
     extras.push(tail);
   }
   for (const extra of extras) {
@@ -2230,130 +2236,133 @@ function clipName(pose) {
 
 function headTexture(skin) {
   const tone = hexToRgb(skin);
-  return cachedTexture(`head-v48:${skin}`, (g, w, h) => {
+  return cachedTexture(`head-v49:${skin}`, (g, w, h) => {
     g.fillStyle = `rgb(${tone.r},${tone.g},${tone.b})`;
     g.fillRect(0, 0, w, h);
     const shade = (amount, alpha = 0.5) => `rgba(${Math.max(0, tone.r - amount)},${Math.max(0, tone.g - amount)},${Math.max(0, tone.b - amount)},${alpha})`;
     const lift = (amount, alpha = 0.35) => `rgba(${Math.min(255, tone.r + amount)},${Math.min(255, tone.g + amount * 0.78)},${Math.min(255, tone.b + amount * 0.55)},${alpha})`;
-    const blush = `rgba(${Math.min(255, tone.r + 18)},${Math.max(0, tone.g - 8)},${Math.max(0, tone.b - 10)},0.18)`;
+    const blush = `rgba(${Math.min(255, tone.r + 18)},${Math.max(0, tone.g - 8)},${Math.max(0, tone.b - 10)},0.16)`;
     const cx = w * 0.50;
 
-    const jaw = g.createRadialGradient(cx, h * 0.70, 8, cx, h * 0.62, w * 0.28);
+    const jaw = g.createRadialGradient(cx, h * 0.72, 10, cx, h * 0.64, w * 0.34);
     jaw.addColorStop(0, shade(8, 0.04));
     jaw.addColorStop(0.55, shade(18, 0.16));
-    jaw.addColorStop(1, shade(36, 0.28));
+    jaw.addColorStop(1, shade(36, 0.30));
     g.fillStyle = jaw;
     g.beginPath();
-    g.ellipse(cx, h * 0.68, w * 0.20, h * 0.20, 0, 0, Math.PI * 2);
+    g.ellipse(cx, h * 0.70, w * 0.26, h * 0.20, 0, 0, Math.PI * 2);
     g.fill();
 
-    g.fillStyle = shade(28, 0.22);
+    g.fillStyle = shade(22, 0.18);
     g.beginPath();
-    g.ellipse(cx - w * 0.13, h * 0.58, w * 0.07, h * 0.09, 0.2, 0, Math.PI * 2);
-    g.ellipse(cx + w * 0.13, h * 0.58, w * 0.07, h * 0.09, -0.2, 0, Math.PI * 2);
+    g.ellipse(cx - w * 0.16, h * 0.58, w * 0.09, h * 0.08, 0.15, 0, Math.PI * 2);
+    g.ellipse(cx + w * 0.16, h * 0.58, w * 0.09, h * 0.08, -0.15, 0, Math.PI * 2);
     g.fill();
-    g.strokeStyle = shade(52, 0.55);
-    g.lineWidth = 4.2;
+    g.strokeStyle = shade(52, 0.50);
+    g.lineWidth = 4.0;
     g.beginPath();
-    g.ellipse(cx - w * 0.30, h * 0.50, w * 0.045, h * 0.085, 0.18, 0, Math.PI * 2);
-    g.ellipse(cx + w * 0.30, h * 0.50, w * 0.045, h * 0.085, -0.18, 0, Math.PI * 2);
+    g.ellipse(cx - w * 0.32, h * 0.50, w * 0.045, h * 0.085, 0.18, 0, Math.PI * 2);
+    g.ellipse(cx + w * 0.32, h * 0.50, w * 0.045, h * 0.085, -0.18, 0, Math.PI * 2);
     g.stroke();
-    g.fillStyle = shade(38, 0.28);
+    g.fillStyle = shade(38, 0.26);
     g.beginPath();
-    g.ellipse(cx - w * 0.30, h * 0.51, w * 0.022, h * 0.048, 0.18, 0, Math.PI * 2);
-    g.ellipse(cx + w * 0.30, h * 0.51, w * 0.022, h * 0.048, -0.18, 0, Math.PI * 2);
+    g.ellipse(cx - w * 0.32, h * 0.51, w * 0.022, h * 0.048, 0.18, 0, Math.PI * 2);
+    g.ellipse(cx + w * 0.32, h * 0.51, w * 0.022, h * 0.048, -0.18, 0, Math.PI * 2);
     g.fill();
     g.fillStyle = blush;
     g.beginPath();
-    g.ellipse(cx - w * 0.12, h * 0.545, w * 0.055, h * 0.032, 0, 0, Math.PI * 2);
-    g.ellipse(cx + w * 0.12, h * 0.545, w * 0.055, h * 0.032, 0, 0, Math.PI * 2);
+    g.ellipse(cx - w * 0.14, h * 0.548, w * 0.060, h * 0.030, 0, 0, Math.PI * 2);
+    g.ellipse(cx + w * 0.14, h * 0.548, w * 0.060, h * 0.030, 0, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = lift(16, 0.22);
+    g.fillStyle = lift(12, 0.16);
     g.beginPath();
     g.ellipse(cx, h * 0.40, w * 0.10, h * 0.08, 0, 0, Math.PI * 2);
     g.fill();
 
-    g.strokeStyle = shade(104, 0.98);
-    g.lineWidth = 7.2;
+    g.fillStyle = shade(48, 0.34);
+    g.beginPath();
+    g.ellipse(cx - 52, h * 0.448, 34, 16, 0, 0, Math.PI * 2);
+    g.ellipse(cx + 52, h * 0.448, 34, 16, 0, 0, Math.PI * 2);
+    g.fill();
+
+    g.strokeStyle = shade(112, 0.96);
+    g.lineWidth = 8.0;
     g.lineCap = 'round';
     g.beginPath();
-    g.moveTo(cx - 80, h * 0.388);
-    g.quadraticCurveTo(cx - 50, h * 0.352, cx - 20, h * 0.392);
-    g.moveTo(cx + 20, h * 0.392);
-    g.quadraticCurveTo(cx + 50, h * 0.352, cx + 80, h * 0.388);
+    g.moveTo(cx - 82, h * 0.392);
+    g.quadraticCurveTo(cx - 50, h * 0.348, cx - 18, h * 0.396);
+    g.moveTo(cx + 18, h * 0.396);
+    g.quadraticCurveTo(cx + 50, h * 0.348, cx + 82, h * 0.392);
     g.stroke();
 
     const drawEye = (ex, flip) => {
-      g.fillStyle = shade(42, 0.28);
+      g.fillStyle = shade(58, 0.42);
       g.beginPath();
-      g.ellipse(ex, h * 0.458, 28, 13, 0, 0, Math.PI * 2);
+      g.ellipse(ex, h * 0.462, 22, 9.5, 0, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = '#f4efe6';
+      g.fillStyle = `rgb(${Math.max(0, tone.r - 18)},${Math.max(0, tone.g - 16)},${Math.max(0, tone.b - 12)})`;
       g.beginPath();
-      g.ellipse(ex, h * 0.462, 26, 12.5, 0, 0, Math.PI * 2);
+      g.ellipse(ex, h * 0.464, 16.5, 6.4, 0, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = '#3a5f86';
+      g.fillStyle = '#2c4a68';
       g.beginPath();
-      g.ellipse(ex + flip * 1.2, h * 0.464, 6.6, 6.4, 0, 0, Math.PI * 2);
+      g.ellipse(ex + flip * 0.8, h * 0.465, 5.2, 5.0, 0, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = '#161310';
+      g.fillStyle = '#14110e';
       g.beginPath();
-      g.arc(ex + flip * 1.2, h * 0.465, 4.0, 0, Math.PI * 2);
+      g.arc(ex + flip * 0.8, h * 0.466, 3.1, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = 'rgba(255,255,255,0.92)';
+      g.fillStyle = 'rgba(232,226,214,0.42)';
       g.beginPath();
-      g.arc(ex + flip * 1.2 - 2.4, h * 0.456, 1.8, 0, Math.PI * 2);
+      g.arc(ex + flip * 0.8 - 1.8, h * 0.458, 1.2, 0, Math.PI * 2);
       g.fill();
-      g.strokeStyle = shade(64, 0.88);
-      g.lineWidth = 3.4;
+      g.strokeStyle = shade(72, 0.90);
+      g.lineWidth = 3.6;
       g.beginPath();
-      g.ellipse(ex, h * 0.456, 25, 12.2, 0, Math.PI * 1.08, Math.PI * 1.92);
+      g.ellipse(ex, h * 0.458, 20, 8.6, 0, Math.PI * 1.08, Math.PI * 1.92);
       g.stroke();
-      g.strokeStyle = shade(50, 0.55);
+      g.strokeStyle = shade(54, 0.58);
       g.lineWidth = 2.0;
       g.beginPath();
-      g.ellipse(ex, h * 0.470, 23, 10.4, 0, 0.12, Math.PI - 0.12);
+      g.ellipse(ex, h * 0.470, 18, 7.4, 0, 0.12, Math.PI - 0.12);
       g.stroke();
     };
     drawEye(cx - 52, -1);
     drawEye(cx + 52, 1);
 
-    g.fillStyle = shade(56, 0.72);
+    g.fillStyle = shade(62, 0.55);
+    g.fillRect(cx - 3.4, h * 0.492, 6.8, h * 0.086);
+    g.fillStyle = shade(48, 0.62);
     g.beginPath();
     g.moveTo(cx, h * 0.486);
-    g.quadraticCurveTo(cx - 8, h * 0.545, cx - 10, h * 0.574);
-    g.quadraticCurveTo(cx, h * 0.590, cx + 10, h * 0.574);
+    g.quadraticCurveTo(cx - 8, h * 0.545, cx - 11, h * 0.576);
+    g.quadraticCurveTo(cx, h * 0.592, cx + 11, h * 0.576);
     g.quadraticCurveTo(cx + 8, h * 0.545, cx, h * 0.486);
     g.fill();
-    g.fillStyle = shade(58, 0.38);
-    g.fillRect(cx + 3.2, h * 0.498, 5.4, h * 0.078);
-    g.fillStyle = lift(12, 0.34);
+    g.fillStyle = shade(64, 0.42);
+    g.fillRect(cx + 3.4, h * 0.500, 5.2, h * 0.076);
+    g.fillStyle = lift(10, 0.22);
     g.beginPath();
-    g.ellipse(cx - 1.8, h * 0.528, 3.4, 11, 0, 0, Math.PI * 2);
+    g.ellipse(cx - 1.6, h * 0.528, 3.0, 10, 0, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = shade(46, 0.50);
+    g.fillStyle = shade(50, 0.52);
     g.beginPath();
-    g.ellipse(cx - 8, h * 0.578, 4.2, 2.2, 0.2, 0, Math.PI * 2);
-    g.ellipse(cx + 8, h * 0.578, 4.2, 2.2, -0.2, 0, Math.PI * 2);
+    g.ellipse(cx - 8, h * 0.580, 4.2, 2.2, 0.2, 0, Math.PI * 2);
+    g.ellipse(cx + 8, h * 0.580, 4.2, 2.2, -0.2, 0, Math.PI * 2);
     g.fill();
 
-    g.fillStyle = shade(40, 0.55);
+    g.strokeStyle = shade(78, 0.82);
+    g.lineWidth = 2.8;
+    g.lineCap = 'round';
     g.beginPath();
-    g.ellipse(cx, h * 0.668, 22, 5.4, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = `rgb(${Math.min(255, tone.r + 10)},${Math.max(0, tone.g - 22)},${Math.max(0, tone.b - 16)})`;
-    g.beginPath();
-    g.ellipse(cx, h * 0.662, 18, 2.6, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = shade(28, 0.40);
-    g.beginPath();
-    g.ellipse(cx, h * 0.676, 16, 2.2, 0, 0, Math.PI);
-    g.fill();
-    g.strokeStyle = shade(58, 0.55);
+    g.moveTo(cx - 20, h * 0.668);
+    g.quadraticCurveTo(cx, h * 0.676, cx + 20, h * 0.668);
+    g.stroke();
+    g.strokeStyle = shade(46, 0.40);
     g.lineWidth = 1.6;
     g.beginPath();
-    g.moveTo(cx - 18, h * 0.666);
-    g.quadraticCurveTo(cx, h * 0.658, cx + 18, h * 0.666);
+    g.moveTo(cx - 16, h * 0.678);
+    g.quadraticCurveTo(cx, h * 0.684, cx + 16, h * 0.678);
     g.stroke();
   }, 512, 512);
 }
@@ -3282,17 +3291,18 @@ export function animatePlayer(mesh, pose, dt) {
     const kickLower = left ? u.bones.lowerLegL : u.bones.lowerLegR;
     const hipSign = left ? 1 : -1;
     if (plantUpper) {
-      plantUpper.rotateX(0.18 * wind);
-      plantUpper.rotateZ((left ? -0.08 : 0.08) * wind);
+      plantUpper.rotateX(0.28 * wind);
+      plantUpper.rotateZ((left ? -0.12 : 0.12) * wind);
     }
-    if (plantLower) plantLower.rotateX(0.22 * wind);
-    if (kickUpper) kickUpper.rotateX(-reach * kick - 0.42 * wind * (1 - strike) + 0.28 * follow);
+    if (plantLower) plantLower.rotateX(0.32 * wind);
+    if (kickUpper) kickUpper.rotateX(-reach * kick - 0.48 * wind * (1 - strike) + 0.36 * follow);
     if (kickLower) kickLower.rotateX((pose.volley ? 0.78 : 0.62) * kick - 0.38 * wind * (1 - strike));
-    if (u.bones.hips) u.bones.hips.rotateY(hipSign * (0.28 * kick + 0.16 * wind));
-    if (u.bones.abdomen) u.bones.abdomen.rotateY(hipSign * 0.22 * kick);
-    if (u.bones.torso) u.bones.torso.rotateY(hipSign * 0.18 * kick);
-    if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.12 * kick);
-    if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.10 * kick);
+    if (u.bones.hips) u.bones.hips.rotateY(hipSign * (0.40 * kick + 0.22 * wind + 0.18 * follow));
+    if (u.bones.abdomen) u.bones.abdomen.rotateY(hipSign * (0.32 * kick + 0.16 * follow));
+    if (u.bones.torso) u.bones.torso.rotateY(hipSign * (0.28 * kick + 0.20 * follow));
+    if (u.bones.abdomen) u.bones.abdomen.rotateX(0.10 * kick + 0.08 * follow);
+    if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.16 * kick);
+    if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.14 * kick);
     if (pose.volley && u.bones.abdomen) u.bones.abdomen.rotateX(0.16 * kick);
   }
 
@@ -3327,27 +3337,45 @@ export function animatePlayer(mesh, pose, dt) {
   if ((pose.brakeT || 0) > 0 || (pose.cutPlant || 0) > 0) {
     const plant = Math.min(1, Math.max(pose.brakeT || 0, pose.cutPlant || 0) / 0.22);
     const outside = pose.cutSide || 1;
-    mesh.rotation.x = 0.18 * plant;
-    if (u.bones.abdomen) u.bones.abdomen.rotateX(-0.22 * plant);
-    if (u.bones.torso) u.bones.torso.rotateX(-0.10 * plant);
-    if (outside >= 0) {
-      if (u.bones.upperLegL) u.bones.upperLegL.rotateX(0.34 * plant);
-      if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.26 * plant);
-      if (u.bones.upperLegR) u.bones.upperLegR.rotateX(-0.16 * plant);
-    } else {
-      if (u.bones.upperLegR) u.bones.upperLegR.rotateX(0.34 * plant);
-      if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.26 * plant);
-      if (u.bones.upperLegL) u.bones.upperLegL.rotateX(-0.16 * plant);
+    const hipDrop = Math.min(1, pose.hipDrop || plant);
+    mesh.rotation.x = 0.16 * plant;
+    mesh.rotation.z = -outside * 0.30 * hipDrop;
+    if (u.bones.hips) {
+      u.bones.hips.rotateZ(-outside * 0.22 * hipDrop);
+      u.bones.hips.rotateY(0.18 * plant * outside);
     }
-    if (u.bones.hips) u.bones.hips.rotateY(0.12 * plant * outside);
+    if (u.bones.abdomen) {
+      u.bones.abdomen.rotateX(-0.22 * plant);
+      u.bones.abdomen.rotateZ(-outside * 0.16 * hipDrop);
+    }
+    if (u.bones.torso) {
+      u.bones.torso.rotateX(-0.10 * plant);
+      u.bones.torso.rotateZ(-outside * 0.10 * hipDrop);
+    }
+    if (outside >= 0) {
+      if (u.bones.upperLegL) u.bones.upperLegL.rotateX(0.40 * plant);
+      if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.30 * plant);
+      if (u.bones.upperLegR) u.bones.upperLegR.rotateX(-0.18 * plant);
+    } else {
+      if (u.bones.upperLegR) u.bones.upperLegR.rotateX(0.40 * plant);
+      if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.30 * plant);
+      if (u.bones.upperLegL) u.bones.upperLegL.rotateX(-0.18 * plant);
+    }
   }
 
   if ((pose.stumbleT || 0) > 0) {
     const wobble = Math.min(1, pose.stumbleT / 0.28);
-    mesh.rotation.z = 0.22 * wobble;
-    if (u.bones.abdomen) u.bones.abdomen.rotateX(-0.16 * wobble);
-    if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.28 * wobble);
-    if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.22 * wobble);
+    const recover = pose.stumbleT < 0.18 ? (0.18 - pose.stumbleT) / 0.18 : 0;
+    const step = Math.sin((pose.time || 0) * 18.0);
+    mesh.rotation.z = 0.18 * wobble * (1 - recover * 0.55);
+    if (u.bones.abdomen) u.bones.abdomen.rotateX(-0.14 * wobble + 0.10 * recover);
+    if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.24 * wobble);
+    if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.20 * wobble);
+    if (u.bones.upperLegL) u.bones.upperLegL.rotateX((-0.28 + step * 0.16) * (wobble + recover));
+    if (u.bones.upperLegR) u.bones.upperLegR.rotateX((0.22 - step * 0.16) * (wobble + recover));
+    if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.24 * recover);
+    if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.18 * recover);
+    if (u.bones.hips) u.bones.hips.rotateY(step * 0.10 * recover);
   }
 
   if ((pose.fakeShotT || 0) > 0) {
@@ -3430,6 +3458,15 @@ export function animatePlayer(mesh, pose, dt) {
     mesh.rotation.z = 0;
     mesh.rotation.x = 0;
     if (!pose.diveT) mesh.position.y = 0;
+    if ((pose.brakeT || 0) > 0 || (pose.cutPlant || 0) > 0 || (pose.hipDrop || 0) > 0) {
+      const plant = Math.min(1, Math.max(pose.brakeT || 0, pose.cutPlant || 0, pose.hipDrop || 0) / 0.22);
+      const outside = pose.cutSide || 1;
+      mesh.rotation.x = 0.16 * plant;
+      mesh.rotation.z = -outside * 0.30 * plant;
+    } else if ((pose.stumbleT || 0) > 0) {
+      const wobble = Math.min(1, pose.stumbleT / 0.28);
+      mesh.rotation.z = 0.18 * wobble;
+    }
   }
 
   const aerialPose = (pose.bicycleT || 0) > 0 || (pose.diveHeaderT || 0) > 0;

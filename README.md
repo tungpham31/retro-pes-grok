@@ -1,4 +1,4 @@
-# Ubunbun V48
+# Ubunbun V49
 
 A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 11-a-side match in the browser.
 
@@ -141,3 +141,5 @@ V46 replaces stacked cylinder and sphere body parts with a welded, smooth-shaded
 V47 polishes the welded 31-bone footballer for close-up play: compact 0.26m boots with locked toe weights, a draped shorts-to-thigh hem, a welded neck and smooth shoulder caps, PS2 almond-eye faces, and thicker crown hair. Driven power shots dip with topspin Magnus while finesse strikes whip laterally, and stride phase stays locked to ground speed so boots plant without skating. Telemetry writes `v47_physics_telemetry.json`.
 
 V48 seals the welded neck-to-jaw join, seats a flush mid-2000s short-crop hair cap, and adds PS2 collar contrast, chest fold shading, and close-up facial features. Pitch turf gains mowed grain, six-yard wear, crisp lines, and floodlight sheen, while goal nets ripple on impact and the stands read denser with layered banners. Receptions cushion 0.5–0.9m into stride when the receiver is set, heavier off-angle traps stay contestable, shoulder barges carry a brief hip-bump recovery, slides spray turf, and fingertip saves push wide shots around the post. Telemetry writes `v48_physics_telemetry.json`.
+
+V49 shortens the welded neck, widens the athletic jaw, brings the short-crop hairline forward, shades PS2 eye sockets, slopes the deltoids into the sleeves, and caps both wrists with sculpted fists. Cuts drop the hips, driven shots plant and twist through, duel stumbles take recovery steps, close-control micro-touches stay inside 0.36m, and lofted through-balls check on the bounce with backspin. Telemetry writes `v49_physics_telemetry.json`.
