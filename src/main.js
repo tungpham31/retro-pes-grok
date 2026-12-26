@@ -1636,6 +1636,7 @@ function updateHud() {
   document.getElementById('hud-p2-tag')?.classList.toggle('hidden', !hud.versus);
   document.getElementById('cpu-vs-cpu-badge')?.classList.toggle('hidden', !(hud.cpuVsCpu && state.screen === 'match'));
   document.getElementById('cpu-spectator-bar')?.classList.toggle('hidden', !(hud.cpuVsCpu && state.screen === 'match'));
+  document.getElementById('hud')?.classList.toggle('cpu-mode', !!(hud.cpuVsCpu && state.screen === 'match'));
   const p2Power = document.querySelector('.nameplate.away .p2-power');
   const p2PowerBar = document.getElementById('hud-p2-power');
   if (p2Power && p2PowerBar) {

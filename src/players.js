@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { buildWeldedFootballerGeometry, weldedMaterialList } from './footballerMesh.js';
 
 const SKINS = [0xf1c7a1, 0xc68642, 0x8d5524, 0xe0ac69, 0xffdbac, 0xa86b3c, 0x6b4226, 0xd4a574];
 const HAIRS = [0x1a1410, 0x2c1c14, 0x111111, 0x3b2718, 0x241c18, 0x1f2933, 0x4a2e1c, 0x6a4a28];
@@ -1989,10 +1990,177 @@ function cursorNumberTexture(label) {
 
 function findBone(model, name) {
   let found = null;
+  const dotted = name.replace(/([LR])$/, '.$1');
   model.traverse((obj) => {
-    if (!found && obj.name === name) found = obj;
+    if (!found && (obj.name === name || obj.name === dotted)) found = obj;
   });
   return found;
+}
+
+function findSkinnedSource(model) {
+  let found = null;
+  model.traverse((obj) => {
+    if (!found && obj.isSkinnedMesh && obj.skeleton) found = obj;
+  });
+  return found;
+}
+
+function attachHairOnSkull(model, style, hairColor) {
+  const head = findBone(model, 'Head') || model;
+  const hairMat = new THREE.MeshStandardMaterial({
+    color: hairColor || 0x1a1410,
+    roughness: 0.86,
+    metalness: 0,
+    flatShading: false,
+  });
+  const extras = [];
+  const cap = new THREE.Mesh(
+    new THREE.SphereGeometry(0.248, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.58),
+    hairMat,
+  );
+  cap.name = 'WeldedHair';
+  cap.scale.set(1.04, 0.96, 1.08);
+  cap.position.set(0, 0.30, 0.01);
+  extras.push(cap);
+  if (style === 0) {
+    cap.scale.set(1.00, 0.98, 1.04);
+    cap.position.set(0, 0.34, 0.02);
+  } else if (style === 1) {
+    cap.scale.set(1.02, 1.06, 1.04);
+    cap.position.set(0.016, 0.35, 0.01);
+    const part = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), hairMat);
+    part.scale.set(1.18, 0.34, 0.72);
+    part.position.set(0.05, 0.42, 0.12);
+    extras.push(part);
+  } else if (style === 2) {
+    cap.scale.set(0.98, 0.82, 1.00);
+    cap.position.set(0, 0.32, 0.00);
+  } else if (style === 3) {
+    cap.scale.set(1.16, 1.18, 1.14);
+    cap.position.set(0, 0.36, 0.00);
+    for (const [x, y, z, s] of [[-0.10, 0.40, 0.06, 0.08], [0.11, 0.41, 0.04, 0.078], [0, 0.46, -0.04, 0.09], [-0.08, 0.38, -0.10, 0.074], [0.09, 0.37, -0.09, 0.072]]) {
+      const curl = new THREE.Mesh(new THREE.SphereGeometry(s, 8, 6), hairMat);
+      curl.position.set(x, y, z);
+      extras.push(curl);
+    }
+  } else {
+    const band = new THREE.Mesh(
+      new THREE.TorusGeometry(0.20, 0.018, 8, 18),
+      new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.55, metalness: 0.04 }),
+    );
+    band.rotation.x = Math.PI / 2;
+    band.position.set(0, 0.30, 0.01);
+    extras.push(band);
+    const tail = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), hairMat);
+    tail.scale.set(0.72, 1.45, 0.72);
+    tail.position.set(0, 0.02, -0.20);
+    extras.push(tail);
+  }
+  for (const extra of extras) {
+    extra.castShadow = true;
+    extra.receiveShadow = true;
+    extra.frustumCulled = false;
+    if (!extra.name) extra.name = 'HairExtra';
+    head.add(extra);
+  }
+}
+
+function attachWeldedFootballer(root, model, kit, index, opts = {}) {
+  const appearance = lookFor(opts, index);
+  const number = opts.number ?? ((index % 11) + 1);
+  const source = findSkinnedSource(model);
+  if (!source) throw new Error('Athlete skeleton is missing');
+  const shirtMap = torsoKitTexture(kit, number);
+  const shortMap = shortsTexture(kit);
+  const sockMap = socksTexture(kit);
+  const faceMap = headTexture(appearance.skin);
+  const shirtMat = clothMaterial(shirtMap, kit.shirt);
+  shirtMat.name = 'Shirt';
+  shirtMat.side = THREE.FrontSide;
+  const shortsMat = clothMaterial(shortMap, kit.shorts);
+  shortsMat.name = 'Pants';
+  shortsMat.side = THREE.FrontSide;
+  const skinMat = skinMaterial(appearance.skin);
+  skinMat.side = THREE.FrontSide;
+  const faceMat = skinMaterial(appearance.skin, faceMap);
+  faceMat.side = THREE.FrontSide;
+  const socksMat = clothMaterial(sockMap, kit.socks);
+  socksMat.name = 'Socks';
+  socksMat.side = THREE.FrontSide;
+  const bootMat = new THREE.MeshStandardMaterial({
+    color: 0x161311,
+    roughness: 0.42,
+    metalness: 0.10,
+    flatShading: false,
+  });
+  bootMat.name = 'Boots';
+  const trimMat = new THREE.MeshStandardMaterial({
+    color: 0xf3efe6,
+    roughness: 0.48,
+    metalness: 0.04,
+    flatShading: false,
+  });
+  const built = buildWeldedFootballerGeometry(source.skeleton);
+  const mesh = new THREE.SkinnedMesh(built.geometry, weldedMaterialList({
+    shirt: shirtMat,
+    shorts: shortsMat,
+    skin: skinMat,
+    face: faceMat,
+    socks: socksMat,
+    boot: bootMat,
+    trim: trimMat,
+  }));
+  mesh.name = 'WeldedFootballer';
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  mesh.position.copy(source.position);
+  mesh.quaternion.copy(source.quaternion);
+  mesh.scale.copy(source.scale);
+  mesh.bindMode = source.bindMode;
+  mesh.bind(source.skeleton, source.bindMatrix);
+  mesh.bindMatrixInverse.copy(source.bindMatrixInverse);
+  (source.parent || model).add(mesh);
+  const display = new THREE.Mesh(built.geometry.clone(), mesh.material);
+  display.name = 'WeldedFootballerDisplay';
+  display.castShadow = true;
+  display.receiveShadow = true;
+  display.frustumCulled = false;
+  display.position.copy(mesh.position);
+  display.quaternion.copy(mesh.quaternion);
+  display.scale.copy(mesh.scale);
+  mesh.visible = false;
+  (source.parent || model).add(display);
+  attachHairOnSkull(model, appearance.style, appearance.hair);
+  root.userData.smoothKit = { shirtMap, shirtMat, shortsMat, number };
+  root.userData.welded = {
+    mesh,
+    display,
+    triangleCount: built.triangleCount,
+    skeleton: source.skeleton,
+  };
+  bakeWeldedDisplay(root);
+  return mesh;
+}
+
+const _bakeVertex = new THREE.Vector3();
+
+function bakeWeldedDisplay(root) {
+  const welded = root?.userData?.welded;
+  const skinned = welded?.mesh;
+  const display = welded?.display;
+  if (!skinned || !display) return;
+  skinned.updateMatrixWorld(true);
+  skinned.skeleton?.update();
+  const src = skinned.geometry.attributes.position;
+  const dst = display.geometry.attributes.position;
+  for (let i = 0; i < src.count; i++) {
+    _bakeVertex.fromBufferAttribute(src, i);
+    skinned.applyBoneTransform(i, _bakeVertex);
+    dst.setXYZ(i, _bakeVertex.x, _bakeVertex.y, _bakeVertex.z);
+  }
+  dst.needsUpdate = true;
+  display.geometry.computeVertexNormals();
 }
 
 function clipName(pose) {
@@ -2016,70 +2184,69 @@ function clipName(pose) {
 
 function headTexture(skin) {
   const tone = hexToRgb(skin);
-  return cachedTexture(`head-v5:${skin}`, (g, w, h) => {
+  return cachedTexture(`head-v46c:${skin}`, (g, w, h) => {
     g.fillStyle = `rgb(${tone.r},${tone.g},${tone.b})`;
     g.fillRect(0, 0, w, h);
     const shade = (amount, alpha = 0.5) => `rgba(${Math.max(0, tone.r - amount)},${Math.max(0, tone.g - amount)},${Math.max(0, tone.b - amount)},${alpha})`;
-    const blush = `rgba(${Math.min(255, tone.r + 18)},${Math.max(0, tone.g - 8)},${Math.max(0, tone.b - 10)},0.22)`;
-    // Oval head UVs: face sits near u = 0.25 on SphereGeometry.
-    const faces = [w * 0.25, w * 0.75];
+    const blush = `rgba(${Math.min(255, tone.r + 14)},${Math.max(0, tone.g - 6)},${Math.max(0, tone.b - 8)},0.16)`;
+    // Welded head uses a forward-facing +Z planar map, so the face sits at u = 0.50.
+    const faces = [w * 0.50];
     for (const cx of faces) {
-      g.fillStyle = shade(18, 0.18);
+      g.fillStyle = shade(22, 0.20);
       g.beginPath();
-      g.ellipse(cx, h * 0.70, w * 0.15, h * 0.18, 0, 0, Math.PI * 2);
+      g.ellipse(cx, h * 0.72, w * 0.13, h * 0.16, 0, 0, Math.PI * 2);
       g.fill();
       g.fillStyle = blush;
       g.beginPath();
-      g.ellipse(cx - 26, h * 0.54, 14, 8, 0, 0, Math.PI * 2);
-      g.ellipse(cx + 26, h * 0.54, 14, 8, 0, 0, Math.PI * 2);
+      g.ellipse(cx - 22, h * 0.55, 11, 6, 0, 0, Math.PI * 2);
+      g.ellipse(cx + 22, h * 0.55, 11, 6, 0, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = shade(52, 0.78);
-      g.lineWidth = 3.2;
-      g.strokeStyle = shade(58, 0.86);
+      g.strokeStyle = shade(70, 0.90);
+      g.lineWidth = 3.0;
       g.beginPath();
-      g.moveTo(cx - 40, h * 0.392);
-      g.quadraticCurveTo(cx - 26, h * 0.368, cx - 12, h * 0.392);
-      g.moveTo(cx + 12, h * 0.392);
-      g.quadraticCurveTo(cx + 26, h * 0.368, cx + 40, h * 0.392);
+      g.moveTo(cx - 36, h * 0.400);
+      g.quadraticCurveTo(cx - 24, h * 0.382, cx - 12, h * 0.402);
+      g.moveTo(cx + 12, h * 0.402);
+      g.quadraticCurveTo(cx + 24, h * 0.382, cx + 36, h * 0.400);
       g.stroke();
       g.fillStyle = '#f7f3ea';
       g.beginPath();
-      g.ellipse(cx - 26, h * 0.455, 18, 12, 0, 0, Math.PI * 2);
-      g.ellipse(cx + 26, h * 0.455, 18, 12, 0, 0, Math.PI * 2);
+      g.ellipse(cx - 24, h * 0.462, 14, 8.2, 0, 0, Math.PI * 2);
+      g.ellipse(cx + 24, h * 0.462, 14, 8.2, 0, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = '#3d6ea8';
+      g.fillStyle = '#2a5684';
       g.beginPath();
-      g.arc(cx - 26, h * 0.458, 6.6, 0, Math.PI * 2);
-      g.arc(cx + 26, h * 0.458, 6.6, 0, Math.PI * 2);
+      g.arc(cx - 24, h * 0.464, 5.2, 0, Math.PI * 2);
+      g.arc(cx + 24, h * 0.464, 5.2, 0, Math.PI * 2);
       g.fill();
       g.fillStyle = '#14110e';
       g.beginPath();
-      g.arc(cx - 26, h * 0.458, 3.2, 0, Math.PI * 2);
-      g.arc(cx + 26, h * 0.458, 3.2, 0, Math.PI * 2);
+      g.arc(cx - 24, h * 0.464, 2.5, 0, Math.PI * 2);
+      g.arc(cx + 24, h * 0.464, 2.5, 0, Math.PI * 2);
       g.fill();
       g.fillStyle = 'rgba(255,255,255,0.88)';
       g.beginPath();
-      g.arc(cx - 28.2, h * 0.452, 1.5, 0, Math.PI * 2);
-      g.arc(cx + 23.8, h * 0.452, 1.5, 0, Math.PI * 2);
+      g.arc(cx - 25.6, h * 0.458, 1.2, 0, Math.PI * 2);
+      g.arc(cx + 22.4, h * 0.458, 1.2, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = shade(42, 0.62);
+      g.fillStyle = shade(38, 0.55);
       g.beginPath();
-      g.moveTo(cx, h * 0.47);
-      g.lineTo(cx - 6, h * 0.575);
-      g.lineTo(cx + 6, h * 0.575);
+      g.moveTo(cx, h * 0.50);
+      g.lineTo(cx - 4.2, h * 0.575);
+      g.lineTo(cx + 4.2, h * 0.575);
       g.closePath();
       g.fill();
-      g.fillStyle = shade(30, 0.40);
+      g.fillStyle = shade(28, 0.36);
       g.beginPath();
-      g.ellipse(cx, h * 0.575, 8, 3.2, 0, 0, Math.PI * 2);
+      g.ellipse(cx, h * 0.578, 6.2, 2.4, 0, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = shade(56, 0.78);
+      g.fillStyle = shade(50, 0.72);
       g.beginPath();
-      g.ellipse(cx, h * 0.668, 14, 4.4, 0, 0, Math.PI * 2);
+      g.ellipse(cx, h * 0.668, 10, 2.8, 0, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = `rgb(${Math.min(255, tone.r + 10)},${Math.max(0, tone.g - 22)},${Math.max(0, tone.b - 18)})`;
+      g.fillStyle = `rgb(${Math.min(255, tone.r + 8)},${Math.max(0, tone.g - 18)},${Math.max(0, tone.b - 14)})`;
       g.beginPath();
-      g.ellipse(cx, h * 0.666, 11, 2.1, 0, 0, Math.PI * 2);
+      g.ellipse(cx, h * 0.666, 8, 1.5, 0, 0, Math.PI * 2);
       g.fill();
     }
   }, 256, 256);
@@ -2371,12 +2538,10 @@ export function createPlayerMesh(kit, index, opts = {}) {
     armband: null,
     card: null,
     rigidLegs: null,
+    welded: null,
   };
   hideAuthoredBody(model);
-  attachSmoothFootballer(root, model, kit, index, { ...opts, number });
-  attachRigidLegs(root, model, kit, index, opts);
-  attachCompactHands(root, lookFor(opts, index).skin);
-  syncRigidLegs(root);
+  attachWeldedFootballer(root, model, kit, index, { ...opts, number });
   if (opts.keeper) addKeeperGloves(root, kit);
   if (opts.captain) addCaptainArmband(root, opts.armband || kit.trim || '#f0c14b');
   if (opts.referee) addRefereeCard(root);
@@ -3146,8 +3311,12 @@ export function animatePlayer(mesh, pose, dt) {
   }
 
   blendDisplayedPose(u, dt);
-  syncRigidLegs(mesh);
+  if (u.rigidLegs) syncRigidLegs(mesh);
   clampBootRig(mesh);
+  mesh.traverse((obj) => {
+    if (obj.isSkinnedMesh && obj.skeleton) obj.skeleton.update();
+  });
+  bakeWeldedDisplay(mesh);
 
   if (pose.wallJumpT > 0) {
     const t = 1 - Math.min(1, pose.wallJumpT / 0.58);

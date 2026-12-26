@@ -1536,8 +1536,8 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
   scene.background = new THREE.Color(0x8eb7d8);
   scene.fog = new THREE.Fog(0xc5d4e4, 120, 260);
 
-  const hemi = new THREE.HemisphereLight(0xfff1d4, 0x5a7a38, 1.38);
-  const sun = new THREE.DirectionalLight(0xffe6bc, 1.36);
+  const hemi = new THREE.HemisphereLight(0xfff1d4, 0x5a7a38, 1.50);
+  const sun = new THREE.DirectionalLight(0xffe6bc, 1.48);
   sun.position.set(30, 56, -10);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -1548,7 +1548,7 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
   sun.shadow.camera.top = 70;
   sun.shadow.camera.bottom = -70;
   sun.shadow.bias = -0.0008;
-  const fill = new THREE.DirectionalLight(0xf3e4c4, 0.46);
+  const fill = new THREE.DirectionalLight(0xf3e4c4, 0.54);
   fill.position.set(-18, 24, 20);
   scene.add(hemi, sun, fill);
 

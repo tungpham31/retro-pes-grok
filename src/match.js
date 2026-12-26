@@ -3478,15 +3478,17 @@ export class MatchEngine {
     const err = brain && !this.cpuVsCpu;
     const pressureMates = this.opponents(p).filter((o) => o.role !== 'gk' && len(o.x - p.x, o.z - p.z) < 2.55);
     const pressure = pressureMates.length > 0;
-    const shootRange = brain ? diff.shoot + (top ? 6 : 4) : 20;
+    const shootRange = brain ? diff.shoot + (top ? 8 : 4) : 20;
+    const inBox = distGoal < 16.8 && Math.abs(p.z) < 13.5;
     const laneClear = Math.abs(p.z) < 16.5 && !this.opponents(p).some((o) => {
       if (o.role === 'gk') return false;
       const along = (o.x - p.x) * dir;
-      return along > 0.4 && along < distGoal && Math.abs(o.z - p.z) < 2.1;
+      return along > 0.4 && along < distGoal && Math.abs(o.z - p.z) < (inBox ? 1.55 : 2.1);
     });
-    if (distGoal < shootRange && Math.abs(p.z) < 18 && laneClear && Math.random() > (brain ? diff.mistake * 0.45 : 0.05)) {
-      const finesse = top && (Math.abs(p.z) > 4.2 || distGoal > 14) && Math.random() < 0.46;
-      const power = finesse ? 0.62 + Math.random() * 0.08 : 0.64 + Math.random() * 0.22;
+    const shootChance = inBox ? 0.92 : (brain ? 1 - diff.mistake * 0.28 : 0.95);
+    if (distGoal < shootRange && Math.abs(p.z) < 18 && (laneClear || (inBox && distGoal < 11.5)) && Math.random() < shootChance) {
+      const finesse = top && (Math.abs(p.z) > 4.2 || distGoal > 14) && Math.random() < 0.52;
+      const power = finesse ? 0.62 + Math.random() * 0.08 : (inBox ? 0.70 + Math.random() * 0.18 : 0.64 + Math.random() * 0.22);
       this.shoot(p, power, this.teamStats(p).att, err, finesse);
       return;
     }
@@ -3507,10 +3509,24 @@ export class MatchEngine {
       .filter((row) => row.ahead > 4.5 && row.space)
       .sort((a, b) => b.ahead - a.ahead)[0];
 
-    if (top && runner && runner.ahead > 7 && distGoal < 42 && Math.random() < (pressure ? 0.62 : 0.38)) {
+    if (top && runner && runner.ahead > 6 && distGoal < 46 && Math.random() < (pressure ? 0.74 : (distGoal < 32 ? 0.58 : 0.42))) {
       const axis = { x: runner.m.x - p.x, z: runner.m.z - p.z, mag: 1 };
-      this.throughPass(p, axis, this.teamStats(p).mid, err, 0.78);
+      this.throughPass(p, axis, this.teamStats(p).mid, err, distGoal < 30 ? 0.84 : 0.78);
       return;
+    }
+
+    if (top && Math.abs(p.z) > 13.5 && distGoal < 24) {
+      const trailer = this.teammates(p)
+        .filter((m) => m !== p && m.role !== 'gk' && Math.abs(m.x - (this.oppGoalX(p.team) - dir * 11)) < 10)
+        .sort((a, b) => Math.abs(a.z) - Math.abs(b.z))[0];
+      if (Math.abs(p.z) > 17 && distGoal < 16 && trailer && Math.random() < 0.62) {
+        this.lowCutback(p, { x: dir * 0.2, z: -Math.sign(p.z || 1), mag: 1 }, err);
+        return;
+      }
+      if (Math.random() < 0.58) {
+        this.drivenLowCross(p, { x: dir * 0.35, z: -Math.sign(p.z || 1), mag: 1 }, err);
+        return;
+      }
     }
 
     if (top && pressure && Math.random() < 0.34) {
@@ -3535,8 +3551,9 @@ export class MatchEngine {
     const passChance = brain ? (diff.pass || 0.35) + (top ? 0.12 : 0) : 0.35;
     if (pressure || Math.random() < passChance) {
       const axis = { x: dir, z: (Math.random() - 0.5) * 0.4, mag: 1 };
-      if (Math.abs(p.z) > 18 && distGoal < 28) {
-        if (Math.random() < 0.48) this.drivenLowCross(p, axis, err);
+      if (Math.abs(p.z) > 16 && distGoal < 30) {
+        if (distGoal < 15 && Math.random() < 0.55) this.lowCutback(p, axis, err);
+        else if (Math.random() < 0.62) this.drivenLowCross(p, axis, err);
         else this.lobPass(p, axis, err);
       } else this.groundPass(p, axis, this.teamStats(p).mid, err);
       return;
@@ -8279,6 +8296,40 @@ export class MatchEngine {
       p.kickT = 0;
       p.jostleT = 0;
     }
+  }
+
+  stageV46Closeup() {
+    this.stageV45Closeup();
+    const carrier = this.userPlayer();
+    const press = this.players.find((p) => p.team === 1 && p.role !== 'gk');
+    if (carrier) {
+      carrier.facing = -Math.PI / 2 + 0.18;
+      carrier.x = -0.62;
+      carrier.z = 5.35;
+    }
+    if (press) {
+      press.facing = -Math.PI / 2 - 0.22;
+      press.x = 0.70;
+      press.z = 5.48;
+    }
+    this.closeupPinT = 8;
+    this.closeupPin = [carrier, press].filter(Boolean).map((p) => ({
+      p,
+      x: p.x,
+      z: p.z,
+      facing: p.facing,
+    }));
+    this.camPos.set(0.08, 1.22, 1.55);
+    this.look.set(0.02, 0.96, 5.42);
+    this.camera.position.copy(this.camPos);
+    this.camera.lookAt(this.look);
+    this.camera.fov = 34;
+    this.camera.updateProjectionMatrix();
+    this.holdCamT = 8;
+  }
+
+  stageV46Touchline() {
+    this.stageV45Touchline();
   }
 
   stageV45Closeup() {
