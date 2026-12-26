@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import { PITCH, buildStadium, rippleGoalNet, impactGoalNet, setGoalNetOpacity, applyTimeOfDay, applyStadium, updateStadiumAtmosphere, updateStadiumScoreboard, updateStadiumJumbotron, updateGoalFlashes, updateCurlTrajectory, STADIUM_IDS } from './stadium.js';
 
 function normalizeTimeOfDay(value) {
-  return value === 'night' || value === 'evening' ? value : 'day';
+  if (value === 'night') return 'night';
+  if (value === 'evening' || value === 'dusk') return 'evening';
+  return 'day';
 }
 
 function makeTrophyMesh() {
@@ -232,6 +234,7 @@ import {
   predictTrajectory,
   setBallAngular,
   setWetPitch,
+  RAIN_SKID_FACTOR,
 } from './ballPhysics.js';
 import { collectOffsideIds, isForwardPass, offsideRestartExempt, secondLastLineX } from './offside.js';
 import { applyWetPitch, createRain } from './weather.js';
@@ -411,6 +414,9 @@ export class MatchEngine {
     this.feintLateralBurstM = 0;
     this.defenderAnkleBreakTriggered = false;
     this.advantagePlayTriggered = false;
+    this.dummyLetThroughTriggered = false;
+    this.shieldHoldUpActive = false;
+    this.rainBallSkidSpeedFactor = 1;
     this.cornerSwingLateralM = 0;
     this.knuckleballDipM = 0;
     this.knockOnPillT = 0;
@@ -730,6 +736,9 @@ export class MatchEngine {
     this.feintLateralBurstM = 0;
     this.defenderAnkleBreakTriggered = false;
     this.advantagePlayTriggered = false;
+    this.dummyLetThroughTriggered = false;
+    this.shieldHoldUpActive = false;
+    this.rainBallSkidSpeedFactor = 1;
     this.cornerSwingLateralM = 0;
     this.knuckleballDipM = 0;
     this.knockOnPillT = 0;
@@ -1360,6 +1369,7 @@ export class MatchEngine {
     this.turf?.setRain(raining);
     this.rain?.setActive(raining && this.mode === 'match');
     applyWetPitch(this.world, raining);
+    this.rainBallSkidSpeedFactor = raining ? RAIN_SKID_FACTOR : 1;
   }
 
   clearOffside() {
@@ -1477,10 +1487,12 @@ export class MatchEngine {
     }
     const receivingPass = this.passInFlight === player.team && this.lastPasser && this.lastPasser !== player;
     const incomingY = this.ball.y;
+    if (this.tryDummyLetThrough(player, receivingPass)) return;
     this.passInFlight = null;
     const queued = receivingPass ? this.takeOneTouch(player) : null;
     if (queued) queued.incomingY = incomingY;
     if (receivingPass && !queued && this.applyFirstTouch(player, incomingY)) {
+      this.tryHoldUpOnReceive(player);
       if (player.team === 1 && !this.versus && player.role !== 'gk' && this.phase === 'play') {
         const oneTouch = DIFF[this.diffKey()]?.oneTouch || 0;
         if (Math.random() < oneTouch * 0.55) {
@@ -1502,6 +1514,7 @@ export class MatchEngine {
     if (this.isHumanTeam(player.team)) this.setControlled(player.team, player.id);
     player.possessT = queued ? 0.08 : close ? 0.22 : 0.42;
     if (queued) this.executeOneTouch(player, queued);
+    else if (receivingPass) this.tryHoldUpOnReceive(player);
     else if (receivingPass && player.team === 1 && !this.versus && player.role !== 'gk' && this.phase === 'play') {
       const oneTouch = DIFF[this.diffKey()]?.oneTouch || 0;
       if (Math.random() < oneTouch) {
@@ -1594,6 +1607,91 @@ export class MatchEngine {
 
   applyDirectionalTrap(player) {
     return this.applyFirstTouch(player, this.ball?.y || 0);
+  }
+
+  goalLowerThirdLabel() {
+    const p = this.ball.lastPlayer;
+    const num = p?.number ?? ((p?.slot ?? 9) + 1);
+    const name = String(p?.name || 'GOAL').toUpperCase();
+    return `GOAL!  #${num} ${name}  ${this.matchMinuteLabel()}`;
+  }
+
+  tryDummyLetThrough(player, receivingPass = false) {
+    if (!player || player.role === 'gk' || this.phase !== 'play') return false;
+    if ((player.dummyLockT || 0) > 0) return false;
+    if ((this.ball.y || 0) > 0.48) return false;
+    const intent = this.receiveIntent?.[player.team] || {};
+    const dummyWanted = !!(intent.dummy || (intent.sprint && (intent.axis?.mag || 0) < 0.2));
+    if (!dummyWanted) return false;
+    const speed = Math.hypot(this.ball.vx || 0, this.ball.vz || 0);
+    if (!receivingPass && speed < 3.4) return false;
+    const dirx = speed > 0.2 ? this.ball.vx / speed : Math.cos(player.facing);
+    const dirz = speed > 0.2 ? this.ball.vz / speed : Math.sin(player.facing);
+    this.dummyLetThroughTriggered = true;
+    player.dummyT = 0.48;
+    player.dummyLockT = 0.42;
+    player.stepOverT = Math.max(player.stepOverT || 0, 0.28);
+    player.possessT = 0;
+    const side = player.z >= this.ball.z ? 1 : -1;
+    player.z += side * 0.18;
+    this.ball.owner = null;
+    this.ball.carrier = player;
+    this.ball.attached = false;
+    this.ball.released = true;
+    this.ball.lastTeam = player.team;
+    this.ball.lastPlayer = player;
+    this.ball.cooldown = 0.24;
+    this.ball.releaseLock = 0.2;
+    this.ball.y = GROUND_Y;
+    this.ball.vx = dirx * Math.max(speed, 7.4) * 0.96;
+    this.ball.vz = dirz * Math.max(speed, 7.4) * 0.96;
+    this.ball.vy = 0;
+    if (this.isHumanTeam(player.team)) this.setControlled(player.team, player.id);
+    this.showCallout('DUMMY!', 0.72);
+    this.showBanner('LET THROUGH', 0.48);
+    return true;
+  }
+
+  tryHoldUpOnReceive(player) {
+    if (!player || player.role === 'gk' || this.phase !== 'play') return false;
+    const intent = this.receiveIntent?.[player.team] || {};
+    const closeHeld = !!intent.close;
+    if (!closeHeld) return false;
+    const presser = this.nearestPresser(player, 2.45);
+    if (!presser) return false;
+    this.activateHoldUp(player, presser);
+    return true;
+  }
+
+  activateHoldUp(player, presser) {
+    if (!player || !presser) return;
+    player.shield = true;
+    player.close = true;
+    this.shielding = true;
+    this.shieldHoldUpActive = true;
+    const away = Math.atan2(player.z - presser.z, player.x - presser.x);
+    player.facing = away;
+    player.aimFacing = away;
+    player.vx *= 0.38;
+    player.vz *= 0.38;
+    if (this.ball.owner === player || this.ball.carrier === player) {
+      this.ball.x = player.x + Math.cos(away) * 0.32;
+      this.ball.z = player.z + Math.sin(away) * 0.32;
+    }
+    presser.vx *= 0.42;
+    presser.vz *= 0.42;
+    presser.jostleT = Math.max(presser.jostleT || 0, 0.28);
+    this.showCallout('HOLD UP', 0.8);
+    this.showCommentary('He plants his back and holds the defender off.', 1.6);
+    for (const mate of this.teammates(player)) {
+      if (mate === player || mate.role === 'gk') continue;
+      const wide = mate.pos === 'LB' || mate.pos === 'RB' || mate.pos === 'LWB' || mate.pos === 'RWB'
+        || mate.pos === 'LM' || mate.pos === 'RM' || mate.pos === 'LW' || mate.pos === 'RW';
+      if (!wide) continue;
+      if (len(mate.x - player.x, mate.z - player.z) > 20) continue;
+      mate.runT = Math.max(mate.runT || 0, 1.25);
+      mate.burstT = Math.max(mate.burstT || 0, 0.42);
+    }
   }
 
   onFlank(p) {
@@ -1782,6 +1880,7 @@ export class MatchEngine {
     this.mentalityPillT = Math.max(0, (this.mentalityPillT || 0) - dt);
     this.fingertipPillT = Math.max(0, (this.fingertipPillT || 0) - dt);
     this.jumboGoalT = Math.max(0, (this.jumboGoalT || 0) - dt);
+    this.goalLowerT = Math.max(0, (this.goalLowerT || 0) - dt);
     this.wallJumpPillT = Math.max(0, (this.wallJumpPillT || 0) - dt);
     this.lastCrossT = Math.max(0, (this.lastCrossT || 0) - dt);
     this.fourthBoardT = Math.max(0, (this.fourthBoardT || 0) - dt);
@@ -2509,9 +2608,15 @@ export class MatchEngine {
     }
 
     const p = this.userPlayer(team);
-    const sprint = input.sprint(team === 1 ? 1 : 0) && p.stamina > 0.02 && axis.mag > 0.2;
-    this.receiveIntent[team] = { axis: { x: axis.x, z: axis.z, mag: axis.mag }, sprint };
+    const sprintHeld = input.sprint(team === 1 ? 1 : 0) && p.stamina > 0.02;
+    const sprint = sprintHeld && axis.mag > 0.2;
     const closeHeld = input.closeControl(team === 1 ? 1 : 0);
+    this.receiveIntent[team] = {
+      axis: { x: axis.x, z: axis.z, mag: axis.mag },
+      sprint: sprintHeld,
+      close: closeHeld,
+      dummy: sprintHeld && axis.mag < 0.2,
+    };
     const shiftClose = !!(input.sprint?.(team === 1 ? 1 : 0) && axis.mag > 0.12 && axis.mag < 0.72);
     const presser = this.opponents(p).find((o) => o.role !== 'gk' && len(o.x - p.x, o.z - p.z) < 2.15);
     p.close = closeHeld || shiftClose || (!!presser && this.ball.owner === p);
@@ -3387,6 +3492,8 @@ export class MatchEngine {
       p.jostleT = Math.max(0, (p.jostleT || 0) - dt);
       p.brakeT = Math.max(0, (p.brakeT || 0) - dt);
       p.tackleT = Math.max(0, p.tackleT - dt);
+      p.dummyLockT = Math.max(0, (p.dummyLockT || 0) - dt);
+      p.dummyT = Math.max(0, (p.dummyT || 0) - dt);
       if (p.tackleT <= 0) p.slide = false;
       p.recoverT = Math.max(0, p.recoverT - dt);
       const divingNow = (p.diveT || 0) > 0;
@@ -4724,6 +4831,7 @@ export class MatchEngine {
     const ball = this.ball;
     const p = ball.carrier;
     if (!p) return;
+    if ((p.dummyLockT || 0) > 0) return;
     const dist = len(p.x - ball.x, p.z - ball.z);
     const sprint = !!p.sprinting || len(p.vx, p.vz) > 7.15;
     const leash = p.close ? (sprint ? 2.35 : 1.72) : sprint ? 3.15 : 2.25;
@@ -4809,6 +4917,7 @@ export class MatchEngine {
     let bestD = 1.92;
     for (const p of this.players) {
       if (!this.isOnPitch(p) || p.recoverT > 0) continue;
+      if ((p.dummyLockT || 0) > 0) continue;
       if (contestOnly && ball.carrier && p.team === ball.carrier.team) continue;
       const d = len(p.x - ball.x, p.z - ball.z);
       const speedNow = ballSpeed(ball);
@@ -5108,6 +5217,7 @@ export class MatchEngine {
     const dist = len(dx, dz) || 1;
     let speed = clamp(11.2 + dist * 0.48 + power * 5.2, 13.2, 23.4);
     speed *= (1 - offBalance * 0.16 - (spinning ? 0.08 : 0)) * feet.power;
+    if (this.weather === 'rain') speed *= RAIN_SKID_FACTOR;
     if (err) speed *= 0.78 + (this.diffProfile().tempo || 1) * 0.2;
     passer.facing = Math.atan2(dz, dx);
     passer.kickT = 0.32;
@@ -5641,10 +5751,14 @@ export class MatchEngine {
     p.tackleT = slide ? 0.52 : 0.26;
     p.slide = !!slide;
     p.recoverT = slide ? 0.95 : 0.34;
-    const burst = slide ? 10.2 : 6.4;
+    const wet = this.weather === 'rain';
+    const burst = (slide ? 10.2 : 6.4) * (slide && wet ? 1.14 : 1);
     p.vx = Math.cos(p.facing) * burst;
     p.vz = Math.sin(p.facing) * burst;
-    if (slide) p.stamina = Math.max(0, (p.stamina ?? 1) - 0.09);
+    if (slide) {
+      p.tackleT = wet ? 0.62 : 0.52;
+      p.stamina = Math.max(0, (p.stamina ?? 1) - 0.09);
+    }
     this.stats[p.team].tackles += 1;
     this.audio.kick(slide ? 0.28 : 0.18, 'pass');
     if (slide) {
@@ -5652,6 +5766,7 @@ export class MatchEngine {
       this.turf?.spawn(p.x, p.z, 16, 'blade');
       this.turf?.spawn(p.x, p.z, 12, 'dirt');
       this.turf?.spawnDivot?.(p.x, p.z, -p.facing, 1.25);
+      if (wet) this.turf?.spawn(p.x, p.z, 20, 'splash');
       p._divotT = 0.05;
     }
   }
@@ -5772,6 +5887,7 @@ export class MatchEngine {
       p.celebPhase = p.slot * 0.7;
       if (p !== this.ball.lastPlayer) p.celebStyle = 'mate';
     }
+    this.goalLowerT = 3.2;
     this.showBanner(`${tag}   ${scorer}      Goals today  ${this.score[team]}`, 2.4);
     if ((this.ball.lastPlayer?.perf?.goals || 0) >= 3) this.showCallout('HAT-TRICK!', 1.55);
     else if (ballSpeed(this.ball) > 16 || Math.abs(this.ball.lastPlayer?.x || 0) < 28) this.showCallout('WHAT A STRIKE!', 1.4);
@@ -7321,7 +7437,7 @@ export class MatchEngine {
       this.menuAngle += dt * 0.11;
       this.camera.position.set(Math.cos(this.menuAngle) * 64, 27, Math.sin(this.menuAngle) * 64);
       this.camera.lookAt(0, 1.2, 0);
-      this.scene.background.set(this.timeOfDay === 'night' ? 0x0b1a33 : this.timeOfDay === 'evening' ? 0xe08a3c : 0x9ec4de);
+      this.scene.background.set(this.timeOfDay === 'night' ? 0x071224 : this.timeOfDay === 'evening' ? 0xe08a3c : 0x9ec4de);
       if (this.world.sky) this.world.sky.visible = true;
       if (this.world.stands) {
         for (const stand of this.world.stands) stand.visible = true;
@@ -7480,14 +7596,14 @@ export class MatchEngine {
     const night = this.timeOfDay === 'night';
     const evening = this.timeOfDay === 'evening';
     if (this.scene.fog) {
-      this.scene.fog.color.set(this.weather === 'rain' ? (night ? 0x1a2a3c : evening ? 0xc48a52 : 0x8aa0b4) : (night ? 0x10243f : evening ? 0xe8b06a : 0xc5d4e4));
+      this.scene.fog.color.set(this.weather === 'rain' ? (night ? 0x142436 : evening ? 0xc48a52 : 0x8aa0b4) : (night ? 0x0c1c34 : evening ? 0xe8b06a : 0xc5d4e4));
       this.scene.fog.near = closeCeleb || replaying || trophyCam ? 28 : this.weather === 'rain' ? 72 : night ? 98 : evening ? 108 : 120;
       this.scene.fog.far = closeCeleb || replaying || trophyCam ? 140 : this.weather === 'rain' ? 210 : night ? 245 : evening ? 255 : 260;
     }
     const raining = this.weather === 'rain';
     const dayBg = this.stadium === 'maracana' ? 0x9fd0e4 : this.stadium === 'oldtrafford' ? 0x8aa4bc : 0x8eb7d8;
     const eveningBg = 0xe08a3c;
-    this.scene.background.set(raining ? (night ? 0x132033 : evening ? 0xb56a38 : 0x6f8eaa) : (night ? 0x0b1a33 : evening ? eveningBg : dayBg));
+    this.scene.background.set(raining ? (night ? 0x101c2e : evening ? 0xb56a38 : 0x6f8eaa) : (night ? 0x071224 : evening ? eveningBg : dayBg));
     if (this.world.sky) this.world.sky.visible = !kick || lineup;
     if (this.world.stands) {
       for (const stand of this.world.stands) stand.visible = !kick || lineup;
@@ -7973,6 +8089,9 @@ export class MatchEngine {
       stadium: this.stadium,
       versus: !!this.versus,
       cpuVsCpu: !!this.cpuVsCpu,
+      goalLower: (this.phase === 'goal' || (this.goalLowerT || 0) > 0) ? this.goalLowerThirdLabel() : '',
+      dummyLetThrough: !!this.dummyLetThroughTriggered,
+      shieldHoldUp: !!this.shieldHoldUpActive && this.phase === 'play',
       extraTime: !!this.extraTime,
       halfLabel: this.halfLabel(),
       subsLeft: this.subsLeft?.[0] ?? MAX_SUBS,
@@ -8786,6 +8905,14 @@ export class MatchEngine {
 
   stageV53Touchline() {
     this.stageV52Touchline();
+  }
+
+  stageV54Closeup() {
+    this.stageV53Closeup();
+  }
+
+  stageV54Touchline() {
+    this.stageV53Touchline();
   }
 
   stageV48Closeup() {
@@ -10695,18 +10822,22 @@ export class MatchEngine {
     const pace = len(p.vx, p.vz);
     const jogging = !sprint && pace < 5.45 && (axis?.mag || 0) < 0.92;
     const presser = this.nearestPresser(p, 2.2);
-    const want = !!p.close && jogging && !!presser;
+    const holdUp = !!p.close && !!presser && (jogging || (p.possessT || 0) > 0.04);
+    const want = holdUp;
     p.shield = want;
     this.shielding = want;
+    this.shieldHoldUpActive = want;
     this.shieldCallT = Math.max(0, (this.shieldCallT || 0) - dt);
     if (!want) return;
     const away = Math.atan2(p.z - presser.z, p.x - presser.x);
     let delta = away - p.facing;
     while (delta > Math.PI) delta -= Math.PI * 2;
     while (delta < -Math.PI) delta += Math.PI * 2;
-    p.facing += clamp(delta, -7.4 * dt, 7.4 * dt);
-    p.vx *= 0.78;
-    p.vz *= 0.78;
+    p.facing += clamp(delta, -8.2 * dt, 8.2 * dt);
+    p.vx *= 0.62;
+    p.vz *= 0.62;
+    presser.vx *= 0.86;
+    presser.vz *= 0.86;
     this.ball.x = p.x + Math.cos(p.facing) * 0.34;
     this.ball.z = p.z + Math.sin(p.facing) * 0.34;
     if (this.shieldCallT <= 0) {

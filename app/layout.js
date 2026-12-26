@@ -1,7 +1,7 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'Ubunbun V53',
+  title: 'Ubunbun V54',
   description: 'Classic arcade football',
   icons: { icon: '/favicon.svg' },
 };

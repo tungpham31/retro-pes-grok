@@ -1,10 +1,11 @@
 const GRAVITY = 10.62;
 const ROLL_KEEP = 0.9814;
-const ROLL_KEEP_WET = 0.9906;
+const ROLL_KEEP_WET = 0.9934;
 const AIR_DRAG = 0.0052;
 const GROUND_Y = 0.13;
 const BALL_R = 0.13;
 const POST_R = 0.06;
+export const RAIN_SKID_FACTOR = 1.16;
 
 let wetPitch = false;
 
@@ -183,9 +184,12 @@ function applyBounce(ball) {
   ball.vz *= 1 - loss;
   const firstBounce = !(ball.bounceCount > 0);
   ball.bounceCount = (ball.bounceCount || 0) + 1;
-  if (wetPitch && firstBounce && incoming < 7.4 && horiz > 3.2) {
-    ball.vx *= 1.08;
-    ball.vz *= 1.08;
+  if (wetPitch && firstBounce && incoming < 8.2 && horiz > 2.6) {
+    ball.vx *= RAIN_SKID_FACTOR;
+    ball.vz *= RAIN_SKID_FACTOR;
+  } else if (wetPitch && ball.y <= GROUND_Y + 0.02 && horiz > 4.4 && incoming < 2.4) {
+    ball.vx *= 1.04;
+    ball.vz *= 1.04;
   }
   if (ball.knuckle) {
     ball.knuckle = false;
@@ -289,7 +293,7 @@ function applyRoll(ball, dt) {
   ball.vz *= keep;
   const speed = ballSpeed(ball);
   if (speed > 0.01) {
-    const drop = Math.min(speed, (wetPitch ? 0.12 : 0.26) * dt);
+    const drop = Math.min(speed, (wetPitch ? 0.08 : 0.26) * dt);
     const scale = (speed - drop) / speed;
     ball.vx *= scale;
     ball.vz *= scale;

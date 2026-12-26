@@ -862,7 +862,7 @@ export function updateStadiumAtmosphere(world, time, cheer, night, wave = 0) {
   const pulse = Math.max(0, Math.min(1, cheer || 0));
   const waveAmt = Math.max(0, Math.min(1, wave || 0));
   updateAdBoards(world, time);
-  const evening = world.timeOfDay === 'evening';
+  const evening = world.timeOfDay === 'evening' || world.timeOfDay === 'dusk';
   if (world.stands) {
     for (const stand of world.stands) {
       const wavePhase = time * 7.2 + stand.position.x * 0.07 + stand.position.z * 0.05;
@@ -892,9 +892,9 @@ export function updateStadiumAtmosphere(world, time, cheer, night, wave = 0) {
       const dayGlow = night ? 0.86 : evening ? 0.42 : 0.28;
       const pulseGlow = dayGlow + 0.08 * Math.sin(time * 5.4 + flood.position.x * 0.05);
       if (flood.userData.glow) flood.userData.glow.material.opacity = pulseGlow;
-      if (flood.userData.halo) flood.userData.halo.material.opacity = (night ? 0.26 : evening ? 0.14 : 0.07) + pulse * 0.1;
-      if (flood.userData.beam) flood.userData.beam.material.opacity = (night ? 0.13 : evening ? 0.06 : 0.018) + pulse * 0.014;
-      if (flood.userData.innerBeam) flood.userData.innerBeam.material.opacity = (night ? 0.08 : evening ? 0.034 : 0.01) + pulse * 0.01;
+      if (flood.userData.halo) flood.userData.halo.material.opacity = (night ? 0.34 : evening ? 0.16 : 0.07) + pulse * 0.1;
+      if (flood.userData.beam) flood.userData.beam.material.opacity = (night ? 0.18 : evening ? 0.07 : 0.018) + pulse * 0.016;
+      if (flood.userData.innerBeam) flood.userData.innerBeam.material.opacity = (night ? 0.11 : evening ? 0.04 : 0.01) + pulse * 0.012;
     }
   }
   if (world.flags) {
@@ -1354,7 +1354,7 @@ export function updateGoalFlashes(world, time, remain, goalSide = 1, timeOfDay =
   group.visible = live;
   if (!live) return;
   const side = goalSide >= 0 ? 1 : -1;
-  const nightish = timeOfDay === 'night' || timeOfDay === 'evening';
+  const nightish = timeOfDay === 'night' || timeOfDay === 'evening' || timeOfDay === 'dusk';
   const crisp = nightish || stadium === 'sansiro' ? 1.18 : 1;
   const flashes = group.userData.flashes || [];
   for (let i = 0; i < flashes.length; i++) {
@@ -1942,7 +1942,7 @@ export function applyStadium(world, scene, stadiumId = 'sansiro') {
 
 function lightingMode(time) {
   if (time === true || time === 'night') return 'night';
-  if (time === 'evening') return 'evening';
+  if (time === 'evening' || time === 'dusk') return 'evening';
   return 'day';
 }
 
@@ -1953,30 +1953,30 @@ export function applyTimeOfDay(world, scene, renderer, time) {
   const night = mode === 'night';
   const evening = mode === 'evening';
   if (night) {
-    scene.background = new THREE.Color(0x0b1a33);
+    scene.background = new THREE.Color(0x071224);
     if (scene.fog) {
-      scene.fog.color.set(0x10243f);
-      scene.fog.near = 98;
-      scene.fog.far = 245;
+      scene.fog.color.set(0x0c1c34);
+      scene.fog.near = 92;
+      scene.fog.far = 238;
     }
     if (world.sky) world.sky.material.map = world.nightSky;
     if (world.hemi) {
-      world.hemi.color.set(0xe8f1ff);
-      world.hemi.groundColor.set(0x4a5c3c);
-      world.hemi.intensity = 1.22;
+      world.hemi.color.set(0xeaf2ff);
+      world.hemi.groundColor.set(0x3f5234);
+      world.hemi.intensity = 1.28;
     }
     if (world.sun) {
-      world.sun.color.set(0xfff6e4);
-      world.sun.intensity = 1.52;
+      world.sun.color.set(0xfff4dc);
+      world.sun.intensity = 1.68;
       world.sun.position.set(16, 52, -18);
     }
     if (world.fill) {
-      world.fill.color.set(0xf3f7ff);
-      world.fill.intensity = 0.82;
+      world.fill.color.set(0xf6f8ff);
+      world.fill.intensity = 0.9;
     }
     if (world.rim) {
-      world.rim.color.set(0xfff1d0);
-      world.rim.intensity = 0.78;
+      world.rim.color.set(0xffe7b8);
+      world.rim.intensity = 1.08;
     }
     if (world.pitch) world.pitch.material.color.set(0xffffff);
     if (world.roofShadow) world.roofShadow.material.opacity = 0.12;
@@ -2059,15 +2059,15 @@ export function applyTimeOfDay(world, scene, renderer, time) {
   for (const flood of world.floods || []) {
     const on = !!night;
     const dusk = !!evening;
-    if (flood.userData.headMat) flood.userData.headMat.emissiveIntensity = on ? 3.25 : dusk ? 1.28 : 0.78;
-    if (flood.userData.glow) flood.userData.glow.material.opacity = on ? 0.88 : dusk ? 0.42 : 0.26;
-    if (flood.userData.halo) flood.userData.halo.material.opacity = on ? 0.34 : dusk ? 0.18 : 0.10;
-    if (flood.userData.beam) flood.userData.beam.material.opacity = on ? 0.13 : dusk ? 0.06 : 0.02;
-    if (flood.userData.innerBeam) flood.userData.innerBeam.material.opacity = on ? 0.08 : dusk ? 0.034 : 0.012;
+    if (flood.userData.headMat) flood.userData.headMat.emissiveIntensity = on ? 3.65 : dusk ? 1.42 : 0.78;
+    if (flood.userData.glow) flood.userData.glow.material.opacity = on ? 0.94 : dusk ? 0.48 : 0.26;
+    if (flood.userData.halo) flood.userData.halo.material.opacity = on ? 0.42 : dusk ? 0.2 : 0.10;
+    if (flood.userData.beam) flood.userData.beam.material.opacity = on ? 0.18 : dusk ? 0.07 : 0.02;
+    if (flood.userData.innerBeam) flood.userData.innerBeam.material.opacity = on ? 0.11 : dusk ? 0.04 : 0.012;
     if (flood.userData.spot) {
-      flood.userData.spot.intensity = on ? 32 : dusk ? 9 : 0;
-      flood.userData.spot.color.set(on ? 0xfff4d2 : dusk ? 0xffd8a0 : 0xfff1c8);
-      flood.userData.spot.angle = on ? Math.PI / 4.1 : dusk ? Math.PI / 4.6 : Math.PI / 5.2;
+      flood.userData.spot.intensity = on ? 38 : dusk ? 11 : 0;
+      flood.userData.spot.color.set(on ? 0xfff1c4 : dusk ? 0xffd8a0 : 0xfff1c8);
+      flood.userData.spot.angle = on ? Math.PI / 3.9 : dusk ? Math.PI / 4.6 : Math.PI / 5.2;
     }
   }
   if (world.scoreboard) {

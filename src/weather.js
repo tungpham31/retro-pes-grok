@@ -11,16 +11,16 @@ export function createRain(scene) {
       x: (Math.random() - 0.5) * 120,
       y: Math.random() * 28,
       z: (Math.random() - 0.5) * 90,
-      len: 0.18 + Math.random() * 0.22,
-      spd: 14 + Math.random() * 8,
+      len: 0.22 + Math.random() * 0.28,
+      spd: 16 + Math.random() * 9,
     });
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   const mat = new THREE.LineBasicMaterial({
-    color: 0xc5d6ea,
+    color: 0xd7e6f6,
     transparent: true,
-    opacity: 0.48,
+    opacity: 0.58,
     depthWrite: false,
   });
   const lines = new THREE.LineSegments(geo, mat);
@@ -62,9 +62,9 @@ export function createRain(scene) {
       positions[i6] = d.x;
       positions[i6 + 1] = d.y;
       positions[i6 + 2] = d.z;
-      positions[i6 + 3] = d.x + 0.08;
+      positions[i6 + 3] = d.x + 0.16;
       positions[i6 + 4] = d.y - d.len;
-      positions[i6 + 5] = d.z + 0.03;
+      positions[i6 + 5] = d.z + 0.05;
     }
     geo.attributes.position.needsUpdate = true;
   }
@@ -111,8 +111,8 @@ export function createRain(scene) {
       if (!lines.visible) return;
       for (const d of drops) {
         d.y -= d.spd * dt;
-        d.x += 2.6 * dt;
-        d.z += 0.45 * dt;
+        d.x += 4.4 * dt;
+        d.z += 0.72 * dt;
         if (d.y < 0.05) {
           d.y = 18 + Math.random() * 12;
           d.x = camX + (Math.random() - 0.5) * 70;
@@ -140,12 +140,11 @@ export function applyWetPitch(world, raining) {
   if (!world?.pitch) return;
   world.raining = !!raining;
   if (raining) {
-    // Damp turf: darker saturated grass, high roughness, almost no metal so stadium
-    // lights never throw a blown-out vertical specular band across the pitch.
-    world.pitch.material.color.set(0x7f9a68);
-    if ('roughness' in world.pitch.material) world.pitch.material.roughness = 0.88;
-    if ('metalness' in world.pitch.material) world.pitch.material.metalness = 0.03;
-    if ('envMapIntensity' in world.pitch.material) world.pitch.material.envMapIntensity = 0.18;
+    // Wet turf: darker saturated grass with a restrained reflective sheen.
+    world.pitch.material.color.set(0x6d8a58);
+    if ('roughness' in world.pitch.material) world.pitch.material.roughness = 0.52;
+    if ('metalness' in world.pitch.material) world.pitch.material.metalness = 0.11;
+    if ('envMapIntensity' in world.pitch.material) world.pitch.material.envMapIntensity = 0.46;
     if (world.apron) world.apron.material.color.set(0x1f3f1c);
     if (world.roofShadow) world.roofShadow.material.opacity = Math.min(world.roofShadow.material.opacity, 0.28);
   } else if (world.timeOfDay === 'night') {

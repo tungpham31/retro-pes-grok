@@ -437,6 +437,10 @@ function renderSetup() {
   document.querySelectorAll('#weather-row .choice').forEach((btn) => {
     btn.classList.toggle('selected', btn.dataset.weather === state.weather);
   });
+  const atmosphere = state.weather === 'rain' ? 'rain' : state.timeOfDay === 'evening' ? 'dusk' : state.timeOfDay;
+  document.querySelectorAll('#atmosphere-row .choice').forEach((btn) => {
+    btn.classList.toggle('selected', btn.dataset.atmosphere === atmosphere);
+  });
   document.querySelectorAll('#len-row .choice').forEach((btn) => {
     btn.classList.toggle('selected', Number(btn.dataset.len) === state.minutes);
   });
@@ -1217,7 +1221,7 @@ function handleAction(action) {
 
 document.getElementById('exit-highlights')?.addEventListener('click', () => handleAction('exit-highlights'));
 document.getElementById('ui').addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-action], .team-card, .choice, [data-cycle], [data-kit-side], [data-cup-team], [data-league-team], [data-cup-weather], [data-weather], [data-camera], [data-pause-camera], [data-stadium], [data-mode], [data-et], [data-sub-slot], [data-sub-bench], #setpiece-tab-pill');
+  const btn = e.target.closest('[data-action], .team-card, .choice, [data-cycle], [data-kit-side], [data-cup-team], [data-league-team], [data-cup-weather], [data-weather], [data-atmosphere], [data-camera], [data-pause-camera], [data-stadium], [data-mode], [data-et], [data-sub-slot], [data-sub-bench], #setpiece-tab-pill');
   if (!btn) return;
   if (btn.dataset.action) handleAction(btn.dataset.action);
   if (btn.dataset.side) {
@@ -1243,12 +1247,17 @@ document.getElementById('ui').addEventListener('click', (e) => {
     renderSetup();
   }
   if (btn.dataset.time) {
-    state.timeOfDay = btn.dataset.time;
+    state.timeOfDay = btn.dataset.time === 'dusk' ? 'evening' : btn.dataset.time;
     audio.menu();
     renderSetup();
   }
   if (btn.dataset.weather) {
     state.weather = btn.dataset.weather === 'rain' ? 'rain' : 'clear';
+    audio.menu();
+    renderSetup();
+  }
+  if (btn.dataset.atmosphere) {
+    applyAtmosphere(btn.dataset.atmosphere);
     audio.menu();
     renderSetup();
   }
@@ -1824,6 +1833,13 @@ function updateHud() {
   if (champSkip) champSkip.classList.toggle('hidden', !(trophy && state.screen === 'match'));
   document.getElementById('replay-label')?.classList.toggle('hidden', !replaying);
   document.getElementById('replay-skip')?.classList.toggle('hidden', !replaying);
+  const goalLower = document.getElementById('goal-lower-third');
+  if (goalLower) {
+    const showGoal = !!(hud.goalLower && state.screen === 'match' && !replaying);
+    goalLower.classList.toggle('hidden', !showGoal);
+    const meta = document.getElementById('goal-lower-meta');
+    if (meta && hud.goalLower) meta.textContent = hud.goalLower.replace(/^GOAL!\s*/, '');
+  }
   const replayVcr = document.getElementById('replay-vcr');
   if (replayVcr) {
     replayVcr.textContent = hud.replayVcr || '● REPLAY · CAM 1 BROADCAST · 0.55x · 1-3 CAM · SPACE SLOW-MO';
@@ -2091,6 +2107,33 @@ audio.setMenuWanted(true);
 paintFormationViews();
 requestAnimationFrame(frame);
 
+function applyAtmosphere(value) {
+  const key = String(value || '').toLowerCase();
+  if (key === 'rain') {
+    state.weather = 'rain';
+    return;
+  }
+  state.weather = 'clear';
+  if (key === 'night') state.timeOfDay = 'night';
+  else if (key === 'dusk' || key === 'evening') state.timeOfDay = 'evening';
+  else state.timeOfDay = 'day';
+}
+
+function bootAtmosphereFromUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const weather = (params.get('weather') || params.get('time') || '').toLowerCase();
+    if (!weather) return;
+    applyAtmosphere(weather);
+    if (window.__pitchEleven?.match && window.__pitchEleven.state?.screen === 'match') {
+      window.__pitchEleven.match.setTimeOfDay?.(state.timeOfDay);
+      window.__pitchEleven.match.setWeather?.(state.weather);
+    }
+  } catch {
+    // Ignore malformed query strings.
+  }
+}
+
 function bootCpuVsCpuFromUrl() {
   try {
     const params = new URLSearchParams(window.location.search);
@@ -2109,4 +2152,5 @@ function bootCpuVsCpuFromUrl() {
     // Ignore malformed query strings.
   }
 }
+bootAtmosphereFromUrl();
 bootCpuVsCpuFromUrl();
