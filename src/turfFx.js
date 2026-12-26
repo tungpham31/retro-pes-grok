@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 
-const MAX = 144;
+const MAX = 168;
 const WATER = 72;
+const CHALK = 72;
 const DIVOTS = 40;
 
 function bladeTexture() {
@@ -17,6 +18,26 @@ function bladeTexture() {
   g.fillStyle = 'rgba(168, 142, 78, 0.7)';
   g.beginPath();
   g.ellipse(6, 10, 1.6, 2.4, -0.3, 0, Math.PI * 2);
+  g.fill();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function chalkTexture() {
+  const c = document.createElement('canvas');
+  c.width = 16;
+  c.height = 16;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, 16, 16);
+  g.fillStyle = 'rgba(236, 232, 214, 0.92)';
+  g.beginPath();
+  g.ellipse(8, 8, 4.6, 3.4, 0.15, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = 'rgba(255, 252, 240, 0.78)';
+  g.beginPath();
+  g.ellipse(7.2, 7.2, 2.1, 1.6, 0, 0, Math.PI * 2);
   g.fill();
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -151,6 +172,7 @@ function makePool(scene, map, max, opacity) {
 export function createTurfFx(scene) {
   const turf = makePool(scene, bladeTexture(), MAX, 0.92);
   const water = makePool(scene, splashTexture(), WATER, 0.9);
+  const chalk = makePool(scene, chalkTexture(), CHALK, 0.78);
   const divots = makeDivotPool(scene);
   let raining = false;
 
@@ -195,24 +217,28 @@ export function createTurfFx(scene) {
       const p = pool.parts.find((item) => !item.live);
       if (!p) break;
       const a = Math.random() * Math.PI * 2;
-      const burst = kind === 'slide' || kind === 'dirt' || kind === 'blade' ? 4.6 : kind === 'cut' ? 2.2 : kind === 'splash' ? 2.6 : 2.8;
+      const burst = kind === 'slide' || kind === 'dirt' || kind === 'blade' ? 4.6 : kind === 'chalk' ? 2.4 : kind === 'cut' ? 2.2 : kind === 'splash' ? 2.6 : 2.8;
       p.live = true;
       p.x = x + (Math.random() - 0.5) * 0.35;
       p.y = 0.04;
       p.z = z + (Math.random() - 0.5) * 0.35;
       p.vx = Math.cos(a) * (0.6 + Math.random() * burst);
       p.vz = Math.sin(a) * (0.6 + Math.random() * burst);
-      p.vy = 1.4 + Math.random() * (kind === 'slide' || kind === 'blade' || kind === 'splash' ? 3.1 : 2.1);
+      p.vy = 1.4 + Math.random() * (kind === 'slide' || kind === 'blade' || kind === 'splash' ? 3.1 : kind === 'chalk' ? 1.6 : 2.1);
       p.life = 0;
-      p.max = (kind === 'splash' ? 0.42 : kind === 'blade' ? 0.38 : 0.28) + Math.random() * 0.22;
+      p.max = (kind === 'splash' ? 0.42 : kind === 'blade' ? 0.38 : kind === 'chalk' ? 0.34 : 0.28) + Math.random() * 0.22;
       p.spin = (Math.random() - 0.5) * 8;
       p.kind = kind;
     }
   }
 
   function spawn(x, z, count = 8, kind = 'shot') {
-    spawnInto(turf, x, z, count, kind);
-    if (raining && (kind === 'slide' || kind === 'shot' || kind === 'splash' || kind === 'bounce')) {
+    if (kind === 'chalk') spawnInto(chalk, x, z, count, 'chalk');
+    else spawnInto(turf, x, z, count, kind);
+    if (kind === 'slide' || kind === 'dirt' || kind === 'brake' || kind === 'shot') {
+      spawnInto(chalk, x, z, kind === 'slide' ? 14 : kind === 'brake' ? 10 : 8, 'chalk');
+    }
+    if (raining && (kind === 'slide' || kind === 'shot' || kind === 'splash' || kind === 'bounce' || kind === 'brake')) {
       spawnInto(water, x, z, kind === 'slide' ? 18 : kind === 'bounce' ? 14 : 12, 'splash');
     }
   }
@@ -236,7 +262,7 @@ export function createTurfFx(scene) {
       const fade = p.live ? Math.max(0.08, 1 - p.life / p.max) : 0.001;
       pool.dummy.position.set(p.x, p.live ? p.y : -8, p.z);
       pool.dummy.rotation.set(-Math.PI / 2 + (p.live ? p.spin * p.life : 0), p.spin, 0);
-      const size = p.kind === 'blade' || p.kind === 'slide' ? 1.18 : 1;
+      const size = p.kind === 'blade' || p.kind === 'slide' ? 1.18 : p.kind === 'chalk' ? 0.82 : 1;
       pool.dummy.scale.setScalar(p.live ? size * (0.7 + fade * 0.55) : 0.001);
       pool.dummy.updateMatrix();
       pool.mesh.setMatrixAt(i, pool.dummy.matrix);
@@ -247,6 +273,7 @@ export function createTurfFx(scene) {
   function update(dt) {
     stepPool(turf, dt);
     stepPool(water, dt);
+    stepPool(chalk, dt);
   }
 
   return {

@@ -50,6 +50,8 @@ export function createBallState() {
     knuckle: false,
     knuckleT: 0,
     knucklePhase: 0,
+    knuckleDip: 0,
+    setPieceSwing: false,
     topspinDip: 0,
     loftedThrough: false,
     backspinCheck: 0,
@@ -80,6 +82,8 @@ export function attachBall(ball, player) {
   ball.knuckle = false;
   ball.knuckleT = 0;
   ball.knucklePhase = 0;
+  ball.knuckleDip = 0;
+  ball.setPieceSwing = false;
   ball.topspinDip = 0;
   ball.loftedThrough = false;
   ball.backspinCheck = 0;
@@ -116,9 +120,10 @@ function applyAir(ball, dt) {
   const sidespin = (ball.wy || 0) + (ball.curl || 0) * 2.15;
   if (Math.abs(sidespin) > 0.08 && horiz > 0.4) {
     const dir = Math.atan2(ball.vz, ball.vx);
-    const magnus = sidespin * horiz * 0.022;
-    const bend = clampBend((horiz * dt) / Math.max(1.85, 7.4 / Math.max(0.35, Math.abs(sidespin) * 0.22)));
-    const next = dir + Math.sign(sidespin) * bend + magnus * dt * 0.012;
+    const setPiece = !!ball.setPieceSwing;
+    const magnus = sidespin * horiz * (setPiece ? 0.048 : 0.022);
+    const bend = clampBend((horiz * dt) / Math.max(setPiece ? 1.12 : 1.85, (setPiece ? 4.6 : 7.4) / Math.max(0.35, Math.abs(sidespin) * (setPiece ? 0.34 : 0.22))));
+    const next = dir + Math.sign(sidespin) * bend * (setPiece ? 1.55 : 1) + magnus * dt * (setPiece ? 0.028 : 0.012);
     ball.vx = Math.cos(next) * horiz;
     ball.vz = Math.sin(next) * horiz;
     ball.curl = sidespin * 0.42;
@@ -134,11 +139,12 @@ function applyAir(ball, dt) {
       ball.vx = Math.cos(next) * speedNow;
       ball.vz = Math.sin(next) * speedNow;
     }
-    const late = ball.knuckleT > 0.62 && Math.abs(ball.x) > 42;
-    if (late && ball.y > 1.05) {
-      const dip = 4.8 + Math.min(6.4, (ball.knuckleT - 0.58) * 7.2);
+    const late = ball.knuckleT > 0.34;
+    if (late && ball.y > 0.42) {
+      const dip = 8.6 + Math.min(9.8, (ball.knuckleT - 0.32) * 11.4);
       ball.vy -= dip * dt;
     }
+    ball.knuckleDip = (ball.knuckleDip || 0) + (late && ball.y > 0.42 ? (8.6 * dt * dt * 0.5) : 0);
     ball.wx *= Math.max(0, 1 - 1.6 * dt);
     ball.wy *= Math.max(0, 1 - 1.8 * dt);
     ball.wz *= Math.max(0, 1 - 1.6 * dt);
@@ -338,6 +344,8 @@ export function predictTrajectory(ball, steps = 96, dt = 1 / 60) {
     knuckle: !!ball.knuckle,
     knuckleT: ball.knuckleT || 0,
     knucklePhase: ball.knucklePhase || 0,
+    knuckleDip: ball.knuckleDip || 0,
+    setPieceSwing: !!ball.setPieceSwing,
   };
   const path = [];
   for (let i = 0; i < steps; i++) {

@@ -1,4 +1,4 @@
-# Ubunbun V52
+# Ubunbun V53
 
 A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 11-a-side match in the browser.
 
@@ -36,7 +36,8 @@ ONLINE MULTIPLAYER: from the Title Screen or Match Setup, choose ONLINE MULTIPLA
 - Finesse shot: hold C + D for a placed curl toward the far post
 - Chip shot: hold Q (or E) and press D (`Q+D CHIP` / `E+D CHIP`) to loft a high-arcing chip with backspin over a rushing keeper
 - Second-man press: hold C or Q while defending
-- Marseille Roulette: hold E and press C while dribbling (`E+C`), or double-tap E. A 360° pirouette with close drag-back control, dust puff, and a `ROULETTE!` pill
+- Marseille Roulette: hold E and press C while dribbling (`E+C`), or double-tap E. A 360° pirouette with alternating sole-drag footwork, lateral ball separation, dust puff, and a `ROULETTE!` pill
+- Body Feint / Shoulder Drop: double-tap Shift (or W) while dribbling without sprinting. Sharp torso tilt, plant-foot step, and an outside-foot burst that unbalances a nearby marker
 - Sprint Knock-On: double-tap W while sprinting with the ball to knock it about 3.4m ahead and burst forward
 - Backheel Pass: S to a nearby trailing teammate more than about 125° behind facing for a PES 6 backheel flick
 - Rabona Cross / Shot: TEC 8+ attacker, A cross or C+D finesse from a weak-foot cutback near the box
@@ -149,3 +150,5 @@ V50 smooths the athletic oval face and cheekbones, rounds the deltoid-to-sleeve 
 V51 clamps the last shoulder-seam nubs, drapes the shorts hem into the thigh, and sculpts an athletic calf and shin-pad sock contour. Kits pick up a warm PS2 floodlight rim and jersey sheen, corner flags flutter gently, goal stanchions read cleaner, and floodlight towers glow on the broadcast camera. Animation states crossfade with damped joint blending and arm counter-swing on sharp cuts, while Wide camera lead-pans ahead of counters and driven through-balls without losing the bottom touchline. Telemetry writes `v51_physics_telemetry.json`.
 
 V52 keeps the V51 close-up mesh polish and adds squad variety: deterministic PS2 hairstyles, ear and nose-bridge shading, V-neck or crew collar trim, front-shorts numbers, and a captain's armband. Stadiums gain a far-side upper-tier roof overhang with a sideline shadow edge and four tall corner floodlight towers with warm glowing panels. Keepers rush 1v1 breakaways and parry edge shots into live rebounds, Q+D chips clear a rushing keeper with backspin, and E+S 1-2 wall passes burst the passer into space. Telemetry writes `v52_physics_telemetry.json`.
+
+V53 keeps every V52 close-up model and stadium win and upgrades action animation: dedicated Marseille Roulette and Body Feint poses, a full-extension slide tackle with green/brown turf spray and chalk-dust puffs, a horizontal keeper fingertip dive with roll recovery, and knee-slide or fist-pump celebrations. Playable skill bursts unbalance nearby markers, corners and free kicks swing with stronger Magnus curve, knuckleballs dip late, and the referee plays a 3-second yellow ADVANTAGE when the fouled side keeps a promising attack. Telemetry writes `v53_physics_telemetry.json`.

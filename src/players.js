@@ -2321,6 +2321,7 @@ function bakeWeldedDisplay(root) {
 
 function clipName(pose) {
   if (pose.slide && pose.tackleT > 0) return 'Man_Roll';
+  if ((pose.gkRollT || 0) > 0) return 'Man_Roll';
   if (pose.diveT > 0) return 'Man_Jump';
   if ((pose.bicycleT || 0) > 0 || (pose.diveHeaderT || 0) > 0) return 'Man_Jump';
   if ((pose.headerT || 0) > 0) return 'Man_Jump';
@@ -3356,7 +3357,48 @@ export function animatePlayer(mesh, pose, dt) {
   u.mixer.update(dt);
   captureAnimatedPose(u);
 
-  if ((pose.stepOverT || 0) > 0 && u.bones.upperLegR) {
+  if ((pose.rouletteT || 0) > 0 && u.bones.hips) {
+    const window = 0.62;
+    const t = 1 - Math.min(1, pose.rouletteT / window);
+    const spin = t * Math.PI * 2 * (pose.rouletteSide || 1);
+    const drag = Math.sin(t * Math.PI * 4);
+    u.bones.hips.rotateY(spin * 0.42);
+    if (u.bones.abdomen) u.bones.abdomen.rotateY(spin * 0.38);
+    if (u.bones.torso) u.bones.torso.rotateY(spin * 0.28);
+    if (u.bones.upperLegL) {
+      u.bones.upperLegL.rotateX(-0.18 + 0.42 * Math.max(0, drag));
+      u.bones.upperLegL.rotateZ(0.22 * drag);
+    }
+    if (u.bones.upperLegR) {
+      u.bones.upperLegR.rotateX(-0.18 + 0.42 * Math.max(0, -drag));
+      u.bones.upperLegR.rotateZ(-0.22 * drag);
+    }
+    if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.55 * Math.max(0.15, Math.abs(drag)));
+    if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.55 * Math.max(0.15, Math.abs(drag)));
+    if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.42);
+    if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.42);
+    mesh.rotation.y += spin * 0.08;
+  } else if ((pose.bodyFeintT || 0) > 0) {
+    const window = 0.48;
+    const t = 1 - Math.min(1, pose.bodyFeintT / window);
+    const side = pose.bodyFeintSide || 1;
+    const drop = t < 0.42 ? t / 0.42 : 1;
+    const burst = t > 0.42 ? (t - 0.42) / 0.58 : 0;
+    mesh.rotation.z = -side * 0.38 * drop + side * 0.12 * burst;
+    mesh.rotation.x = 0.10 * drop - 0.16 * burst;
+    if (u.bones.abdomen) u.bones.abdomen.rotateZ(-side * 0.46 * drop);
+    if (u.bones.torso) u.bones.torso.rotateZ(-side * 0.32 * drop);
+    if (u.bones.hips) u.bones.hips.rotateY(side * 0.28 * drop);
+    const plantL = side < 0;
+    if (plantL && u.bones.upperLegL) u.bones.upperLegL.rotateX(0.42 * drop);
+    if (!plantL && u.bones.upperLegR) u.bones.upperLegR.rotateX(0.42 * drop);
+    if (plantL && u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.28 * drop);
+    if (!plantL && u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.28 * drop);
+    if (!plantL && u.bones.upperLegL) u.bones.upperLegL.rotateX(-0.72 * burst);
+    if (plantL && u.bones.upperLegR) u.bones.upperLegR.rotateX(-0.72 * burst);
+    if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(side * 0.55 * drop);
+    if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(side * 0.55 * drop);
+  } else if ((pose.stepOverT || 0) > 0 && u.bones.upperLegR) {
     const window = 0.42;
     const t = 1 - Math.min(1, pose.stepOverT / window);
     const sweep = Math.sin(t * Math.PI * 4);
@@ -3543,8 +3585,24 @@ export function animatePlayer(mesh, pose, dt) {
   }
 
   if (pose.slide && pose.tackleT > 0) {
-    mesh.rotation.z = -0.42;
-    mesh.position.y = 0.02;
+    const t = 1 - Math.min(1, pose.tackleT / 0.52);
+    const extend = Math.sin(Math.min(1, t) * Math.PI);
+    mesh.rotation.z = -1.12 * Math.max(0.55, extend);
+    mesh.rotation.x = 0.28 * extend;
+    mesh.position.y = -0.06 + extend * 0.04;
+    if (u.bones.upperLegR) {
+      u.bones.upperLegR.rotateX(-1.18 * extend);
+      u.bones.upperLegR.rotateZ(-0.22 * extend);
+    }
+    if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.18 * extend);
+    if (u.bones.upperLegL) {
+      u.bones.upperLegL.rotateX(0.92 * extend);
+      u.bones.upperLegL.rotateZ(0.38 * extend);
+    }
+    if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(-1.22 * extend);
+    if (u.bones.abdomen) u.bones.abdomen.rotateX(0.22 * extend);
+    if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.72 * extend);
+    if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.48 * extend);
   } else if (pose.tackleT > 0 && !pose.slide) {
     mesh.rotation.z = -0.16;
     mesh.position.y = 0;
@@ -3602,25 +3660,37 @@ export function animatePlayer(mesh, pose, dt) {
     const t = 1 - Math.min(1, pose.diveT / (tip ? 0.68 : 0.56));
     const stretch = Math.sin(Math.min(1, t) * Math.PI);
     const side = pose.diveSide || 1;
-    mesh.rotation.z = side * (tip ? -1.62 : -1.28) * stretch;
-    mesh.rotation.x = tip ? -0.24 * stretch : 0;
-    mesh.position.y = stretch * (tip ? 0.54 : 0.22);
+    mesh.rotation.z = side * (tip ? -1.74 : -1.42) * stretch;
+    mesh.rotation.x = tip ? -0.32 * stretch : -0.12 * stretch;
+    mesh.position.y = stretch * (tip ? 0.62 : 0.28);
     if (u.bones.upperArmL) {
       const lead = side > 0;
-      u.bones.upperArmL.rotation.z = lead ? (tip ? 1.82 : 1.15) * stretch : (tip ? 0.18 : 0.35) * stretch;
-      u.bones.upperArmL.rotation.x = (tip && lead ? -1.62 : -0.85) * stretch;
+      u.bones.upperArmL.rotation.z = lead ? (tip ? 1.96 : 1.28) * stretch : (tip ? 0.22 : 0.35) * stretch;
+      u.bones.upperArmL.rotation.x = (tip && lead ? -1.78 : -0.95) * stretch;
     }
     if (u.bones.upperArmR) {
       const lead = side < 0;
-      u.bones.upperArmR.rotation.z = lead ? (tip ? -1.82 : -1.15) * stretch : (tip ? -0.18 : -0.35) * stretch;
-      u.bones.upperArmR.rotation.x = (tip && lead ? -1.62 : -0.85) * stretch;
+      u.bones.upperArmR.rotation.z = lead ? (tip ? -1.96 : -1.28) * stretch : (tip ? -0.22 : -0.35) * stretch;
+      u.bones.upperArmR.rotation.x = (tip && lead ? -1.78 : -0.95) * stretch;
     }
-    if (u.bones.lowerArmL && tip && side > 0) u.bones.lowerArmL.rotateX(-0.42 * stretch);
-    if (u.bones.lowerArmR && tip && side < 0) u.bones.lowerArmR.rotateX(-0.42 * stretch);
-    if (u.bones.palmL && tip && side > 0) u.bones.palmL.rotateX(-0.28 * stretch);
-    if (u.bones.palmR && tip && side < 0) u.bones.palmR.rotateX(-0.28 * stretch);
-    if (u.bones.head) u.bones.head.rotateX((tip ? -0.34 : -0.12) * stretch);
-    if (u.bones.abdomen) u.bones.abdomen.rotateZ(side * (tip ? 0.18 : 0.08) * stretch);
+    if (u.bones.lowerArmL && tip && side > 0) u.bones.lowerArmL.rotateX(-0.52 * stretch);
+    if (u.bones.lowerArmR && tip && side < 0) u.bones.lowerArmR.rotateX(-0.52 * stretch);
+    if (u.bones.palmL && tip && side > 0) u.bones.palmL.rotateX(-0.34 * stretch);
+    if (u.bones.palmR && tip && side < 0) u.bones.palmR.rotateX(-0.34 * stretch);
+    if (u.bones.head) u.bones.head.rotateX((tip ? -0.38 : -0.16) * stretch);
+    if (u.bones.abdomen) u.bones.abdomen.rotateZ(side * (tip ? 0.22 : 0.10) * stretch);
+    if (u.bones.upperLegL) u.bones.upperLegL.rotateX(-0.28 * stretch);
+    if (u.bones.upperLegR) u.bones.upperLegR.rotateX(0.18 * stretch);
+  } else if ((pose.gkRollT || 0) > 0 && pose.keeperDive) {
+    const t = 1 - Math.min(1, pose.gkRollT / 0.48);
+    const roll = Math.sin(Math.min(1, t) * Math.PI);
+    const side = pose.diveSide || 1;
+    mesh.rotation.z = side * (-1.15 + t * 1.05);
+    mesh.rotation.x = 0.42 * roll;
+    mesh.position.y = 0.08 + roll * 0.10;
+    if (u.bones.abdomen) u.bones.abdomen.rotateX(0.28 * roll);
+    if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(0.55 * roll);
+    if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-0.55 * roll);
   } else if (!pose.celebrate) {
     mesh.rotation.z = 0;
     mesh.rotation.x = 0;
@@ -3641,15 +3711,15 @@ export function animatePlayer(mesh, pose, dt) {
   if (pose.celebrate) {
     u.celebrateT += dt;
     if (pose.celebStyle === 'kneeslide' && pose.celebSlide) {
-      mesh.rotation.z = -0.18;
-      mesh.rotation.x = 0.18;
-      mesh.position.y = -0.34;
+      mesh.rotation.z = -0.22;
+      mesh.rotation.x = 0.22;
+      mesh.position.y = -0.36;
     } else if (pose.celebStyle === 'airplane') {
       mesh.rotation.x = 0.12;
       mesh.position.y = 0.04 + Math.abs(Math.sin(u.celebrateT * 5.2)) * 0.03;
     } else if (pose.celebStyle === 'fist') {
-      mesh.rotation.x = 0;
-      mesh.position.y = Math.abs(Math.sin(u.celebrateT * 7.4)) * 0.28;
+      mesh.rotation.x = 0.06;
+      mesh.position.y = Math.abs(Math.sin(u.celebrateT * 8.2)) * 0.18;
     } else if (pose.celebStyle === 'trophy') {
       mesh.rotation.x = 0;
       mesh.position.y = 0.02 + Math.abs(Math.sin(u.celebrateT * 4.6)) * 0.05;
