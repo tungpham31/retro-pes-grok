@@ -893,8 +893,8 @@ export function updateStadiumAtmosphere(world, time, cheer, night, wave = 0) {
       const pulseGlow = dayGlow + 0.08 * Math.sin(time * 5.4 + flood.position.x * 0.05);
       if (flood.userData.glow) flood.userData.glow.material.opacity = pulseGlow;
       if (flood.userData.halo) flood.userData.halo.material.opacity = (night ? 0.34 : evening ? 0.16 : 0.07) + pulse * 0.1;
-      if (flood.userData.beam) flood.userData.beam.material.opacity = (night ? 0.18 : evening ? 0.07 : 0.018) + pulse * 0.016;
-      if (flood.userData.innerBeam) flood.userData.innerBeam.material.opacity = (night ? 0.11 : evening ? 0.04 : 0.01) + pulse * 0.012;
+      if (flood.userData.beam) flood.userData.beam.material.opacity = (night ? 0.10 : evening ? 0.07 : 0.018) + pulse * 0.01;
+      if (flood.userData.innerBeam) flood.userData.innerBeam.material.opacity = (night ? 0.08 : evening ? 0.04 : 0.01) + pulse * 0.008;
     }
   }
   if (world.flags) {
@@ -1153,15 +1153,16 @@ function makeScoreboard() {
   board.userData.faceMat = faceMat;
   board.userData.glow = glow;
   board.userData.key = '';
+  board.visible = false;
   return board;
 }
 
 export function updateStadiumScoreboard(world, info = {}) {
   const board = world?.scoreboard;
   if (!board) return;
+  board.visible = false;
+  if (board.userData.glow) board.userData.glow.material.opacity = 0;
   const night = !!info.night;
-  board.visible = night;
-  if (board.userData.glow) board.userData.glow.material.opacity = night ? 0.22 : 0;
   if (!night) return;
   const home = info.home || 'BRA';
   const away = info.away || 'ITA';
@@ -1743,7 +1744,6 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
   const floods = extras.filter((item) => item.userData?.spot);
   const scoreboard = makeScoreboard();
   scoreboard.visible = false;
-  scene.add(scoreboard);
   const jumbotron = makeJumbotron();
   scene.add(jumbotron);
   const aim = makeAimIndicator();
@@ -2062,8 +2062,8 @@ export function applyTimeOfDay(world, scene, renderer, time) {
     if (flood.userData.headMat) flood.userData.headMat.emissiveIntensity = on ? 3.65 : dusk ? 1.42 : 0.78;
     if (flood.userData.glow) flood.userData.glow.material.opacity = on ? 0.94 : dusk ? 0.48 : 0.26;
     if (flood.userData.halo) flood.userData.halo.material.opacity = on ? 0.42 : dusk ? 0.2 : 0.10;
-    if (flood.userData.beam) flood.userData.beam.material.opacity = on ? 0.18 : dusk ? 0.07 : 0.02;
-    if (flood.userData.innerBeam) flood.userData.innerBeam.material.opacity = on ? 0.11 : dusk ? 0.04 : 0.012;
+    if (flood.userData.beam) flood.userData.beam.material.opacity = on ? 0.10 : dusk ? 0.07 : 0.02;
+    if (flood.userData.innerBeam) flood.userData.innerBeam.material.opacity = on ? 0.08 : dusk ? 0.04 : 0.012;
     if (flood.userData.spot) {
       flood.userData.spot.intensity = on ? 38 : dusk ? 11 : 0;
       flood.userData.spot.color.set(on ? 0xfff1c4 : dusk ? 0xffd8a0 : 0xfff1c8);
@@ -2071,8 +2071,8 @@ export function applyTimeOfDay(world, scene, renderer, time) {
     }
   }
   if (world.scoreboard) {
-    world.scoreboard.visible = !!night;
-    if (world.scoreboard.userData.glow) world.scoreboard.userData.glow.material.opacity = night ? 0.22 : 0;
+    world.scoreboard.visible = false;
+    if (world.scoreboard.userData.glow) world.scoreboard.userData.glow.material.opacity = 0;
   }
   if (world.jumbotron) world.jumbotron.visible = true;
 }

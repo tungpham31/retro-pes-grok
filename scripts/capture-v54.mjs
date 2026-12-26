@@ -108,7 +108,12 @@ async function main() {
       const live = await page.evaluate(() => {
         const match = window.__pitchEleven.match;
         const skill = (match.rouletteT || 0) > 0 || (match.bodyFeintT || 0) > 0 || match.players.some((p) => p.slide && p.tackleT > 0);
-        return match.phase === 'play' && match.message !== 'THROW IN' && Math.abs(match.ball.z) < 28 && (skill || Math.abs(match.ball.x) > 8);
+        const jumbo = match.world?.jumbotron;
+        const jumboScreen = jumbo ? match.projectToScreen(jumbo.position.x, jumbo.position.y, jumbo.position.z) : null;
+        const spec = document.getElementById('cpu-spectator-bar')?.getBoundingClientRect();
+        const centered = jumboScreen && jumboScreen.x > 520 && jumboScreen.x < 760 && jumboScreen.y > 36;
+        const clearOfHud = !spec || !jumboScreen || jumboScreen.x - 90 > spec.right;
+        return match.phase === 'play' && match.message !== 'THROW IN' && Math.abs(match.ball.z) < 28 && (skill || Math.abs(match.ball.x) > 8) && centered && clearOfHud;
       });
       if (live && !capturedAction) {
         await page.evaluate(() => {
