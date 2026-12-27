@@ -31,8 +31,8 @@ function pitchTexture() {
   return canvasTexture((g, w, h) => {
     const stripes = 16;
     const bh = h / stripes;
-    const oliveA = [86, 102, 58];
-    const oliveB = [94, 110, 64];
+    const oliveA = [74, 104, 64];
+    const oliveB = [82, 112, 70];
     for (let y = 0; y < h; y++) {
       const band = y / bh;
       const iz = Math.floor(band);
@@ -73,12 +73,13 @@ function pitchTexture() {
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const i = (y * w + x) * 4;
-        const n = hash(x * 0.41 + y * 1.17) * 14 - 7;
-        const blade = hash(x * 2.1 + y * 0.17) > 0.58 ? 7 : 0;
-        const grain = hash(x * 0.09 + y * 3.4) > 0.50 ? 5 : -3;
-        data[i] = Math.max(0, Math.min(255, data[i] + n * 0.55 + blade * 0.22 + grain * 0.35));
-        data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + n + blade + grain));
-        data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + n * 0.42 + blade * 0.14 + grain * 0.22));
+        const n = hash(x * 0.41 + y * 1.17) * 12 - 6;
+        const blade = hash(x * 3.4 + y * 0.21) > 0.54 ? 6 : hash(x * 1.7 + y * 2.8) > 0.72 ? -4 : 0;
+        const grain = hash(x * 0.11 + y * 4.1) > 0.48 ? 4 : -3;
+        const fine = hash(x * 5.6 + y * 6.2) > 0.62 ? 3 : 0;
+        data[i] = Math.max(0, Math.min(255, data[i] + n * 0.42 + blade * 0.18 + grain * 0.28 + fine * 0.16));
+        data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + n * 0.92 + blade + grain + fine));
+        data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + n * 0.48 + blade * 0.22 + grain * 0.30 + fine * 0.18));
       }
     }
     g.putImageData(img, 0, 0);
@@ -88,9 +89,9 @@ function pitchTexture() {
       const y = hash(i * 7.7) * h;
       const dark = hash(i * 1.9) > 0.48;
       g.fillStyle = dark
-        ? `rgba(42, 56, 28, ${0.05 + hash(i) * 0.07})`
-        : `rgba(128, 142, 78, ${0.035 + hash(i) * 0.05})`;
-      g.fillRect(x, y, 1 + hash(i * 2) * 1.2, 2 + hash(i * 5) * 4);
+        ? `rgba(38, 62, 36, ${0.05 + hash(i) * 0.07})`
+        : `rgba(112, 138, 86, ${0.035 + hash(i) * 0.05})`;
+      g.fillRect(x, y, 1 + hash(i * 2) * 1.1, 2 + hash(i * 5) * 3.4);
     }
 
     const x = (m) => ((m + 52.5) / 105) * w;
@@ -1647,7 +1648,7 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
 
   const pitch = new THREE.Mesh(
     new THREE.PlaneGeometry(PITCH.length, PITCH.width),
-    new THREE.MeshStandardMaterial({ map: pitchTexture(), color: 0xf3f1e4, roughness: 0.78, metalness: 0.04 }),
+    new THREE.MeshStandardMaterial({ map: pitchTexture(), color: 0xe6f0e2, roughness: 0.80, metalness: 0.03 }),
   );
   pitch.rotation.x = -Math.PI / 2;
   pitch.position.y = 0.01;
@@ -2028,24 +2029,24 @@ export function applyTimeOfDay(world, scene, renderer, time) {
     }
     if (world.sky) world.sky.material.map = world.stadium === 'maracana' ? world.tropicSky : world.daySky;
     if (world.hemi) {
-      world.hemi.color.set(0xfff1d4);
-      world.hemi.groundColor.set(0x5a7a38);
-      world.hemi.intensity = 1.38;
+      world.hemi.color.set(0xeef4e6);
+      world.hemi.groundColor.set(0x4a6a3c);
+      world.hemi.intensity = 1.34;
     }
     if (world.sun) {
-      world.sun.color.set(0xffe6bc);
-      world.sun.intensity = 1.36;
+      world.sun.color.set(0xf3f0dc);
+      world.sun.intensity = 1.32;
       world.sun.position.set(30, 56, -10);
     }
     if (world.fill) {
-      world.fill.color.set(0xf3e4c4);
-      world.fill.intensity = 0.46;
+      world.fill.color.set(0xe4ecdc);
+      world.fill.intensity = 0.42;
     }
     if (world.rim) {
-      world.rim.color.set(0xffe2b0);
-      world.rim.intensity = 0.64;
+      world.rim.color.set(0xe6eed8);
+      world.rim.intensity = 0.52;
     }
-    if (world.pitch) world.pitch.material.color.set(0xf4f2e6);
+    if (world.pitch) world.pitch.material.color.set(0xe4eee0);
     if (world.roofShadow) {
       world.roofShadow.material.opacity = world.stadium === 'maracana' ? 0.18 : world.stadium === 'oldtrafford' ? 0.52 : 0.46;
     }

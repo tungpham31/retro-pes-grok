@@ -2138,7 +2138,7 @@ function attachHairOnSkull(model, style, hairColor) {
     flatShading: false,
   }), 0.28);
   const extras = [];
-  const capGeo = new THREE.SphereGeometry(0.270, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.66);
+  const capGeo = new THREE.SphereGeometry(0.270, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.66);
   sculptFlushHair(capGeo, 0.82);
   const cap = new THREE.Mesh(capGeo, hairMat);
   cap.name = 'WeldedHair';
