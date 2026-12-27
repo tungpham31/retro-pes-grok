@@ -1702,7 +1702,7 @@ function torsoKitTexture(kit, number, collarStyle = 'v', captain = false, armban
   const collar = cssColor(kit.collar || kit.trim || '#f8fafc');
   const pattern = cssColor(kit.patternColor || kit.trim || '#f8fafc');
   const band = cssColor(armband || kit.trim || '#f0c14b');
-  const key = `torso-v59:${shirt}:${trim}:${collar}:${pattern}:${kit.pattern || ''}:${number}:${collarStyle}:${captain ? band : ''}`;
+  const key = `torso-v60:${shirt}:${trim}:${collar}:${pattern}:${kit.pattern || ''}:${number}:${collarStyle}:${captain ? band : ''}`;
   return cachedTexture(key, (g, w, h) => {
     g.fillStyle = shirt;
     g.fillRect(0, 0, w, h);
@@ -2204,8 +2204,8 @@ function attachHairOnSkull(model, style, hairColor) {
   sculptFlushHair(capGeo, 1.0);
   const cap = new THREE.Mesh(capGeo, hairMat);
   cap.name = 'WeldedHair';
-  cap.scale.set(1.12, 1.04, 1.14);
-  cap.position.set(0, 0.174, 0.002);
+  cap.scale.set(1.16, 1.06, 1.18);
+  cap.position.set(0, 0.168, 0.002);
   extras.push(cap);
   if (style === 0) {
     cap.scale.set(1.10, 1.00, 1.12);
@@ -2456,7 +2456,7 @@ function clipName(pose) {
 
 function headTexture(skin) {
   const tone = hexToRgb(skin);
-  return cachedTexture(`head-v59:${skin}`, (g, w, h) => {
+  return cachedTexture(`head-v60:${skin}`, (g, w, h) => {
     g.fillStyle = `rgb(${tone.r},${tone.g},${tone.b})`;
     g.fillRect(0, 0, w, h);
     const shade = (amount, alpha = 0.5) => `rgba(${Math.max(0, tone.r - amount)},${Math.max(0, tone.g - amount)},${Math.max(0, tone.b - amount)},${alpha})`;
@@ -2510,8 +2510,8 @@ function headTexture(skin) {
     g.ellipse(cx + 52, h * 0.448, 34, 16, 0, 0, Math.PI * 2);
     g.fill();
 
-    g.strokeStyle = shade(128, 0.98);
-    g.lineWidth = 9.2;
+    g.strokeStyle = shade(142, 1);
+    g.lineWidth = 10.4;
     g.lineCap = 'round';
     g.beginPath();
     g.moveTo(cx - 82, h * 0.392);
@@ -2529,13 +2529,13 @@ function headTexture(skin) {
       g.beginPath();
       g.ellipse(ex, h * 0.464, 16.5, 6.4, 0, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = '#2c4a68';
+      g.fillStyle = '#243e5c';
       g.beginPath();
-      g.ellipse(ex + flip * 0.8, h * 0.465, 6.4, 6.0, 0, 0, Math.PI * 2);
+      g.ellipse(ex + flip * 0.8, h * 0.465, 7.2, 6.6, 0, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = '#14110e';
+      g.fillStyle = '#100e0c';
       g.beginPath();
-      g.arc(ex + flip * 0.8, h * 0.466, 3.6, 0, Math.PI * 2);
+      g.arc(ex + flip * 0.8, h * 0.466, 4.0, 0, Math.PI * 2);
       g.fill();
       g.fillStyle = 'rgba(232,226,214,0.42)';
       g.beginPath();
@@ -2555,11 +2555,11 @@ function headTexture(skin) {
     drawEye(cx - 52, -1);
     drawEye(cx + 52, 1);
 
-    g.fillStyle = shade(70, 0.62);
-    g.fillRect(cx - 2.2, h * 0.478, 4.4, h * 0.108);
-    g.fillStyle = shade(62, 0.55);
-    g.fillRect(cx - 3.4, h * 0.492, 6.8, h * 0.086);
-    g.fillStyle = shade(48, 0.62);
+    g.fillStyle = shade(78, 0.70);
+    g.fillRect(cx - 2.6, h * 0.476, 5.2, h * 0.114);
+    g.fillStyle = shade(68, 0.62);
+    g.fillRect(cx - 4.0, h * 0.490, 8.0, h * 0.090);
+    g.fillStyle = shade(54, 0.70);
     g.beginPath();
     g.moveTo(cx, h * 0.486);
     g.quadraticCurveTo(cx - 8, h * 0.545, cx - 11, h * 0.576);

@@ -1,4 +1,4 @@
-# Ubunbun V59
+# Ubunbun V60
 
 A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 11-a-side match in the browser.
 
@@ -55,7 +55,7 @@ ONLINE MULTIPLAYER: from the Title Screen or Match Setup, choose ONLINE MULTIPLA
 - Music / SFX: Title and Pause MUSIC / SFX toggles
 - Mentality: [ or - more defensive, ] or = more attacking. Five PES 6 levels from ULTRA DEFENSIVE to ALL-OUT ATTACK
 - Volley: D on a dropping ball at waist-to-knee height
-- Keeper with the ball: S rolls to a defender or fullback, Q throws overarm to a sprinting winger or midfielder, A or D drop-kicks a punt scaled by the power bar. The keeper can move inside the box, and a 6-second safety timer auto-releases the ball
+- Keeper with the ball: S rolls to a defender or fullback, Q throws overarm to a sprinting winger or midfielder, A or D drop-kicks a punt scaled by the power bar. The keeper can move inside the box. CPU keepers distribute within 1.5–2.2 seconds, and a 6-second safety timer auto-releases a human keeper
 - First-time one-touch: press S, Q, A, or D up to about 0.35s before a pass or cross arrives to queue a first-time pass, volley, or strike
 - Live camera: V cycles WIDE → NORMAL LONG → DYNAMIC during a match
 - Penalty kick: Arrows aim, hold D to fill the green-yellow-red power gauge. Hold C and press D for a Panenka chip down the middle
@@ -165,3 +165,5 @@ V57 rebuilds the welded footballer on a relaxed A-pose bind so idle and running 
 V58 pulls the Wide camera back to PES 6 player scale while keeping the ball and a full midfield in frame, restores mowing-stripe contrast, rebuilds the deltoid-to-sleeve join so shoulders stay round in idle and run, seats boots on the foot bones so turf streaks disappear, and returns CPU vs CPU to short passing combinations with genuine shots. Telemetry writes `v58_physics_telemetry.json`.
 
 V59 slopes the traps into rounded deltoids and loose PES 6 sleeves, sculpts a PS2 oval head with brow, nose, jaw, ears, and a seated hair volume, restores 1–2s CPU possession with tighter dribbling, adds wing crosses, lofted switches, chipped through-balls, and rising shots, and tightens Wide framing so players read near 10.5% of frame height with subtler mowing stripes and a fuller midfield. Telemetry writes `v59_physics_telemetry.json`.
+
+V60 fixes the goalkeeper claim stall by starting a hold on every catch or loose-ball pickup and forcing a punt, throw, or roll within 1.5–2.2 seconds, while attackers mark outlets instead of farming tackles in the box. CPU sides keep genuine 1–2s passing, open-play shots, and aerial punts or crosses. Turf returns to PES 6 olive hue with subtler mowing stripes, and the welded footballer keeps V59’s sloped shoulders with a shorter neck, fuller head, and clearer PS2 facial features. Telemetry writes `v60_physics_telemetry.json`.

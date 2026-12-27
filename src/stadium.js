@@ -29,16 +29,16 @@ function hash(n) {
 
 function pitchTexture() {
   return canvasTexture((g, w, h) => {
-    const stripes = 18;
-    const bw = w / stripes;
-    const oliveA = [64, 96, 58];
-    const oliveB = [88, 120, 78];
-    for (let x = 0; x < w; x++) {
-      const band = x / bw;
+    const stripes = 16;
+    const bh = h / stripes;
+    const oliveA = [68, 105, 62];
+    const oliveB = [87, 120, 74];
+    for (let y = 0; y < h; y++) {
+      const band = y / bh;
       const iz = Math.floor(band);
       const frac = band - iz;
       const edge = Math.min(frac, 1 - frac);
-      const blend = edge < 0.16 ? edge / 0.16 : 1;
+      const blend = edge < 0.18 ? edge / 0.18 : 1;
       const src = iz % 2 === 0 ? oliveA : oliveB;
       const dst = iz % 2 === 0 ? oliveB : oliveA;
       const t = 0.5 - 0.5 * blend;
@@ -46,7 +46,7 @@ function pitchTexture() {
       const gg = src[1] + (dst[1] - src[1]) * t;
       const b = src[2] + (dst[2] - src[2]) * t;
       g.fillStyle = `rgb(${r | 0}, ${gg | 0}, ${b | 0})`;
-      g.fillRect(x, 0, 1, h);
+      g.fillRect(0, y, w, 1);
     }
 
     g.fillStyle = 'rgba(78, 70, 42, 0.05)';
