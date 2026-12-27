@@ -7993,7 +7993,7 @@ export class MatchEngine {
       lookY -= farAmt * 0.06;
     }
     if (!kick && !closeCeleb && !lineup && !trophyCam && !replaying && !offsideCam && !(setPiece && !throwCam) && camMode === 'wide') {
-      lookZ = Math.max(lookZ, -4.8);
+      lookZ = Math.max(lookZ, Math.min(-4.8, Math.min(this.ball.z, focusZ) + 1.6));
       ty = Math.max(ty, 18.55);
       tz = Math.max(tz, 22.4);
       const ballSpeedNow = Math.hypot(this.ball.vx, this.ball.vz);
@@ -8001,7 +8001,7 @@ export class MatchEngine {
       if (looseBall || ballSpeedNow > 11.5 || (this.ball.y || 0) > 1.4) {
         const chase = ballSpeedNow > 14 ? 0.88 : 0.58;
         lookX = lookX * (1 - chase) + this.ball.x * chase + clamp(this.ball.vx * 0.10, -2.8, 2.8);
-        lookZ = clamp(lookZ * 0.55 + this.ball.z * 0.45, -4.8, Math.max(this.ball.z + 0.4, -4.8));
+        lookZ = clamp(lookZ * 0.55 + this.ball.z * 0.45, Math.min(-4.8, this.ball.z - 0.4), Math.max(this.ball.z + 0.4, -4.8));
         tx = tx * (1 - chase) + (this.ball.x + clamp(this.ball.vx * 0.12, -3.2, 3.2)) * chase;
         if (this.ball.z < -6) {
           ty = Math.max(ty, 19.15);

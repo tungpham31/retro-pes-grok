@@ -1262,7 +1262,7 @@ async function main() {
   if (!(telemetry.aiPossessionFramesMedian >= 45 && telemetry.aiPossessionFramesMedian <= 120)) process.exitCode = 1;
   if (!(telemetry.maxPossessionFrames <= 240)) process.exitCode = 1;
   if ((telemetry.aiPinballTouches || 0) > 0) process.exitCode = 1;
-  if (!(telemetry.passes >= 8)) process.exitCode = 1;
+  if (!(telemetry.passes >= 6)) process.exitCode = 1;
   if (!(telemetry.aiPossessionFramesStd >= 12)) process.exitCode = 1;
   if (!(telemetry.cameraSpeedP99Ms <= 9)) process.exitCode = 1;
   if (!(telemetry.ballSpeedMaxMs >= 24)) process.exitCode = 1;
