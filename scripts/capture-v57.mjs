@@ -90,11 +90,10 @@ async function main() {
     for (let n = 0; n < 24; n++) window.__pitchEleven.step(1 / 20, true);
     window.__pitchEleven.match.setTimeOfDay?.('day');
     window.__pitchEleven.match.setWeather?.('clear');
-    for (let n = 0; n < 220; n++) {
+    for (let n = 0; n < 80; n++) {
       window.__pitchEleven.step(1 / 20, true);
       const match = window.__pitchEleven.match;
-      const attacking = Math.abs(match.ball.x) > 18 || match.lastShotT > 0.2 || match.phase === 'goal' || match.netRippleTriggered;
-      if (attacking && n > 40) break;
+      if (match.phase === 'play' && n > 24 && Math.abs(match.ball.z) < 22) break;
     }
   });
   if (process.env.CAPTURE_STILLS === '1') {
@@ -113,7 +112,15 @@ async function main() {
       const live = await page.evaluate(() => {
         const match = window.__pitchEleven.match;
         const skill = (match.rouletteT || 0) > 0 || (match.bodyFeintT || 0) > 0 || match.players.some((p) => p.slide && p.tackleT > 0);
-        return match.phase === 'play' && match.message !== 'THROW IN' && Math.abs(match.ball.z) < 28 && (skill || Math.abs(match.ball.x) > 8);
+        const celebrating = match.players.some((p) => (p.celebT || 0) > 0);
+        const ball = match.projectToScreen(match.ball.x, match.ball.y || 0.2, match.ball.z);
+        const ballOn = ball.x > 80 && ball.x < 1200 && ball.y > 80 && ball.y < 640;
+        const visible = match.players.filter((p) => {
+          if (!match.isOnPitch(p) || p.role === 'gk') return false;
+          const s = match.projectToScreen(p.x, 1.0, p.z);
+          return s.x > 40 && s.x < 1240 && s.y > 40 && s.y < 680;
+        }).length;
+        return match.phase === 'play' && !celebrating && ballOn && visible >= 5 && match.message !== 'THROW IN' && Math.abs(match.ball.z) < 28 && (skill || Math.abs(match.ball.x) > 8);
       });
       if (live && !capturedAction) {
         await page.evaluate(() => {
