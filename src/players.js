@@ -2173,15 +2173,15 @@ function seatHairCapOnCranium(model, display) {
   const needZ = ((maxZ - minZ) * 0.5 + 0.014) / hz;
   const needY = (maxY - minY + 0.018) / hy;
   hair.scale.set(
-    Math.max(hair.scale.x, needX),
-    Math.max(hair.scale.y, needY * 0.92),
-    Math.max(hair.scale.z, needZ),
+    Math.max(hair.scale.x, needX * 1.04),
+    Math.max(hair.scale.y, needY * 0.98),
+    Math.max(hair.scale.z, needZ * 1.05),
   );
   const cx = (minX + maxX) * 0.5;
-  const cz = (minZ + maxZ) * 0.5 - 0.006;
+  const cz = (minZ + maxZ) * 0.5 - 0.004;
   hair.position.x = cx;
   hair.position.z = cz;
-  hair.position.y = maxY - hb.max.y * hair.scale.y + 0.006;
+  hair.position.y = maxY - hb.max.y * hair.scale.y + 0.002;
   hair.updateMatrix();
 }
 
@@ -2194,12 +2194,12 @@ function attachHairOnSkull(model, style, hairColor) {
     flatShading: false,
   }), 0.28);
   const extras = [];
-  const capGeo = new THREE.SphereGeometry(0.292, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.86);
+  const capGeo = new THREE.SphereGeometry(0.304, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.92);
   sculptFlushHair(capGeo, 1.0);
   const cap = new THREE.Mesh(capGeo, hairMat);
   cap.name = 'WeldedHair';
-  cap.scale.set(1.10, 1.02, 1.10);
-  cap.position.set(0, 0.188, 0.008);
+  cap.scale.set(1.14, 1.06, 1.14);
+  cap.position.set(0, 0.176, 0.006);
   extras.push(cap);
   if (style === 0) {
     cap.scale.set(1.08, 0.98, 1.08);
@@ -2264,6 +2264,57 @@ function attachHairOnSkull(model, style, hairColor) {
   }
 }
 
+function rotateBoneTowardWorldDir(bone, child, targetDir) {
+  if (!bone || !child) return;
+  bone.updateWorldMatrix(true, false);
+  child.updateWorldMatrix(true, false);
+  const origin = new THREE.Vector3();
+  const tip = new THREE.Vector3();
+  bone.getWorldPosition(origin);
+  child.getWorldPosition(tip);
+  const current = tip.sub(origin);
+  if (current.lengthSq() < 1e-8) return;
+  current.normalize();
+  const target = targetDir.clone().normalize();
+  const delta = new THREE.Quaternion().setFromUnitVectors(current, target);
+  const worldQ = new THREE.Quaternion();
+  bone.getWorldQuaternion(worldQ);
+  const parentQ = new THREE.Quaternion();
+  if (bone.parent) bone.parent.getWorldQuaternion(parentQ);
+  else parentQ.identity();
+  bone.quaternion.copy(parentQ.invert().multiply(delta.multiply(worldQ)));
+  bone.updateWorldMatrix(false, true);
+}
+
+function rebindSkeletonToAPose(model, skeleton) {
+  if (!skeleton) return;
+  const savedPos = model.position.clone();
+  const savedQuat = model.quaternion.clone();
+  const savedScale = model.scale.clone();
+  model.position.set(0, 0, 0);
+  model.quaternion.identity();
+  model.scale.set(1, 1, 1);
+  skeleton.pose();
+  model.updateMatrixWorld(true);
+  const hang = THREE.MathUtils.degToRad(60);
+  for (const side of ['L', 'R']) {
+    const sign = side === 'L' ? 1 : -1;
+    const upper = findBone(model, `UpperArm${side}`);
+    const lower = findBone(model, `LowerArm${side}`);
+    const palm = findBone(model, `Palm${side}`);
+    rotateBoneTowardWorldDir(upper, lower, new THREE.Vector3(sign * Math.cos(hang), -Math.sin(hang), 0.05));
+    rotateBoneTowardWorldDir(lower, palm, new THREE.Vector3(sign * Math.cos(hang + 0.16), -Math.sin(hang + 0.16), 0.08));
+  }
+  model.updateMatrixWorld(true);
+  skeleton.update();
+  skeleton.calculateInverses();
+  model.position.copy(savedPos);
+  model.quaternion.copy(savedQuat);
+  model.scale.copy(savedScale);
+  model.updateMatrixWorld(true);
+  skeleton.update();
+}
+
 function attachWeldedFootballer(root, model, kit, index, opts = {}) {
   const appearance = lookFor(opts, index);
   const number = opts.number ?? ((index % 11) + 1);
@@ -2310,7 +2361,8 @@ function attachWeldedFootballer(root, model, kit, index, opts = {}) {
     flatShading: false,
   });
   soleMat.name = 'Sole';
-  const built = buildWeldedFootballerGeometry(source.skeleton);
+  rebindSkeletonToAPose(model, source.skeleton);
+  const built = buildWeldedFootballerGeometry(source.skeleton, source);
   const mesh = new THREE.SkinnedMesh(built.geometry, weldedMaterialList({
     shirt: shirtMat,
     shorts: shortsMat,
@@ -2690,6 +2742,7 @@ export function createPlayerMesh(kit, index, opts = {}) {
     actions.Man_Idle.play();
     mixer.update(0.45);
   }
+  model.userData.idleReady = true;
 
   const shadowMap = canvasTexture((g, w, h) => {
     g.clearRect(0, 0, w, h);
@@ -2877,6 +2930,9 @@ export function createPlayerMesh(kit, index, opts = {}) {
   };
   hideAuthoredBody(model);
   attachWeldedFootballer(root, model, kit, index, { ...opts, number });
+  if (actions.Man_Idle) {
+    mixer.update(0.45);
+  }
   if (opts.keeper) addKeeperGloves(root, kit);
   if (opts.referee) addRefereeCard(root);
   return root;

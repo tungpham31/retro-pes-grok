@@ -1,4 +1,4 @@
-# Ubunbun V56
+# Ubunbun V57
 
 A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 11-a-side match in the browser.
 
@@ -159,3 +159,5 @@ V54 keeps every V53 close-up model, animation, and stadium win and adds broadcas
 V55 pulls the Wide broadcast camera closer so the pitch fills the frame and players read at PES 6 scale, damps pan/zoom so possession switches no longer snap, recolors daytime turf to olive-green with soft mowing stripes, and re-proportions the welded footballer with broader shoulders, a distinct neck, and a sculpted jaw/ears silhouette. Stride phase locks to ground displacement, defenders drop into a low jockey stance, turn rates stay in a PES 6 band, the ball rolls ahead of the dribbler between touches, and CPU sides carry, shield, and vary pass weight instead of ping-ponging every 26 frames. Telemetry writes `v55_physics_telemetry.json`.
 
 V56 locks the live Wide camera on a PES 6 broadcast pitch angle so far-side play no longer fills the top of the frame with stands, lifts daytime turf to cooler olive-green with finer blade grain, rounds the welded footballer head, sleeves, and shorts-to-thigh drape, and sends CPU attacks forward with driven passes, aerial switches, wing crosses, and shots inside 26m. Telemetry writes `v56_physics_telemetry.json`.
+
+V57 rebuilds the welded footballer on a relaxed A-pose bind so idle and running arms no longer pinch into shoulder spikes, sculpts a PS2 jaw, nose, ears, and seated hair cap, tightens the Wide camera so players read at PES 6 scale without a throw-in cutaway, and sends CPU attacks into the box with mixed 1-touch, combination, and dribble rhythm plus decisive shots inside 25m. Telemetry writes `v57_physics_telemetry.json`.
