@@ -31,38 +31,38 @@ function pitchTexture() {
   return canvasTexture((g, w, h) => {
     const stripes = 16;
     const bh = h / stripes;
-    for (let iz = 0; iz < stripes; iz++) {
-      g.fillStyle = iz % 2 === 0 ? '#356324' : '#78aa50';
-      g.fillRect(0, iz * bh, w, bh + 1);
-      g.fillStyle = iz % 2 === 0 ? 'rgba(18, 42, 14, 0.10)' : 'rgba(196, 214, 118, 0.08)';
-      for (let gx = 0; gx < w; gx += 7) {
-        g.fillRect(gx, iz * bh, 2, bh + 1);
-      }
-    }
-    const cx = w * 0.5;
-    const cy = h * 0.5;
-    for (let ring = 11; ring >= 1; ring--) {
-      const radius = (ring / 11) * 12.6;
-      g.beginPath();
-      g.ellipse(cx, cy, (radius / 105) * w, (radius / 68) * h, 0, 0, Math.PI * 2);
-      g.fillStyle = ring % 2 === 0 ? 'rgba(42, 74, 28, 0.5)' : 'rgba(118, 154, 74, 0.34)';
-      g.fill();
+    const oliveA = [86, 102, 58];
+    const oliveB = [94, 110, 64];
+    for (let y = 0; y < h; y++) {
+      const band = y / bh;
+      const iz = Math.floor(band);
+      const frac = band - iz;
+      const edge = Math.min(frac, 1 - frac);
+      const blend = edge < 0.18 ? edge / 0.18 : 1;
+      const src = iz % 2 === 0 ? oliveA : oliveB;
+      const dst = iz % 2 === 0 ? oliveB : oliveA;
+      const t = 0.5 - 0.5 * blend;
+      const r = src[0] + (dst[0] - src[0]) * t;
+      const gg = src[1] + (dst[1] - src[1]) * t;
+      const b = src[2] + (dst[2] - src[2]) * t;
+      g.fillStyle = `rgb(${r | 0}, ${gg | 0}, ${b | 0})`;
+      g.fillRect(0, y, w, 1);
     }
 
-    g.fillStyle = 'rgba(92, 78, 42, 0.22)';
+    g.fillStyle = 'rgba(78, 70, 42, 0.10)';
     g.fillRect(0, h * 0.3, w * 0.17, h * 0.4);
     g.fillRect(w * 0.83, h * 0.3, w * 0.17, h * 0.4);
-    g.fillStyle = 'rgba(86, 74, 40, 0.14)';
+    g.fillStyle = 'rgba(74, 66, 40, 0.07)';
     g.beginPath();
     g.ellipse(w * 0.5, h * 0.5, w * 0.09, h * 0.12, 0, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = 'rgba(78, 68, 36, 0.12)';
+    g.fillStyle = 'rgba(70, 62, 36, 0.06)';
     g.fillRect(w * 0.02, h * 0.36, w * 0.11, h * 0.28);
     g.fillRect(w * 0.87, h * 0.36, w * 0.11, h * 0.28);
-    g.fillStyle = 'rgba(92, 74, 38, 0.20)';
+    g.fillStyle = 'rgba(76, 66, 38, 0.09)';
     g.fillRect(w * 0.00, h * 0.365, w * 0.055, h * 0.27);
     g.fillRect(w * 0.945, h * 0.365, w * 0.055, h * 0.27);
-    g.fillStyle = 'rgba(70, 58, 30, 0.16)';
+    g.fillStyle = 'rgba(64, 56, 32, 0.08)';
     g.beginPath();
     g.ellipse(w * 0.028, h * 0.50, w * 0.018, h * 0.07, 0, 0, Math.PI * 2);
     g.ellipse(w * 0.972, h * 0.50, w * 0.018, h * 0.07, 0, 0, Math.PI * 2);
@@ -73,25 +73,24 @@ function pitchTexture() {
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const i = (y * w + x) * 4;
-        const n = hash(x * 0.41 + y * 1.17) * 38 - 19;
-        const blade = hash(x * 2.1 + y * 0.17) > 0.54 ? 22 : 0;
-        const grain = hash(x * 0.09 + y * 3.4) > 0.50 ? 14 : -8;
-        const mow = ((y / bh) | 0) % 2 === 0 ? -4 : 5;
-        data[i] = Math.max(0, Math.min(255, data[i] + n * 0.42 + blade * 0.18 + grain * 0.3 + mow * 0.4));
-        data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + n + blade + grain + mow));
-        data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + n * 0.48 + blade * 0.16 + grain * 0.22 + mow * 0.3));
+        const n = hash(x * 0.41 + y * 1.17) * 14 - 7;
+        const blade = hash(x * 2.1 + y * 0.17) > 0.58 ? 7 : 0;
+        const grain = hash(x * 0.09 + y * 3.4) > 0.50 ? 5 : -3;
+        data[i] = Math.max(0, Math.min(255, data[i] + n * 0.55 + blade * 0.22 + grain * 0.35));
+        data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + n + blade + grain));
+        data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + n * 0.42 + blade * 0.14 + grain * 0.22));
       }
     }
     g.putImageData(img, 0, 0);
 
-    for (let i = 0; i < 7800; i++) {
+    for (let i = 0; i < 9200; i++) {
       const x = hash(i * 3.1) * w;
       const y = hash(i * 7.7) * h;
-      const dark = hash(i * 1.9) > 0.45;
+      const dark = hash(i * 1.9) > 0.48;
       g.fillStyle = dark
-        ? `rgba(18, 46, 14, ${0.08 + hash(i) * 0.12})`
-        : `rgba(168, 196, 92, ${0.05 + hash(i) * 0.08})`;
-      g.fillRect(x, y, 1 + hash(i * 2) * 1.6, 3 + hash(i * 5) * 6);
+        ? `rgba(42, 56, 28, ${0.05 + hash(i) * 0.07})`
+        : `rgba(128, 142, 78, ${0.035 + hash(i) * 0.05})`;
+      g.fillRect(x, y, 1 + hash(i * 2) * 1.2, 2 + hash(i * 5) * 4);
     }
 
     const x = (m) => ((m + 52.5) / 105) * w;
@@ -1093,7 +1092,7 @@ function makeJumbotron() {
   const mastR = mastL.clone();
   mastR.position.x = 6.4;
   board.add(frame, glow, face, mastL, mastR);
-  board.position.set(0, 14.35, -PITCH.halfW - 6.15);
+  board.position.set(0, 9.15, -PITCH.halfW - 6.15);
   board.userData.face = face;
   board.userData.faceMat = faceMat;
   board.userData.glow = glow;
@@ -1648,7 +1647,7 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
 
   const pitch = new THREE.Mesh(
     new THREE.PlaneGeometry(PITCH.length, PITCH.width),
-    new THREE.MeshStandardMaterial({ map: pitchTexture(), color: 0xf4f0dc, roughness: 0.54, metalness: 0.14 }),
+    new THREE.MeshStandardMaterial({ map: pitchTexture(), color: 0xf3f1e4, roughness: 0.78, metalness: 0.04 }),
   );
   pitch.rotation.x = -Math.PI / 2;
   pitch.position.y = 0.01;
@@ -2046,7 +2045,7 @@ export function applyTimeOfDay(world, scene, renderer, time) {
       world.rim.color.set(0xffe2b0);
       world.rim.intensity = 0.64;
     }
-    if (world.pitch) world.pitch.material.color.set(0xe8f0d4);
+    if (world.pitch) world.pitch.material.color.set(0xf4f2e6);
     if (world.roofShadow) {
       world.roofShadow.material.opacity = world.stadium === 'maracana' ? 0.18 : world.stadium === 'oldtrafford' ? 0.52 : 0.46;
     }

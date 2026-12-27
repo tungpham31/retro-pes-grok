@@ -1,4 +1,4 @@
-# Ubunbun V54
+# Ubunbun V55
 
 A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 11-a-side match in the browser.
 
@@ -155,3 +155,5 @@ V52 keeps the V51 close-up mesh polish and adds squad variety: deterministic PS2
 V53 keeps every V52 close-up model and stadium win and upgrades action animation: dedicated Marseille Roulette and Body Feint poses, a full-extension slide tackle with green/brown turf spray and chalk-dust puffs, a horizontal keeper fingertip dive with roll recovery, and knee-slide or fist-pump celebrations. Playable skill bursts unbalance nearby markers, corners and free kicks swing with stronger Magnus curve, knuckleballs dip late, and the referee plays a 3-second yellow ADVANTAGE when the fouled side keeps a promising attack. Telemetry writes `v53_physics_telemetry.json`.
 
 V54 keeps every V53 close-up model, animation, and stadium win and adds broadcast atmosphere: Day / Dusk / Night / Rain selection, night floodlight beams with player rim highlights, wet-pitch rain streaks and reflective turf, a compact CPU vs CPU control strip that leaves the Jumbotron scoreboard clear, a PES 6 goal-scorer lower-third, and a REPLAY bug. Wet turf makes low driven passes skip faster, Sprint with a neutral stick dummies a ground pass through the stride, and C / R2 hold-up play shields the ball with the back to goal. Telemetry writes `v54_physics_telemetry.json`.
+
+V55 pulls the Wide broadcast camera closer so the pitch fills the frame and players read at PES 6 scale, damps pan/zoom so possession switches no longer snap, recolors daytime turf to olive-green with soft mowing stripes, and re-proportions the welded footballer with broader shoulders, a distinct neck, and a sculpted jaw/ears silhouette. Stride phase locks to ground displacement, defenders drop into a low jockey stance, turn rates stay in a PES 6 band, the ball rolls ahead of the dribbler between touches, and CPU sides carry, shield, and vary pass weight instead of ping-ponging every 26 frames. Telemetry writes `v55_physics_telemetry.json`.

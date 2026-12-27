@@ -3166,15 +3166,27 @@ function applyIdleArms(u, pose = {}) {
 function applyJockeyPose(u, pose) {
   const phase = u.stridePhase || 0;
   const side = Math.sin(phase);
-  if (u.bones.abdomen) u.bones.abdomen.rotateX(0.22);
-  if (u.bones.torso) u.bones.torso.rotateX(0.10);
-  if (u.bones.hips) u.bones.hips.rotateY(side * 0.08);
-  if (u.bones.upperLegL) u.bones.upperLegL.rotateZ(0.18 + side * 0.10);
-  if (u.bones.upperLegR) u.bones.upperLegR.rotateZ(-0.18 + side * 0.10);
-  if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.34);
-  if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.34);
+  if (u.bones.hips) {
+    u.bones.hips.rotateX(0.18);
+    u.bones.hips.rotateY(side * 0.10);
+  }
+  if (u.bones.abdomen) u.bones.abdomen.rotateX(0.34);
+  if (u.bones.torso) u.bones.torso.rotateX(0.16);
+  if (u.bones.upperLegL) {
+    u.bones.upperLegL.rotateX(0.28);
+    u.bones.upperLegL.rotateZ(0.26 + side * 0.12);
+  }
+  if (u.bones.upperLegR) {
+    u.bones.upperLegR.rotateX(0.28);
+    u.bones.upperLegR.rotateZ(-0.26 + side * 0.12);
+  }
+  if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.52);
+  if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.52);
   applyAthleticArms(u, pose);
-  if (u.bones.head) u.bones.head.rotateX(-0.08);
+  if (u.bones.head) u.bones.head.rotateX(-0.12);
+  if (pose.meshDrop) {
+    // reserved for callers that pass mesh context
+  }
 }
 
 function compactStride(u, amount) {
@@ -3344,7 +3356,15 @@ export function animatePlayer(mesh, pose, dt) {
             : 1.24;
       const cycle = action.getClip().duration || 1;
       u.strideLength = strideLength;
-      u.stridePhase = (u.stridePhase || 0) + (speed * dt) / Math.max(0.35, strideLength) * Math.PI * 2;
+      const px = mesh.position.x;
+      const pz = mesh.position.z;
+      let ds = speed * dt;
+      if (u.lastStrideX != null) {
+        ds = Math.hypot(px - u.lastStrideX, pz - u.lastStrideZ);
+      }
+      u.lastStrideX = px;
+      u.lastStrideZ = pz;
+      u.stridePhase = (u.stridePhase || 0) + ds / Math.max(0.35, strideLength) * Math.PI * 2;
       u.gait = u.stridePhase;
       action.setEffectiveTimeScale(0);
       const t = ((u.stridePhase / (Math.PI * 2)) % 1) * cycle;
@@ -3481,6 +3501,8 @@ export function animatePlayer(mesh, pose, dt) {
     mesh.traverse((obj) => obj.skeleton?.update());
   } else if (pose.jockey && !pose.celebrate) {
     applyJockeyPose(u, pose);
+    mesh.position.y = Math.min(mesh.position.y, 0) - 0.07;
+    mesh.rotation.x = 0.10;
   } else if ((u.current === 'Man_Walk' || u.current === 'Man_Run') && !pose.celebrate) {
     applyRunPose(u, pose);
   } else if (!pose.celebrate && !pose.slide) {

@@ -160,10 +160,10 @@ function polishWeldedContours(geometry) {
     let y = pos.getY(i);
     let z = pos.getZ(i);
     const ax = Math.abs(x);
-    if (ax > 0.30 && ax < 0.86 && y > 3.42 && y < 3.94) {
-      const t = THREE.MathUtils.clamp((ax - 0.16) / 0.46, 0, 1);
-      const ceiling = 3.812 - t * 0.292;
-      if (y > ceiling) y = ceiling - 0.008;
+    if (ax > 0.34 && ax < 0.92 && y > 3.48 && y < 3.94) {
+      const t = THREE.MathUtils.clamp((ax - 0.22) / 0.52, 0, 1);
+      const ceiling = 3.848 - t * 0.168;
+      if (y > ceiling) y = ceiling - 0.006;
     }
     if (y > 1.34 && y < 1.58 && ax > 0.10 && ax < 0.48) {
       const hem = 1 - Math.abs(y - 1.45) / 0.12;
@@ -265,35 +265,36 @@ function addTorso(builder) {
   const b = builder.bones;
   const segs = 16;
   const rings = [
-    { y: 4.04, rx: 0.196, rz: 0.176, cz: -0.014, mat: MAT.FACE, uv: faceUv },
-    { y: 4.00, rx: 0.184, rz: 0.166, cz: -0.016, mat: MAT.FACE, uv: faceUv },
-    { y: 3.96, rx: 0.174, rz: 0.158, cz: -0.018, mat: MAT.FACE, uv: faceUv },
-    { y: 3.92, rx: 0.180, rz: 0.162, cz: -0.016, mat: MAT.FACE, uv: faceUv },
-    { y: 3.88, rx: 0.208, rz: 0.172, cz: -0.014, mat: MAT.SHIRT, uv: shirtUv },
-    { y: 3.76, rx: 0.292, rz: 0.206, cz: -0.014, mat: MAT.SHIRT, uv: shirtUv },
-    { y: 3.64, rx: 0.470, rz: 0.248, cz: -0.01, mat: MAT.SHIRT, uv: shirtUv },
-    { y: 3.50, rx: 0.508, rz: 0.270, cz: 0.00, mat: MAT.SHIRT, uv: shirtUv },
-    { y: 3.36, rx: 0.498, rz: 0.292, cz: 0.00, mat: MAT.SHIRT, uv: shirtUv },
-    { y: 3.18, rx: 0.470, rz: 0.300, cz: 0.01, mat: MAT.SHIRT, uv: shirtUv },
-    { y: 2.98, rx: 0.438, rz: 0.286, cz: 0.01, mat: MAT.SHIRT, uv: shirtUv },
-    { y: 2.78, rx: 0.400, rz: 0.268, cz: 0.00, mat: MAT.SHIRT, uv: shirtUv },
-    { y: 2.58, rx: 0.372, rz: 0.254, cz: 0.00, mat: MAT.SHIRT, uv: shirtUv },
-    { y: 2.40, rx: 0.392, rz: 0.266, cz: 0.01, mat: MAT.SHIRT, uv: shirtUv },
-    { y: 2.24, rx: 0.414, rz: 0.280, cz: 0.012, mat: MAT.SHORTS, uv: shortsUv },
-    { y: 2.10, rx: 0.404, rz: 0.274, cz: 0.016, mat: MAT.SHORTS, uv: shortsUv },
-    { y: 2.04, rx: 0.368, rz: 0.252, cz: 0.018, mat: MAT.SHORTS, uv: shortsUv },
-    { y: 1.94, rx: 0.352, rz: 0.242, cz: 0.020, mat: MAT.SHORTS, uv: shortsUv },
+    { y: 4.04, rx: 0.148, rz: 0.136, cz: -0.010, mat: MAT.FACE, uv: faceUv },
+    { y: 4.00, rx: 0.142, rz: 0.130, cz: -0.012, mat: MAT.FACE, uv: faceUv },
+    { y: 3.96, rx: 0.138, rz: 0.128, cz: -0.012, mat: MAT.FACE, uv: faceUv },
+    { y: 3.92, rx: 0.146, rz: 0.134, cz: -0.010, mat: MAT.FACE, uv: faceUv },
+    { y: 3.88, rx: 0.214, rz: 0.176, cz: -0.012, mat: MAT.SHIRT, uv: shirtUv },
+    { y: 3.76, rx: 0.338, rz: 0.214, cz: -0.012, mat: MAT.SHIRT, uv: shirtUv },
+    { y: 3.64, rx: 0.548, rz: 0.262, cz: -0.008, mat: MAT.SHIRT, uv: shirtUv },
+    { y: 3.50, rx: 0.586, rz: 0.286, cz: 0.00, mat: MAT.SHIRT, uv: shirtUv },
+    { y: 3.36, rx: 0.562, rz: 0.304, cz: 0.00, mat: MAT.SHIRT, uv: shirtUv },
+    { y: 3.18, rx: 0.518, rz: 0.308, cz: 0.01, mat: MAT.SHIRT, uv: shirtUv },
+    { y: 2.98, rx: 0.468, rz: 0.292, cz: 0.01, mat: MAT.SHIRT, uv: shirtUv },
+    { y: 2.78, rx: 0.422, rz: 0.272, cz: 0.00, mat: MAT.SHIRT, uv: shirtUv },
+    { y: 2.58, rx: 0.392, rz: 0.258, cz: 0.00, mat: MAT.SHIRT, uv: shirtUv },
+    { y: 2.40, rx: 0.408, rz: 0.270, cz: 0.01, mat: MAT.SHIRT, uv: shirtUv },
+    { y: 2.24, rx: 0.428, rz: 0.286, cz: 0.012, mat: MAT.SHORTS, uv: shortsUv },
+    { y: 2.10, rx: 0.418, rz: 0.280, cz: 0.016, mat: MAT.SHORTS, uv: shortsUv },
+    { y: 2.04, rx: 0.382, rz: 0.258, cz: 0.018, mat: MAT.SHORTS, uv: shortsUv },
+    { y: 1.94, rx: 0.366, rz: 0.248, cz: 0.020, mat: MAT.SHORTS, uv: shortsUv },
   ];
   const starts = [];
   for (const ring of rings) {
     starts.push(builder.addRingY(0, ring.y, ring.cz, ring.rx, ring.rz, segs, ring.uv, (x, y) => torsoWeights(b, y), (x, y, z, a) => {
-      const pec = ring.y > 3.10 && ring.y < 3.46 ? Math.max(0, Math.cos(a)) * 0.028 : 0;
-      const delt = ring.y > 3.42 && ring.y < 3.66 ? Math.abs(Math.sin(a)) * 0.008 : 0;
-      const trap = ring.y > 3.62 && ring.y < 3.80 ? Math.abs(Math.sin(a)) * 0.004 : 0;
+      const pec = ring.y > 3.10 && ring.y < 3.46 ? Math.max(0, Math.cos(a)) * 0.034 : 0;
+      const delt = ring.y > 3.42 && ring.y < 3.68 ? Math.abs(Math.sin(a)) * 0.022 : 0;
+      const trap = ring.y > 3.62 && ring.y < 3.82 ? Math.abs(Math.sin(a)) * 0.010 : 0;
       const seat = ring.y > 1.96 && ring.y < 2.18 ? Math.max(0, -Math.cos(a)) * 0.022 : 0;
-      const slope = ring.y > 3.46 && ring.y < 3.72 ? -Math.abs(Math.sin(a)) * 0.048 : 0;
+      const slope = ring.y > 3.50 && ring.y < 3.70 ? -Math.abs(Math.sin(a)) * 0.018 : 0;
       const fold = ring.y > 2.48 && ring.y < 3.28 ? Math.sin(a * 3.0) * 0.008 : 0;
-      return { x: x + Math.sign(x || 1) * (delt * 0.08 + trap), y: y + slope, z: z + pec - seat + fold };
+      const jawClear = ring.y > 3.90 && ring.y < 4.04 ? -Math.max(0, Math.cos(a)) * 0.006 : 0;
+      return { x: x + Math.sign(x || 1) * (delt + trap), y: y + slope, z: z + pec - seat + fold + jawClear };
     }));
   }
   for (let i = 0; i < rings.length - 1; i++) {
@@ -314,21 +315,22 @@ function addArm(builder, side, torso) {
   const sign = side === 'L' ? 1 : -1;
   const segs = 10;
   const stations = [
-    { along: 0.42, cy: 3.538, cz: -0.010, ry: 0.116, rz: 0.114, mat: MAT.SHIRT },
-    { along: 0.56, cy: 3.556, cz: -0.020, ry: 0.122, rz: 0.118, mat: MAT.SHIRT },
-    { along: 0.70, cy: 3.588, cz: -0.025, ry: 0.124, rz: 0.118, mat: MAT.SHIRT },
-    { along: 0.86, cy: 3.602, cz: -0.030, ry: 0.120, rz: 0.114, mat: MAT.SHIRT },
-    { along: 1.02, cy: 3.616, cz: -0.035, ry: 0.116, rz: 0.110, mat: MAT.SHIRT },
-    { along: 1.18, cy: 3.632, cz: -0.040, ry: 0.112, rz: 0.106, mat: MAT.SKIN },
-    { along: 1.38, cy: 3.648, cz: -0.050, ry: 0.108, rz: 0.100, mat: MAT.SKIN },
-    { along: 1.58, cy: 3.664, cz: -0.055, ry: 0.102, rz: 0.096, mat: MAT.SKIN },
-    { along: 1.78, cy: 3.680, cz: -0.056, ry: 0.096, rz: 0.090, mat: MAT.SKIN },
-    { along: 1.98, cy: 3.700, cz: -0.056, ry: 0.086, rz: 0.080, mat: MAT.SKIN },
-    { along: 2.14, cy: 3.722, cz: -0.054, ry: 0.074, rz: 0.070, mat: MAT.SKIN },
-    { along: 2.27, cy: 3.732, cz: -0.046, ry: 0.086, rz: 0.078, mat: MAT.SKIN },
-    { along: 2.38, cy: 3.738, cz: -0.036, ry: 0.090, rz: 0.082, mat: MAT.SKIN },
-    { along: 2.47, cy: 3.740, cz: -0.028, ry: 0.072, rz: 0.066, mat: MAT.SKIN },
-    { along: 2.53, cy: 3.740, cz: -0.024, ry: 0.048, rz: 0.044, mat: MAT.SKIN },
+    { along: 0.46, cy: 3.548, cz: -0.010, ry: 0.142, rz: 0.136, mat: MAT.SHIRT },
+    { along: 0.60, cy: 3.562, cz: -0.020, ry: 0.148, rz: 0.140, mat: MAT.SHIRT },
+    { along: 0.74, cy: 3.590, cz: -0.025, ry: 0.146, rz: 0.138, mat: MAT.SHIRT },
+    { along: 0.90, cy: 3.604, cz: -0.030, ry: 0.140, rz: 0.132, mat: MAT.SHIRT },
+    { along: 1.04, cy: 3.616, cz: -0.035, ry: 0.136, rz: 0.128, mat: MAT.SHIRT },
+    { along: 1.16, cy: 3.626, cz: -0.038, ry: 0.142, rz: 0.132, mat: MAT.SHIRT },
+    { along: 1.28, cy: 3.640, cz: -0.044, ry: 0.128, rz: 0.118, mat: MAT.SKIN },
+    { along: 1.46, cy: 3.652, cz: -0.052, ry: 0.124, rz: 0.114, mat: MAT.SKIN },
+    { along: 1.64, cy: 3.664, cz: -0.056, ry: 0.116, rz: 0.108, mat: MAT.SKIN },
+    { along: 1.82, cy: 3.678, cz: -0.056, ry: 0.108, rz: 0.100, mat: MAT.SKIN },
+    { along: 2.00, cy: 3.698, cz: -0.056, ry: 0.096, rz: 0.090, mat: MAT.SKIN },
+    { along: 2.16, cy: 3.720, cz: -0.054, ry: 0.082, rz: 0.076, mat: MAT.SKIN },
+    { along: 2.28, cy: 3.732, cz: -0.046, ry: 0.094, rz: 0.084, mat: MAT.SKIN },
+    { along: 2.38, cy: 3.738, cz: -0.036, ry: 0.098, rz: 0.088, mat: MAT.SKIN },
+    { along: 2.47, cy: 3.740, cz: -0.028, ry: 0.078, rz: 0.070, mat: MAT.SKIN },
+    { along: 2.53, cy: 3.740, cz: -0.024, ry: 0.050, rz: 0.046, mat: MAT.SKIN },
   ];
   const starts = [];
   for (const st of stations) {
@@ -344,13 +346,14 @@ function addArm(builder, side, torso) {
       (px, y, z, a) => {
         const top = Math.max(0, Math.cos(a));
         const outer = Math.abs(Math.sin(a));
-        const deltDrop = st.along < 0.98 ? (top * 0.058 + outer * 0.018) * (1 - st.along / 1.06) : 0;
-        const bicep = st.along > 1.18 && st.along < 1.50 ? Math.max(0, -Math.cos(a)) * 0.012 : 0;
-        const elbow = st.along > 1.68 && st.along < 1.94 ? Math.max(0, -Math.cos(a)) * 0.010 : 0;
+        const deltDrop = st.along < 1.02 ? (top * 0.046 + outer * 0.022) * (1 - st.along / 1.10) : 0;
+        const cuff = st.along > 1.08 && st.along < 1.22 ? 0.010 : 0;
+        const bicep = st.along > 1.26 && st.along < 1.58 ? Math.max(0, -Math.cos(a)) * 0.018 : 0;
+        const elbow = st.along > 1.70 && st.along < 1.98 ? Math.max(0, -Math.cos(a)) * 0.016 : 0;
         const knuckle = st.along > 2.30 && st.along < 2.42 ? Math.max(0, Math.cos(a)) * 0.008 : 0;
         const thumb = st.along > 2.22 && st.along < 2.38 ? Math.max(0, Math.sin(a) * sign) * 0.010 : 0;
         const palmPad = st.along > 2.22 && st.along < 2.40 ? Math.max(0, -Math.cos(a)) * 0.006 : 0;
-        return { x: px + thumb, y: y - deltDrop - knuckle * 0.35 - palmPad, z: z + bicep + knuckle + elbow };
+        return { x: px + thumb, y: y - deltDrop - knuckle * 0.35 - palmPad + cuff * 0.2, z: z + bicep + knuckle + elbow + cuff };
       },
     ));
   }
@@ -396,18 +399,18 @@ function addLeg(builder, side, hipStart, hipSegs) {
   const segs = 10;
   const foot = side === 'L' ? b.footL : b.footR;
   const stations = [
-    { y: 1.94, rx: 0.206, rz: 0.198, cx: sign * 0.186, cz: 0.02, mat: MAT.SHORTS, uv: shortsUv },
-    { y: 1.84, rx: 0.198, rz: 0.188, cx: sign * 0.214, cz: 0.03, mat: MAT.SHORTS, uv: shortsUv },
-    { y: 1.72, rx: 0.190, rz: 0.180, cx: sign * 0.248, cz: 0.04, mat: MAT.SHORTS, uv: shortsUv },
-    { y: 1.60, rx: 0.182, rz: 0.174, cx: sign * 0.278, cz: 0.05, mat: MAT.SHORTS, uv: shortsUv },
-    { y: 1.50, rx: 0.182, rz: 0.174, cx: sign * 0.296, cz: 0.055, mat: MAT.SHORTS, uv: shortsUv },
-    { y: 1.44, rx: 0.188, rz: 0.178, cx: sign * 0.300, cz: 0.058, mat: MAT.SHORTS, uv: shortsUv },
-    { y: 1.38, rx: 0.164, rz: 0.156, cx: sign * 0.302, cz: 0.062, mat: MAT.SKIN, uv: skinUv },
-    { y: 1.32, rx: 0.160, rz: 0.154, cx: sign * 0.304, cz: 0.088, mat: MAT.SKIN, uv: skinUv },
-    { y: 1.16, rx: 0.150, rz: 0.152, cx: sign * 0.306, cz: 0.102, mat: MAT.SOCKS, uv: socksUv },
-    { y: 0.98, rx: 0.144, rz: 0.150, cx: sign * 0.306, cz: 0.084, mat: MAT.SOCKS, uv: socksUv },
-    { y: 0.78, rx: 0.134, rz: 0.142, cx: sign * 0.306, cz: 0.062, mat: MAT.SOCKS, uv: socksUv },
-    { y: 0.56, rx: 0.118, rz: 0.120, cx: sign * 0.306, cz: 0.032, mat: MAT.SOCKS, uv: socksUv },
+    { y: 1.94, rx: 0.222, rz: 0.210, cx: sign * 0.192, cz: 0.02, mat: MAT.SHORTS, uv: shortsUv },
+    { y: 1.84, rx: 0.214, rz: 0.202, cx: sign * 0.220, cz: 0.03, mat: MAT.SHORTS, uv: shortsUv },
+    { y: 1.72, rx: 0.206, rz: 0.194, cx: sign * 0.254, cz: 0.04, mat: MAT.SHORTS, uv: shortsUv },
+    { y: 1.60, rx: 0.198, rz: 0.188, cx: sign * 0.284, cz: 0.05, mat: MAT.SHORTS, uv: shortsUv },
+    { y: 1.50, rx: 0.196, rz: 0.186, cx: sign * 0.300, cz: 0.055, mat: MAT.SHORTS, uv: shortsUv },
+    { y: 1.44, rx: 0.202, rz: 0.190, cx: sign * 0.304, cz: 0.058, mat: MAT.SHORTS, uv: shortsUv },
+    { y: 1.38, rx: 0.176, rz: 0.168, cx: sign * 0.306, cz: 0.062, mat: MAT.SKIN, uv: skinUv },
+    { y: 1.32, rx: 0.172, rz: 0.166, cx: sign * 0.308, cz: 0.088, mat: MAT.SKIN, uv: skinUv },
+    { y: 1.16, rx: 0.162, rz: 0.164, cx: sign * 0.308, cz: 0.102, mat: MAT.SOCKS, uv: socksUv },
+    { y: 0.98, rx: 0.156, rz: 0.162, cx: sign * 0.308, cz: 0.084, mat: MAT.SOCKS, uv: socksUv },
+    { y: 0.78, rx: 0.146, rz: 0.154, cx: sign * 0.308, cz: 0.062, mat: MAT.SOCKS, uv: socksUv },
+    { y: 0.56, rx: 0.128, rz: 0.130, cx: sign * 0.308, cz: 0.032, mat: MAT.SOCKS, uv: socksUv },
     { y: 0.36, rx: 0.104, rz: 0.104, cx: sign * 0.306, cz: 0.01, mat: MAT.SOCKS, uv: socksUv },
     { y: 0.26, rx: 0.100, rz: 0.102, cx: sign * 0.306, cz: 0.02, mat: MAT.SOCKS, uv: socksUv },
     { y: 0.175, rx: 0.108, rz: 0.118, cx: sign * 0.306, cz: 0.04, mat: MAT.BOOT, uv: bootUv },
@@ -461,14 +464,14 @@ function addHead(builder, torso) {
   const b = builder.bones;
   const segs = 16;
   const rings = [
-    { y: 4.04, rx: 0.198, rz: 0.190, z: -0.014 },
-    { y: 4.12, rx: 0.214, rz: 0.204, z: -0.004 },
-    { y: 4.20, rx: 0.226, rz: 0.212, z: 0.006 },
-    { y: 4.28, rx: 0.232, rz: 0.216, z: 0.010 },
-    { y: 4.36, rx: 0.230, rz: 0.212, z: 0.010 },
-    { y: 4.44, rx: 0.220, rz: 0.202, z: 0.000 },
-    { y: 4.54, rx: 0.184, rz: 0.170, z: -0.014 },
-    { y: 4.62, rx: 0.108, rz: 0.104, z: -0.028 },
+    { y: 4.04, rx: 0.168, rz: 0.162, z: -0.010 },
+    { y: 4.12, rx: 0.214, rz: 0.198, z: 0.002 },
+    { y: 4.20, rx: 0.236, rz: 0.214, z: 0.010 },
+    { y: 4.28, rx: 0.244, rz: 0.222, z: 0.014 },
+    { y: 4.36, rx: 0.242, rz: 0.220, z: 0.012 },
+    { y: 4.44, rx: 0.232, rz: 0.210, z: 0.002 },
+    { y: 4.54, rx: 0.196, rz: 0.180, z: -0.012 },
+    { y: 4.62, rx: 0.116, rz: 0.110, z: -0.026 },
   ];
   const starts = [];
   for (const ring of rings) {
@@ -480,27 +483,29 @@ function addHead(builder, torso) {
       const sideAmt = Math.abs(Math.sin(a));
       const jaw = ring.y > 4.02 && ring.y < 4.22;
       if (jaw) {
-        const oval = 0.92 + 0.08 * front;
+        const oval = 0.86 + 0.16 * front;
         nx *= oval;
-        nz += front * 0.008;
-        ny -= (1 - front) * 0.003;
+        nz += front * 0.018;
+        ny -= (1 - front) * 0.010;
+        if (front > 0.55) nz += 0.010;
       }
       if (ring.y > 4.16 && ring.y < 4.38 && front > 0.45) {
-        nz -= 0.020 * front;
-        ny += 0.002;
+        nz += 0.028 * front;
+        ny += 0.004;
       }
       if (ring.y > 4.20 && ring.y < 4.40 && sideAmt > 0.48) {
-        nx *= 0.978;
-        nz += 0.003;
+        nx *= 0.972;
+        nz += 0.004;
       }
-      if (ring.y > 4.34 && ring.y < 4.48 && front > 0.28) {
-        nz -= 0.010 * front;
+      if (ring.y > 4.34 && ring.y < 4.50 && front > 0.28) {
+        nz += 0.012 * front;
+        ny -= 0.004 * front;
       }
-      const earBand = ring.y > 4.16 && ring.y < 4.34;
-      if (earBand && sideAmt > 0.78) {
-        const ear = (sideAmt - 0.78) / 0.22;
-        nx += Math.sign(x || 1) * 0.016 * ear;
-        nz -= 0.006 * ear;
+      const earBand = ring.y > 4.16 && ring.y < 4.36;
+      if (earBand && sideAmt > 0.72) {
+        const ear = (sideAmt - 0.72) / 0.28;
+        nx += Math.sign(x || 1) * 0.028 * ear;
+        nz -= 0.010 * ear;
       }
       return { x: nx, y: ny, z: nz };
     }));

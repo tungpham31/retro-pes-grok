@@ -160,7 +160,7 @@ export function applyWetPitch(world, raining) {
     if ('envMapIntensity' in world.pitch.material) world.pitch.material.envMapIntensity = 1;
     if (world.apron) world.apron.material.color.set(0x3a5a28);
   } else {
-    world.pitch.material.color.set(0xf0f4e4);
+    world.pitch.material.color.set(0xf4f2e6);
     if ('roughness' in world.pitch.material) world.pitch.material.roughness = 0.92;
     if ('metalness' in world.pitch.material) world.pitch.material.metalness = 0.02;
     if ('envMapIntensity' in world.pitch.material) world.pitch.material.envMapIntensity = 1;
