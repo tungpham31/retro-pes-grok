@@ -2178,8 +2178,9 @@ function seatHairCapOnCranium(model, display) {
   for (let i = 0; i < pos.count; i++) {
     v.fromBufferAttribute(pos, i);
     display.localToWorld(v);
-    if (v.y < 1.50) continue;
     v.applyMatrix4(invHead);
+    if (v.y < 0.10 || v.y > 0.52) continue;
+    if (Math.hypot(v.x, v.z) > 0.36) continue;
     minX = Math.min(minX, v.x);
     minY = Math.min(minY, v.y);
     minZ = Math.min(minZ, v.z);
@@ -2194,20 +2195,31 @@ function seatHairCapOnCranium(model, display) {
   const hx = Math.max(0.04, (hb.max.x - hb.min.x) * 0.5);
   const hy = Math.max(0.04, hb.max.y - hb.min.y);
   const hz = Math.max(0.04, (hb.max.z - hb.min.z) * 0.5);
-  const needX = ((maxX - minX) * 0.5 + 0.012) / hx;
-  const needZ = ((maxZ - minZ) * 0.5 + 0.014) / hz;
-  const needY = (maxY - minY + 0.018) / hy;
+  const needX = ((maxX - minX) * 0.5 + 0.008) / hx;
+  const needZ = ((maxZ - minZ) * 0.5 + 0.010) / hz;
+  const needY = (maxY - minY + 0.012) / hy;
   hair.scale.set(
-    Math.min(1.18, Math.max(hair.scale.x, needX * 1.02)),
-    Math.min(1.10, Math.max(hair.scale.y, needY * 0.92)),
-    Math.min(1.12, Math.max(hair.scale.z, needZ * 0.96)),
+    Math.min(1.10, Math.max(0.96, needX * 1.04)),
+    Math.min(1.04, Math.max(0.92, needY * 0.96)),
+    Math.min(1.10, Math.max(0.96, needZ * 1.03)),
   );
   const cx = (minX + maxX) * 0.5;
-  const cz = (minZ + maxZ) * 0.5 - 0.018;
+  const cz = (minZ + maxZ) * 0.5 - 0.010;
+  const prev = hair.position.clone();
   hair.position.x = cx;
   hair.position.z = cz;
-  hair.position.y = maxY - hb.max.y * hair.scale.y + 0.010;
+  hair.position.y = maxY - hb.max.y * hair.scale.y - 0.006;
+  hair.position.z = cz - 0.022;
   hair.updateMatrix();
+  const dx = hair.position.x - prev.x;
+  const dy = hair.position.y - prev.y;
+  const dz = hair.position.z - prev.z;
+  model.traverse((obj) => {
+    if (obj.name !== 'HairExtra') return;
+    obj.position.x += dx;
+    obj.position.y += dy;
+    obj.position.z += dz;
+  });
 }
 
 function attachHairOnSkull(model, style, hairColor) {
@@ -2219,51 +2231,51 @@ function attachHairOnSkull(model, style, hairColor) {
     flatShading: false,
   }), 0.28);
   const extras = [];
-  const capGeo = new THREE.SphereGeometry(0.312, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.52);
-  sculptFlushHair(capGeo, 1.0);
+  const capGeo = new THREE.SphereGeometry(0.292, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.68);
+  sculptFlushHair(capGeo, 0.98);
   const cap = new THREE.Mesh(capGeo, hairMat);
   cap.name = 'WeldedHair';
-  cap.scale.set(1.12, 1.02, 1.10);
-  cap.position.set(0, 0.214, -0.012);
+  cap.scale.set(1.02, 0.98, 1.02);
+  cap.position.set(0, 0.198, -0.008);
   extras.push(cap);
-  const hairline = new THREE.Mesh(new THREE.SphereGeometry(0.168, 12, 8), hairMat);
-  hairline.scale.set(1.28, 0.16, 0.48);
-  hairline.position.set(0, 0.278, 0.078);
+  const hairline = new THREE.Mesh(new THREE.SphereGeometry(0.156, 12, 8), hairMat);
+  hairline.scale.set(1.22, 0.18, 0.42);
+  hairline.position.set(0, 0.248, 0.092);
   extras.push(hairline);
   for (const side of [-1, 1]) {
-    const burn = new THREE.Mesh(new THREE.SphereGeometry(0.046, 8, 6), hairMat);
-    burn.scale.set(0.42, 1.18, 0.62);
-    burn.position.set(side * 0.248, 0.168, 0.042);
+    const burn = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 6), hairMat);
+    burn.scale.set(0.40, 1.12, 0.58);
+    burn.position.set(side * 0.228, 0.156, 0.036);
     extras.push(burn);
   }
   if (style === 0) {
-    cap.scale.set(1.08, 0.98, 1.06);
-    cap.position.set(0, 0.222, -0.010);
-    const crop = new THREE.Mesh(new THREE.SphereGeometry(0.118, 10, 8), hairMat);
-    crop.scale.set(1.16, 0.28, 0.72);
-    crop.position.set(0, 0.338, 0.062);
+    cap.scale.set(1.00, 0.96, 1.00);
+    cap.position.set(0, 0.202, -0.006);
+    const crop = new THREE.Mesh(new THREE.SphereGeometry(0.108, 10, 8), hairMat);
+    crop.scale.set(1.12, 0.26, 0.68);
+    crop.position.set(0, 0.318, 0.054);
     extras.push(crop);
   } else if (style === 1) {
-    cap.scale.set(1.10, 1.00, 1.08);
-    cap.position.set(0.004, 0.220, -0.010);
-    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.142, 12, 10), hairMat);
-    crown.scale.set(1.10, 0.42, 1.02);
-    crown.position.set(0.018, 0.352, 0.018);
+    cap.scale.set(1.02, 0.98, 1.02);
+    cap.position.set(0.004, 0.200, -0.006);
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.128, 12, 10), hairMat);
+    crown.scale.set(1.06, 0.38, 0.98);
+    crown.position.set(0.016, 0.332, 0.014);
     extras.push(crown);
-    const sweep = new THREE.Mesh(new THREE.SphereGeometry(0.112, 10, 8), hairMat);
-    sweep.scale.set(1.28, 0.30, 0.70);
-    sweep.position.set(0.055, 0.322, 0.086);
+    const sweep = new THREE.Mesh(new THREE.SphereGeometry(0.102, 10, 8), hairMat);
+    sweep.scale.set(1.22, 0.28, 0.66);
+    sweep.position.set(0.048, 0.304, 0.078);
     extras.push(sweep);
   } else if (style === 2) {
-    cap.scale.set(1.06, 0.90, 1.04);
-    cap.position.set(0, 0.216, -0.010);
-    const buzz = new THREE.Mesh(new THREE.SphereGeometry(0.252, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.42), hairMat);
-    buzz.scale.set(0.94, 0.52, 0.96);
-    buzz.position.set(0, 0.256, 0.002);
+    cap.scale.set(0.98, 0.90, 0.98);
+    cap.position.set(0, 0.196, -0.006);
+    const buzz = new THREE.Mesh(new THREE.SphereGeometry(0.236, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.48), hairMat);
+    buzz.scale.set(0.94, 0.54, 0.96);
+    buzz.position.set(0, 0.236, 0.002);
     extras.push(buzz);
   } else if (style === 3) {
-    cap.scale.set(1.12, 1.00, 1.10);
-    cap.position.set(0, 0.220, -0.010);
+    cap.scale.set(1.04, 0.98, 1.04);
+    cap.position.set(0, 0.200, -0.006);
     const fade = new THREE.Mesh(new THREE.SphereGeometry(0.248, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.48), hairMat);
     fade.scale.set(1.02, 0.72, 1.00);
     fade.position.set(0, 0.268, 0.000);
@@ -2375,14 +2387,17 @@ function attachWeldedFootballer(root, model, kit, index, opts = {}) {
   socksMat.side = THREE.DoubleSide;
   const bootMap = bootTexture();
   const bootMat = applyBroadcastRim(new THREE.MeshStandardMaterial({
-    color: 0xffffff,
+    color: 0x2a221c,
     map: bootMap,
-    roughness: 0.40,
-    metalness: 0.10,
+    roughness: 0.52,
+    metalness: 0.06,
     flatShading: false,
-  }), 0.10);
-  bootMat.color.set(0xffffff);
+  }), 0.04);
+  bootMat.color.set(0x2a221c);
   bootMat.name = 'Boots';
+  bootMat.polygonOffset = true;
+  bootMat.polygonOffsetFactor = -1;
+  bootMat.polygonOffsetUnits = -1;
   const trimMat = new THREE.MeshStandardMaterial({
     color: 0xf3efe6,
     roughness: 0.48,
@@ -2457,6 +2472,7 @@ function bakeWeldedDisplay(root) {
   for (let i = 0; i < src.count; i++) {
     _bakeVertex.fromBufferAttribute(src, i);
     skinned.applyBoneTransform(i, _bakeVertex);
+    if (_bakeVertex.y < 0.018) _bakeVertex.y = 0.018;
     dst.setXYZ(i, _bakeVertex.x, _bakeVertex.y, _bakeVertex.z);
   }
   dst.needsUpdate = true;
@@ -2485,7 +2501,7 @@ function clipName(pose) {
 
 function headTexture(skin) {
   const tone = hexToRgb(skin);
-  return cachedTexture(`head-v61:${skin}`, (g, w, h) => {
+  return cachedTexture(`head-v62:${skin}`, (g, w, h) => {
     g.fillStyle = `rgb(${tone.r},${tone.g},${tone.b})`;
     g.fillRect(0, 0, w, h);
     const shade = (amount, alpha = 0.5) => `rgba(${Math.max(0, tone.r - amount)},${Math.max(0, tone.g - amount)},${Math.max(0, tone.b - amount)},${alpha})`;
@@ -2533,18 +2549,18 @@ function headTexture(skin) {
 
     g.fillStyle = shade(62, 0.46);
     g.beginPath();
-    g.ellipse(cx - 54, h * 0.448, 36, 18, 0, 0, Math.PI * 2);
-    g.ellipse(cx + 54, h * 0.448, 36, 18, 0, 0, Math.PI * 2);
+    g.ellipse(cx - 54, h * 0.468, 36, 18, 0, 0, Math.PI * 2);
+    g.ellipse(cx + 54, h * 0.468, 36, 18, 0, 0, Math.PI * 2);
     g.fill();
 
     g.strokeStyle = shade(168, 1);
     g.lineWidth = 12.2;
     g.lineCap = 'round';
     g.beginPath();
-    g.moveTo(cx - 86, h * 0.388);
-    g.quadraticCurveTo(cx - 52, h * 0.338, cx - 16, h * 0.392);
-    g.moveTo(cx + 16, h * 0.392);
-    g.quadraticCurveTo(cx + 52, h * 0.338, cx + 86, h * 0.388);
+    g.moveTo(cx - 86, h * 0.428);
+    g.quadraticCurveTo(cx - 52, h * 0.378, cx - 16, h * 0.432);
+    g.moveTo(cx + 16, h * 0.432);
+    g.quadraticCurveTo(cx + 52, h * 0.378, cx + 86, h * 0.428);
     g.stroke();
     g.strokeStyle = shade(120, 0.72);
     g.lineWidth = 4.4;
@@ -2558,85 +2574,85 @@ function headTexture(skin) {
     const drawEye = (ex, flip) => {
       g.fillStyle = shade(72, 0.55);
       g.beginPath();
-      g.ellipse(ex, h * 0.462, 24, 11, 0, 0, Math.PI * 2);
+      g.ellipse(ex, h * 0.512, 24, 11, 0, 0, Math.PI * 2);
       g.fill();
       g.fillStyle = '#f4efe6';
       g.beginPath();
-      g.ellipse(ex, h * 0.464, 18.5, 7.6, 0, 0, Math.PI * 2);
+      g.ellipse(ex, h * 0.514, 18.5, 7.6, 0, 0, Math.PI * 2);
       g.fill();
       g.fillStyle = '#2a4a6c';
       g.beginPath();
-      g.ellipse(ex + flip * 0.6, h * 0.465, 8.4, 7.6, 0, 0, Math.PI * 2);
+      g.ellipse(ex + flip * 0.6, h * 0.515, 8.4, 7.6, 0, 0, Math.PI * 2);
       g.fill();
       g.fillStyle = '#0c0a08';
       g.beginPath();
-      g.arc(ex + flip * 0.6, h * 0.466, 4.6, 0, Math.PI * 2);
+      g.arc(ex + flip * 0.6, h * 0.516, 4.6, 0, Math.PI * 2);
       g.fill();
       g.fillStyle = 'rgba(248,244,236,0.78)';
       g.beginPath();
-      g.arc(ex + flip * 0.6 - 2.2, h * 0.456, 1.8, 0, Math.PI * 2);
+      g.arc(ex + flip * 0.6 - 2.2, h * 0.486, 1.8, 0, Math.PI * 2);
       g.fill();
       g.strokeStyle = shade(96, 0.96);
       g.lineWidth = 4.2;
       g.beginPath();
-      g.ellipse(ex, h * 0.456, 22, 9.4, 0, Math.PI * 1.06, Math.PI * 1.94);
+      g.ellipse(ex, h * 0.506, 22, 9.4, 0, Math.PI * 1.06, Math.PI * 1.94);
       g.stroke();
       g.strokeStyle = shade(64, 0.70);
       g.lineWidth = 2.4;
       g.beginPath();
-      g.ellipse(ex, h * 0.472, 19, 8.0, 0, 0.10, Math.PI - 0.10);
+      g.ellipse(ex, h * 0.522, 19, 8.0, 0, 0.10, Math.PI - 0.10);
       g.stroke();
     };
     drawEye(cx - 54, -1);
     drawEye(cx + 54, 1);
 
     g.fillStyle = shade(96, 0.82);
-    g.fillRect(cx - 3.2, h * 0.474, 6.4, h * 0.122);
+    g.fillRect(cx - 3.2, h * 0.514, 6.4, h * 0.112);
     g.fillStyle = shade(78, 0.70);
-    g.fillRect(cx - 5.0, h * 0.490, 10.0, h * 0.096);
+    g.fillRect(cx - 5.0, h * 0.528, 10.0, h * 0.090);
     g.fillStyle = shade(64, 0.82);
     g.beginPath();
-    g.moveTo(cx, h * 0.484);
-    g.quadraticCurveTo(cx - 10, h * 0.548, cx - 13, h * 0.580);
-    g.quadraticCurveTo(cx, h * 0.598, cx + 13, h * 0.580);
-    g.quadraticCurveTo(cx + 10, h * 0.548, cx, h * 0.484);
+    g.moveTo(cx, h * 0.522);
+    g.quadraticCurveTo(cx - 10, h * 0.578, cx - 13, h * 0.608);
+    g.quadraticCurveTo(cx, h * 0.624, cx + 13, h * 0.608);
+    g.quadraticCurveTo(cx + 10, h * 0.578, cx, h * 0.522);
     g.fill();
     g.fillStyle = shade(72, 0.52);
-    g.fillRect(cx + 4.0, h * 0.500, 6.0, h * 0.080);
+    g.fillRect(cx + 4.0, h * 0.536, 6.0, h * 0.074);
     g.fillStyle = lift(14, 0.30);
     g.beginPath();
-    g.ellipse(cx - 1.8, h * 0.528, 3.4, 11, 0, 0, Math.PI * 2);
+    g.ellipse(cx - 1.8, h * 0.560, 3.4, 11, 0, 0, Math.PI * 2);
     g.fill();
     g.fillStyle = shade(62, 0.64);
     g.beginPath();
-    g.ellipse(cx - 9, h * 0.582, 4.8, 2.6, 0.2, 0, Math.PI * 2);
-    g.ellipse(cx + 9, h * 0.582, 4.8, 2.6, -0.2, 0, Math.PI * 2);
+    g.ellipse(cx - 9, h * 0.610, 4.8, 2.6, 0.2, 0, Math.PI * 2);
+    g.ellipse(cx + 9, h * 0.610, 4.8, 2.6, -0.2, 0, Math.PI * 2);
     g.fill();
 
     g.fillStyle = shade(48, 0.38);
     g.beginPath();
-    g.ellipse(cx, h * 0.670, 26, 8.0, 0, 0, Math.PI * 2);
+    g.ellipse(cx, h * 0.692, 26, 8.0, 0, 0, Math.PI * 2);
     g.fill();
     g.fillStyle = shade(28, 0.22);
     g.beginPath();
-    g.ellipse(cx, h * 0.648, 18, 5.0, 0, 0, Math.PI * 2);
+    g.ellipse(cx, h * 0.672, 18, 5.0, 0, 0, Math.PI * 2);
     g.fill();
     g.strokeStyle = shade(118, 0.96);
     g.lineWidth = 4.2;
     g.lineCap = 'round';
     g.beginPath();
-    g.moveTo(cx - 26, h * 0.664);
-    g.quadraticCurveTo(cx, h * 0.680, cx + 26, h * 0.664);
+    g.moveTo(cx - 26, h * 0.686);
+    g.quadraticCurveTo(cx, h * 0.702, cx + 26, h * 0.686);
     g.stroke();
     g.strokeStyle = shade(58, 0.52);
     g.lineWidth = 2.0;
     g.beginPath();
-    g.moveTo(cx - 18, h * 0.680);
-    g.quadraticCurveTo(cx, h * 0.688, cx + 18, h * 0.680);
+    g.moveTo(cx - 18, h * 0.702);
+    g.quadraticCurveTo(cx, h * 0.710, cx + 18, h * 0.702);
     g.stroke();
     g.fillStyle = shade(42, 0.30);
     g.beginPath();
-    g.ellipse(cx, h * 0.742, w * 0.12, h * 0.046, 0, 0, Math.PI * 2);
+    g.ellipse(cx, h * 0.762, w * 0.12, h * 0.046, 0, 0, Math.PI * 2);
     g.fill();
   }, 512, 512);
 }
@@ -3304,14 +3320,14 @@ function applyAthleticArms(u, pose = {}) {
   if (u.bones.shoulderL) u.bones.shoulderL.rotateZ(-0.126);
   if (u.bones.shoulderR) u.bones.shoulderR.rotateZ(0.126);
   if (u.bones.upperArmL) {
-    u.bones.upperArmL.rotateY(-0.30);
+    u.bones.upperArmL.rotateY(-0.22);
     u.bones.upperArmL.rotateZ(pump);
   }
   if (u.bones.upperArmR) {
-    u.bones.upperArmR.rotateY(0.30);
+    u.bones.upperArmR.rotateY(0.22);
     u.bones.upperArmR.rotateZ(pump);
   }
-  const bend = sprint ? 1.14 : run ? 1.04 : 0.94;
+  const bend = sprint ? 0.96 : run ? 0.86 : 0.62;
   if (u.bones.lowerArmL) u.bones.lowerArmL.rotateZ(-(bend + (run ? swing * 0.08 : 0)));
   if (u.bones.lowerArmR) u.bones.lowerArmR.rotateZ(bend - (run ? swing * 0.08 : 0));
   if (u.bones.fingersL) u.bones.fingersL.rotateX(-0.22);
@@ -3321,8 +3337,10 @@ function applyAthleticArms(u, pose = {}) {
 function applyIdleArms(u, pose = {}) {
   applyAthleticArms(u, pose);
   const breath = Math.sin((pose.time || 0) * 2.15) * 0.018;
-  if (u.bones.abdomen) u.bones.abdomen.rotateX(0.06 + breath);
-  if (u.bones.torso) u.bones.torso.rotateX(0.03 + breath * 0.4);
+  if (u.bones.abdomen) u.bones.abdomen.rotateX(0.04 + breath);
+  if (u.bones.torso) u.bones.torso.rotateX(0.02 + breath * 0.4);
+  if (u.bones.neck) u.bones.neck.rotateX(-0.04);
+  if (u.bones.head) u.bones.head.rotateX(-0.22);
   if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.16);
   if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.16);
   if (u.bones.upperLegL) u.bones.upperLegL.rotateX(-0.06);
@@ -3392,8 +3410,8 @@ function applyRunPose(u, pose) {
   const lean = backpedal ? -0.05 : sprint ? 0.16 : run ? 0.11 : 0.07;
   if (u.bones.abdomen) u.bones.abdomen.rotateX(lean);
   if (u.bones.torso) u.bones.torso.rotateX(lean * 0.42);
-  if (u.bones.head) u.bones.head.rotateX(-lean * 0.38);
-  if (u.bones.neck) u.bones.neck.rotateX(-lean * 0.12);
+  if (u.bones.head) u.bones.head.rotateX(-lean * 0.18 + 0.12);
+  if (u.bones.neck) u.bones.neck.rotateX(-lean * 0.08 - 0.08);
   if (u.bones.hips) u.bones.hips.rotateY(swing * (sprint ? 0.14 : 0.10));
   if (u.bones.abdomen) u.bones.abdomen.rotateY(-swing * (sprint ? 0.12 : 0.08));
   if (u.bones.torso) u.bones.torso.rotateY(-swing * (sprint ? 0.10 : 0.07));
