@@ -31,8 +31,8 @@ function pitchTexture() {
   return canvasTexture((g, w, h) => {
     const stripes = 16;
     const bh = h / stripes;
-    const oliveA = [68, 105, 62];
-    const oliveB = [87, 120, 74];
+    const oliveA = [71, 104, 61];
+    const oliveB = [82, 115, 70];
     for (let y = 0; y < h; y++) {
       const band = y / bh;
       const iz = Math.floor(band);

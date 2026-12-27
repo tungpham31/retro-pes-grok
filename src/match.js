@@ -7765,10 +7765,10 @@ export class MatchEngine {
       ? clamp(this.ball.vx * (drivenThrough ? 0.18 : counterAttack ? 0.14 : 0.10), -3.4, 3.4)
       : 0;
     let tx = trophyCam ? 0 : closeCeleb ? celebX : focusX * 0.99 + leadX + dynLead * 0.42 + wideLead * 0.55;
-    let ty = trophyCam ? 3.55 : closeCeleb ? 1.22 : kick ? 12.4 : sliding ? 17.05 : nearBox ? 16.95 : 17.08;
+    let ty = trophyCam ? 3.55 : closeCeleb ? 1.22 : kick ? 12.4 : sliding ? 18.55 : nearBox ? 18.45 : 18.65;
     if (!closeCeleb && !trophyCam) ty += nearEase * 0.85 + bottomEase * 0.45;
     if (!closeCeleb && !trophyCam && longCam) ty -= 0.85;
-    const rail = (kick ? 20.4 : nearBox ? 20.7 : sliding ? 20.6 : 21.15) + nearEase * 0.8 + bottomEase * 1.4 - (longCam ? 1.35 : 0);
+    const rail = (kick ? 20.4 : nearBox ? 22.2 : sliding ? 22.0 : 22.9) + nearEase * 0.8 + bottomEase * 1.4 - (longCam ? 1.35 : 0);
     let rawZ = closeCeleb ? celebZ : clamp(Math.max(rail, focusZ + 10.2), 21.6, 28.4);
     let tz = trophyCam ? 8.8 : closeCeleb ? rawZ : Math.max(rawZ, kick ? 19.6 : 21.8);
     if (!closeCeleb && !trophyCam && bottomEase > 0.02) {
@@ -7852,7 +7852,7 @@ export class MatchEngine {
       this.camera.updateProjectionMatrix();
       return;
     }
-    this.camera.fov = (trophyCam ? 32.8 : replaying ? this.replayCamPose().fov : offsideCam ? 34.2 : penaltyCam ? 34.8 : directFkCam ? 33.4 : cornerCam ? 36.8 : throwCam ? 26.2 : setPiece ? 32.5 : closeCeleb ? 38.4 : lineup ? 28.4 : kick ? 24.2 : sliding ? 26.3 : looseWide ? 27.3 : nearBox ? 26.9 : 27.15) + (replaying || offsideCam || (setPiece && !throwCam) || closeCeleb || kick || penaltyCam || lineup || trophyCam ? 0 : nearEase * 0.12 + bottomEase * 0.42) + (longCam && !replaying && !offsideCam && !setPiece && !closeCeleb && !kick && !penaltyCam && !lineup && !trophyCam ? -1.15 : 0);
+    this.camera.fov = (trophyCam ? 32.8 : replaying ? this.replayCamPose().fov : offsideCam ? 34.2 : penaltyCam ? 34.8 : directFkCam ? 33.4 : cornerCam ? 36.8 : throwCam ? 26.2 : setPiece ? 32.5 : closeCeleb ? 38.4 : lineup ? 28.4 : kick ? 24.2 : sliding ? 26.3 : looseWide ? 26.7 : nearBox ? 26.2 : 26.45) + (replaying || offsideCam || (setPiece && !throwCam) || closeCeleb || kick || penaltyCam || lineup || trophyCam ? 0 : nearEase * 0.12 + bottomEase * 0.42) + (longCam && !replaying && !offsideCam && !setPiece && !closeCeleb && !kick && !penaltyCam && !lineup && !trophyCam ? -1.15 : 0);
     const night = this.timeOfDay === 'night';
     const evening = this.timeOfDay === 'evening';
     if (this.scene.fog) {
