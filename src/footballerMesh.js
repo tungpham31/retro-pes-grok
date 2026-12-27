@@ -23,7 +23,7 @@ function boneIndex(skeleton, names) {
     const i = skeleton.bones.findIndex((bone) => bone.name === name || bone.name === name.replace(/\./g, ''));
     if (i >= 0) return i;
   }
-  return 0;
+  throw new Error(`Footballer bone is missing: ${list.join(', ')}`);
 }
 
 class WeldBuilder {
@@ -62,11 +62,9 @@ class WeldBuilder {
     const id = this.pos.length / 3;
     this.pos.push(x, y, z);
     this.uv.push(u, v);
-    const inf = influences.slice(0, 4);
-    while (inf.length < 4) inf.push([0, 0]);
-    const sum = inf.reduce((acc, pair) => acc + pair[1], 0) || 1;
+    const inf = normalizeInfluences(influences);
     this.skinIndex.push(inf[0][0], inf[1][0], inf[2][0], inf[3][0]);
-    this.skinWeight.push(inf[0][1] / sum, inf[1][1] / sum, inf[2][1] / sum, inf[3][1] / sum);
+    this.skinWeight.push(inf[0][1], inf[1][1], inf[2][1], inf[3][1]);
     return id;
   }
 
@@ -162,7 +160,7 @@ class WeldBuilder {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
-    geo.setAttribute('skinIndex', new THREE.Uint8BufferAttribute(Uint8Array.from(this.skinIndex), 4));
+    geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(Uint16Array.from(this.skinIndex), 4));
     geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(Float32Array.from(this.skinWeight), 4));
     geo.setIndex(this.indices);
     for (const group of this.groups) geo.addGroup(group.start, group.count, group.materialIndex);
@@ -174,6 +172,7 @@ class WeldBuilder {
     geo.userData.weldedFootballer = true;
     geo.userData.triangleCount = this.indices.length / 3;
     polishWeldedContours(geo);
+    sanitizeSkinBindings(geo, this.bones);
     return geo;
   }
 }
@@ -186,7 +185,9 @@ function polishWeldedContours(geometry) {
     let y = pos.getY(i);
     let z = pos.getZ(i);
     const ax = Math.abs(x);
-    if (ax > 0.34 && ax < 0.78 && y > 3.28 && y < 3.88) {
+    // Keep hanging A-pose arms out of the torso shoulder polish so sleeve
+    // verts stay seated on the arm bones instead of being yanked inward.
+    if (ax > 0.34 && ax < 0.58 && y > 3.28 && y < 3.88) {
       const t = THREE.MathUtils.clamp((ax - 0.34) / 0.44, 0, 1);
       const ceiling = 3.836 - t * 0.38;
       if (y > ceiling) y = ceiling - (y - ceiling) * 0.55;
@@ -245,6 +246,95 @@ function polishWeldedContours(geometry) {
 function blend2(i0, i1, t) {
   const k = THREE.MathUtils.clamp(t, 0, 1);
   return [[i0, 1 - k], [i1, k]];
+}
+
+function normalizeInfluences(influences) {
+  const inf = (influences || []).filter((pair) => pair && Number.isFinite(pair[0]) && pair[1] > 0).slice(0, 4);
+  while (inf.length < 4) inf.push([0, 0]);
+  const sum = inf.reduce((acc, pair) => acc + pair[1], 0) || 1;
+  return inf.map((pair) => [pair[0], pair[1] / sum]);
+}
+
+function writeInfluences(skinIndex, skinWeight, i, influences) {
+  const inf = normalizeInfluences(influences);
+  skinIndex.setXYZW(i, inf[0][0], inf[1][0], inf[2][0], inf[3][0]);
+  skinWeight.setXYZW(i, inf[0][1], inf[1][1], inf[2][1], inf[3][1]);
+}
+
+function sanitizeSkinBindings(geometry, bones) {
+  const pos = geometry.attributes.position;
+  const skinIndex = geometry.attributes.skinIndex;
+  const skinWeight = geometry.attributes.skinWeight;
+  if (!pos || !skinIndex || !skinWeight) return;
+
+  const leftArm = new Set([bones.shoulderL, bones.upperArmL, bones.lowerArmL, bones.palmL]);
+  const rightArm = new Set([bones.shoulderR, bones.upperArmR, bones.lowerArmR, bones.palmR]);
+  const leftLeg = new Set([bones.upperLegL, bones.lowerLegL, bones.footL]);
+  const rightLeg = new Set([bones.upperLegR, bones.lowerLegR, bones.footR]);
+  const spine = new Set([bones.hips, bones.abdomen, bones.torso, bones.neck, bones.head]);
+
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const ids = [skinIndex.getX(i), skinIndex.getY(i), skinIndex.getZ(i), skinIndex.getW(i)];
+    const ws = [skinWeight.getX(i), skinWeight.getY(i), skinWeight.getZ(i), skinWeight.getW(i)];
+    const current = ids.map((id, k) => [id, ws[k]]).filter((pair) => pair[1] > 0.0001);
+
+    // Boots, socks, and lower legs stay locked to one side. Cross-leg blends
+    // are what stretch a ski-bar of polygons between the feet in a stride.
+    if (y < 1.86) {
+      if (x > 0.045) {
+        writeInfluences(skinIndex, skinWeight, i, hipCreaseWeights(bones, 'L', y));
+        continue;
+      }
+      if (x < -0.045) {
+        writeInfluences(skinIndex, skinWeight, i, hipCreaseWeights(bones, 'R', y));
+        continue;
+      }
+      writeInfluences(skinIndex, skinWeight, i, [[bones.hips, 1]]);
+      continue;
+    }
+
+    const hasLeftArm = current.some((pair) => leftArm.has(pair[0]));
+    const hasRightArm = current.some((pair) => rightArm.has(pair[0]));
+    const hasLeftLeg = current.some((pair) => leftLeg.has(pair[0]));
+    const hasRightLeg = current.some((pair) => rightLeg.has(pair[0]));
+
+    if (hasLeftArm && hasRightArm) {
+      writeInfluences(skinIndex, skinWeight, i, sleeveWeights(bones, x >= 0 ? 'L' : 'R', THREE.MathUtils.clamp((3.82 - y) / 1.55, 0, 1)));
+      continue;
+    }
+    if (hasLeftLeg || hasRightLeg) {
+      writeInfluences(skinIndex, skinWeight, i, hipCreaseWeights(bones, x >= 0 ? 'L' : 'R', y));
+      continue;
+    }
+
+    let kept = current.filter((pair) => {
+      if (x >= 0 && (rightArm.has(pair[0]) || rightLeg.has(pair[0]))) return false;
+      if (x < 0 && (leftArm.has(pair[0]) || leftLeg.has(pair[0]))) return false;
+      return true;
+    });
+
+    // Upper torso and chest stay on the spine. Arm bones never leak onto
+    // shirt verts that sit inside the deltoid ring.
+    if (y > 1.86 && y < 3.92 && Math.abs(x) < 0.34) {
+      kept = kept.filter((pair) => spine.has(pair[0]));
+      if (!kept.length) kept = torsoWeights(bones, y);
+    }
+
+    if (hasLeftArm && !hasRightArm) {
+      kept = kept.filter((pair) => leftArm.has(pair[0]) || (spine.has(pair[0]) && y > 3.42 && x < 0.50));
+      if (!kept.length) kept = sleeveWeights(bones, 'L', THREE.MathUtils.clamp((3.82 - y) / 1.55, 0, 1));
+    } else if (hasRightArm && !hasLeftArm) {
+      kept = kept.filter((pair) => rightArm.has(pair[0]) || (spine.has(pair[0]) && y > 3.42 && x > -0.50));
+      if (!kept.length) kept = sleeveWeights(bones, 'R', THREE.MathUtils.clamp((3.82 - y) / 1.55, 0, 1));
+    }
+
+    writeInfluences(skinIndex, skinWeight, i, kept.length ? kept : torsoWeights(bones, y));
+  }
+
+  skinIndex.needsUpdate = true;
+  skinWeight.needsUpdate = true;
 }
 
 function shirtUv(x, y, z) {
@@ -488,7 +578,9 @@ function addArm(builder, side, torso, rig) {
     let bestD = Infinity;
     for (let s = 0; s < torsoSegs; s++) {
       const i = shoulderRing + s;
-      const dx = builder.pos[i * 3] - ax;
+      const tx = builder.pos[i * 3];
+      if (tx * sign < 0.04) continue;
+      const dx = tx - ax;
       const dy = builder.pos[i * 3 + 1] - ay;
       const dz = builder.pos[i * 3 + 2] - az;
       const d = dx * dx + dy * dy + dz * dz;
@@ -497,13 +589,16 @@ function addArm(builder, side, torso, rig) {
         best = s;
       }
     }
-    return shoulderRing + best;
+    return { index: shoulderRing + best, dist: Math.sqrt(bestD) };
   };
   for (let s = 0; s < segs; s++) {
     const armA = starts[0] + s;
     const armB = starts[0] + s + 1;
-    const torsoA = nearestTorso(armA);
-    const torsoB = nearestTorso(armB);
+    const hitA = nearestTorso(armA);
+    const hitB = nearestTorso(armB);
+    if (hitA.dist > 0.34 && hitB.dist > 0.34) continue;
+    const torsoA = hitA.index;
+    const torsoB = hitB.index;
     if (torsoA === torsoB) builder.indices.push(torsoA, armA, armB);
     else builder.indices.push(torsoA, armA, torsoB, torsoB, armA, armB);
   }
@@ -588,6 +683,10 @@ function addLeg(builder, side, hipStart, hipSegs, rig) {
   for (let s = 0; s < segs; s++) {
     const hipA = hipStart + offset + Math.round((s / segs) * hipHalf);
     const hipB = hipStart + offset + Math.round(((s + 1) / segs) * hipHalf);
+    const hipAx = builder.pos[hipA * 3];
+    const hipBx = builder.pos[hipB * 3];
+    if (side === 'L' && (hipAx < -0.02 || hipBx < -0.02)) continue;
+    if (side === 'R' && (hipAx > 0.02 || hipBx > 0.02)) continue;
     const legA = starts[0] + s;
     const legB = starts[0] + s + 1;
     builder.indices.push(hipA, legA, hipB, hipB, legA, legB);

@@ -1546,8 +1546,8 @@ export class MatchEngine {
     this.ball.vz = close ? player.vz * 0.18 : player.vz * 0.72;
     if (this.isHumanTeam(player.team)) this.setControlled(player.team, player.id);
     if (!recollectingTouch) {
-      player.possessT = queued ? 0.08 : close ? 0.18 : (this.isHumanTeam(player.team) ? 0.42 : (this.cpuVsCpu ? (Math.random() < 0.38 ? 1.52 + Math.random() * 0.42 : 0.88 + Math.random() * 0.42) : (1.02 + Math.random() * 0.58)));
-      if (!this.isHumanTeam(player.team) && this.cpuVsCpu && Math.abs(this.oppGoalX(player.team) - player.x) < 22) player.possessT = 0.42 + Math.random() * 0.18;
+      player.possessT = queued ? 0.08 : close ? 0.18 : (this.isHumanTeam(player.team) ? 0.42 : (this.cpuVsCpu ? (0.36 + Math.random() * 0.22) : (1.02 + Math.random() * 0.58)));
+      if (!this.isHumanTeam(player.team) && this.cpuVsCpu && Math.abs(this.oppGoalX(player.team) - player.x) < 26) player.possessT = 0.18 + Math.random() * 0.10;
       else if (!this.isHumanTeam(player.team) && !this.cpuVsCpu && Math.abs(this.oppGoalX(player.team) - player.x) < 38) player.possessT = 0.16;
       player.carryT = this.cpuVsCpu ? (player.possessT || 0) : (player.carryT || 0);
     }
@@ -3444,7 +3444,8 @@ export class MatchEngine {
     const jockey = !!p.jockey && this.ball.owner && this.ball.owner.team !== p.team;
     p.jockey = false;
     const knockBoost = (p.knockBurstT || 0) > 0 ? 1.15 : 1;
-    const feintBoost = ((p.feintT || 0) > 0 ? 1.28 : p.oneTwoRun ? 1.22 : (p.runT || 0) > 0 ? 1.16 : 1) * knockBoost;
+    const burstBoost = (p.burstT || 0) > 0 ? 1.18 : 1;
+    const feintBoost = ((p.feintT || 0) > 0 ? 1.28 : p.oneTwoRun ? 1.22 : (p.runT || 0) > 0 ? 1.16 : 1) * knockBoost * burstBoost;
     const stam = clamp(p.stamina ?? 1, 0, 1);
     let stamMul = 0.80 + 0.20 * stam;
     if (sprint && stam < 0.25) stamMul *= 0.78 + 0.22 * (stam / 0.25);
@@ -3623,7 +3624,7 @@ export class MatchEngine {
         p.vz = 0;
         continue;
       }
-      if ((p.runT || 0) > 0) {
+      if ((p.runT || 0) > 0 && this.ball.owner !== p) {
         if (this.isHumanTeam(p.team) && p.id === this.controlledId(p.team)) {
           // Super Cancel already cleared runT for the user; leftover rails stay AI-only.
         } else {
@@ -3646,7 +3647,7 @@ export class MatchEngine {
         p.jockey = false;
       }
       if (this.ball.owner === p) {
-        p.close = !!p.shield && !this.cpuVsCpu;
+        p.close = !!p.shield;
       } else {
         p.close = false;
       }
@@ -3657,16 +3658,21 @@ export class MatchEngine {
         continue;
       }
 
-      if (this.ball.owner === p && p.thinkT <= 0 && (p.possessT || 0) <= 0) {
-        p.thinkT = this.cpuVsCpu ? (0.22 + Math.random() * 0.12) : (this.cpuBrain(p.team) ? diff.react / Math.max(0.7, tempo) : 0.18);
-        this.aiOnBall(p, diff);
-      } else if (this.cpuVsCpu && this.ball.owner === p && p.role !== 'gk') {
+      if (this.cpuVsCpu && this.ball.owner === p && p.role !== 'gk') {
         const distGoalNow = Math.abs(this.oppGoalX(p.team) - p.x);
-        if (distGoalNow < 26.8 && Math.abs(p.z) < 16.8 && (p.possessAge || 0) > 0.40) {
-          this.aiOnBall(p, diff);
-        } else if ((p.possessAge || 0) > 1.18) {
-          this.forceCpuRelease(p);
+        const presser = this.nearestPresser(p, 2.35);
+        if (presser && distGoalNow > 18) {
+          p.shield = true;
+          p.close = true;
+          p.burstT = Math.max(p.burstT || 0, 0.42);
         }
+        if (p.thinkT <= 0 && (p.possessAge || 0) > 0.28) {
+          p.thinkT = 0.16 + Math.random() * 0.08;
+          this.aiOnBall(p, diff);
+        }
+      } else if (this.ball.owner === p && p.thinkT <= 0 && (p.possessT || 0) <= 0) {
+        p.thinkT = this.cpuBrain(p.team) ? diff.react / Math.max(0.7, tempo) : 0.18;
+        this.aiOnBall(p, diff);
       }
     }
   }
@@ -3787,10 +3793,11 @@ export class MatchEngine {
         const d = len(dx, dz) || 1;
         p.stamina = Math.max(0, (p.stamina ?? 1) - 0.012);
         const ownerDistGoal = Math.abs(this.oppGoalX(owner.team) - owner.x);
-        const cpuHoldOff = this.cpuVsCpu && ownerDistGoal > 33.2 && d > 0.78;
-        if (!cpuHoldOff && (this.graceT || 0) <= 0 && d < (this.cpuVsCpu ? 0.92 : 1.22) && p.tackleT <= 0 && p.recoverT <= 0) this.tackle(p, false);
-        if (cpuHoldOff) {
-          return { x: owner.x + owner.vx * 0.10 - this.attackDir(owner.team) * 1.15, z: owner.z + owner.vz * 0.10 };
+        const cpuHoldOff = this.cpuVsCpu && ownerDistGoal > 24.5 && d > 0.62;
+        const shieldHold = this.cpuVsCpu && owner.shield && d > 0.78;
+        if (!cpuHoldOff && !shieldHold && (this.graceT || 0) <= 0 && d < (this.cpuVsCpu ? 0.78 : 1.22) && p.tackleT <= 0 && p.recoverT <= 0) this.tackle(p, false);
+        if (cpuHoldOff || shieldHold) {
+          return { x: owner.x + owner.vx * 0.10 - this.attackDir(owner.team) * 1.35, z: owner.z + owner.vz * 0.10 };
         }
         return { x: owner.x + owner.vx * 0.12, z: owner.z + owner.vz * 0.12 };
       }
@@ -3804,8 +3811,8 @@ export class MatchEngine {
         const intercept = this.cpuBrain(p.team) ? (this.diffProfile().intercept || 0.84) : 0.9;
         const easyPress = this.cpuBrain(p.team) && press < 0.6;
         const ownerDistGoal = Math.abs(this.oppGoalX(owner.team) - owner.x);
-        const cpuHoldOff = this.cpuVsCpu && ownerDistGoal > 33.2;
-        if (!cpuHoldOff && canChallenge && d < 0.92 + press * 0.28 && p.tackleT <= 0 && p.recoverT <= 0 && (!easyPress || Math.random() < 0.02 + press * 0.03)) {
+        const cpuHoldOff = this.cpuVsCpu && (ownerDistGoal > 24.5 || owner.shield);
+        if (!cpuHoldOff && canChallenge && d < 0.78 + press * 0.18 && p.tackleT <= 0 && p.recoverT <= 0 && (!easyPress || Math.random() < 0.02 + press * 0.03)) {
           this.tackle(p, false);
         }
         const pace = (p.sprinting ? 8.4 : 6.3) * p.speedMul * (0.82 + intercept * 0.18);
@@ -3853,10 +3860,20 @@ export class MatchEngine {
     if (owner === p) {
       if (this.cpuVsCpu) {
         const goalX = this.oppGoalX(p.team);
+        const presser = this.nearestPresser(p, 2.6);
         p.facing = Math.atan2(clamp(-p.z * 0.08, -0.35, 0.35), goalX - p.x);
-        p.sprinting = Math.abs(goalX - p.x) > 14;
+        p.sprinting = Math.abs(goalX - p.x) > 12;
+        if (presser) {
+          p.shield = true;
+          p.burstT = Math.max(p.burstT || 0, 0.38);
+          const awayZ = p.z + (p.z >= presser.z ? 1.8 : -1.8);
+          return {
+            x: clamp(p.x + this.attackDir(p.team) * 9.2, -PITCH.halfL + 1.4, PITCH.halfL - 1.4),
+            z: clamp(awayZ * 0.35 + p.z * 0.65, -PITCH.halfW + 1.4, PITCH.halfW - 1.4),
+          };
+        }
       }
-      const reach = p.sprinting ? (this.cpuVsCpu ? 8.4 : 6.2) : (this.cpuVsCpu ? 4.4 : 2.6);
+      const reach = p.sprinting ? (this.cpuVsCpu ? 9.2 : 6.2) : (this.cpuVsCpu ? 5.2 : 2.6);
       return {
         x: clamp(this.cpuVsCpu ? p.x + this.attackDir(p.team) * reach : p.x + Math.cos(p.facing) * reach, -PITCH.halfL + 1.4, PITCH.halfL - 1.4),
         z: clamp(this.cpuVsCpu ? p.z * 0.92 : p.z + Math.sin(p.facing) * reach, -PITCH.halfW + 1.4, PITCH.halfW - 1.4),
@@ -3869,6 +3886,17 @@ export class MatchEngine {
     if (p.role === 'fwd') {
       const wide = p.pos === 'LW' || p.pos === 'RW';
       const side = (p.team === 0 ? 1 : -1) * (p.pos === 'LW' || p.slot === 9 ? -1 : 1);
+      if (this.cpuVsCpu) {
+        const defs = this.opponents(p).filter((o) => o.role === 'def');
+        let lastLine = ownerProg + 10;
+        if (defs.length) lastLine = defs.reduce((best, o) => Math.max(best, o.x * dir), -PITCH.halfL);
+        const behind = clamp(Math.max(lastLine + 3.4, ownerProg + 14, 28), 26, 42);
+        const diagonalZ = wide ? side * 13.4 : side * 6.2 + (owner.z >= 0 ? -2.4 : 2.4);
+        return {
+          x: clamp(behind * dir, -48, 48),
+          z: clamp(diagonalZ, -18.5, 18.5),
+        };
+      }
       if (wide) {
         return this.keepSpacing(p, owner, {
           x: clamp(owner.x + dir * (inFinalThird ? 8.4 : 5.2), -48, 48),
@@ -3894,6 +3922,13 @@ export class MatchEngine {
         const hug = (p.team === 0 ? 1 : -1) * (p.pos === 'LM' || p.pos === 'LWB' ? -1 : 1);
         const ment = (this.mentality[p.team] ?? 2) - 2;
         const overlap = inMidfield || inFinalThird || ment >= 1;
+        if (this.cpuVsCpu) {
+          const behind = clamp(Math.max(ownerProg + 16, 27), 26, 40);
+          return {
+            x: clamp(behind * dir, -48, 48),
+            z: clamp(hug * 14.2 + owner.z * 0.10, -19.5, 19.5),
+          };
+        }
         return this.keepSpacing(p, owner, {
           x: clamp(owner.x + dir * (overlap ? 12.2 + Math.max(0, ment) * 1.6 : 4.6), -48, 48),
           z: clamp(hug * (overlap ? 10.8 : 10.2) + owner.z * 0.16, -16.5, 16.5),
@@ -3977,31 +4012,33 @@ export class MatchEngine {
     if (this.cpuVsCpu) {
       const heldAge = p.possessAge || 0;
       this.cpuAerialT = (this.cpuAerialT || 0) + 0.24;
-      const shotLane = (inBox && distGoal < 18.6) || (distGoal < 28.2 && Math.abs(p.z) < 15.6 && (laneClear || distGoal < 22.0));
-      if (shotLane && heldAge > 0.42) {
-        const finesse = (Math.abs(p.z) > 3.6 || distGoal > 14) && Math.random() < 0.38;
-        const power = finesse ? 0.68 + Math.random() * 0.08 : (inBox ? 0.80 + Math.random() * 0.10 : 0.84 + Math.random() * 0.10);
+      const progress = p.x * dir;
+      const shotLane = progress > 30.5 && Math.abs(p.z) < 18.5 && (laneClear || progress > 34 || inBox);
+      if (shotLane && heldAge > 0.16) {
+        const finesse = (Math.abs(p.z) > 3.6 || distGoal > 14) && Math.random() < 0.42;
+        const driven = !finesse && distGoal > 16 && Math.random() < 0.46;
+        const power = finesse ? 0.68 + Math.random() * 0.08 : driven ? 0.86 + Math.random() * 0.08 : (inBox ? 0.80 + Math.random() * 0.10 : 0.84 + Math.random() * 0.10);
         this.shoot(p, power, this.teamStats(p).att, err, finesse);
         return;
       }
       const wide = Math.abs(p.z) > 9.4;
-      if (wide && distGoal < 34 && heldAge > 0.52) {
+      if (wide && distGoal < 34 && distGoal > 18 && heldAge > 0.40) {
         this.lobPass(p, { x: dir * 0.42, z: -Math.sign(p.z || 1), mag: 1 }, err, 0.82 + Math.random() * 0.10);
         this.cpuAerialT = 0;
         return;
       }
       const runner = this.teammates(p)
-        .filter((m) => m !== p && m.role !== 'gk' && (m.x - p.x) * dir > 5)
+        .filter((m) => m !== p && m.role !== 'gk' && (m.x - p.x) * dir > 6 && (m.role === 'fwd' || Math.abs(m.z) > 8))
         .sort((a, b) => ((b.x - p.x) * dir) - ((a.x - p.x) * dir))[0];
-      if (runner && distGoal < 38 && distGoal > 14 && heldAge > 0.48 && Math.random() < 0.38) {
-        this.throughPass(p, { x: runner.x - p.x, z: runner.z - p.z, mag: 1 }, this.teamStats(p).mid, err, 0.86);
+      if (runner && progress < 34 && progress > 6 && heldAge > 0.34) {
+        this.throughPass(p, { x: runner.x - p.x, z: runner.z - p.z, mag: 1 }, this.teamStats(p).mid, err, 0.90);
         return;
       }
       const switchMate = this.teammates(p)
         .filter((m) => m !== p && m.role !== 'gk' && Math.sign(m.z || 1) !== Math.sign(p.z || 1) && Math.abs(m.z - p.z) > 8)
         .sort((a, b) => Math.abs(b.z) - Math.abs(a.z))[0];
-      if (switchMate && distGoal > 22 && (this.cpuAerialT > 2.2 || Math.random() < 0.20)) {
-        this.lobPass(p, { x: switchMate.x - p.x, z: switchMate.z - p.z, mag: 1 }, err, 0.86);
+      if (switchMate && distGoal > 20 && (this.cpuAerialT > 1.6 || Math.random() < 0.34)) {
+        this.lobPass(p, { x: switchMate.x - p.x, z: switchMate.z - p.z, mag: 1 }, err, 0.88);
         this.cpuAerialT = 0;
         return;
       }
@@ -4016,22 +4053,30 @@ export class MatchEngine {
         })
         .filter((row) => row.dist > 7.2 && row.dist < 18.5 && row.ahead > 1.6 && !row.marked)
         .sort((a, b) => ((b.combo ? 10 : 0) + b.ahead * 1.4 - b.dist * 0.10) - ((a.combo ? 10 : 0) + a.ahead * 1.4 - a.dist * 0.10))[0];
-      if (pressure && heldAge > 0.28) {
-        if (outlet) {
-          this.groundPass(p, { x: outlet.m.x - p.x, z: outlet.m.z - p.z, mag: 1 }, this.teamStats(p).mid, err, 0.58 + Math.random() * 0.12);
+      if (pressure && heldAge > 0.46) {
+        const runnerNow = this.teammates(p)
+          .filter((m) => m !== p && m.role !== 'gk' && (m.x - p.x) * dir > 7)
+          .sort((a, b) => ((b.x - p.x) * dir) - ((a.x - p.x) * dir))[0];
+        if (runnerNow) {
+          this.throughPass(p, { x: runnerNow.x - p.x, z: runnerNow.z - p.z, mag: 1 }, this.teamStats(p).mid, err, 0.88);
+        } else if (outlet) {
+          this.groundPass(p, { x: outlet.m.x - p.x, z: outlet.m.z - p.z, mag: 1 }, this.teamStats(p).mid, err, 0.62 + Math.random() * 0.12);
           this.beginCpuOneTwo(p, outlet.m);
         } else {
-          this.forceCpuRelease(p);
+          p.shield = true;
+          p.burstT = Math.max(p.burstT || 0, 0.40);
+          p.sprinting = true;
         }
         return;
       }
-      if (outlet && distGoal > 24 && heldAge < 1.05 && !pressure) {
+      if (progress < 34 && heldAge < 0.64) {
         p.thinkT = 0.08 + Math.random() * 0.04;
         p.sprinting = true;
+        p.burstT = Math.max(p.burstT || 0, 0.28);
         p.facing = Math.atan2(clamp(-p.z * 0.2, -0.4, 0.4), goalX - p.x);
         return;
       }
-      if (outlet && heldAge >= (pressure ? 0.40 : 0.52 + Math.random() * 0.28)) {
+      if (outlet && heldAge >= (pressure ? 0.38 : 0.54 + Math.random() * 0.16)) {
         this.groundPass(p, { x: outlet.m.x - p.x, z: outlet.m.z - p.z, mag: 1 }, this.teamStats(p).mid, err, 0.66 + Math.random() * 0.10);
         this.beginCpuOneTwo(p, outlet.m);
         return;
@@ -5232,7 +5277,7 @@ export class MatchEngine {
       const d = len(p.x - owner.x, p.z - owner.z);
       const tackling = p.tackleT > 0;
       const slideReach = tackling && p.slide ? 1.85 : tackling ? 1.55 : 0.95;
-      if ((tackling && d < slideReach) || (!tackling && d < 0.95 && Math.random() < 0.03)) {
+      if ((tackling && d < slideReach) || (!tackling && d < (this.cpuVsCpu ? 0.62 : 0.95) && Math.random() < (this.cpuVsCpu ? 0.012 : 0.03))) {
         const def = this.teamStats(p).def;
         const press = this.cpuBrain(p.team) ? (this.diffProfile().press || 0.78) : 0.78;
         const easy = p.team === 1 && press < 0.6;
@@ -7954,9 +7999,10 @@ export class MatchEngine {
       const ballSpeedNow = Math.hypot(this.ball.vx, this.ball.vz);
       const looseBall = !this.ball.owner;
       if (looseBall || ballSpeedNow > 11.5 || (this.ball.y || 0) > 1.4) {
-        lookX = lookX * 0.42 + this.ball.x * 0.58 + clamp(this.ball.vx * 0.10, -2.8, 2.8);
+        const chase = ballSpeedNow > 14 ? 0.88 : 0.58;
+        lookX = lookX * (1 - chase) + this.ball.x * chase + clamp(this.ball.vx * 0.10, -2.8, 2.8);
         lookZ = clamp(lookZ * 0.55 + this.ball.z * 0.45, -4.8, Math.max(this.ball.z + 0.4, -4.8));
-        tx = tx * 0.50 + (this.ball.x + clamp(this.ball.vx * 0.12, -3.2, 3.2)) * 0.50;
+        tx = tx * (1 - chase) + (this.ball.x + clamp(this.ball.vx * 0.12, -3.2, 3.2)) * chase;
         if (this.ball.z < -6) {
           ty = Math.max(ty, 19.15);
           tz = Math.max(tz, 24.2);
@@ -8028,7 +8074,8 @@ export class MatchEngine {
       this.lookVelY = this.lookVelY || 0;
       this.lookVelZ = this.lookVelZ || 0;
       const chasingBall = camMode === 'wide' && (!this.ball.owner || Math.hypot(this.ball.vx, this.ball.vz) > 12);
-      const horizCap = throwCam ? 7.4 : chasingBall ? 8.95 : 8.6;
+      const fastBall = Math.hypot(this.ball.vx, this.ball.vy, this.ball.vz) > 14;
+      const horizCap = throwCam ? 7.4 : fastBall ? 28 : chasingBall ? 12.4 : 8.6;
       const [nx, nvx] = dampCritically(this.camPos.x, this.camVelX, tx, dt, 5.4, horizCap);
       const [nz, nvz] = dampCritically(this.camPos.z, this.camVelZ, tz, dt, 5.2, horizCap);
       const horiz = Math.hypot(nvx, nvz);
@@ -9311,6 +9358,52 @@ export class MatchEngine {
 
   stageV62Touchline() {
     this.stageV61Touchline();
+  }
+
+  stageV64Closeup() {
+    this.stageV64FrontCloseup();
+  }
+
+  stageV64Touchline() {
+    this.stageV63Touchline();
+  }
+
+  stageV64FrontCloseup() {
+    this.stageV63FrontCloseup();
+    const italy = this.players.find((p) => p.team === 1 && p.slot === 9 && this.isOnPitch(p))
+      || this.players.find((p) => p.team === 1 && p.role !== 'gk' && this.isOnPitch(p));
+    const brazil = this.players.find((p) => p.team === 0 && p.slot === 9 && this.isOnPitch(p))
+      || this.players.find((p) => p.team === 0 && p.role !== 'gk' && this.isOnPitch(p));
+    this.camPos.set(0.00, 1.50, 3.62);
+    this.look.set(0.00, 1.52, 5.20);
+    if (italy) {
+      italy.x = 0.48;
+      italy.z = 5.18;
+      italy.facing = -Math.PI / 2 - 0.08;
+      italy.vx = 0;
+      italy.vz = 0;
+      if (italy.mesh) italy.mesh.rotation.y = -italy.facing;
+    }
+    if (brazil) {
+      brazil.x = -0.42;
+      brazil.z = 5.22;
+      brazil.facing = -Math.PI / 2 + 0.42;
+      brazil.vx = 0;
+      brazil.vz = 0;
+      if (brazil.mesh) brazil.mesh.rotation.y = -brazil.facing;
+    }
+    this.closeupPinT = 8;
+    this.closeupPin = [italy, brazil].filter(Boolean).map((p) => ({
+      p,
+      x: p.x,
+      z: p.z,
+      facing: p.facing,
+    }));
+    this.camera.position.copy(this.camPos);
+    this.camera.lookAt(this.look);
+    this.camera.fov = 32;
+    this.camera.updateProjectionMatrix();
+    this.holdCamT = 8;
   }
 
   stageV63Closeup() {
