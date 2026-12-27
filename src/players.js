@@ -2179,8 +2179,8 @@ function seatHairCapOnCranium(model, display) {
     v.fromBufferAttribute(pos, i);
     display.localToWorld(v);
     v.applyMatrix4(invHead);
-    if (v.y < 0.10 || v.y > 0.52) continue;
-    if (Math.hypot(v.x, v.z) > 0.36) continue;
+    if (v.y < 0.08 || v.y > 0.58) continue;
+    if (Math.hypot(v.x, v.z) > 0.42) continue;
     minX = Math.min(minX, v.x);
     minY = Math.min(minY, v.y);
     minZ = Math.min(minZ, v.z);
@@ -2199,17 +2199,17 @@ function seatHairCapOnCranium(model, display) {
   const needZ = ((maxZ - minZ) * 0.5 + 0.010) / hz;
   const needY = (maxY - minY + 0.012) / hy;
   hair.scale.set(
-    Math.min(1.10, Math.max(0.96, needX * 1.04)),
-    Math.min(1.04, Math.max(0.92, needY * 0.96)),
-    Math.min(1.10, Math.max(0.96, needZ * 1.03)),
+    Math.min(1.16, Math.max(1.00, needX * 1.06)),
+    Math.min(1.08, Math.max(0.94, needY * 0.98)),
+    Math.min(1.16, Math.max(1.00, needZ * 1.05)),
   );
   const cx = (minX + maxX) * 0.5;
   const cz = (minZ + maxZ) * 0.5 - 0.010;
   const prev = hair.position.clone();
   hair.position.x = cx;
   hair.position.z = cz;
-  hair.position.y = maxY - hb.max.y * hair.scale.y - 0.006;
-  hair.position.z = cz - 0.022;
+  hair.position.y = maxY - hb.max.y * hair.scale.y + 0.002;
+  hair.position.z = cz - 0.008;
   hair.updateMatrix();
   const dx = hair.position.x - prev.x;
   const dy = hair.position.y - prev.y;
@@ -2231,12 +2231,12 @@ function attachHairOnSkull(model, style, hairColor) {
     flatShading: false,
   }), 0.28);
   const extras = [];
-  const capGeo = new THREE.SphereGeometry(0.292, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.68);
-  sculptFlushHair(capGeo, 0.98);
+  const capGeo = new THREE.SphereGeometry(0.318, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.74);
+  sculptFlushHair(capGeo, 0.99);
   const cap = new THREE.Mesh(capGeo, hairMat);
   cap.name = 'WeldedHair';
-  cap.scale.set(1.02, 0.98, 1.02);
-  cap.position.set(0, 0.198, -0.008);
+  cap.scale.set(1.06, 0.98, 1.06);
+  cap.position.set(0, 0.188, -0.002);
   extras.push(cap);
   const hairline = new THREE.Mesh(new THREE.SphereGeometry(0.156, 12, 8), hairMat);
   hairline.scale.set(1.22, 0.18, 0.42);
@@ -2472,7 +2472,7 @@ function bakeWeldedDisplay(root) {
   for (let i = 0; i < src.count; i++) {
     _bakeVertex.fromBufferAttribute(src, i);
     skinned.applyBoneTransform(i, _bakeVertex);
-    if (_bakeVertex.y < 0.018) _bakeVertex.y = 0.018;
+    if (_bakeVertex.y < 0.006) _bakeVertex.y = 0.006;
     dst.setXYZ(i, _bakeVertex.x, _bakeVertex.y, _bakeVertex.z);
   }
   dst.needsUpdate = true;
@@ -2501,7 +2501,7 @@ function clipName(pose) {
 
 function headTexture(skin) {
   const tone = hexToRgb(skin);
-  return cachedTexture(`head-v62:${skin}`, (g, w, h) => {
+  return cachedTexture(`head-v63:${skin}`, (g, w, h) => {
     g.fillStyle = `rgb(${tone.r},${tone.g},${tone.b})`;
     g.fillRect(0, 0, w, h);
     const shade = (amount, alpha = 0.5) => `rgba(${Math.max(0, tone.r - amount)},${Math.max(0, tone.g - amount)},${Math.max(0, tone.b - amount)},${alpha})`;
@@ -2603,8 +2603,8 @@ function headTexture(skin) {
       g.ellipse(ex, h * 0.522, 19, 8.0, 0, 0.10, Math.PI - 0.10);
       g.stroke();
     };
-    drawEye(cx - 54, -1);
-    drawEye(cx + 54, 1);
+    drawEye(cx - 62, -1);
+    drawEye(cx + 62, 1);
 
     g.fillStyle = shade(96, 0.82);
     g.fillRect(cx - 3.2, h * 0.514, 6.4, h * 0.112);
@@ -2658,19 +2658,19 @@ function headTexture(skin) {
 }
 
 function bootTexture() {
-  return cachedTexture('boot-v48', (g, w, h) => {
+  return cachedTexture('boot-v63', (g, w, h) => {
     g.fillStyle = '#171310';
     g.fillRect(0, 0, w, h);
     g.fillStyle = '#221c18';
     g.fillRect(0, h * 0.62, w, h * 0.38);
     g.fillStyle = '#0e0c0b';
     g.fillRect(0, h * 0.86, w, h * 0.14);
-    g.fillStyle = '#f4f0e6';
-    g.fillRect(w * 0.10, h * 0.22, w * 0.045, h * 0.42);
-    g.fillRect(w * 0.855, h * 0.22, w * 0.045, h * 0.42);
-    g.fillStyle = '#efe8da';
-    g.fillRect(w * 0.45, h * 0.26, w * 0.10, h * 0.28);
-    g.strokeStyle = '#f7f3ea';
+    g.fillStyle = '#8d8478';
+    g.fillRect(w * 0.10, h * 0.30, w * 0.032, h * 0.24);
+    g.fillRect(w * 0.868, h * 0.30, w * 0.032, h * 0.24);
+    g.fillStyle = '#6f675c';
+    g.fillRect(w * 0.45, h * 0.30, w * 0.10, h * 0.22);
+    g.strokeStyle = '#9a9184';
     g.lineWidth = 3;
     for (let i = 0; i < 5; i++) {
       const y = h * (0.28 + i * 0.07);
@@ -3327,7 +3327,7 @@ function applyAthleticArms(u, pose = {}) {
     u.bones.upperArmR.rotateY(0.22);
     u.bones.upperArmR.rotateZ(pump);
   }
-  const bend = sprint ? 0.96 : run ? 0.86 : 0.62;
+  const bend = sprint ? 1.02 : run ? 0.92 : 0.74;
   if (u.bones.lowerArmL) u.bones.lowerArmL.rotateZ(-(bend + (run ? swing * 0.08 : 0)));
   if (u.bones.lowerArmR) u.bones.lowerArmR.rotateZ(bend - (run ? swing * 0.08 : 0));
   if (u.bones.fingersL) u.bones.fingersL.rotateX(-0.22);
@@ -3339,8 +3339,8 @@ function applyIdleArms(u, pose = {}) {
   const breath = Math.sin((pose.time || 0) * 2.15) * 0.018;
   if (u.bones.abdomen) u.bones.abdomen.rotateX(0.04 + breath);
   if (u.bones.torso) u.bones.torso.rotateX(0.02 + breath * 0.4);
-  if (u.bones.neck) u.bones.neck.rotateX(-0.04);
-  if (u.bones.head) u.bones.head.rotateX(-0.22);
+  if (u.bones.neck) u.bones.neck.rotateX(0.08);
+  if (u.bones.head) u.bones.head.rotateX(0.34);
   if (u.bones.lowerLegL) u.bones.lowerLegL.rotateX(0.16);
   if (u.bones.lowerLegR) u.bones.lowerLegR.rotateX(0.16);
   if (u.bones.upperLegL) u.bones.upperLegL.rotateX(-0.06);
@@ -3410,8 +3410,8 @@ function applyRunPose(u, pose) {
   const lean = backpedal ? -0.05 : sprint ? 0.16 : run ? 0.11 : 0.07;
   if (u.bones.abdomen) u.bones.abdomen.rotateX(lean);
   if (u.bones.torso) u.bones.torso.rotateX(lean * 0.42);
-  if (u.bones.head) u.bones.head.rotateX(-lean * 0.18 + 0.12);
-  if (u.bones.neck) u.bones.neck.rotateX(-lean * 0.08 - 0.08);
+  if (u.bones.head) u.bones.head.rotateX(-lean * 0.06);
+  if (u.bones.neck) u.bones.neck.rotateX(-lean * 0.04);
   if (u.bones.hips) u.bones.hips.rotateY(swing * (sprint ? 0.14 : 0.10));
   if (u.bones.abdomen) u.bones.abdomen.rotateY(-swing * (sprint ? 0.12 : 0.08));
   if (u.bones.torso) u.bones.torso.rotateY(-swing * (sprint ? 0.10 : 0.07));

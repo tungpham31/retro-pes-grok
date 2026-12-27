@@ -1,4 +1,4 @@
-# Ubunbun V62
+# Ubunbun V63
 
 A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 11-a-side match in the browser.
 
@@ -171,3 +171,5 @@ V60 fixes the goalkeeper claim stall by starting a hold on every catch or loose-
 V61 sculpts a PS2 oval head with brow, nose, jaw, ears, and a high-contrast painted face, shortens and thickens the neck into broader traps, rounds the deltoids into loose short sleeves, and seats a hair cap with a real hairline and sideburns so close-ups show the face. Wide camera pitch and Z lock the top edge on the pitch, midfield shape stays compact enough for 7–10 players in frame, and CPU sides combine 10–14 passes per 22s before aiming open-play shots at the corners. Goalkeeper hold remains capped at 2.2s. Telemetry writes `v61_physics_telemetry.json`.
 
 V62 stands the welded head upright with a natural oval cranium, remaps the painted face so eyes sit near mid-head and the mouth stays in the lower third, seats the hair cap on the scalp with no floating slit, slopes the deltoids into athletic sleeves, and clears boot smears from the turf. Wide framing keeps the ball on screen through clearances and shots while the open-play top edge stays on the pitch. Midfield lines stay compact enough for 9–11 players in the Wide frame, and CPU sides trade short combination passes into genuine box chances. Telemetry writes `v62_physics_telemetry.json`.
+
+V63 builds a dedicated upright PS2 head, cylindrical neck, and collared jersey instead of pinching the cranium out of the torso lathe, seats short hair flush on the scalp, fills the arms into an athletic run swing, and lifts boot soles so white turf smears disappear. CPU sides hold 8–16 m passing lanes, keep backheels rare, and push progressive passes, through-balls, wing switches, and box runs into genuine shots. Wide framing keeps the V62 pitch lock. Telemetry writes `v63_physics_telemetry.json`.
