@@ -1272,7 +1272,7 @@ function shirtTexture(kit, number) {
 function shortsTexture(kit, number = 0) {
   const shorts = cssColor(kit.shorts);
   const trim = cssColor(kit.trim || '#f8fafc');
-  return cachedTexture(`shorts-v52b:${shorts}:${trim}:${number}`, (g, w, h) => {
+  return cachedTexture(`shorts-v59:${shorts}:${trim}:${number}`, (g, w, h) => {
     g.fillStyle = shorts;
     g.fillRect(0, 0, w, h);
     fabricGrain(g, w, h, 0.09);
@@ -1702,7 +1702,7 @@ function torsoKitTexture(kit, number, collarStyle = 'v', captain = false, armban
   const collar = cssColor(kit.collar || kit.trim || '#f8fafc');
   const pattern = cssColor(kit.patternColor || kit.trim || '#f8fafc');
   const band = cssColor(armband || kit.trim || '#f0c14b');
-  const key = `torso-v52b:${shirt}:${trim}:${collar}:${pattern}:${kit.pattern || ''}:${number}:${collarStyle}:${captain ? band : ''}`;
+  const key = `torso-v59:${shirt}:${trim}:${collar}:${pattern}:${kit.pattern || ''}:${number}:${collarStyle}:${captain ? band : ''}`;
   return cachedTexture(key, (g, w, h) => {
     g.fillStyle = shirt;
     g.fillRect(0, 0, w, h);
@@ -1736,15 +1736,21 @@ function torsoKitTexture(kit, number, collarStyle = 'v', captain = false, armban
     chest.addColorStop(1, 'rgba(0,0,0,0.22)');
     g.fillStyle = chest;
     g.fillRect(0, h * 0.12, w, h * 0.62);
-    g.strokeStyle = 'rgba(0,0,0,0.26)';
-    g.lineWidth = 2.8;
-    for (let i = 0; i < 7; i++) {
-      const x = w * (0.08 + i * 0.13);
+    g.strokeStyle = 'rgba(0,0,0,0.32)';
+    g.lineWidth = 3.2;
+    for (let i = 0; i < 8; i++) {
+      const x = w * (0.07 + i * 0.12);
       g.beginPath();
       g.moveTo(x, h * 0.14);
-      g.quadraticCurveTo(x + 14, h * 0.42, x - 8, h * 0.90);
+      g.quadraticCurveTo(x + 16, h * 0.40, x - 10, h * 0.90);
       g.stroke();
     }
+    g.strokeStyle = 'rgba(0,0,0,0.18)';
+    g.lineWidth = 2.0;
+    g.beginPath();
+    g.moveTo(w * 0.18, h * 0.28);
+    g.quadraticCurveTo(w * 0.50, h * 0.36, w * 0.82, h * 0.28);
+    g.stroke();
     g.strokeStyle = 'rgba(255,255,255,0.10)';
     g.lineWidth = 1.6;
     for (let i = 0; i < 5; i++) {
@@ -2173,9 +2179,9 @@ function seatHairCapOnCranium(model, display) {
   const needZ = ((maxZ - minZ) * 0.5 + 0.014) / hz;
   const needY = (maxY - minY + 0.018) / hy;
   hair.scale.set(
-    Math.min(1.18, Math.max(hair.scale.x, needX * 1.01)),
-    Math.min(1.02, Math.max(hair.scale.y, needY * 0.90)),
-    Math.min(1.18, Math.max(hair.scale.z, needZ * 1.02)),
+    Math.min(1.22, Math.max(hair.scale.x, needX * 1.04)),
+    Math.min(1.14, Math.max(hair.scale.y, needY * 1.02)),
+    Math.min(1.22, Math.max(hair.scale.z, needZ * 1.05)),
   );
   const cx = (minX + maxX) * 0.5;
   const cz = (minZ + maxZ) * 0.5 - 0.004;
@@ -2194,23 +2200,23 @@ function attachHairOnSkull(model, style, hairColor) {
     flatShading: false,
   }), 0.28);
   const extras = [];
-  const capGeo = new THREE.SphereGeometry(0.292, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.78);
+  const capGeo = new THREE.SphereGeometry(0.304, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.86);
   sculptFlushHair(capGeo, 1.0);
   const cap = new THREE.Mesh(capGeo, hairMat);
   cap.name = 'WeldedHair';
-  cap.scale.set(1.10, 0.92, 1.12);
-  cap.position.set(0, 0.168, 0.002);
+  cap.scale.set(1.12, 1.04, 1.14);
+  cap.position.set(0, 0.174, 0.002);
   extras.push(cap);
   if (style === 0) {
-    cap.scale.set(1.06, 0.88, 1.08);
-    cap.position.set(0, 0.176, 0.002);
+    cap.scale.set(1.10, 1.00, 1.12);
+    cap.position.set(0, 0.182, 0.002);
     const crop = new THREE.Mesh(new THREE.SphereGeometry(0.118, 10, 8), hairMat);
     crop.scale.set(1.16, 0.28, 0.72);
     crop.position.set(0, 0.318, 0.078);
     extras.push(crop);
   } else if (style === 1) {
-    cap.scale.set(1.08, 0.90, 1.10);
-    cap.position.set(0.004, 0.178, 0.002);
+    cap.scale.set(1.12, 1.02, 1.14);
+    cap.position.set(0.004, 0.184, 0.002);
     const crown = new THREE.Mesh(new THREE.SphereGeometry(0.142, 12, 10), hairMat);
     crown.scale.set(1.10, 0.42, 1.02);
     crown.position.set(0.018, 0.338, 0.028);
@@ -2220,15 +2226,15 @@ function attachHairOnSkull(model, style, hairColor) {
     sweep.position.set(0.055, 0.308, 0.108);
     extras.push(sweep);
   } else if (style === 2) {
-    cap.scale.set(1.04, 0.80, 1.06);
-    cap.position.set(0, 0.170, 0.002);
+    cap.scale.set(1.08, 0.92, 1.10);
+    cap.position.set(0, 0.176, 0.002);
     const buzz = new THREE.Mesh(new THREE.SphereGeometry(0.252, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.42), hairMat);
     buzz.scale.set(0.94, 0.52, 0.96);
     buzz.position.set(0, 0.236, 0.008);
     extras.push(buzz);
   } else if (style === 3) {
-    cap.scale.set(1.10, 0.90, 1.12);
-    cap.position.set(0, 0.176, 0.002);
+    cap.scale.set(1.14, 1.02, 1.16);
+    cap.position.set(0, 0.182, 0.002);
     const fade = new THREE.Mesh(new THREE.SphereGeometry(0.248, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat);
     fade.scale.set(1.02, 0.78, 1.00);
     fade.position.set(0, 0.248, 0.008);
@@ -2450,7 +2456,7 @@ function clipName(pose) {
 
 function headTexture(skin) {
   const tone = hexToRgb(skin);
-  return cachedTexture(`head-v52:${skin}`, (g, w, h) => {
+  return cachedTexture(`head-v59:${skin}`, (g, w, h) => {
     g.fillStyle = `rgb(${tone.r},${tone.g},${tone.b})`;
     g.fillRect(0, 0, w, h);
     const shade = (amount, alpha = 0.5) => `rgba(${Math.max(0, tone.r - amount)},${Math.max(0, tone.g - amount)},${Math.max(0, tone.b - amount)},${alpha})`;
@@ -2504,8 +2510,8 @@ function headTexture(skin) {
     g.ellipse(cx + 52, h * 0.448, 34, 16, 0, 0, Math.PI * 2);
     g.fill();
 
-    g.strokeStyle = shade(112, 0.96);
-    g.lineWidth = 8.0;
+    g.strokeStyle = shade(128, 0.98);
+    g.lineWidth = 9.2;
     g.lineCap = 'round';
     g.beginPath();
     g.moveTo(cx - 82, h * 0.392);
@@ -2525,11 +2531,11 @@ function headTexture(skin) {
       g.fill();
       g.fillStyle = '#2c4a68';
       g.beginPath();
-      g.ellipse(ex + flip * 0.8, h * 0.465, 5.2, 5.0, 0, 0, Math.PI * 2);
+      g.ellipse(ex + flip * 0.8, h * 0.465, 6.4, 6.0, 0, 0, Math.PI * 2);
       g.fill();
       g.fillStyle = '#14110e';
       g.beginPath();
-      g.arc(ex + flip * 0.8, h * 0.466, 3.1, 0, Math.PI * 2);
+      g.arc(ex + flip * 0.8, h * 0.466, 3.6, 0, Math.PI * 2);
       g.fill();
       g.fillStyle = 'rgba(232,226,214,0.42)';
       g.beginPath();
@@ -2572,12 +2578,16 @@ function headTexture(skin) {
     g.ellipse(cx + 8, h * 0.580, 4.2, 2.2, -0.2, 0, Math.PI * 2);
     g.fill();
 
-    g.strokeStyle = shade(78, 0.82);
-    g.lineWidth = 2.8;
+    g.fillStyle = shade(36, 0.28);
+    g.beginPath();
+    g.ellipse(cx, h * 0.668, 22, 6.5, 0, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = shade(92, 0.90);
+    g.lineWidth = 3.4;
     g.lineCap = 'round';
     g.beginPath();
-    g.moveTo(cx - 20, h * 0.668);
-    g.quadraticCurveTo(cx, h * 0.676, cx + 20, h * 0.668);
+    g.moveTo(cx - 22, h * 0.666);
+    g.quadraticCurveTo(cx, h * 0.678, cx + 22, h * 0.666);
     g.stroke();
     g.strokeStyle = shade(46, 0.40);
     g.lineWidth = 1.6;

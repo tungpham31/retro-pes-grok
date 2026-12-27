@@ -29,16 +29,16 @@ function hash(n) {
 
 function pitchTexture() {
   return canvasTexture((g, w, h) => {
-    const stripes = 16;
-    const bh = h / stripes;
-    const oliveA = [68, 99, 59];
-    const oliveB = [86, 117, 73];
-    for (let y = 0; y < h; y++) {
-      const band = y / bh;
+    const stripes = 18;
+    const bw = w / stripes;
+    const oliveA = [64, 96, 58];
+    const oliveB = [88, 120, 78];
+    for (let x = 0; x < w; x++) {
+      const band = x / bw;
       const iz = Math.floor(band);
       const frac = band - iz;
       const edge = Math.min(frac, 1 - frac);
-      const blend = edge < 0.18 ? edge / 0.18 : 1;
+      const blend = edge < 0.16 ? edge / 0.16 : 1;
       const src = iz % 2 === 0 ? oliveA : oliveB;
       const dst = iz % 2 === 0 ? oliveB : oliveA;
       const t = 0.5 - 0.5 * blend;
@@ -46,23 +46,23 @@ function pitchTexture() {
       const gg = src[1] + (dst[1] - src[1]) * t;
       const b = src[2] + (dst[2] - src[2]) * t;
       g.fillStyle = `rgb(${r | 0}, ${gg | 0}, ${b | 0})`;
-      g.fillRect(0, y, w, 1);
+      g.fillRect(x, 0, 1, h);
     }
 
-    g.fillStyle = 'rgba(78, 70, 42, 0.10)';
+    g.fillStyle = 'rgba(78, 70, 42, 0.05)';
     g.fillRect(0, h * 0.3, w * 0.17, h * 0.4);
     g.fillRect(w * 0.83, h * 0.3, w * 0.17, h * 0.4);
-    g.fillStyle = 'rgba(74, 66, 40, 0.07)';
+    g.fillStyle = 'rgba(74, 66, 40, 0.035)';
     g.beginPath();
     g.ellipse(w * 0.5, h * 0.5, w * 0.09, h * 0.12, 0, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = 'rgba(70, 62, 36, 0.06)';
+    g.fillStyle = 'rgba(70, 62, 36, 0.03)';
     g.fillRect(w * 0.02, h * 0.36, w * 0.11, h * 0.28);
     g.fillRect(w * 0.87, h * 0.36, w * 0.11, h * 0.28);
-    g.fillStyle = 'rgba(76, 66, 38, 0.09)';
+    g.fillStyle = 'rgba(76, 66, 38, 0.04)';
     g.fillRect(w * 0.00, h * 0.365, w * 0.055, h * 0.27);
     g.fillRect(w * 0.945, h * 0.365, w * 0.055, h * 0.27);
-    g.fillStyle = 'rgba(64, 56, 32, 0.08)';
+    g.fillStyle = 'rgba(64, 56, 32, 0.035)';
     g.beginPath();
     g.ellipse(w * 0.028, h * 0.50, w * 0.018, h * 0.07, 0, 0, Math.PI * 2);
     g.ellipse(w * 0.972, h * 0.50, w * 0.018, h * 0.07, 0, 0, Math.PI * 2);
@@ -73,10 +73,10 @@ function pitchTexture() {
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const i = (y * w + x) * 4;
-        const n = hash(x * 0.41 + y * 1.17) * 12 - 6;
-        const blade = hash(x * 3.4 + y * 0.21) > 0.54 ? 6 : hash(x * 1.7 + y * 2.8) > 0.72 ? -4 : 0;
-        const grain = hash(x * 0.11 + y * 4.1) > 0.48 ? 4 : -3;
-        const fine = hash(x * 5.6 + y * 6.2) > 0.62 ? 3 : 0;
+        const n = hash(x * 0.41 + y * 1.17) * 7 - 3.5;
+        const blade = hash(x * 3.4 + y * 0.21) > 0.54 ? 3 : hash(x * 1.7 + y * 2.8) > 0.72 ? -2 : 0;
+        const grain = hash(x * 0.11 + y * 4.1) > 0.48 ? 2 : -1.5;
+        const fine = hash(x * 5.6 + y * 6.2) > 0.62 ? 1.5 : 0;
         data[i] = Math.max(0, Math.min(255, data[i] + n * 0.42 + blade * 0.18 + grain * 0.28 + fine * 0.16));
         data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + n * 0.92 + blade + grain + fine));
         data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + n * 0.48 + blade * 0.22 + grain * 0.30 + fine * 0.18));
@@ -89,8 +89,8 @@ function pitchTexture() {
       const y = hash(i * 7.7) * h;
       const dark = hash(i * 1.9) > 0.48;
       g.fillStyle = dark
-        ? `rgba(38, 62, 36, ${0.05 + hash(i) * 0.07})`
-        : `rgba(112, 138, 86, ${0.035 + hash(i) * 0.05})`;
+        ? `rgba(38, 62, 36, ${0.028 + hash(i) * 0.035})`
+        : `rgba(112, 138, 86, ${0.020 + hash(i) * 0.028})`;
       g.fillRect(x, y, 1 + hash(i * 2) * 1.1, 2 + hash(i * 5) * 3.4);
     }
 

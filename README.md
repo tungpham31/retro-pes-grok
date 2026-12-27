@@ -1,4 +1,4 @@
-# Ubunbun V58
+# Ubunbun V59
 
 A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 11-a-side match in the browser.
 
@@ -163,3 +163,5 @@ V56 locks the live Wide camera on a PES 6 broadcast pitch angle so far-side play
 V57 rebuilds the welded footballer on a relaxed A-pose bind so idle and running arms no longer pinch into shoulder spikes, sculpts a PS2 jaw, nose, ears, and seated hair cap, tightens the Wide camera so players read at PES 6 scale without a throw-in cutaway, and lets genuine top-ability CPU sides carry into the final third and shoot inside 25m when the lane to goal is clear. Goal celebrations and replays stay in CPU vs CPU. Telemetry writes `v57_physics_telemetry.json`.
 
 V58 pulls the Wide camera back to PES 6 player scale while keeping the ball and a full midfield in frame, restores mowing-stripe contrast, rebuilds the deltoid-to-sleeve join so shoulders stay round in idle and run, seats boots on the foot bones so turf streaks disappear, and returns CPU vs CPU to short passing combinations with genuine shots. Telemetry writes `v58_physics_telemetry.json`.
+
+V59 slopes the traps into rounded deltoids and loose PES 6 sleeves, sculpts a PS2 oval head with brow, nose, jaw, ears, and a seated hair volume, restores 1–2s CPU possession with tighter dribbling, adds wing crosses, lofted switches, chipped through-balls, and rising shots, and tightens Wide framing so players read near 10.5% of frame height with subtler mowing stripes and a fuller midfield. Telemetry writes `v59_physics_telemetry.json`.
