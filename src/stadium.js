@@ -31,8 +31,8 @@ function pitchTexture() {
   return canvasTexture((g, w, h) => {
     const stripes = 16;
     const bh = h / stripes;
-    const oliveA = [70, 104, 61];
-    const oliveB = [83, 117, 72];
+    const oliveA = [74, 108, 64];
+    const oliveB = [79, 113, 68];
     for (let y = 0; y < h; y++) {
       const band = y / bh;
       const iz = Math.floor(band);
@@ -73,10 +73,10 @@ function pitchTexture() {
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const i = (y * w + x) * 4;
-        const n = hash(x * 0.41 + y * 1.17) * 7 - 3.5;
-        const blade = hash(x * 3.4 + y * 0.21) > 0.54 ? 3 : hash(x * 1.7 + y * 2.8) > 0.72 ? -2 : 0;
-        const grain = hash(x * 0.11 + y * 4.1) > 0.48 ? 2 : -1.5;
-        const fine = hash(x * 5.6 + y * 6.2) > 0.62 ? 1.5 : 0;
+        const n = hash(x * 0.41 + y * 1.17) * 4.2 - 2.1;
+        const blade = hash(x * 3.4 + y * 0.21) > 0.54 ? 1.6 : hash(x * 1.7 + y * 2.8) > 0.72 ? -1.1 : 0;
+        const grain = hash(x * 0.11 + y * 4.1) > 0.48 ? 1.1 : -0.8;
+        const fine = hash(x * 5.6 + y * 6.2) > 0.62 ? 0.8 : 0;
         data[i] = Math.max(0, Math.min(255, data[i] + n * 0.42 + blade * 0.18 + grain * 0.28 + fine * 0.16));
         data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + n * 0.92 + blade + grain + fine));
         data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + n * 0.48 + blade * 0.22 + grain * 0.30 + fine * 0.18));
@@ -235,8 +235,8 @@ function roofShadowTexture(kind = 'sansiro') {
 
     // Far-sideline roof overhang shadow plus a San Siro-style truss band.
     const far = g.createLinearGradient(0, 0, 0, h * 0.22);
-    far.addColorStop(0, 'rgba(16, 24, 14, 0.46)');
-    far.addColorStop(0.38, 'rgba(20, 32, 16, 0.26)');
+    far.addColorStop(0, 'rgba(16, 24, 14, 0.22)');
+    far.addColorStop(0.38, 'rgba(20, 32, 16, 0.12)');
     far.addColorStop(1, 'rgba(22, 34, 18, 0)');
     g.fillStyle = far;
     g.fillRect(0, 0, w, h * 0.26);
@@ -248,7 +248,7 @@ function roofShadowTexture(kind = 'sansiro') {
     const wash = g.createLinearGradient(0, -bandH * 0.7, 0, bandH * 0.7);
     wash.addColorStop(0, 'rgba(28, 46, 22, 0)');
     wash.addColorStop(0.28, 'rgba(28, 46, 22, 0.16)');
-    wash.addColorStop(0.5, 'rgba(24, 40, 20, 0.28)');
+    wash.addColorStop(0.5, 'rgba(24, 40, 20, 0.14)');
     wash.addColorStop(0.72, 'rgba(28, 46, 22, 0.16)');
     wash.addColorStop(1, 'rgba(28, 46, 22, 0)');
     g.fillStyle = wash;
@@ -1661,7 +1661,7 @@ export function buildStadium(scene, stadiumId = 'sansiro') {
     new THREE.MeshBasicMaterial({
       map: roofShadowTexture(),
       transparent: true,
-      opacity: 0.68,
+      opacity: 0.34,
       depthWrite: false,
     }),
   );
