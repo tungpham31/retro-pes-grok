@@ -1272,7 +1272,7 @@ function shirtTexture(kit, number) {
 function shortsTexture(kit, number = 0) {
   const shorts = cssColor(kit.shorts);
   const trim = cssColor(kit.trim || '#f8fafc');
-  return cachedTexture(`shorts-v59:${shorts}:${trim}:${number}`, (g, w, h) => {
+  return cachedTexture(`shorts-v61:${shorts}:${trim}:${number}`, (g, w, h) => {
     g.fillStyle = shorts;
     g.fillRect(0, 0, w, h);
     fabricGrain(g, w, h, 0.09);
@@ -1287,7 +1287,11 @@ function shortsTexture(kit, number = 0) {
     g.fillStyle = trim;
     g.fillRect(w * 0.06, h * 0.1, w * 0.05, h * 0.78);
     g.fillRect(w * 0.89, h * 0.1, w * 0.05, h * 0.78);
-    g.fillRect(0, h * 0.86, w, h * 0.08);
+    g.fillRect(0, h * 0.84, w, h * 0.10);
+    g.fillStyle = 'rgba(255,255,255,0.16)';
+    g.fillRect(0, h * 0.84, w, h * 0.018);
+    g.fillStyle = 'rgba(0,0,0,0.28)';
+    g.fillRect(0, h * 0.93, w, h * 0.07);
     g.fillStyle = 'rgba(0,0,0,0.22)';
     g.fillRect(0, 0, w, h * 0.1);
     g.fillStyle = 'rgba(255,255,255,0.12)';
@@ -1702,7 +1706,7 @@ function torsoKitTexture(kit, number, collarStyle = 'v', captain = false, armban
   const collar = cssColor(kit.collar || kit.trim || '#f8fafc');
   const pattern = cssColor(kit.patternColor || kit.trim || '#f8fafc');
   const band = cssColor(armband || kit.trim || '#f0c14b');
-  const key = `torso-v60:${shirt}:${trim}:${collar}:${pattern}:${kit.pattern || ''}:${number}:${collarStyle}:${captain ? band : ''}`;
+  const key = `torso-v61:${shirt}:${trim}:${collar}:${pattern}:${kit.pattern || ''}:${number}:${collarStyle}:${captain ? band : ''}`;
   return cachedTexture(key, (g, w, h) => {
     g.fillStyle = shirt;
     g.fillRect(0, 0, w, h);
@@ -1736,13 +1740,22 @@ function torsoKitTexture(kit, number, collarStyle = 'v', captain = false, armban
     chest.addColorStop(1, 'rgba(0,0,0,0.22)');
     g.fillStyle = chest;
     g.fillRect(0, h * 0.12, w, h * 0.62);
-    g.strokeStyle = 'rgba(0,0,0,0.32)';
-    g.lineWidth = 3.2;
-    for (let i = 0; i < 8; i++) {
-      const x = w * (0.07 + i * 0.12);
+    g.strokeStyle = 'rgba(0,0,0,0.38)';
+    g.lineWidth = 3.6;
+    for (let i = 0; i < 9; i++) {
+      const x = w * (0.06 + i * 0.11);
       g.beginPath();
-      g.moveTo(x, h * 0.14);
-      g.quadraticCurveTo(x + 16, h * 0.40, x - 10, h * 0.90);
+      g.moveTo(x, h * 0.12);
+      g.quadraticCurveTo(x + 14, h * 0.42, x - 12, h * 0.92);
+      g.stroke();
+    }
+    g.strokeStyle = 'rgba(255,255,255,0.12)';
+    g.lineWidth = 1.8;
+    for (let i = 0; i < 8; i++) {
+      const x = w * (0.09 + i * 0.11);
+      g.beginPath();
+      g.moveTo(x, h * 0.16);
+      g.quadraticCurveTo(x - 8, h * 0.46, x + 6, h * 0.88);
       g.stroke();
     }
     g.strokeStyle = 'rgba(0,0,0,0.18)';
@@ -1761,11 +1774,17 @@ function torsoKitTexture(kit, number, collarStyle = 'v', captain = false, armban
       g.stroke();
     }
     g.fillStyle = collar;
-    g.fillRect(0, 0, w, h * 0.078);
-    g.fillStyle = 'rgba(255,255,255,0.18)';
-    g.fillRect(0, 0, w, h * 0.012);
-    g.fillStyle = 'rgba(0,0,0,0.28)';
-    g.fillRect(0, h * 0.062, w, h * 0.022);
+    g.fillRect(0, 0, w, h * 0.092);
+    g.fillStyle = 'rgba(255,255,255,0.22)';
+    g.fillRect(0, 0, w, h * 0.016);
+    g.fillStyle = 'rgba(0,0,0,0.34)';
+    g.fillRect(0, h * 0.074, w, h * 0.026);
+    g.strokeStyle = collar;
+    g.lineWidth = 8;
+    g.beginPath();
+    g.moveTo(w * 0.08, h * 0.02);
+    g.quadraticCurveTo(w * 0.25, h * 0.12, w * 0.42, h * 0.02);
+    g.stroke();
     if (collarStyle === 'crew') {
       g.fillStyle = collar;
       g.beginPath();
@@ -2122,12 +2141,12 @@ function sculptFlushHair(geo, rearPull = 0.96) {
     let y = pos.getY(i);
     let z = pos.getZ(i);
     if (z < 0) z *= rearPull;
-    if (z > 0.02) z = 0.02 + (z - 0.02) * 1.04;
-    if (y > 0.08) y = 0.08 + (y - 0.08) * 0.90;
-    if (y < -0.02) y = -0.02 + (y + 0.02) * 1.18;
-    if (z < -0.02 && y < 0.06) y -= 0.028;
-    if (z > 0.06 && y < 0.02) y -= 0.008;
-    x *= 1.02;
+    if (z > 0.02) z = 0.02 + (z - 0.02) * 0.92;
+    if (y > 0.08) y = 0.08 + (y - 0.08) * 0.92;
+    if (y < 0.02) y = 0.02 + (y - 0.02) * 0.42;
+    if (z < -0.02 && y < 0.08) y -= 0.018;
+    if (z > 0.04 && y < 0.06) y += 0.028;
+    x *= 1.04;
     pos.setXYZ(i, x, y, z);
   }
   pos.needsUpdate = true;
@@ -2179,15 +2198,15 @@ function seatHairCapOnCranium(model, display) {
   const needZ = ((maxZ - minZ) * 0.5 + 0.014) / hz;
   const needY = (maxY - minY + 0.018) / hy;
   hair.scale.set(
-    Math.min(1.22, Math.max(hair.scale.x, needX * 1.04)),
-    Math.min(1.14, Math.max(hair.scale.y, needY * 1.02)),
-    Math.min(1.22, Math.max(hair.scale.z, needZ * 1.05)),
+    Math.min(1.18, Math.max(hair.scale.x, needX * 1.02)),
+    Math.min(1.10, Math.max(hair.scale.y, needY * 0.92)),
+    Math.min(1.12, Math.max(hair.scale.z, needZ * 0.96)),
   );
   const cx = (minX + maxX) * 0.5;
-  const cz = (minZ + maxZ) * 0.5 - 0.004;
+  const cz = (minZ + maxZ) * 0.5 - 0.018;
   hair.position.x = cx;
   hair.position.z = cz;
-  hair.position.y = maxY - hb.max.y * hair.scale.y + 0.002;
+  hair.position.y = maxY - hb.max.y * hair.scale.y + 0.010;
   hair.updateMatrix();
 }
 
@@ -2200,46 +2219,56 @@ function attachHairOnSkull(model, style, hairColor) {
     flatShading: false,
   }), 0.28);
   const extras = [];
-  const capGeo = new THREE.SphereGeometry(0.304, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.86);
+  const capGeo = new THREE.SphereGeometry(0.312, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.52);
   sculptFlushHair(capGeo, 1.0);
   const cap = new THREE.Mesh(capGeo, hairMat);
   cap.name = 'WeldedHair';
-  cap.scale.set(1.16, 1.06, 1.18);
-  cap.position.set(0, 0.168, 0.002);
+  cap.scale.set(1.12, 1.02, 1.10);
+  cap.position.set(0, 0.214, -0.012);
   extras.push(cap);
+  const hairline = new THREE.Mesh(new THREE.SphereGeometry(0.168, 12, 8), hairMat);
+  hairline.scale.set(1.28, 0.16, 0.48);
+  hairline.position.set(0, 0.278, 0.078);
+  extras.push(hairline);
+  for (const side of [-1, 1]) {
+    const burn = new THREE.Mesh(new THREE.SphereGeometry(0.046, 8, 6), hairMat);
+    burn.scale.set(0.42, 1.18, 0.62);
+    burn.position.set(side * 0.248, 0.168, 0.042);
+    extras.push(burn);
+  }
   if (style === 0) {
-    cap.scale.set(1.10, 1.00, 1.12);
-    cap.position.set(0, 0.182, 0.002);
+    cap.scale.set(1.08, 0.98, 1.06);
+    cap.position.set(0, 0.222, -0.010);
     const crop = new THREE.Mesh(new THREE.SphereGeometry(0.118, 10, 8), hairMat);
     crop.scale.set(1.16, 0.28, 0.72);
-    crop.position.set(0, 0.318, 0.078);
+    crop.position.set(0, 0.338, 0.062);
     extras.push(crop);
   } else if (style === 1) {
-    cap.scale.set(1.12, 1.02, 1.14);
-    cap.position.set(0.004, 0.184, 0.002);
+    cap.scale.set(1.10, 1.00, 1.08);
+    cap.position.set(0.004, 0.220, -0.010);
     const crown = new THREE.Mesh(new THREE.SphereGeometry(0.142, 12, 10), hairMat);
     crown.scale.set(1.10, 0.42, 1.02);
-    crown.position.set(0.018, 0.338, 0.028);
+    crown.position.set(0.018, 0.352, 0.018);
     extras.push(crown);
     const sweep = new THREE.Mesh(new THREE.SphereGeometry(0.112, 10, 8), hairMat);
     sweep.scale.set(1.28, 0.30, 0.70);
-    sweep.position.set(0.055, 0.308, 0.108);
+    sweep.position.set(0.055, 0.322, 0.086);
     extras.push(sweep);
   } else if (style === 2) {
-    cap.scale.set(1.08, 0.92, 1.10);
-    cap.position.set(0, 0.176, 0.002);
+    cap.scale.set(1.06, 0.90, 1.04);
+    cap.position.set(0, 0.216, -0.010);
     const buzz = new THREE.Mesh(new THREE.SphereGeometry(0.252, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.42), hairMat);
     buzz.scale.set(0.94, 0.52, 0.96);
-    buzz.position.set(0, 0.236, 0.008);
+    buzz.position.set(0, 0.256, 0.002);
     extras.push(buzz);
   } else if (style === 3) {
-    cap.scale.set(1.14, 1.02, 1.16);
-    cap.position.set(0, 0.182, 0.002);
-    const fade = new THREE.Mesh(new THREE.SphereGeometry(0.248, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat);
-    fade.scale.set(1.02, 0.78, 1.00);
-    fade.position.set(0, 0.248, 0.008);
+    cap.scale.set(1.12, 1.00, 1.10);
+    cap.position.set(0, 0.220, -0.010);
+    const fade = new THREE.Mesh(new THREE.SphereGeometry(0.248, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.48), hairMat);
+    fade.scale.set(1.02, 0.72, 1.00);
+    fade.position.set(0, 0.268, 0.000);
     extras.push(fade);
-    for (const [x, y, z, s] of [[-0.12, 0.32, 0.09, 0.092], [0.13, 0.33, 0.08, 0.090], [0, 0.40, 0.02, 0.102], [-0.10, 0.36, -0.06, 0.086], [0.11, 0.35, -0.05, 0.084], [0.00, 0.37, 0.12, 0.088], [-0.04, 0.41, 0.06, 0.080]]) {
+    for (const [x, y, z, s] of [[-0.12, 0.34, 0.07, 0.092], [0.13, 0.35, 0.06, 0.090], [0, 0.42, 0.00, 0.102], [-0.10, 0.38, -0.06, 0.086], [0.11, 0.37, -0.05, 0.084], [0.00, 0.39, 0.10, 0.088], [-0.04, 0.43, 0.04, 0.080]]) {
       const curl = new THREE.Mesh(new THREE.SphereGeometry(s, 8, 6), hairMat);
       curl.position.set(x, y, z);
       extras.push(curl);
@@ -2247,18 +2276,18 @@ function attachHairOnSkull(model, style, hairColor) {
   } else {
     const crown = new THREE.Mesh(new THREE.SphereGeometry(0.138, 12, 10), hairMat);
     crown.scale.set(1.06, 0.40, 1.02);
-    crown.position.set(0, 0.336, 0.030);
+    crown.position.set(0, 0.348, 0.018);
     extras.push(crown);
     const band = new THREE.Mesh(
       new THREE.TorusGeometry(0.188, 0.016, 8, 18),
       new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.55, metalness: 0.04 }),
     );
     band.rotation.x = Math.PI / 2;
-    band.position.set(0, 0.20, 0.048);
+    band.position.set(0, 0.24, 0.028);
     extras.push(band);
     const tail = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), hairMat);
     tail.scale.set(0.70, 1.28, 0.68);
-    tail.position.set(0, -0.02, -0.16);
+    tail.position.set(0, 0.02, -0.18);
     extras.push(tail);
   }
   for (const extra of extras) {
@@ -2456,145 +2485,159 @@ function clipName(pose) {
 
 function headTexture(skin) {
   const tone = hexToRgb(skin);
-  return cachedTexture(`head-v60:${skin}`, (g, w, h) => {
+  return cachedTexture(`head-v61:${skin}`, (g, w, h) => {
     g.fillStyle = `rgb(${tone.r},${tone.g},${tone.b})`;
     g.fillRect(0, 0, w, h);
     const shade = (amount, alpha = 0.5) => `rgba(${Math.max(0, tone.r - amount)},${Math.max(0, tone.g - amount)},${Math.max(0, tone.b - amount)},${alpha})`;
+    g.fillStyle = shade(18, 0.22);
+    g.fillRect(0, 0, w * 0.12, h);
+    g.fillRect(w * 0.88, 0, w * 0.12, h);
     const lift = (amount, alpha = 0.35) => `rgba(${Math.min(255, tone.r + amount)},${Math.min(255, tone.g + amount * 0.78)},${Math.min(255, tone.b + amount * 0.55)},${alpha})`;
-    const blush = `rgba(${Math.min(255, tone.r + 18)},${Math.max(0, tone.g - 8)},${Math.max(0, tone.b - 10)},0.16)`;
+    const blush = `rgba(${Math.min(255, tone.r + 22)},${Math.max(0, tone.g - 10)},${Math.max(0, tone.b - 12)},0.22)`;
     const cx = w * 0.50;
 
-    const jaw = g.createRadialGradient(cx, h * 0.72, 10, cx, h * 0.64, w * 0.34);
-    jaw.addColorStop(0, shade(8, 0.04));
-    jaw.addColorStop(0.55, shade(18, 0.16));
-    jaw.addColorStop(1, shade(36, 0.30));
+    const jaw = g.createRadialGradient(cx, h * 0.74, 8, cx, h * 0.66, w * 0.36);
+    jaw.addColorStop(0, shade(10, 0.06));
+    jaw.addColorStop(0.50, shade(28, 0.28));
+    jaw.addColorStop(1, shade(52, 0.46));
     g.fillStyle = jaw;
     g.beginPath();
-    g.ellipse(cx, h * 0.70, w * 0.26, h * 0.20, 0, 0, Math.PI * 2);
+    g.ellipse(cx, h * 0.72, w * 0.28, h * 0.22, 0, 0, Math.PI * 2);
     g.fill();
 
-    g.fillStyle = shade(22, 0.18);
+    g.fillStyle = shade(34, 0.28);
     g.beginPath();
-    g.ellipse(cx - w * 0.16, h * 0.58, w * 0.09, h * 0.08, 0.15, 0, Math.PI * 2);
-    g.ellipse(cx + w * 0.16, h * 0.58, w * 0.09, h * 0.08, -0.15, 0, Math.PI * 2);
+    g.ellipse(cx - w * 0.17, h * 0.58, w * 0.10, h * 0.09, 0.15, 0, Math.PI * 2);
+    g.ellipse(cx + w * 0.17, h * 0.58, w * 0.10, h * 0.09, -0.15, 0, Math.PI * 2);
     g.fill();
-    g.strokeStyle = shade(58, 0.62);
-    g.lineWidth = 4.4;
+    g.strokeStyle = shade(78, 0.82);
+    g.lineWidth = 5.2;
     g.beginPath();
-    g.ellipse(cx - w * 0.32, h * 0.50, w * 0.048, h * 0.090, 0.18, 0, Math.PI * 2);
-    g.ellipse(cx + w * 0.32, h * 0.50, w * 0.048, h * 0.090, -0.18, 0, Math.PI * 2);
+    g.ellipse(cx - w * 0.33, h * 0.50, w * 0.052, h * 0.098, 0.18, 0, Math.PI * 2);
+    g.ellipse(cx + w * 0.33, h * 0.50, w * 0.052, h * 0.098, -0.18, 0, Math.PI * 2);
     g.stroke();
-    g.fillStyle = shade(46, 0.38);
+    g.fillStyle = shade(58, 0.48);
     g.beginPath();
-    g.ellipse(cx - w * 0.32, h * 0.51, w * 0.026, h * 0.054, 0.18, 0, Math.PI * 2);
-    g.ellipse(cx + w * 0.32, h * 0.51, w * 0.026, h * 0.054, -0.18, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = shade(54, 0.28);
-    g.beginPath();
-    g.ellipse(cx - w * 0.318, h * 0.505, w * 0.012, h * 0.028, 0.18, 0, Math.PI * 2);
-    g.ellipse(cx + w * 0.318, h * 0.505, w * 0.012, h * 0.028, -0.18, 0, Math.PI * 2);
+    g.ellipse(cx - w * 0.33, h * 0.51, w * 0.028, h * 0.058, 0.18, 0, Math.PI * 2);
+    g.ellipse(cx + w * 0.33, h * 0.51, w * 0.028, h * 0.058, -0.18, 0, Math.PI * 2);
     g.fill();
     g.fillStyle = blush;
     g.beginPath();
-    g.ellipse(cx - w * 0.14, h * 0.548, w * 0.060, h * 0.030, 0, 0, Math.PI * 2);
-    g.ellipse(cx + w * 0.14, h * 0.548, w * 0.060, h * 0.030, 0, 0, Math.PI * 2);
+    g.ellipse(cx - w * 0.15, h * 0.552, w * 0.066, h * 0.034, 0, 0, Math.PI * 2);
+    g.ellipse(cx + w * 0.15, h * 0.552, w * 0.066, h * 0.034, 0, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = lift(12, 0.16);
+    g.fillStyle = lift(16, 0.22);
     g.beginPath();
-    g.ellipse(cx, h * 0.40, w * 0.10, h * 0.08, 0, 0, Math.PI * 2);
+    g.ellipse(cx, h * 0.40, w * 0.11, h * 0.08, 0, 0, Math.PI * 2);
     g.fill();
 
-    g.fillStyle = shade(48, 0.34);
+    g.fillStyle = shade(62, 0.46);
     g.beginPath();
-    g.ellipse(cx - 52, h * 0.448, 34, 16, 0, 0, Math.PI * 2);
-    g.ellipse(cx + 52, h * 0.448, 34, 16, 0, 0, Math.PI * 2);
+    g.ellipse(cx - 54, h * 0.448, 36, 18, 0, 0, Math.PI * 2);
+    g.ellipse(cx + 54, h * 0.448, 36, 18, 0, 0, Math.PI * 2);
     g.fill();
 
-    g.strokeStyle = shade(142, 1);
-    g.lineWidth = 10.4;
+    g.strokeStyle = shade(168, 1);
+    g.lineWidth = 12.2;
     g.lineCap = 'round';
     g.beginPath();
-    g.moveTo(cx - 82, h * 0.392);
-    g.quadraticCurveTo(cx - 50, h * 0.348, cx - 18, h * 0.396);
-    g.moveTo(cx + 18, h * 0.396);
-    g.quadraticCurveTo(cx + 50, h * 0.348, cx + 82, h * 0.392);
+    g.moveTo(cx - 86, h * 0.388);
+    g.quadraticCurveTo(cx - 52, h * 0.338, cx - 16, h * 0.392);
+    g.moveTo(cx + 16, h * 0.392);
+    g.quadraticCurveTo(cx + 52, h * 0.338, cx + 86, h * 0.388);
+    g.stroke();
+    g.strokeStyle = shade(120, 0.72);
+    g.lineWidth = 4.4;
+    g.beginPath();
+    g.moveTo(cx - 78, h * 0.404);
+    g.quadraticCurveTo(cx - 50, h * 0.372, cx - 20, h * 0.408);
+    g.moveTo(cx + 20, h * 0.408);
+    g.quadraticCurveTo(cx + 50, h * 0.372, cx + 78, h * 0.404);
     g.stroke();
 
     const drawEye = (ex, flip) => {
-      g.fillStyle = shade(58, 0.42);
+      g.fillStyle = shade(72, 0.55);
       g.beginPath();
-      g.ellipse(ex, h * 0.462, 22, 9.5, 0, 0, Math.PI * 2);
+      g.ellipse(ex, h * 0.462, 24, 11, 0, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = `rgb(${Math.max(0, tone.r - 18)},${Math.max(0, tone.g - 16)},${Math.max(0, tone.b - 12)})`;
+      g.fillStyle = '#f4efe6';
       g.beginPath();
-      g.ellipse(ex, h * 0.464, 16.5, 6.4, 0, 0, Math.PI * 2);
+      g.ellipse(ex, h * 0.464, 18.5, 7.6, 0, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = '#243e5c';
+      g.fillStyle = '#2a4a6c';
       g.beginPath();
-      g.ellipse(ex + flip * 0.8, h * 0.465, 7.2, 6.6, 0, 0, Math.PI * 2);
+      g.ellipse(ex + flip * 0.6, h * 0.465, 8.4, 7.6, 0, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = '#100e0c';
+      g.fillStyle = '#0c0a08';
       g.beginPath();
-      g.arc(ex + flip * 0.8, h * 0.466, 4.0, 0, Math.PI * 2);
+      g.arc(ex + flip * 0.6, h * 0.466, 4.6, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = 'rgba(232,226,214,0.42)';
+      g.fillStyle = 'rgba(248,244,236,0.78)';
       g.beginPath();
-      g.arc(ex + flip * 0.8 - 1.8, h * 0.458, 1.2, 0, Math.PI * 2);
+      g.arc(ex + flip * 0.6 - 2.2, h * 0.456, 1.8, 0, Math.PI * 2);
       g.fill();
-      g.strokeStyle = shade(72, 0.90);
-      g.lineWidth = 3.6;
+      g.strokeStyle = shade(96, 0.96);
+      g.lineWidth = 4.2;
       g.beginPath();
-      g.ellipse(ex, h * 0.458, 20, 8.6, 0, Math.PI * 1.08, Math.PI * 1.92);
+      g.ellipse(ex, h * 0.456, 22, 9.4, 0, Math.PI * 1.06, Math.PI * 1.94);
       g.stroke();
-      g.strokeStyle = shade(54, 0.58);
-      g.lineWidth = 2.0;
+      g.strokeStyle = shade(64, 0.70);
+      g.lineWidth = 2.4;
       g.beginPath();
-      g.ellipse(ex, h * 0.470, 18, 7.4, 0, 0.12, Math.PI - 0.12);
+      g.ellipse(ex, h * 0.472, 19, 8.0, 0, 0.10, Math.PI - 0.10);
       g.stroke();
     };
-    drawEye(cx - 52, -1);
-    drawEye(cx + 52, 1);
+    drawEye(cx - 54, -1);
+    drawEye(cx + 54, 1);
 
+    g.fillStyle = shade(96, 0.82);
+    g.fillRect(cx - 3.2, h * 0.474, 6.4, h * 0.122);
     g.fillStyle = shade(78, 0.70);
-    g.fillRect(cx - 2.6, h * 0.476, 5.2, h * 0.114);
-    g.fillStyle = shade(68, 0.62);
-    g.fillRect(cx - 4.0, h * 0.490, 8.0, h * 0.090);
-    g.fillStyle = shade(54, 0.70);
+    g.fillRect(cx - 5.0, h * 0.490, 10.0, h * 0.096);
+    g.fillStyle = shade(64, 0.82);
     g.beginPath();
-    g.moveTo(cx, h * 0.486);
-    g.quadraticCurveTo(cx - 8, h * 0.545, cx - 11, h * 0.576);
-    g.quadraticCurveTo(cx, h * 0.592, cx + 11, h * 0.576);
-    g.quadraticCurveTo(cx + 8, h * 0.545, cx, h * 0.486);
+    g.moveTo(cx, h * 0.484);
+    g.quadraticCurveTo(cx - 10, h * 0.548, cx - 13, h * 0.580);
+    g.quadraticCurveTo(cx, h * 0.598, cx + 13, h * 0.580);
+    g.quadraticCurveTo(cx + 10, h * 0.548, cx, h * 0.484);
     g.fill();
-    g.fillStyle = shade(64, 0.42);
-    g.fillRect(cx + 3.4, h * 0.500, 5.2, h * 0.076);
-    g.fillStyle = lift(10, 0.22);
+    g.fillStyle = shade(72, 0.52);
+    g.fillRect(cx + 4.0, h * 0.500, 6.0, h * 0.080);
+    g.fillStyle = lift(14, 0.30);
     g.beginPath();
-    g.ellipse(cx - 1.6, h * 0.528, 3.0, 10, 0, 0, Math.PI * 2);
+    g.ellipse(cx - 1.8, h * 0.528, 3.4, 11, 0, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = shade(50, 0.52);
+    g.fillStyle = shade(62, 0.64);
     g.beginPath();
-    g.ellipse(cx - 8, h * 0.580, 4.2, 2.2, 0.2, 0, Math.PI * 2);
-    g.ellipse(cx + 8, h * 0.580, 4.2, 2.2, -0.2, 0, Math.PI * 2);
+    g.ellipse(cx - 9, h * 0.582, 4.8, 2.6, 0.2, 0, Math.PI * 2);
+    g.ellipse(cx + 9, h * 0.582, 4.8, 2.6, -0.2, 0, Math.PI * 2);
     g.fill();
 
-    g.fillStyle = shade(36, 0.28);
+    g.fillStyle = shade(48, 0.38);
     g.beginPath();
-    g.ellipse(cx, h * 0.668, 22, 6.5, 0, 0, Math.PI * 2);
+    g.ellipse(cx, h * 0.670, 26, 8.0, 0, 0, Math.PI * 2);
     g.fill();
-    g.strokeStyle = shade(92, 0.90);
-    g.lineWidth = 3.4;
+    g.fillStyle = shade(28, 0.22);
+    g.beginPath();
+    g.ellipse(cx, h * 0.648, 18, 5.0, 0, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = shade(118, 0.96);
+    g.lineWidth = 4.2;
     g.lineCap = 'round';
     g.beginPath();
-    g.moveTo(cx - 22, h * 0.666);
-    g.quadraticCurveTo(cx, h * 0.678, cx + 22, h * 0.666);
+    g.moveTo(cx - 26, h * 0.664);
+    g.quadraticCurveTo(cx, h * 0.680, cx + 26, h * 0.664);
     g.stroke();
-    g.strokeStyle = shade(46, 0.40);
-    g.lineWidth = 1.6;
+    g.strokeStyle = shade(58, 0.52);
+    g.lineWidth = 2.0;
     g.beginPath();
-    g.moveTo(cx - 16, h * 0.678);
-    g.quadraticCurveTo(cx, h * 0.684, cx + 16, h * 0.678);
+    g.moveTo(cx - 18, h * 0.680);
+    g.quadraticCurveTo(cx, h * 0.688, cx + 18, h * 0.680);
     g.stroke();
+    g.fillStyle = shade(42, 0.30);
+    g.beginPath();
+    g.ellipse(cx, h * 0.742, w * 0.12, h * 0.046, 0, 0, Math.PI * 2);
+    g.fill();
   }, 512, 512);
 }
 

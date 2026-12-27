@@ -1,4 +1,4 @@
-# Ubunbun V60
+# Ubunbun V61
 
 A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 11-a-side match in the browser.
 
@@ -167,3 +167,5 @@ V58 pulls the Wide camera back to PES 6 player scale while keeping the ball and 
 V59 slopes the traps into rounded deltoids and loose PES 6 sleeves, sculpts a PS2 oval head with brow, nose, jaw, ears, and a seated hair volume, restores 1–2s CPU possession with tighter dribbling, adds wing crosses, lofted switches, chipped through-balls, and rising shots, and tightens Wide framing so players read near 10.5% of frame height with subtler mowing stripes and a fuller midfield. Telemetry writes `v59_physics_telemetry.json`.
 
 V60 fixes the goalkeeper claim stall by starting a hold on every catch or loose-ball pickup and forcing a punt, throw, or roll within 1.5–2.2 seconds, while attackers mark outlets instead of farming tackles in the box. CPU sides keep genuine 1–2s passing, open-play shots, and aerial punts or crosses. Turf returns to PES 6 olive hue with subtler mowing stripes, and the welded footballer keeps V59’s sloped shoulders with a shorter neck, fuller head, and clearer PS2 facial features. Telemetry writes `v60_physics_telemetry.json`.
+
+V61 sculpts a PS2 oval head with brow, nose, jaw, ears, and a high-contrast painted face, shortens and thickens the neck into broader traps, rounds the deltoids into loose short sleeves, and seats a hair cap with a real hairline and sideburns so close-ups show the face. Wide camera pitch and Z lock the top edge on the pitch, midfield shape stays compact enough for 7–10 players in frame, and CPU sides combine 10–14 passes per 22s before aiming open-play shots at the corners. Goalkeeper hold remains capped at 2.2s. Telemetry writes `v61_physics_telemetry.json`.
