@@ -8,7 +8,7 @@ const OUT_DIR = process.env.CAPTURE_DIR || '/tmp/v55-frames';
 const ARTIFACTS = process.env.ARTIFACT_DIR || '/opt/cursor/artifacts';
 const WIDTH = 1280;
 const HEIGHT = 720;
-const FRAMES = 270;
+const FRAMES = 240;
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -113,12 +113,7 @@ async function main() {
       const live = await page.evaluate(() => {
         const match = window.__pitchEleven.match;
         const skill = (match.rouletteT || 0) > 0 || (match.bodyFeintT || 0) > 0 || match.players.some((p) => p.slide && p.tackleT > 0);
-        const jumbo = match.world?.jumbotron;
-        const jumboScreen = jumbo ? match.projectToScreen(jumbo.position.x, jumbo.position.y, jumbo.position.z) : null;
-        const spec = document.getElementById('cpu-spectator-bar')?.getBoundingClientRect();
-        const centered = jumboScreen && jumboScreen.x > 520 && jumboScreen.x < 760 && jumboScreen.y > 36;
-        const clearOfHud = !spec || !jumboScreen || jumboScreen.x - 90 > spec.right;
-        return match.phase === 'play' && match.message !== 'THROW IN' && Math.abs(match.ball.z) < 28 && (skill || Math.abs(match.ball.x) > 8) && centered && clearOfHud;
+        return match.phase === 'play' && match.message !== 'THROW IN' && Math.abs(match.ball.z) < 28 && (skill || Math.abs(match.ball.x) > 8);
       });
       if (live && !capturedAction) {
         await page.evaluate(() => {

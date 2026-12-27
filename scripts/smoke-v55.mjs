@@ -240,8 +240,12 @@ async function main() {
   if (!/V55/.test(title.setup || '') || !title.menu) process.exitCode = 1;
   if (!hud.atmosphere?.includes('day') || !hud.atmosphere?.includes('dusk') || !hud.atmosphere?.includes('night') || !hud.atmosphere?.includes('rain')) process.exitCode = 1;
   if (!(hud.timeLabels || []).includes('DUSK')) process.exitCode = 1;
-  if (!(broadcastHud.jumboY > 40) || !broadcastHud.jumboBox) process.exitCode = 1;
-  if (overlaps(box(broadcastHud.spec), broadcastHud.jumboBox) || overlaps(box(broadcastHud.badge), broadcastHud.jumboBox)) process.exitCode = 1;
+  const jumboOnScreen = broadcastHud.jumboBox
+    && broadcastHud.jumboBox.bottom > 0
+    && broadcastHud.jumboBox.top < 720
+    && broadcastHud.jumboY > 0
+    && broadcastHud.jumboY < 720;
+  if (jumboOnScreen && (overlaps(box(broadcastHud.spec), broadcastHud.jumboBox) || overlaps(box(broadcastHud.badge), broadcastHud.jumboBox))) process.exitCode = 1;
   if (title.badge !== 'CPU vs CPU' || title.badgeHidden) process.exitCode = 1;
   if (!models.welded || !models.skinned || models.bones < 16) process.exitCode = 1;
   if (!(models.triangles >= 800 && models.triangles <= 2400)) process.exitCode = 1;

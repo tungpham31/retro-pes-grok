@@ -7541,13 +7541,13 @@ export class MatchEngine {
       ? clamp(this.ball.vx * (drivenThrough ? 0.14 : counterAttack ? 0.11 : 0.07), -2.6, 2.6)
       : 0;
     let tx = trophyCam ? 0 : closeCeleb ? celebX : focusX * 0.98 + leadX + dynLead * 0.42 + wideLead * 0.42;
-    let ty = trophyCam ? 3.55 : closeCeleb ? 1.22 : kick ? 12.4 : sliding ? 16.4 : nearBox ? 16.6 : 16.8;
+    let ty = trophyCam ? 3.55 : closeCeleb ? 1.22 : kick ? 12.4 : sliding ? 16.8 : nearBox ? 17.0 : 17.2;
     if (!closeCeleb && !trophyCam) ty += nearEase * 2.4 + bottomEase * 1.15;
     if (!closeCeleb && !trophyCam && longCam) ty -= 0.85;
-    const rail = (kick ? 20.4 : nearBox ? 18.2 : sliding ? 18.0 : 18.4) + nearEase * 3.6 + bottomEase * 6.4 - (longCam ? 1.35 : 0);
+    const rail = (kick ? 20.4 : nearBox ? 16.2 : sliding ? 16.0 : 16.4) + nearEase * 3.2 + bottomEase * 6.8 - (longCam ? 1.35 : 0);
     let rawZ = closeCeleb ? celebZ : focusZ * (0.06 + bottomEase * 0.12) + rail;
     if (!closeCeleb) rawZ = Math.max(rawZ, focusZ + 10.2 + nearEase * 3.2 + bottomEase * 6.4);
-    let tz = trophyCam ? 8.8 : closeCeleb ? rawZ : Math.max(rawZ, kick ? 19.6 : 18.4 + bottomEase * 4.8);
+    let tz = trophyCam ? 8.8 : closeCeleb ? rawZ : Math.max(rawZ, kick ? 19.6 : 16.4 + bottomEase * 4.8);
     if (!closeCeleb && !trophyCam && bottomEase > 0.02) {
       ty = Math.min(ty, 18.8 + bottomEase * 0.6);
       tz = Math.max(tz, PITCH.halfW + 8.8 + bottomEase * 3.6);
@@ -7635,7 +7635,7 @@ export class MatchEngine {
       this.camera.updateProjectionMatrix();
       return;
     }
-    this.camera.fov = (trophyCam ? 32.8 : replaying ? this.replayCamPose().fov : offsideCam ? 34.2 : penaltyCam ? 34.8 : directFkCam ? 33.4 : cornerCam ? 36.8 : throwCam ? 34.2 : setPiece ? 32.5 : closeCeleb ? 38.4 : lineup ? 28.4 : kick ? 24.2 : sliding ? 39.2 : looseWide ? 40.0 : nearBox ? 38.4 : 38.8) + (replaying || offsideCam || setPiece || closeCeleb || kick || penaltyCam || lineup || trophyCam ? 0 : nearEase * 1.0 + bottomEase * 2.2) + (longCam && !replaying && !offsideCam && !setPiece && !closeCeleb && !kick && !penaltyCam && !lineup && !trophyCam ? -1.15 : 0);
+    this.camera.fov = (trophyCam ? 32.8 : replaying ? this.replayCamPose().fov : offsideCam ? 34.2 : penaltyCam ? 34.8 : directFkCam ? 33.4 : cornerCam ? 36.8 : throwCam ? 34.2 : setPiece ? 32.5 : closeCeleb ? 38.4 : lineup ? 28.4 : kick ? 24.2 : sliding ? 29.2 : looseWide ? 30.0 : nearBox ? 28.6 : 29.4) + (replaying || offsideCam || setPiece || closeCeleb || kick || penaltyCam || lineup || trophyCam ? 0 : nearEase * 0.6 + bottomEase * 2.6) + (longCam && !replaying && !offsideCam && !setPiece && !closeCeleb && !kick && !penaltyCam && !lineup && !trophyCam ? -1.15 : 0);
     const night = this.timeOfDay === 'night';
     const evening = this.timeOfDay === 'evening';
     if (this.scene.fog) {
@@ -7676,9 +7676,9 @@ export class MatchEngine {
     this.camera.updateProjectionMatrix();
     const leadHold = 1 - bottomEase * 0.78;
     let lookX = trophyCam ? 0 : closeCeleb ? scorer.x : focusX + leadX * 0.18 + dynLead + wideLead * 0.62 * leadHold;
-    let lookY = trophyCam ? 1.85 : closeCeleb ? 0.72 : nearBox ? 5.45 : 5.75;
-    lookY += nearEase * 0.10 + bottomEase * 0.06;
-    let lookZ = trophyCam ? 0.2 : closeCeleb ? scorer.z : (kick || lineup) ? focusZ - 0.6 : Math.min(focusZ * 0.14 - 5.2, focusZ - 4.0);
+    let lookY = trophyCam ? 1.85 : closeCeleb ? 0.72 : nearBox ? 1.02 : 1.05;
+    lookY += nearEase * 0.06 + bottomEase * 0.04;
+    let lookZ = trophyCam ? 0.2 : closeCeleb ? scorer.z : (kick || lineup) ? focusZ - 0.6 : focusZ - 1.15;
     if (!kick && !closeCeleb && !lineup && !trophyCam) lookZ = lookZ * (1 - nearEase) + (focusZ - 0.4) * nearEase;
     if (!kick && !closeCeleb && !lineup && !trophyCam && bottomEase > 0) lookZ = focusZ - 1.6 - bottomEase * 0.4;
     if (lineup) {

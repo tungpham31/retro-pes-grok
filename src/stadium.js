@@ -1092,7 +1092,7 @@ function makeJumbotron() {
   const mastR = mastL.clone();
   mastR.position.x = 6.4;
   board.add(frame, glow, face, mastL, mastR);
-  board.position.set(0, 9.15, -PITCH.halfW - 6.15);
+  board.position.set(0, 14.35, -PITCH.halfW - 6.15);
   board.userData.face = face;
   board.userData.faceMat = faceMat;
   board.userData.glow = glow;
