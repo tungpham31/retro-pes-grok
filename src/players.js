@@ -2109,24 +2109,80 @@ function findSkinnedSource(model) {
   return found;
 }
 
-function sculptFlushHair(geo, rearPull = 0.84) {
+function sculptFlushHair(geo, rearPull = 0.96) {
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i);
     let y = pos.getY(i);
     let z = pos.getZ(i);
     if (z < 0) z *= rearPull;
-    if (z > 0.02) z = 0.02 + (z - 0.02) * 1.08;
-    if (y > 0.08) y = 0.08 + (y - 0.08) * 0.84;
-    if (y < -0.02) y = -0.02 + (y + 0.02) * 0.70;
-    if (z > 0.06 && y < 0.02) y -= 0.012;
-    x *= 0.98;
+    if (z > 0.02) z = 0.02 + (z - 0.02) * 1.04;
+    if (y > 0.08) y = 0.08 + (y - 0.08) * 0.90;
+    if (y < -0.02) y = -0.02 + (y + 0.02) * 1.18;
+    if (z < -0.02 && y < 0.06) y -= 0.028;
+    if (z > 0.06 && y < 0.02) y -= 0.008;
+    x *= 1.02;
     pos.setXYZ(i, x, y, z);
   }
   pos.needsUpdate = true;
   geo.computeVertexNormals();
   geo.computeBoundingBox();
   geo.computeBoundingSphere();
+}
+
+function seatHairCapOnCranium(model, display) {
+  const head = findBone(model, 'Head');
+  let hair = null;
+  model.traverse((obj) => {
+    if (!hair && obj.name === 'WeldedHair') hair = obj;
+  });
+  if (!head || !hair || !display?.geometry) return;
+  model.updateMatrixWorld(true);
+  display.updateMatrixWorld(true);
+  head.updateMatrixWorld(true);
+  const invHead = head.matrixWorld.clone().invert();
+  const pos = display.geometry.attributes.position;
+  const v = new THREE.Vector3();
+  let minX = Infinity;
+  let minY = Infinity;
+  let minZ = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  let maxZ = -Infinity;
+  let n = 0;
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    display.localToWorld(v);
+    if (v.y < 1.50) continue;
+    v.applyMatrix4(invHead);
+    minX = Math.min(minX, v.x);
+    minY = Math.min(minY, v.y);
+    minZ = Math.min(minZ, v.z);
+    maxX = Math.max(maxX, v.x);
+    maxY = Math.max(maxY, v.y);
+    maxZ = Math.max(maxZ, v.z);
+    n += 1;
+  }
+  if (n < 8) return;
+  hair.geometry.computeBoundingBox();
+  const hb = hair.geometry.boundingBox;
+  const hx = Math.max(0.04, (hb.max.x - hb.min.x) * 0.5);
+  const hy = Math.max(0.04, hb.max.y - hb.min.y);
+  const hz = Math.max(0.04, (hb.max.z - hb.min.z) * 0.5);
+  const needX = ((maxX - minX) * 0.5 + 0.012) / hx;
+  const needZ = ((maxZ - minZ) * 0.5 + 0.014) / hz;
+  const needY = (maxY - minY + 0.018) / hy;
+  hair.scale.set(
+    Math.max(hair.scale.x, needX),
+    Math.max(hair.scale.y, needY * 0.92),
+    Math.max(hair.scale.z, needZ),
+  );
+  const cx = (minX + maxX) * 0.5;
+  const cz = (minZ + maxZ) * 0.5 - 0.006;
+  hair.position.x = cx;
+  hair.position.z = cz;
+  hair.position.y = maxY - hb.max.y * hair.scale.y + 0.006;
+  hair.updateMatrix();
 }
 
 function attachHairOnSkull(model, style, hairColor) {
@@ -2138,23 +2194,23 @@ function attachHairOnSkull(model, style, hairColor) {
     flatShading: false,
   }), 0.28);
   const extras = [];
-  const capGeo = new THREE.SphereGeometry(0.270, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.66);
-  sculptFlushHair(capGeo, 0.82);
+  const capGeo = new THREE.SphereGeometry(0.292, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.86);
+  sculptFlushHair(capGeo, 1.0);
   const cap = new THREE.Mesh(capGeo, hairMat);
   cap.name = 'WeldedHair';
-  cap.scale.set(1.05, 0.96, 1.04);
-  cap.position.set(0, 0.222, 0.040);
+  cap.scale.set(1.10, 1.02, 1.10);
+  cap.position.set(0, 0.188, 0.008);
   extras.push(cap);
   if (style === 0) {
-    cap.scale.set(1.02, 0.90, 1.02);
-    cap.position.set(0, 0.228, 0.034);
+    cap.scale.set(1.08, 0.98, 1.08);
+    cap.position.set(0, 0.192, 0.006);
     const crop = new THREE.Mesh(new THREE.SphereGeometry(0.118, 10, 8), hairMat);
     crop.scale.set(1.16, 0.28, 0.72);
     crop.position.set(0, 0.318, 0.078);
     extras.push(crop);
   } else if (style === 1) {
-    cap.scale.set(1.06, 1.00, 1.05);
-    cap.position.set(0.012, 0.240, 0.034);
+    cap.scale.set(1.12, 1.02, 1.12);
+    cap.position.set(0.006, 0.194, 0.006);
     const crown = new THREE.Mesh(new THREE.SphereGeometry(0.142, 12, 10), hairMat);
     crown.scale.set(1.10, 0.42, 1.02);
     crown.position.set(0.018, 0.338, 0.028);
@@ -2164,15 +2220,15 @@ function attachHairOnSkull(model, style, hairColor) {
     sweep.position.set(0.055, 0.308, 0.108);
     extras.push(sweep);
   } else if (style === 2) {
-    cap.scale.set(0.98, 0.70, 0.98);
-    cap.position.set(0, 0.208, 0.022);
+    cap.scale.set(1.08, 0.84, 1.08);
+    cap.position.set(0, 0.186, 0.004);
     const buzz = new THREE.Mesh(new THREE.SphereGeometry(0.252, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.42), hairMat);
     buzz.scale.set(0.94, 0.52, 0.96);
     buzz.position.set(0, 0.236, 0.008);
     extras.push(buzz);
   } else if (style === 3) {
-    cap.scale.set(1.08, 0.92, 1.06);
-    cap.position.set(0, 0.236, 0.022);
+    cap.scale.set(1.14, 0.98, 1.12);
+    cap.position.set(0, 0.194, 0.004);
     const fade = new THREE.Mesh(new THREE.SphereGeometry(0.248, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat);
     fade.scale.set(1.02, 0.78, 1.00);
     fade.position.set(0, 0.248, 0.008);
@@ -2295,6 +2351,7 @@ function attachWeldedFootballer(root, model, kit, index, opts = {}) {
     skeleton: source.skeleton,
   };
   bakeWeldedDisplay(root);
+  seatHairCapOnCranium(model, display);
   return mesh;
 }
 
@@ -3025,9 +3082,9 @@ function tuckArms(u, amount) {
   // V44: keep a natural outward clearance. Upper-arm local X is the
   // abduction axis; a positive offset hangs the arms slightly outside
   // the hips so they never tuck into the waist.
-  const flare = 0.16 + Math.max(0, amount) * 0.10;
-  if (u.bones.upperArmL) u.bones.upperArmL.rotateX(flare);
-  if (u.bones.upperArmR) u.bones.upperArmR.rotateX(flare);
+  const flare = 0.22 + Math.max(0, amount) * 0.16;
+  if (u.bones.upperArmL) u.bones.upperArmL.rotateZ(flare);
+  if (u.bones.upperArmR) u.bones.upperArmR.rotateZ(-flare);
 }
 
 function dropShoulders(u, amount) {
@@ -3376,6 +3433,7 @@ export function animatePlayer(mesh, pose, dt) {
   restoreAnimatedPose(u);
   u.mixer.update(dt);
   captureAnimatedPose(u);
+  if ((pose.speed || 0) < 0.4 && !pose.celebrate && !pose.slide) tuckArms(u, 0.55);
 
   if ((pose.rouletteT || 0) > 0 && u.bones.hips) {
     const window = 0.62;
