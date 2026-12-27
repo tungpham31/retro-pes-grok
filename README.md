@@ -1,4 +1,4 @@
-# Ubunbun V64
+# Ubunbun V65
 
 A retro 3D arcade soccer game inspired by late-90s broadcast football games. Pick a side, set the difficulty, and play a short 11-a-side match in the browser.
 
@@ -175,3 +175,5 @@ V62 stands the welded head upright with a natural oval cranium, remaps the paint
 V63 builds a dedicated upright PS2 head, cylindrical neck, and collared jersey instead of pinching the cranium out of the torso lathe, seats short hair flush on the scalp, fills the arms into an athletic run swing, and lifts boot soles so white turf smears disappear. CPU sides hold 8–16 m passing lanes, keep backheels rare, and push progressive passes, through-balls, wing switches, and box runs into genuine shots. Wide framing keeps the V62 pitch lock. Telemetry writes `v63_physics_telemetry.json`.
 
 V64 locks every welded vertex to the correct side of the rig so shoulders stay round and running strides no longer stretch a ski-bar between the boots, paints a soft PS2 face without cartoon outlines, and lets CPU carriers shield and burst through midfield so wingers and strikers can run behind the back line for through-balls, switches, and genuine shots. Wide framing keeps the V63 pitch lock. Telemetry writes `v64_physics_telemetry.json`.
+
+V65 restores a rock-solid Wide camera that keeps the ball on screen through far-flank and byline runs without whipping, sends wingers into a lofted cross or low cutback within about a second of reaching the attacking corner, and paints a readable PS2 close-up with clear eyes, brows, nose, and lips, smoother sleeve joins, rounded mitten hands, and dark planted boots. Telemetry writes `v65_physics_telemetry.json`.

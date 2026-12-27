@@ -2405,7 +2405,7 @@ function attachWeldedFootballer(root, model, kit, index, opts = {}) {
     flatShading: false,
   });
   const soleMat = new THREE.MeshStandardMaterial({
-    color: 0x1a1613,
+    color: 0x100e0c,
     roughness: 0.78,
     metalness: 0.04,
     flatShading: false,
@@ -2501,7 +2501,7 @@ function clipName(pose) {
 
 function headTexture(skin) {
   const tone = hexToRgb(skin);
-  return cachedTexture(`head-v64:${skin}`, (g, w, h) => {
+  return cachedTexture(`head-v65b:${skin}`, (g, w, h) => {
     const rgb = (r, gv, b, a = 1) => `rgba(${Math.max(0, Math.min(255, r))},${Math.max(0, Math.min(255, gv))},${Math.max(0, Math.min(255, b))},${a})`;
     const shade = (amount, alpha = 0.5) => rgb(tone.r - amount, tone.g - amount * 0.92, tone.b - amount * 0.82, alpha);
     const lift = (amount, alpha = 0.35) => rgb(tone.r + amount, tone.g + amount * 0.78, tone.b + amount * 0.55, alpha);
@@ -2555,96 +2555,93 @@ function headTexture(skin) {
     g.fill();
 
     const socket = (ex) => {
-      const well = g.createRadialGradient(ex, h * 0.50, 4, ex, h * 0.505, 34);
-      well.addColorStop(0, shade(42, 0.28));
-      well.addColorStop(0.7, shade(24, 0.16));
+      const well = g.createRadialGradient(ex, h * 0.50, 6, ex, h * 0.508, 42);
+      well.addColorStop(0, shade(48, 0.34));
+      well.addColorStop(0.7, shade(26, 0.18));
       well.addColorStop(1, shade(8, 0));
       g.fillStyle = well;
       g.beginPath();
-      g.ellipse(ex, h * 0.505, 32, 16, 0, 0, Math.PI * 2);
+      g.ellipse(ex, h * 0.508, 40, 20, 0, 0, Math.PI * 2);
       g.fill();
     };
-    socket(cx - 58);
-    socket(cx + 58);
+    socket(cx - 62);
+    socket(cx + 62);
 
     const brow = (x0, x1) => {
-      const band = g.createLinearGradient(0, h * 0.40, 0, h * 0.46);
-      band.addColorStop(0, shade(28, 0));
-      band.addColorStop(0.45, shade(46, 0.34));
-      band.addColorStop(1, shade(18, 0));
-      g.fillStyle = band;
+      g.fillStyle = shade(72, 0.78);
       g.beginPath();
       g.moveTo(x0, h * 0.438);
       g.quadraticCurveTo((x0 + x1) * 0.5, h * 0.392, x1, h * 0.438);
-      g.quadraticCurveTo((x0 + x1) * 0.5, h * 0.452, x0, h * 0.438);
+      g.quadraticCurveTo((x0 + x1) * 0.5, h * 0.462, x0, h * 0.438);
       g.fill();
     };
-    brow(cx - 88, cx - 18);
-    brow(cx + 18, cx + 88);
+    brow(cx - 108, cx - 18);
+    brow(cx + 18, cx + 108);
 
     const drawEye = (ex, flip) => {
-      g.fillStyle = '#f3eee6';
+      g.fillStyle = '#fffaf3';
       g.beginPath();
-      g.ellipse(ex, h * 0.514, 20.4, 9.2, 0, 0, Math.PI * 2);
+      g.ellipse(ex, h * 0.518, 38.0, 18.4, 0, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = '#3a5d7c';
+      g.fillStyle = '#243f5c';
       g.beginPath();
-      g.ellipse(ex + flip * 0.4, h * 0.515, 9.2, 8.4, 0, 0, Math.PI * 2);
+      g.ellipse(ex + flip * 0.8, h * 0.520, 17.4, 16.2, 0, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = '#14110e';
+      g.fillStyle = '#0b0908';
       g.beginPath();
-      g.arc(ex + flip * 0.4, h * 0.516, 4.4, 0, Math.PI * 2);
+      g.arc(ex + flip * 0.8, h * 0.521, 8.0, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = 'rgba(248,244,236,0.82)';
+      g.fillStyle = 'rgba(255,252,246,0.95)';
       g.beginPath();
-      g.arc(ex + flip * 0.4 - 2.0, h * 0.508, 1.6, 0, Math.PI * 2);
+      g.arc(ex + flip * 0.8 - 3.2, h * 0.508, 2.8, 0, Math.PI * 2);
       g.fill();
-      const lid = g.createLinearGradient(0, h * 0.492, 0, h * 0.512);
-      lid.addColorStop(0, shade(38, 0.28));
-      lid.addColorStop(1, shade(18, 0));
-      g.fillStyle = lid;
+      g.fillStyle = shade(58, 0.55);
       g.beginPath();
-      g.ellipse(ex, h * 0.504, 18.4, 5.4, 0, Math.PI, Math.PI * 2);
+      g.ellipse(ex, h * 0.504, 34.0, 8.4, 0, Math.PI, Math.PI * 2);
       g.fill();
     };
-    drawEye(cx - 58, -1);
-    drawEye(cx + 58, 1);
+    drawEye(cx - 68, -1);
+    drawEye(cx + 68, 1);
 
-    const bridge = g.createLinearGradient(cx - 8, 0, cx + 10, 0);
-    bridge.addColorStop(0, shade(18, 0));
-    bridge.addColorStop(0.38, lift(16, 0.28));
-    bridge.addColorStop(0.72, shade(22, 0.18));
-    bridge.addColorStop(1, shade(10, 0));
+    const bridge = g.createLinearGradient(cx - 12, 0, cx + 14, 0);
+    bridge.addColorStop(0, shade(22, 0));
+    bridge.addColorStop(0.36, lift(22, 0.42));
+    bridge.addColorStop(0.70, shade(30, 0.32));
+    bridge.addColorStop(1, shade(12, 0));
     g.fillStyle = bridge;
     g.beginPath();
-    g.ellipse(cx, h * 0.575, 8.5, 28, 0, 0, Math.PI * 2);
+    g.ellipse(cx, h * 0.578, 11.5, 34, 0, 0, Math.PI * 2);
     g.fill();
 
-    const tip = g.createRadialGradient(cx - 1, h * 0.612, 2, cx, h * 0.618, 16);
-    tip.addColorStop(0, lift(12, 0.26));
-    tip.addColorStop(0.55, shade(16, 0.16));
+    const tip = g.createRadialGradient(cx - 1, h * 0.616, 2, cx, h * 0.622, 20);
+    tip.addColorStop(0, lift(16, 0.34));
+    tip.addColorStop(0.55, shade(20, 0.22));
     tip.addColorStop(1, shade(8, 0));
     g.fillStyle = tip;
     g.beginPath();
-    g.ellipse(cx, h * 0.616, 13, 8, 0, 0, Math.PI * 2);
+    g.ellipse(cx, h * 0.620, 16, 10, 0, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = shade(34, 0.28);
+    g.fillStyle = shade(40, 0.38);
     g.beginPath();
-    g.ellipse(cx - 8.5, h * 0.622, 3.6, 2.2, 0.2, 0, Math.PI * 2);
-    g.ellipse(cx + 8.5, h * 0.622, 3.6, 2.2, -0.2, 0, Math.PI * 2);
+    g.ellipse(cx - 10.2, h * 0.626, 4.4, 2.8, 0.2, 0, Math.PI * 2);
+    g.ellipse(cx + 10.2, h * 0.626, 4.4, 2.8, -0.2, 0, Math.PI * 2);
     g.fill();
 
-    g.fillStyle = shade(22, 0.18);
+    g.fillStyle = shade(18, 0.16);
     g.beginPath();
-    g.ellipse(cx, h * 0.678, 24, 7.2, 0, 0, Math.PI * 2);
+    g.ellipse(cx, h * 0.676, 28, 8.4, 0, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = rgb(Math.min(255, tone.r + 8), Math.max(0, tone.g - 18), Math.max(0, tone.b - 16), 0.42);
+    g.fillStyle = rgb(Math.min(255, tone.r + 8), Math.max(0, tone.g - 36), Math.max(0, tone.b - 28), 0.82);
     g.beginPath();
-    g.ellipse(cx, h * 0.688, 20, 5.4, 0, 0, Math.PI * 2);
+    g.ellipse(cx, h * 0.686, 28, 7.4, 0, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = shade(16, 0.16);
+    g.fillStyle = rgb(Math.min(255, tone.r - 6), Math.max(0, tone.g - 42), Math.max(0, tone.b - 32), 0.70);
     g.beginPath();
-    g.ellipse(cx, h * 0.702, 16, 3.6, 0, 0, Math.PI * 2);
+    g.ellipse(cx, h * 0.700, 22, 5.2, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = shade(28, 0.22);
+    g.beginPath();
+    g.ellipse(cx, h * 0.708, 18, 3.4, 0, 0, Math.PI * 2);
     g.fill();
     g.fillStyle = shade(36, 0.22);
     g.beginPath();
@@ -2654,20 +2651,20 @@ function headTexture(skin) {
 }
 
 function bootTexture() {
-  return cachedTexture('boot-v64', (g, w, h) => {
-    g.fillStyle = '#171310';
+  return cachedTexture('boot-v65', (g, w, h) => {
+    g.fillStyle = '#14110f';
     g.fillRect(0, 0, w, h);
-    g.fillStyle = '#221c18';
+    g.fillStyle = '#1c1714';
     g.fillRect(0, h * 0.62, w, h * 0.38);
-    g.fillStyle = '#0e0c0b';
-    g.fillRect(0, h * 0.86, w, h * 0.14);
-    g.fillStyle = '#8d8478';
-    g.fillRect(w * 0.10, h * 0.30, w * 0.032, h * 0.24);
-    g.fillRect(w * 0.868, h * 0.30, w * 0.032, h * 0.24);
-    g.fillStyle = '#6f675c';
-    g.fillRect(w * 0.45, h * 0.30, w * 0.10, h * 0.22);
-    g.strokeStyle = '#9a9184';
-    g.lineWidth = 3;
+    g.fillStyle = '#0b0908';
+    g.fillRect(0, h * 0.82, w, h * 0.18);
+    g.fillStyle = '#3a342e';
+    g.fillRect(w * 0.10, h * 0.30, w * 0.028, h * 0.22);
+    g.fillRect(w * 0.872, h * 0.30, w * 0.028, h * 0.22);
+    g.fillStyle = '#2c2722';
+    g.fillRect(w * 0.45, h * 0.30, w * 0.10, h * 0.20);
+    g.strokeStyle = '#3f3832';
+    g.lineWidth = 2.4;
     for (let i = 0; i < 5; i++) {
       const y = h * (0.28 + i * 0.07);
       g.beginPath();
@@ -2675,7 +2672,7 @@ function bootTexture() {
       g.lineTo(w * 0.60, y + 4);
       g.stroke();
     }
-    g.fillStyle = 'rgba(255,255,255,0.10)';
+    g.fillStyle = 'rgba(48,42,36,0.35)';
     g.fillRect(w * 0.30, h * 0.12, w * 0.18, h * 0.08);
   }, 256, 256);
 }

@@ -4021,8 +4021,17 @@ export class MatchEngine {
         this.shoot(p, power, this.teamStats(p).att, err, finesse);
         return;
       }
+      const boxMates = this.teammates(p).filter((m) => m !== p && m.role !== 'gk' && Math.abs(this.oppGoalX(p.team) - m.x) < 18.5 && Math.abs(m.z) < 14.5);
+      const bylineRun = distGoal < 16.8 && Math.abs(p.z) > 15.6;
+      if (bylineRun && heldAge > 0.20) {
+        const cutback = (distGoal < 10.2 || Math.abs(p.z) > 22.4) && boxMates.length > 0;
+        if (cutback) this.lowCutback(p, { x: dir * 0.18, z: -Math.sign(p.z || 1), mag: 1 }, err);
+        else this.lobPass(p, { x: dir * 0.30, z: -Math.sign(p.z || 1), mag: 1 }, err, 0.80 + Math.random() * 0.10);
+        this.cpuAerialT = 0;
+        return;
+      }
       const wide = Math.abs(p.z) > 9.4;
-      if (wide && distGoal < 34 && distGoal > 18 && heldAge > 0.40) {
+      if (wide && distGoal < 34 && distGoal > 16.2 && heldAge > 0.38) {
         this.lobPass(p, { x: dir * 0.42, z: -Math.sign(p.z || 1), mag: 1 }, err, 0.82 + Math.random() * 0.10);
         this.cpuAerialT = 0;
         return;
@@ -7845,8 +7854,14 @@ export class MatchEngine {
     const dynCam = camMode === 'dynamic';
     const attackTeam = owner ? owner.team : (this.ball.lastTeam === 0 || this.ball.lastTeam === 1 ? this.ball.lastTeam : 0);
     const dynLead = dynCam ? this.attackDir(attackTeam) * 2.35 : 0;
+    const wideBylineAmt = camMode === 'wide' && !closeCeleb && !trophyCam && !kick && this.phase !== 'lineup'
+      ? clamp((Math.abs(this.ball.x) - 34) / 16, 0, 1)
+      : 0;
+    const wideFarAmt = camMode === 'wide' && !closeCeleb && !trophyCam && !kick && this.phase !== 'lineup'
+      ? clamp((-Math.min(this.ball.z, focusZ) - 8) / 20, 0, 1)
+      : 0;
     const wideLead = camMode === 'wide' && !closeCeleb && !trophyCam && (!setPiece || throwCam)
-      ? clamp(this.ball.vx * (drivenThrough ? 0.24 : counterAttack ? 0.18 : 0.12), -4.6, 4.6)
+      ? clamp(this.ball.vx * (drivenThrough ? 0.24 : counterAttack ? 0.18 : 0.12), wideBylineAmt > 0.15 ? -6.0 : -4.6, wideBylineAmt > 0.15 ? 6.0 : 4.6)
       : 0;
     let tx = trophyCam ? 0 : closeCeleb ? celebX : focusX * 0.99 + leadX + dynLead * 0.42 + wideLead * 0.55;
     let ty = trophyCam ? 3.55 : closeCeleb ? 1.22 : kick ? 12.4 : sliding ? 18.72 : nearBox ? 18.62 : 18.78;
@@ -7936,7 +7951,7 @@ export class MatchEngine {
       this.camera.updateProjectionMatrix();
       return;
     }
-    this.camera.fov = (trophyCam ? 32.8 : replaying ? this.replayCamPose().fov : offsideCam ? 34.2 : penaltyCam ? 34.8 : directFkCam ? 33.4 : cornerCam ? 36.8 : throwCam ? 26.2 : setPiece ? 32.5 : closeCeleb ? 38.4 : lineup ? 28.4 : kick ? 24.2 : sliding ? 25.62 : looseWide ? 25.92 : nearBox ? 25.52 : 25.68) + (replaying || offsideCam || (setPiece && !throwCam) || closeCeleb || kick || penaltyCam || lineup || trophyCam ? 0 : nearEase * 0.08 + bottomEase * 0.28) + (longCam && !replaying && !offsideCam && !setPiece && !closeCeleb && !kick && !penaltyCam && !lineup && !trophyCam ? -1.15 : 0);
+    this.camera.fov = (trophyCam ? 32.8 : replaying ? this.replayCamPose().fov : offsideCam ? 34.2 : penaltyCam ? 34.8 : directFkCam ? 33.4 : cornerCam ? 36.8 : throwCam ? 26.2 : setPiece ? 32.5 : closeCeleb ? 38.4 : lineup ? 28.4 : kick ? 24.2 : sliding ? 25.42 : looseWide ? 25.72 : nearBox ? 25.32 : 25.46) + (replaying || offsideCam || (setPiece && !throwCam) || closeCeleb || kick || penaltyCam || lineup || trophyCam ? 0 : nearEase * 0.08 + bottomEase * 0.28) + (longCam && !replaying && !offsideCam && !setPiece && !closeCeleb && !kick && !penaltyCam && !lineup && !trophyCam ? -1.15 : 0) + (replaying || offsideCam || (setPiece && !throwCam) || closeCeleb || kick || penaltyCam || lineup || trophyCam ? 0 : wideFarAmt * 0.62 + wideBylineAmt * 0.34);
     const night = this.timeOfDay === 'night';
     const evening = this.timeOfDay === 'evening';
     if (this.scene.fog) {
@@ -7993,24 +8008,37 @@ export class MatchEngine {
       lookY -= farAmt * 0.06;
     }
     if (!kick && !closeCeleb && !lineup && !trophyCam && !replaying && !offsideCam && !(setPiece && !throwCam) && camMode === 'wide') {
-      lookZ = Math.max(lookZ, Math.min(-4.8, Math.min(this.ball.z, focusZ) + 1.6));
-      ty = Math.max(ty, 18.55);
-      tz = Math.max(tz, 22.4);
+      const farBallZ = Math.min(this.ball.z, focusZ);
+      // Midfield stays pitch-locked. Far-flank and byline balls ease lookZ just
+      // enough to stay inside the top of the frame without filling it with stands.
+      const lookFloor = (wideFarAmt > 0.04 || wideBylineAmt > 0.18)
+        ? clamp(farBallZ + 2.4, -14.2, -4.8)
+        : -4.8;
+      lookZ = clamp(Math.max(lookZ, lookFloor), lookFloor, Math.max(lookFloor, -2.4));
+      ty = Math.max(ty, 18.42 + wideFarAmt * 1.05 + wideBylineAmt * 0.28);
+      tz = Math.max(tz, 22.2 + wideFarAmt * 1.15);
+      lookX = lookX * 0.62 + this.ball.x * 0.38;
+      tx = tx * 0.78 + this.ball.x * 0.22;
       const ballSpeedNow = Math.hypot(this.ball.vx, this.ball.vz);
       const looseBall = !this.ball.owner;
       if (looseBall || ballSpeedNow > 11.5 || (this.ball.y || 0) > 1.4) {
-        const chase = ballSpeedNow > 14 ? 0.88 : 0.58;
-        lookX = lookX * (1 - chase) + this.ball.x * chase + clamp(this.ball.vx * 0.10, -2.8, 2.8);
-        lookZ = clamp(lookZ * 0.55 + this.ball.z * 0.45, Math.min(-4.8, this.ball.z - 0.4), Math.max(this.ball.z + 0.4, -4.8));
-        tx = tx * (1 - chase) + (this.ball.x + clamp(this.ball.vx * 0.12, -3.2, 3.2)) * chase;
+        const chase = ballSpeedNow > 14 ? 0.64 : 0.48;
+        lookX = lookX * (1 - chase) + this.ball.x * chase + clamp(this.ball.vx * 0.08, -2.2, 2.2);
+        lookZ = clamp(lookZ * 0.58 + this.ball.z * 0.42, lookFloor, Math.max(this.ball.z + 0.6, -4.8));
+        tx = tx * (1 - chase) + (this.ball.x + clamp(this.ball.vx * 0.10, -2.6, 2.6)) * chase;
         if (this.ball.z < -6) {
-          ty = Math.max(ty, 19.15);
-          tz = Math.max(tz, 24.2);
+          ty = Math.max(ty, 19.55);
+          tz = Math.max(tz, 24.9);
         }
         if ((this.ball.y || 0) > 2.2) {
-          ty = Math.max(ty, 19.05);
+          ty = Math.max(ty, 19.18);
           lookY = Math.max(lookY, 0.62);
         }
+      }
+      if (wideBylineAmt > 0) {
+        const side = Math.sign(this.ball.x) || 1;
+        tx += side * wideBylineAmt * 2.2;
+        lookX = lookX * (1 - wideBylineAmt * 0.42) + this.ball.x * (wideBylineAmt * 0.42);
       }
     }
     if (lineup) {
@@ -8074,22 +8102,21 @@ export class MatchEngine {
       this.lookVelY = this.lookVelY || 0;
       this.lookVelZ = this.lookVelZ || 0;
       const chasingBall = camMode === 'wide' && (!this.ball.owner || Math.hypot(this.ball.vx, this.ball.vz) > 12);
-      const fastBall = Math.hypot(this.ball.vx, this.ball.vy, this.ball.vz) > 14;
-      const horizCap = throwCam ? 7.4 : fastBall ? 28 : chasingBall ? 12.4 : 8.6;
+      const horizCap = throwCam ? 7.4 : chasingBall ? 9.55 : 8.8;
       const [nx, nvx] = dampCritically(this.camPos.x, this.camVelX, tx, dt, 5.4, horizCap);
-      const [nz, nvz] = dampCritically(this.camPos.z, this.camVelZ, tz, dt, 5.2, horizCap);
+      const [nz, nvz] = dampCritically(this.camPos.z, this.camVelZ, tz, dt, 5.0, horizCap);
       const horiz = Math.hypot(nvx, nvz);
       const scale = horiz > horizCap ? horizCap / horiz : 1;
       this.camPos.x = this.camPos.x + (nx - this.camPos.x) * scale;
       this.camPos.z = this.camPos.z + (nz - this.camPos.z) * scale;
       this.camVelX = nvx * scale;
       this.camVelZ = nvz * scale;
-      const [ny, nvy] = dampCritically(this.camPos.y, this.camVelY, ty, dt, 3.6, 12);
+      const [ny, nvy] = dampCritically(this.camPos.y, this.camVelY, ty, dt, 3.4, 8);
       this.camPos.y = ny;
       this.camVelY = nvy;
-      const [lx, lvx] = dampCritically(this.look.x, this.lookVelX, lookX, dt, 5.2, 18);
-      const [ly, lvy] = dampCritically(this.look.y, this.lookVelY, lookY, dt, 3.8, 8);
-      const [lz, lvz] = dampCritically(this.look.z, this.lookVelZ, lookZ, dt, 4.8, 16);
+      const [lx, lvx] = dampCritically(this.look.x, this.lookVelX, lookX, dt, 5.4, 12.5);
+      const [ly, lvy] = dampCritically(this.look.y, this.lookVelY, lookY, dt, 3.6, 6);
+      const [lz, lvz] = dampCritically(this.look.z, this.lookVelZ, lookZ, dt, 4.6, 9.2);
       this.look.set(lx, ly, lz);
       this.lookVelX = lvx;
       this.lookVelY = lvy;
@@ -9366,6 +9393,55 @@ export class MatchEngine {
 
   stageV64Touchline() {
     this.stageV63Touchline();
+  }
+
+  stageV65Closeup() {
+    this.stageV65FrontCloseup();
+  }
+
+  stageV65Touchline() {
+    this.stageV64Touchline();
+  }
+
+  stageV65FrontCloseup() {
+    this.stageV64FrontCloseup();
+    const italy = this.players.find((p) => p.team === 1 && p.slot === 9 && this.isOnPitch(p))
+      || this.players.find((p) => p.team === 1 && p.role !== 'gk' && this.isOnPitch(p));
+    const brazil = this.players.find((p) => p.team === 0 && p.slot === 9 && this.isOnPitch(p))
+      || this.players.find((p) => p.team === 0 && p.role !== 'gk' && this.isOnPitch(p));
+    const faceCam = -Math.PI / 2;
+    if (italy) {
+      italy.x = 0.52;
+      italy.z = 5.22;
+      italy.facing = faceCam - 0.10;
+      italy.vx = 0;
+      italy.vz = 0;
+      italy.kickT = 0;
+      if (italy.mesh) italy.mesh.rotation.y = -italy.facing;
+    }
+    if (brazil) {
+      brazil.x = -0.50;
+      brazil.z = 5.24;
+      brazil.facing = faceCam + 0.12;
+      brazil.vx = 0;
+      brazil.vz = 0;
+      brazil.kickT = 0;
+      if (brazil.mesh) brazil.mesh.rotation.y = -brazil.facing;
+    }
+    this.closeupPinT = 8;
+    this.closeupPin = [italy, brazil].filter(Boolean).map((p) => ({
+      p,
+      x: p.x,
+      z: p.z,
+      facing: p.facing,
+    }));
+    this.camPos.set(0.00, 1.54, 3.18);
+    this.look.set(0.00, 1.56, 5.22);
+    this.camera.position.copy(this.camPos);
+    this.camera.lookAt(this.look);
+    this.camera.fov = 30;
+    this.camera.updateProjectionMatrix();
+    this.holdCamT = 8;
   }
 
   stageV64FrontCloseup() {

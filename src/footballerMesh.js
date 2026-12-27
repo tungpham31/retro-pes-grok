@@ -189,12 +189,12 @@ function polishWeldedContours(geometry) {
     // verts stay seated on the arm bones instead of being yanked inward.
     if (ax > 0.34 && ax < 0.58 && y > 3.28 && y < 3.88) {
       const t = THREE.MathUtils.clamp((ax - 0.34) / 0.44, 0, 1);
-      const ceiling = 3.836 - t * 0.38;
-      if (y > ceiling) y = ceiling - (y - ceiling) * 0.55;
-      const round = 0.536 + Math.sin(t * Math.PI) * 0.052;
-      if (ax > round) x = Math.sign(x || 1) * (round + (ax - round) * 0.28);
-      y -= t * 0.018;
-      z *= 1 - t * 0.04;
+      const ceiling = 3.848 - t * 0.34;
+      if (y > ceiling) y = ceiling - (y - ceiling) * 0.28;
+      const round = 0.542 + Math.sin(t * Math.PI) * 0.046;
+      if (ax > round) x = Math.sign(x || 1) * (round + (ax - round) * 0.42);
+      y -= t * 0.010;
+      z *= 1 - t * 0.02;
     }
     if (y > 1.36 && y < 1.62 && ax > 0.08 && ax < 0.50) {
       const hem = 1 - Math.abs(y - 1.48) / 0.14;
@@ -373,7 +373,7 @@ function bootUv(x, y, z, t) {
   const around = t;
   // Keep the sole and lower welt on the dark leather band so white side
   // stripes cannot smear onto the turf in the Wide camera.
-  if (y < 0.072) return [0.50, 0.06];
+  if (y < 0.092) return [0.50, 0.04];
   return [0.18 + around * 0.64, 0.22 + along * 0.62];
 }
 
@@ -393,9 +393,9 @@ function sleeveWeights(b, side, along) {
   const palm = side === 'L' ? b.palmL : b.palmR;
   // Keep the deltoid cap on the torso/shoulder so idle and run poses cannot
   // stretch a locked ring into a hanging sleeve ring.
-  if (along < 0.12) return blend2(b.torso, shoulder, 0.42);
-  if (along < 0.24) return blend2(shoulder, upper, 0.18 + (along - 0.12) * 2.2);
-  if (along < 0.38) return blend2(shoulder, upper, 0.44 + (along - 0.24) * 2.4);
+  if (along < 0.10) return blend2(b.torso, shoulder, 0.36);
+  if (along < 0.22) return blend2(shoulder, upper, 0.16 + (along - 0.10) * 2.0);
+  if (along < 0.40) return blend2(shoulder, upper, 0.40 + (along - 0.22) * 2.2);
   if (along < 0.56) return [[upper, 1]];
   if (along < 0.70) return blend2(upper, lower, (along - 0.56) / 0.14);
   if (along < 0.88) return [[lower, 1]];
@@ -451,7 +451,7 @@ function addTorso(builder) {
       const fold = ring.y > 2.48 && ring.y < 3.28 ? Math.sin(a * 3.0) * 0.012 : 0;
       const backRidge = ring.y > 3.46 && ring.y < 3.78 ? Math.max(0, -Math.cos(a)) * -0.010 : 0;
       const collarDip = ring.y > 3.86 && ring.y < 3.98 ? Math.max(0, Math.cos(a)) * -0.010 : 0;
-      const roundShoulder = ring.y > 3.50 && ring.y < 3.80 ? Math.abs(Math.sin(a)) * 0.012 : 0;
+      const roundShoulder = ring.y > 3.48 && ring.y < 3.82 ? Math.abs(Math.sin(a)) * 0.022 : 0;
       return { x: x + Math.sign(x || 1) * (delt + trap), y: y + slope + collarDip - roundShoulder, z: z + pec - seat + fold + backRidge };
     }));
   }
@@ -515,20 +515,23 @@ function addArm(builder, side, torso, rig) {
   const shoulder = rig?.shoulder || { x: sign * 0.26, y: 3.58, z: 0.02 };
   const delt = lerp3(shoulder, upper, 0.38);
   const stations = [
-    { t: 0.00, r: 0.156, mat: MAT.SHIRT, from: shoulder, to: delt },
-    { t: 0.38, r: 0.174, mat: MAT.SHIRT, from: shoulder, to: delt },
-    { t: 0.72, r: 0.172, mat: MAT.SHIRT, from: shoulder, to: delt },
-    { t: 1.00, r: 0.174, mat: MAT.SHIRT, from: delt, to: upper },
-    { t: 0.28, r: 0.182, mat: MAT.SHIRT, from: upper, to: lower },
-    { t: 0.58, r: 0.176, mat: MAT.SHIRT, from: upper, to: lower },
-    { t: 0.86, r: 0.168, mat: MAT.SHIRT, from: upper, to: lower },
-    { t: 1.00, r: 0.162, mat: MAT.SHIRT, from: upper, to: lower },
-    { t: 0.22, r: 0.158, mat: MAT.SHIRT, from: lower, to: palm },
-    { t: 0.46, r: 0.150, mat: MAT.SKIN, from: lower, to: palm },
-    { t: 0.68, r: 0.140, mat: MAT.SKIN, from: lower, to: palm },
-    { t: 0.86, r: 0.128, mat: MAT.SKIN, from: lower, to: palm },
-    { t: 1.00, r: 0.112, mat: MAT.SKIN, from: lower, to: palm },
-    { t: 1.18, r: 0.078, mat: MAT.SKIN, from: lower, to: palm },
+    { t: 0.00, r: 0.164, mat: MAT.SHIRT, from: shoulder, to: delt },
+    { t: 0.28, r: 0.172, mat: MAT.SHIRT, from: shoulder, to: delt },
+    { t: 0.54, r: 0.176, mat: MAT.SHIRT, from: shoulder, to: delt },
+    { t: 0.78, r: 0.178, mat: MAT.SHIRT, from: shoulder, to: delt },
+    { t: 1.00, r: 0.178, mat: MAT.SHIRT, from: delt, to: upper },
+    { t: 0.22, r: 0.180, mat: MAT.SHIRT, from: upper, to: lower },
+    { t: 0.46, r: 0.178, mat: MAT.SHIRT, from: upper, to: lower },
+    { t: 0.70, r: 0.174, mat: MAT.SHIRT, from: upper, to: lower },
+    { t: 1.00, r: 0.168, mat: MAT.SHIRT, from: upper, to: lower },
+    { t: 0.22, r: 0.160, mat: MAT.SHIRT, from: lower, to: palm },
+    { t: 0.46, r: 0.152, mat: MAT.SKIN, from: lower, to: palm },
+    { t: 0.68, r: 0.144, mat: MAT.SKIN, from: lower, to: palm },
+    { t: 0.86, r: 0.136, mat: MAT.SKIN, from: lower, to: palm },
+    { t: 1.00, r: 0.128, mat: MAT.SKIN, from: lower, to: palm },
+    { t: 1.12, r: 0.132, mat: MAT.SKIN, from: lower, to: palm },
+    { t: 1.22, r: 0.124, mat: MAT.SKIN, from: lower, to: palm },
+    { t: 1.30, r: 0.118, mat: MAT.SKIN, from: lower, to: palm },
   ];
   const starts = [];
   const axis = new THREE.Vector3();
@@ -608,7 +611,7 @@ function addArm(builder, side, torso, rig) {
     builder.stitch(starts[i], starts[i + 1], segs, stations[i + 1].mat);
   }
   const palmBone = side === 'L' ? b.palmL : b.palmR;
-  const lastP = lerp3(lower, palm, 1.22);
+  const lastP = lerp3(lower, palm, 1.34);
   builder.capRing(
     starts[starts.length - 1],
     segs,
@@ -653,10 +656,10 @@ function addLeg(builder, side, hipStart, hipSegs, rig) {
     { y: 0.54, rx: 0.142, rz: 0.144, cx: (shin.x + foot.x) * 0.5, cz: 0.034, mat: MAT.SOCKS, uv: socksUv },
     { y: 0.36, rx: 0.122, rz: 0.122, cx: foot.x, cz: 0.010, mat: MAT.SOCKS, uv: socksUv },
     { y: 0.26, rx: 0.116, rz: 0.118, cx: foot.x, cz: 0.018, mat: MAT.SOCKS, uv: socksUv },
-    { y: 0.196, rx: 0.116, rz: 0.126, cx: foot.x, cz: 0.046, mat: MAT.BOOT, uv: bootUv },
-    { y: 0.138, rx: BOOT_WID * 0.52, rz: BOOT_LEN * 0.35, cx: foot.x, cz: 0.10, mat: MAT.BOOT, uv: bootUv },
-    { y: 0.092, rx: BOOT_WID * 0.53, rz: BOOT_LEN * 0.38, cx: foot.x, cz: 0.14, mat: MAT.BOOT, uv: bootUv },
-    { y: 0.052, rx: BOOT_WID * 0.50, rz: BOOT_LEN * 0.40, cx: foot.x, cz: 0.148, mat: MAT.SOLE, uv: bootUv },
+    { y: 0.208, rx: 0.116, rz: 0.126, cx: foot.x, cz: 0.046, mat: MAT.BOOT, uv: bootUv },
+    { y: 0.150, rx: BOOT_WID * 0.52, rz: BOOT_LEN * 0.35, cx: foot.x, cz: 0.10, mat: MAT.BOOT, uv: bootUv },
+    { y: 0.104, rx: BOOT_WID * 0.53, rz: BOOT_LEN * 0.38, cx: foot.x, cz: 0.14, mat: MAT.BOOT, uv: bootUv },
+    { y: 0.068, rx: BOOT_WID * 0.50, rz: BOOT_LEN * 0.40, cx: foot.x, cz: 0.148, mat: MAT.SOLE, uv: bootUv },
   ];
   const starts = [];
   for (const st of stations) {
@@ -668,7 +671,7 @@ function addLeg(builder, side, hipStart, hipSegs, rig) {
       const hemCurve = st.mat === MAT.SHORTS && st.y < 1.48 ? Math.abs(Math.sin(a)) * 0.012 : 0;
       const toeRound = st.y < 0.09 ? Math.max(0, Math.cos(a)) * 0.010 : 0;
       const heel = st.y < 0.09 ? Math.max(0, -Math.cos(a)) * -0.008 : 0;
-      const soleDrop = st.mat === MAT.SOLE ? -0.006 : 0;
+      const soleDrop = st.mat === MAT.SOLE ? 0.004 : 0;
       return {
         x: x + sign * hemDrape * 0.014,
         y: y + soleDrop - hemDrape * 0.016 - hemCurve,
@@ -697,7 +700,7 @@ function addLeg(builder, side, hipStart, hipSegs, rig) {
     builder.stitch(starts[i], starts[i + 1], segs, stations[i].mat);
   }
   const sole = stations[stations.length - 1];
-  builder.capRing(starts[starts.length - 1], segs, sole.cx, 0.036, sole.cz + 0.04, 0.5, 0.18, [[footBone, 1]], MAT.SOLE, false);
+  builder.capRing(starts[starts.length - 1], segs, sole.cx, 0.054, sole.cz + 0.04, 0.5, 0.04, [[footBone, 1]], MAT.SOLE, false);
 
   const tongue = builder.addRingY(sole.cx, 0.128, sole.cz - 0.01, 0.030, 0.058, 6, () => [0.5, 0.62], () => [[footBone, 1]]);
   builder.capRing(tongue, 6, sole.cx, 0.140, sole.cz + 0.01, 0.5, 0.70, [[footBone, 1]], MAT.BOOT, true);
