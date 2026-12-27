@@ -2173,9 +2173,9 @@ function seatHairCapOnCranium(model, display) {
   const needZ = ((maxZ - minZ) * 0.5 + 0.014) / hz;
   const needY = (maxY - minY + 0.018) / hy;
   hair.scale.set(
-    Math.max(hair.scale.x, needX * 1.04),
-    Math.max(hair.scale.y, needY * 0.98),
-    Math.max(hair.scale.z, needZ * 1.05),
+    Math.min(1.18, Math.max(hair.scale.x, needX * 1.01)),
+    Math.min(1.02, Math.max(hair.scale.y, needY * 0.90)),
+    Math.min(1.18, Math.max(hair.scale.z, needZ * 1.02)),
   );
   const cx = (minX + maxX) * 0.5;
   const cz = (minZ + maxZ) * 0.5 - 0.004;
@@ -2194,23 +2194,23 @@ function attachHairOnSkull(model, style, hairColor) {
     flatShading: false,
   }), 0.28);
   const extras = [];
-  const capGeo = new THREE.SphereGeometry(0.304, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.92);
+  const capGeo = new THREE.SphereGeometry(0.292, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.78);
   sculptFlushHair(capGeo, 1.0);
   const cap = new THREE.Mesh(capGeo, hairMat);
   cap.name = 'WeldedHair';
-  cap.scale.set(1.14, 1.06, 1.14);
-  cap.position.set(0, 0.176, 0.006);
+  cap.scale.set(1.10, 0.92, 1.12);
+  cap.position.set(0, 0.168, 0.002);
   extras.push(cap);
   if (style === 0) {
-    cap.scale.set(1.08, 0.98, 1.08);
-    cap.position.set(0, 0.192, 0.006);
+    cap.scale.set(1.06, 0.88, 1.08);
+    cap.position.set(0, 0.176, 0.002);
     const crop = new THREE.Mesh(new THREE.SphereGeometry(0.118, 10, 8), hairMat);
     crop.scale.set(1.16, 0.28, 0.72);
     crop.position.set(0, 0.318, 0.078);
     extras.push(crop);
   } else if (style === 1) {
-    cap.scale.set(1.12, 1.02, 1.12);
-    cap.position.set(0.006, 0.194, 0.006);
+    cap.scale.set(1.08, 0.90, 1.10);
+    cap.position.set(0.004, 0.178, 0.002);
     const crown = new THREE.Mesh(new THREE.SphereGeometry(0.142, 12, 10), hairMat);
     crown.scale.set(1.10, 0.42, 1.02);
     crown.position.set(0.018, 0.338, 0.028);
@@ -2220,15 +2220,15 @@ function attachHairOnSkull(model, style, hairColor) {
     sweep.position.set(0.055, 0.308, 0.108);
     extras.push(sweep);
   } else if (style === 2) {
-    cap.scale.set(1.08, 0.84, 1.08);
-    cap.position.set(0, 0.186, 0.004);
+    cap.scale.set(1.04, 0.80, 1.06);
+    cap.position.set(0, 0.170, 0.002);
     const buzz = new THREE.Mesh(new THREE.SphereGeometry(0.252, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.42), hairMat);
     buzz.scale.set(0.94, 0.52, 0.96);
     buzz.position.set(0, 0.236, 0.008);
     extras.push(buzz);
   } else if (style === 3) {
-    cap.scale.set(1.14, 0.98, 1.12);
-    cap.position.set(0, 0.194, 0.004);
+    cap.scale.set(1.10, 0.90, 1.12);
+    cap.position.set(0, 0.176, 0.002);
     const fade = new THREE.Mesh(new THREE.SphereGeometry(0.248, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat);
     fade.scale.set(1.02, 0.78, 1.00);
     fade.position.set(0, 0.248, 0.008);
